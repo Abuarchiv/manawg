@@ -24,3 +24,18 @@ test('the polyfills load the data of every language of the register', () => {
 		assert.ok(lists.has(ships('intl-listformat', tag) ? tag : locale), `intl-listformat ${tag}`);
 	}
 });
+
+// Hermes has no Intl.RelativeTimeFormat and no named groups in matchAll: the form crashed.
+test('the title of an event is read without what Hermes lacks', async () => {
+	const native = String.prototype.matchAll;
+	String.prototype.matchAll = function* (pattern: RegExp): Generator<RegExpExecArray, undefined> {
+		for (const match of native.call(this, pattern))
+			yield Object.assign(match, { groups: undefined });
+		return undefined;
+	};
+	Reflect.deleteProperty(Intl, 'RelativeTimeFormat');
+	await import('~/lib/polyfills');
+	const { parseWhen } = await import('@/shared/lib/parse-when');
+	const when = parseWhen('Kino in 3 Tagen um 20 Uhr', new Date(2026, 11, 29, 12), 'de');
+	assert.deepEqual([when?.day, when?.time], ['2027-01-01', '20:00']);
+});

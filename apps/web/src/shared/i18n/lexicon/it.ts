@@ -44,7 +44,8 @@ export default {
 		today: ['oggi', 'stamattina', 'stamani', 'stasera', 'stanotte'],
 		tomorrow: ['domani', 'domattina'],
 		dayAfterTomorrow: ['dopodomani', 'dopo domani'],
-		// "tra 3 giorni" comes from `Intl`, "fra" and written numbers do not.
+		countedDays: ['tra 1 giorno', 'tra # giorni'],
+		// Besides "tra 3 giorni" also "fra" and written numbers.
 		inDays: ['due', 'tre', 'quattro', 'cinque', 'sei', 'sette'].flatMap((word, index) =>
 			[`fra ${word} giorni`, `tra ${word} giorni`, `fra ${index + 2} giorni`].map(
 				(phrase) => [phrase, index + 2] as const,

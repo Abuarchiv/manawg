@@ -22,3 +22,19 @@ import '@formatjs/intl-pluralrules/locale-data/nl.js';
 import '@formatjs/intl-pluralrules/locale-data/pl.js';
 import '@formatjs/intl-pluralrules/locale-data/pt.js';
 import '@formatjs/intl-pluralrules/locale-data/tr.js';
+
+// Hermes leaves the named groups out of `matchAll`; `exec` has them. The hour in the title of an
+// event came out as NaN.
+if (!'a'.matchAll(/(?<letter>a)/g).next().value?.groups) {
+	String.prototype.matchAll = function* (pattern: RegExp): Generator<RegExpExecArray, undefined> {
+		const own = new RegExp(pattern.source, pattern.flags);
+		own.lastIndex = pattern.lastIndex;
+		let match = own.exec(this.valueOf());
+		while (match) {
+			if (!match[0]) own.lastIndex++;
+			yield match;
+			match = own.global ? own.exec(this.valueOf()) : null;
+		}
+		return undefined;
+	};
+}

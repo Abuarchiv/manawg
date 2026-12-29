@@ -37,7 +37,7 @@ import { SHEET_BODY, Sheet } from '~/components/sheet';
 import { useSnackbar } from '~/components/snackbar';
 import { ThingTile } from '~/components/thing';
 import { clock, TimePicker } from '~/components/time-picker';
-import { Button, Chip, ErrorText, Field, Labelled, Row, RowWords } from '~/components/ui';
+import { Button, Chip, ErrorText, Field, Labelled, Row, Typography } from '~/components/ui';
 import { useKeepEntries } from '~/lib/confirm';
 import { opening, plannedDay } from '~/lib/day-label';
 import { dateAt, dayOf } from '~/lib/event-dates';
@@ -426,7 +426,7 @@ function Form({
 						<MonthPicker value={startDay} onChange={pickDay} />
 					</Fold>
 					<Row checked={allDay} onPress={toggleAllDay}>
-						<RowWords title={t('events.form.allDay')} />
+						<Typography style={{ flex: 1 }}>{t('events.form.allDay')}</Typography>
 						<RowSwitch value={allDay} />
 					</Row>
 					{allDay ? null : (
@@ -497,7 +497,7 @@ function Form({
 						</Fold>
 					)}
 					{base.values.location || base.values.description ? null : (
-						<Fold field title={t('events.form.more')} aside={t('events.form.moreHint')}>
+						<Fold field title={t('events.form.moreHint')}>
 							<View style={{ gap: 20, paddingTop: 8 }}>{place}</View>
 						</Fold>
 					)}

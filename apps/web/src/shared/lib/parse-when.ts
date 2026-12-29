@@ -1,7 +1,7 @@
 import { lexiconOrder, spelledAs } from '@/shared/i18n/lexicon';
 import { foldText, wordPattern } from '@/shared/i18n/lexicon/fold';
 import type { Lexicon } from '@/shared/i18n/lexicon/types';
-import { intlTag, LOCALES, type Locale } from '@/shared/i18n/locale';
+import { LOCALES, type Locale } from '@/shared/i18n/locale';
 import {
 	alternation,
 	blank,
@@ -279,16 +279,13 @@ function namedDay(
 			words.map((word) => [word, offset] as const),
 		),
 	);
-	const further = lexicons.flatMap(({ dates }) => dates.inDays ?? []);
 	// "in 3 Tagen", "dentro de 3 días", up to a week ahead.
-	const fromIntl = locales.flatMap((locale) => {
-		const format = new Intl.RelativeTimeFormat(intlTag(locale), { numeric: 'auto' });
-		const counted = new Intl.RelativeTimeFormat(intlTag(locale), { numeric: 'always' });
-		return Array.from({ length: 8 }, (_, offset) => offset).flatMap((offset) =>
-			[format, counted].map((words) => [words.format(offset, 'day'), offset] as const),
-		);
-	});
-	const relative = vocabulary([...fromLexicons, ...further, ...fromIntl]);
+	const counted = lexicons.flatMap(({ dates: { countedDays, inDays: others = [] } }) => [
+		[countedDays[0], 1] as const,
+		...[2, 3, 4, 5, 6, 7].map((days) => [countedDays[1].replace('#', `${days}`), days] as const),
+		...others,
+	]);
+	const relative = vocabulary([...fromLexicons, ...counted]);
 	const rest = blank(
 		text,
 		lexicons.flatMap(({ dates }) => dates.notTomorrow),

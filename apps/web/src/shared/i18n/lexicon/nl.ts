@@ -45,6 +45,7 @@ export default {
 			...['overmorgen', 'overmorgenochtend', 'overmorgenmiddag', 'overmorgenavond'],
 			'overmorgennamiddag',
 		],
+		countedDays: ['over 1 dag', 'over # dagen'],
 		next: ['volgende', 'volgend', 'komende', 'komend', 'aanstaande', 'aankomende'],
 		weekdayExtra: [
 			['zo.', 'zondags', ...compounds('zondag')],

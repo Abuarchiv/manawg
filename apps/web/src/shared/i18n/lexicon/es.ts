@@ -33,6 +33,7 @@ export default {
 		today: ['hoy'],
 		tomorrow: ['mañana'],
 		dayAfterTomorrow: ['pasado mañana'],
+		countedDays: ['dentro de 1 día', 'dentro de # días'],
 		next: ['próximo', 'próxima', 'que viene'],
 		weekdayExtra: [
 			['dom.', 'domingos'],

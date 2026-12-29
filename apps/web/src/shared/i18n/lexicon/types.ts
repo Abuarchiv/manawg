@@ -48,6 +48,8 @@ export interface Lexicon {
 		today: Words;
 		tomorrow: Words;
 		dayAfterTomorrow: Words;
+		/** "in 1 day", and "in # days" for more. Hermes has no `Intl.RelativeTimeFormat` to ask. */
+		countedDays: readonly [string, string];
 		next: Words;
 		/** Sunday to Saturday: abbreviations and inflections that `Intl` does not give. */
 		weekdayExtra: readonly [Words, Words, Words, Words, Words, Words, Words];
@@ -124,7 +126,7 @@ export interface Lexicon {
 		dayFirstMonths?: Words;
 		/** Inflected month names that `Intl` does not give, with their number. */
 		monthExtra?: readonly (readonly [string, number])[];
-		/** Phrases for a day ahead that `Intl` does not give, with their offset: "fra due giorni". */
+		/** Other phrases for a day ahead, with their offset: "fra due giorni". */
 		inDays?: readonly (readonly [string, number])[];
 		/** Before a day of the month, so the number behind it starts no range: "le 15 à 19h". */
 		dayMarkers?: Words;

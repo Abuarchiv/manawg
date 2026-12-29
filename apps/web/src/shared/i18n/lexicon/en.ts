@@ -25,6 +25,7 @@ export default {
 		today: ['today', 'tonight'],
 		tomorrow: ['tomorrow'],
 		dayAfterTomorrow: ['day after tomorrow'],
+		countedDays: ['in 1 day', 'in # days'],
 		next: ['next'],
 		// "sun", "sat" and "wed" are words of their own, so they need the dot.
 		weekdayExtra: [
