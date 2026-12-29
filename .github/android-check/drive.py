@@ -106,11 +106,14 @@ def _():
     sh('root', raw=True); time.sleep(4); sh('wait-for-device', raw=True); online(); sh('pm', 'grant', PKG, 'android.permission.POST_NOTIFICATIONS')
     e = next(x for x in expenses() if x['description'] == 'Pizza'); url = f"/wg/{flat['code']}/expenses?highlight={e['id']}"
     launch(); wait('^Home$', 40); home(); out = push('Closed app', 'While in the background', url, 'm1'); time.sleep(4); shade(); shot('push-background')
-    assert has('Closed app'), 'baseline: not even in the background: ' + out[-200:]
-    unshade(); launch(); tab('home'); push('Open app', 'While in view', url, 'm2'); time.sleep(3); shot('push-banner'); shade(); shot('push-open')
-    n = match(nodes(), '^Open app$'); assert n, 'lost while the app is open'
-    tap(n); time.sleep(4); shot('push-tapped'); assert has('12.51') and has('Pizza'), 'did not open the expense'
-    back(); time.sleep(1); assert has('^Money$')
+    n = has('^Closed app$'); assert n, 'baseline: not even in the background: ' + out[-200:]
+    def opens(n, name):
+        tap(n); time.sleep(5); shot(name); assert has('^Expense$') and has('^Pizza'), name + ': did not open the expense'
+        back(); time.sleep(1); assert has('^Money$'), name + ': no page below'
+    opens(n, 'push-tapped-background')  # one at a time: Android bundles two, and a bundle only opens the app
+    tab('home'); push('Open app', 'While in view', url, 'm2'); time.sleep(3); shot('push-banner'); shade(); shot('push-open')
+    n = has('^Open app$'); assert n, 'lost while the app is open'
+    opens(n, 'push-tapped')
 
 @check('a quick double tap opens one sheet')
 def _():
