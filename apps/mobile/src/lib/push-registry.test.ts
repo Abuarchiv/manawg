@@ -72,6 +72,18 @@ test('a membership the server has lost is registered again', async () => {
 	assert.deepEqual(sent.slice(2), ['+ m2 a']);
 });
 
+test('someone moved out of their only flat and taken back in is registered again', async () => {
+	const { registry, sent } = phone();
+	await registry.turnOn([NORTH], 'a');
+	await registry.leaveAll();
+	assert.equal(await registry.token(), 'a');
+	await registry.sync([NORTH], 'a');
+	assert.deepEqual(sent, ['+ m1 a', '+ m1 a']);
+	await registry.forget();
+	await registry.leaveAll();
+	assert.equal(await registry.token(), null);
+});
+
 test('the switch stays where it was when the server cannot be reached', async () => {
 	const { registry, server } = phone();
 	const offline = async () => {

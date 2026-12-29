@@ -124,7 +124,9 @@ export default function Home() {
 									const target = plan.find(({ id }) => id === chore.entityId);
 									if (!target) return;
 									setFinished(target);
-									void complete(target);
+									void complete(target).then((refused) => {
+										if (refused) setFinished((shown) => (shown?.id === target.id ? null : shown));
+									});
 								}}
 							/>
 						) : takeable && !doneToday && hasPlan ? null : (
