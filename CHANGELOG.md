@@ -21,6 +21,9 @@ settled.
     itself, also after a restart. Photos are shown but still sent from the web app.
   - Chat notifications reach the phone, for every message, only for mentions or not at all, chosen
     under "Flat and account". Earlier versions of the app are not notified about the chat.
+  - The noticeboard is on the start page: write a post, also from a template, pin, edit and remove
+    it, take on what somebody asks for, answer, and tick off what you have read. Its notifications
+    reach the phone as well and open the post.
 - Native app, with its next version:
   - The plan shows one week at a time and moves to the next or last one. What is done stays in its
     week, later rounds of a chore are shown as well, and a free day offers to add a chore for it.
