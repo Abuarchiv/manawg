@@ -1,4 +1,5 @@
 import { focusManager, QueryClient, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useIsFocused } from 'expo-router';
 import { AppState, Platform } from 'react-native';
 import type { FeedActivityItem } from '@/composition/activity-types';
 import type { TodayImportantInput } from '@/composition/dashboard-today';
@@ -107,6 +108,8 @@ export type Events = { events: CalendarEvent[] };
 export function useEvents(from: string, to: string) {
 	const flat = useFlat();
 	const shown = useShownEvent();
+	// The start page and the plan both stay mounted; only the one in view asks for news.
+	const focused = useIsFocused();
 	return useQuery({
 		queryKey: [...flatKey(flat, 'events'), from, to],
 		queryFn: () =>
@@ -114,7 +117,7 @@ export function useEvents(from: string, to: string) {
 				flatPath(flat, `events?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`),
 				{ memberId: flat.memberId },
 			),
-		refetchInterval: REFRESH_INTERVAL_MS,
+		refetchInterval: focused ? REFRESH_INTERVAL_MS : false,
 		select: (data: Events) => ({ ...data, events: data.events.map(shown) }),
 		// The month turned to shows what is known of it, such as a series, until its answer is there.
 		placeholderData: (previous, query) => (query?.queryKey[1] === flat.code ? previous : undefined),
