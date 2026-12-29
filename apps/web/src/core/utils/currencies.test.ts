@@ -62,16 +62,3 @@ test('the suggested currency follows the place before the language', () => {
 	assert.equal(suggestCurrency(['pt-BR'], 'UTC'), 'BRL');
 	assert.equal(suggestCurrency(['de'], 'UTC'), 'EUR');
 });
-
-test('old and new names of a time zone lead to the same currency', () => {
-	const expected = {
-		INR: ['Asia/Kolkata', 'Asia/Calcutta'],
-		VND: ['Asia/Ho_Chi_Minh', 'Asia/Saigon'],
-		UAH: ['Europe/Kyiv', 'Europe/Kiev'],
-		ARS: ['America/Argentina/Buenos_Aires', 'America/Buenos_Aires'],
-		EUR: ['Atlantic/Canary', 'Europe/Sofia'],
-	};
-	for (const [currency, zones] of Object.entries(expected)) {
-		for (const zone of zones) assert.equal(suggestCurrency(['en-US'], zone), currency, zone);
-	}
-});

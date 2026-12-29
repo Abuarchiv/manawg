@@ -1,10 +1,12 @@
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { CheckIcon } from '@/components/ui/icons';
 import { PersonPanel } from '@/components/wg/lead-card';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
+import { formatMoney } from '@/core/utils/money';
+import { DEFAULT_CURRENCY } from '@/core/validators/currencies';
+import type { Locale } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
-import { useExampleMoney } from './use-example-money';
 
 const PIZZA_CENTS = 2840;
 const PEOPLE = ['Mika', 'Lea', 'Emma', 'Ben'] as const;
@@ -12,8 +14,9 @@ const PEOPLE = ['Mika', 'Lea', 'Emma', 'Ben'] as const;
 /** One receipt, split among whoever is tapped; every cent finds its person. */
 export function ExpensesPreview() {
 	const t = useTranslations('entry.preview.expenses');
-	const money = useExampleMoney();
+	const locale = useLocale() as Locale;
 	const [sharing, setSharing] = useState<readonly string[]>(PEOPLE);
+	const money = (cents: number) => formatMoney(cents, DEFAULT_CURRENCY, { locale });
 	const shareOf = (index: number) =>
 		Math.floor(PIZZA_CENTS / sharing.length) + (index < PIZZA_CENTS % sharing.length ? 1 : 0);
 	const toggle = (name: string) =>
