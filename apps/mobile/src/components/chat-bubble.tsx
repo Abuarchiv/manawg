@@ -281,9 +281,9 @@ function Bubble({
 				]}
 			>
 				{showsName ? (
-					<Text numberOfLines={1} style={[styles.name, { color: ink }]}>
+					<Typography variant="meta" numberOfLines={1} style={[styles.name, { color: ink }]}>
 						{senderName}
-					</Text>
+					</Typography>
 				) : null}
 				{quote ? <Quote quote={quote} names={names} onGreen={green} onJump={onJump} /> : null}
 				{message.imageUrl ? (
@@ -294,14 +294,14 @@ function Bubble({
 					/>
 				) : null}
 				<View style={styles.words}>
-					<Text style={[emoji ? styles.emoji : styles.text, { color: words }]}>
+					<Typography style={[emoji ? styles.emoji : styles.text, { color: words }]}>
 						<MessageWords body={text} names={names} ownName={ownName} onOwn={green} onHold={hold} />
 						{/* Keeps the room of the time below free: behind the last words, or on a line of its own. */}
 						<Text
 							maxFontSizeMultiplier={TIME_SCALE}
 							style={styles.room}
 						>{` \u00a0${meta.replace(/ /g, '\u00a0')}${isOwn ? 'MM' : ''}`}</Text>
-					</Text>
+					</Typography>
 					<View style={styles.meta}>
 						<Text maxFontSizeMultiplier={TIME_SCALE} style={[styles.time, { color: quiet }]}>
 							{meta}
@@ -350,16 +350,13 @@ function Quote({
 			style={[styles.quote, { backgroundColor: onGreen ? '#ffffff26' : look.quote }]}
 		>
 			<View style={[styles.bar, { backgroundColor: accent }]} />
-			<Text style={[styles.quoteName, { color: accent }]}>
+			<Typography variant="meta" style={{ fontFamily: FONT.semibold, color: accent }}>
 				{quote.message ? quote.senderName : t('chat.menu.olderMessage')}
-			</Text>
+			</Typography>
 			{quote.message ? (
-				<Text
-					numberOfLines={3}
-					style={[styles.quoteText, { color: onGreen ? colors.onBrand : colors.foreground }]}
-				>
+				<Typography variant="meta" numberOfLines={3} color={onGreen ? 'onBrand' : 'foreground'}>
 					{quote.message.deletedAt ? t('chat.deleted') : writtenText(quote.text, names)}
-				</Text>
+				</Typography>
 			) : null}
 		</Pressable>
 	);
@@ -540,15 +537,13 @@ const styles = StyleSheet.create({
 	bubble: { maxWidth: 290, borderRadius: 20, borderCurve: 'continuous', overflow: 'hidden' },
 	name: {
 		fontFamily: FONT.semibold,
-		fontSize: 14,
-		lineHeight: 18,
 		paddingHorizontal: 13,
 		paddingTop: 8,
 		marginBottom: -6,
 	},
 	words: { paddingHorizontal: 13, paddingVertical: 8 },
-	text: { fontFamily: FONT.regular, fontSize: 16, lineHeight: 22 },
-	emoji: { fontSize: 35, lineHeight: 42 },
+	text: { lineHeight: 22, letterSpacing: 0 },
+	emoji: { fontFamily: undefined, fontSize: 35, lineHeight: 42, letterSpacing: 0 },
 	room: { fontFamily: FONT.regular, fontSize: 12, color: 'transparent' },
 	meta: {
 		position: 'absolute',
@@ -570,8 +565,6 @@ const styles = StyleSheet.create({
 		paddingRight: 10,
 	},
 	bar: { position: 'absolute', left: 0, top: 0, bottom: 0, width: 3 },
-	quoteName: { fontFamily: FONT.semibold, fontSize: 14, lineHeight: 18 },
-	quoteText: { fontFamily: FONT.regular, fontSize: 14, lineHeight: 18 },
 	story: {
 		flexDirection: 'row',
 		alignItems: 'center',
