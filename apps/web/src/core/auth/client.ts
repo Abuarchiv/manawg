@@ -52,13 +52,11 @@ async function authRequest<T>(path: string, body?: object, signal?: AbortSignal)
 		...(body === undefined ? {} : { method: 'POST', body: JSON.stringify(body) }),
 		...(signal ? { signal } : {}),
 	});
-	if (!res.ok) {
-		const code = res.status === 0 ? 'network_error' : res.error;
-		const step = COUNTED_STEPS[path];
-		if (step) posthog.capture('auth_failed', { step, code });
-		throw new AuthRequestError(code, res.status);
-	}
-	return res.data;
+	if (res.ok) return res.data;
+	const code = res.status === 0 ? 'network_error' : res.error;
+	const step = COUNTED_STEPS[path];
+	if (step) posthog.capture('auth_failed', { step, code });
+	throw new AuthRequestError(code, res.status);
 }
 
 async function followProviderUrl(
