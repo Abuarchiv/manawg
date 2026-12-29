@@ -2,7 +2,7 @@ import { useTranslations } from 'next-intl';
 import { memo, useState } from 'react';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { useDayText } from '@/core/hooks/use-day-text';
-import { todayInputValue } from '@/core/utils/local-date';
+import { calendarDaysBetween } from '@/core/utils/time';
 import { cn } from '@/shared/lib/cn';
 import { GroceryPhoto } from './GroceryPhoto';
 import { ShoppingCheck } from './ShoppingCheck';
@@ -16,6 +16,7 @@ import { RowDetail, type ShoppingRowProps } from './ShoppingItemTile';
 export const BoughtRow = memo(function BoughtRow(row: ShoppingRowProps) {
 	const { item, buyer, pending, queued, unsent, highlighted, onToggle } = row;
 	const t = useTranslations('shopping.row');
+	const tTime = useTranslations('common.time');
 	const dayText = useDayText();
 	const { identity, members } = useWg();
 	const [sheetOpen, setSheetOpen] = useState(false);
@@ -27,10 +28,12 @@ export const BoughtRow = memo(function BoughtRow(row: ShoppingRowProps) {
 			name: buyer.name,
 		});
 	const boughtAt = new Date(item.boughtAt ?? Date.now());
+	const daysAgo = calendarDaysBetween(boughtAt, new Date());
 	const when =
-		todayInputValue(boughtAt) !== todayInputValue() &&
-		// One line for the whole date.
-		dayText(boughtAt, 'short').replaceAll(' ', '\u00a0');
+		daysAgo === 1
+			? tTime('yesterday')
+			: // One line for the whole date.
+				daysAgo > 1 && dayText(boughtAt, 'short').replaceAll(' ', '\u00a0');
 	return (
 		<li
 			data-shopping-row
