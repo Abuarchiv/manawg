@@ -14,9 +14,7 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - { name: audit-1, script: audit.py, langs: 'de-DE en-US fr-FR' }
-          - { name: audit-2, script: audit.py, langs: 'es-ES it-IT nl-NL' }
-          - { name: audit-3, script: audit.py, langs: 'pl-PL pt-PT tr-TR' }
+          - { name: walk, script: drive.py, langs: '' }
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with: { persist-credentials: false }

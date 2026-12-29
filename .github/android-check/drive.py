@@ -94,6 +94,44 @@ def _():
 def _():
     tab('money'); shot('money'); link(f"settle/{flat['ben']}"); time.sleep(2); shot('settle'); tap('Mark as (received|paid)'); n = wait('^Undo$'); x, y = at(n); sh('input', 'tap', str(x), str(y)); wait('open again|taken back', 15)
 
+def push(title, body, url, id_):
+    q = lambda v: "'" + v.replace("'", "") + "'"
+    return sh(' '.join(['am', 'broadcast', '-a', 'com.google.android.c2dm.intent.RECEIVE', '-n', f'{PKG}/com.google.firebase.iid.FirebaseInstanceIdReceiver', '--es', 'google.message_id', id_, '--es', 'from', '1',
+        '--es', 'title', q(title), '--es', 'message', q(body), '--es', 'body', q(json.dumps({'url': url})), '--es', 'channelId', 'default', '--es', 'tag', id_]))
+def shade(): sh('cmd', 'statusbar', 'expand-notifications'); time.sleep(2)
+def unshade(): sh('cmd', 'statusbar', 'collapse'); time.sleep(1)
+
+@check('a notification shows while the app is closed and while it is open, and leads to the expense')
+def _():
+    sh('root', raw=True); time.sleep(4); sh('wait-for-device', raw=True); online(); sh('pm', 'grant', PKG, 'android.permission.POST_NOTIFICATIONS')
+    e = next(x for x in expenses() if x['description'] == 'Pizza'); url = f"/wg/{flat['code']}/expenses?highlight={e['id']}"
+    launch(); wait('^Home$', 40); home(); out = push('Closed app', 'While in the background', url, 'm1'); time.sleep(4); shade(); shot('push-background')
+    assert has('Closed app'), 'baseline: not even in the background: ' + out[-200:]
+    unshade(); launch(); tab('home'); push('Open app', 'While in view', url, 'm2'); time.sleep(3); shot('push-banner'); shade(); shot('push-open')
+    n = match(nodes(), '^Open app$'); assert n, 'lost while the app is open'
+    tap(n); time.sleep(4); shot('push-tapped'); assert has('12.51') and has('Pizza'), 'did not open the expense'
+    back(); time.sleep(1); assert has('^Money$')
+
+@check('a quick double tap opens one sheet')
+def _():
+    unshade(); tab('money'); n = wait('^Pizza'); x, y = at(n); sh(f'input tap {x} {y} & input tap {x} {y} & wait'); time.sleep(2.5); shot('double-tap'); assert has('Paid by|12.51')
+    back(); time.sleep(1); shot('double-tap-back'); assert has('^Latest expenses'), 'a second sheet is below'
+
+@check('a name that is on the list already marks the name')
+def _():
+    for i in ('Milk', 'Butter'): ben.api(f"/api/wg/{flat['code']}/shopping", {'name': i})
+    s = ben.api(f"/api/wg/{flat['code']}/shopping"); it = next(x for v in s.values() if isinstance(v, list) for x in v if x['name'] == 'Butter')
+    link(f"item/{it['id']}"); fill(0, 'Milk'); hide(); tap('^Save', last=True); n = wait('already', 15); shot('item-duplicate')
+    a, b = field(0)['b'], field(1)['b']; assert a[3] <= n['b'][1] < b[1], ('not below the name', a, n['b'], b); back()
+    if has('(?i)^discard$'): tap('(?i)^discard$')
+
+@check('only the page in view asks for news')
+def _():
+    stop(); launch(); wait('^Plan$', 60); time.sleep(8); since = time.time(); time.sleep(75)
+    got = [p for t, m, p, _ in list(seen) if t > since and m == 'GET']; n = {k: sum(p.endswith(k) for p in got) for k in ('/dashboard', '/chores', '/expenses', '/shopping')}
+    assert n['/dashboard'] >= 2 and not n['/expenses'] and not n['/shopping'], n
+    since = time.time(); tab('money'); time.sleep(3); assert any(t > since and p.endswith('/expenses') for t, m, p, _ in seen), 'old money page'; return str(n)
+
 @check('no connection: last state stays, a cold start offers to try again')
 def _():
     offline(); tab('home'); tab('shop'); home(); launch(); time.sleep(4); shot('offline-warm')
