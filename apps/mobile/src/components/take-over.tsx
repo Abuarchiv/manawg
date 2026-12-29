@@ -16,7 +16,13 @@ export function useBesideTakeOver() {
 }
 
 /** Puts the member on a chore nobody is on, or on one a flatmate left waiting, and offers to undo it. */
-export function TakeOverButton({ chore }: { chore: Chore }) {
+export function TakeOverButton({
+	chore,
+	variant = 'secondary',
+}: {
+	chore: Chore;
+	variant?: 'primary' | 'secondary';
+}) {
 	const t = useT();
 	const flat = useFlat();
 	const show = useSnackbar();
@@ -59,7 +65,7 @@ export function TakeOverButton({ chore }: { chore: Chore }) {
 
 	return (
 		<Button
-			variant="secondary"
+			variant={variant}
 			label={t('chores.row.takeOver')}
 			accessibilityLabel={t('chores.row.takeOverAria', { title: chore.title })}
 			busy={busy}

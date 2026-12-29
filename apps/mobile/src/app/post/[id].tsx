@@ -26,6 +26,7 @@ import { SheetFallback, useCloseSheet } from '~/components/expense-sheet';
 import { Glyph } from '~/components/glyph';
 import { SHEET_BODY, Sheet } from '~/components/sheet';
 import { useSnackbar } from '~/components/snackbar';
+import { TakeOverButton } from '~/components/take-over';
 import { Thing } from '~/components/thing';
 import { Button, LONG_PRESS_MS, MemberAvatar, Tappable, Typography } from '~/components/ui';
 import { API_URL } from '~/lib/config';
@@ -35,7 +36,8 @@ import { useHiddenMembers } from '~/lib/hidden-members';
 import { locale, useT } from '~/lib/i18n';
 import { openReport } from '~/lib/open-report';
 import { usePeople } from '~/lib/people';
-import { useBoard, useMembers } from '~/lib/queries';
+import { pushTarget } from '~/lib/push-target';
+import { useBoard, useChores, useMembers } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
 import { FACE, FONT, RADIUS, TOUCH, useColors } from '~/lib/theme';
 import { ackOf, useBoardActions } from '~/lib/use-board-actions';
@@ -79,7 +81,7 @@ function Post({ post }: { post: Announcement }) {
 	const { find } = usePeople();
 	const { hidden } = useHiddenMembers();
 	const isAdmin = useMembers().data?.viewerIsAdmin === true;
-	const { busyId, resolve, togglePinned, remove, reply, removeReply } = useBoardActions();
+	const { busy, resolve, togglePinned, remove, reply, removeReply } = useBoardActions();
 	const [menu, setMenu] = useState<ChatMenuContent | null>(null);
 	const scroll = useRef<ScrollViewInstance>(null);
 	/** A reply was sent, and the list is about to grow by it. */
@@ -116,8 +118,9 @@ function Post({ post }: { post: Announcement }) {
 				label: t(post.pinnedAt ? 'pinboard.card.unpin' : 'pinboard.card.pin'),
 				onPress: () => void togglePinned(post),
 			});
-		// Whoever wrote it or took it on has a button for this.
-		if (isAdmin && !isOwn && !post.myReactions.includes('take') && isTopic(post))
+		// Whoever wrote a topic or took it on has a button for this.
+		const hasButton = isTopic(post) && (isOwn || post.myReactions.includes('take'));
+		if (canModerate && post.status === 'open' && !hasButton)
 			actions.push({
 				icon: 'check',
 				label: t('pinboard.card.resolve'),
@@ -193,7 +196,7 @@ function Post({ post }: { post: Announcement }) {
 			footer={
 				<ReplyField
 					subject={text.slice(0, 80)}
-					busy={busyId === post.id}
+					busy={busy.includes(post.id)}
 					onSend={async (words) => {
 						sent.current = await reply(post, words);
 						return sent.current;
@@ -305,23 +308,41 @@ function Asks({
 	onLeave: () => void;
 }) {
 	const t = useT();
+	const router = useRouter();
 	const colors = useColors();
 	const flat = useFlat();
 	const takers = useTakers()(post);
-	const { busyId, react, tickOff, resolve } = useBoardActions();
-	const busy = busyId === post.id;
+	const { busy: writing, react, tickOff, resolve } = useBoardActions();
+	const busy = writing.includes(post.id);
+	// A request to swap a chore is answered at the chore, where taking it on also moves it.
+	const source =
+		post.source !== 'manual' && post.sourcePath
+			? pushTarget(`/wg/${flat.code}${post.sourcePath}`)
+			: null;
+	const chore = useChores().data?.chores.find(({ id }) => source?.route === `/chore/${id}`);
+	const offersChore = chore !== undefined && !isOwn && chore.assignedMemberId !== flat.memberId;
 	const topic = isTopic(post);
 	const isTaker = post.myReactions.includes('take');
 	const options = pickReactionOptions(post, []);
-	const offersTake = !isOwn && !isTaker && options.includes('take');
-	const canResolve = topic && post.status === 'open' && (isOwn || isTaker);
+	const offersTake = !source && !isOwn && !isTaker && options.includes('take');
+	const canResolve = topic && (isOwn || isTaker);
 	const ack = ackOf(post);
 	const count = post.reactionCounts[ack] ?? 0;
 	const acknowledged = post.myReactions.includes(ack);
 	const leaves = !topic && !post.pinnedAt;
 	// While somebody can take it on, nobody needs to say that they have seen it.
-	const offersAck = !isOwn && !options.includes('take');
-	if (!takers && !offersTake && !canResolve && !offersAck && count === 0) return null;
+	const offersAck = !source && !isOwn && !options.includes('take');
+	if (post.status !== 'open') {
+		return (
+			<View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+				<Glyph name="check" size={20} color={colors.foreground} />
+				<Typography variant="strong" style={{ flex: 1 }}>
+					{t('pinboard.notices.resolved')}
+				</Typography>
+			</View>
+		);
+	}
+	if (!takers && !source && !offersTake && !canResolve && !offersAck && count === 0) return null;
 	return (
 		<View style={{ gap: 12 }}>
 			{takers ? (
@@ -339,6 +360,14 @@ function Asks({
 				</View>
 			) : null}
 			<View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: 8 }}>
+				{offersChore ? <TakeOverButton chore={chore} variant="primary" /> : null}
+				{source && post.source !== 'manual' ? (
+					<Button
+						variant="secondary"
+						label={t(`pinboard.source.${post.source}`)}
+						onPress={() => router.push(source.route)}
+					/>
+				) : null}
 				{offersTake ? (
 					<Button
 						label={t(
@@ -500,7 +529,14 @@ function ReplyField({
 					accessibilityLabel={t('pinboard.footer.send')}
 					accessibilityState={{ busy, disabled: busy }}
 					disabled={busy}
-					onPress={() => void onSend(words).then((done) => done && setText(''))}
+					onPress={() =>
+						void onSend(words).then(
+							(done) =>
+								// What was typed while it was on its way stays.
+								done &&
+								setText((now) => (now.startsWith(text) ? now.slice(text.length).trimStart() : now)),
+						)
+					}
 					style={{
 						width: TOUCH,
 						height: TOUCH,

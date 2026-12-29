@@ -46,6 +46,8 @@ export function useChoreActions() {
 	/** Reads the plan again and returns the chore as it is to be shown now. */
 	async function reload(id: string): Promise<Chore | undefined> {
 		void client.invalidateQueries({ queryKey: flatKey(flat, 'dashboard') });
+		// A change of hands also closes the request to swap the chore.
+		void client.invalidateQueries({ queryKey: flatKey(flat, 'announcements') });
 		await client.invalidateQueries({ queryKey: key });
 		const latest = client
 			.getQueryData<ChoreListResponse>(key)

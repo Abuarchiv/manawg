@@ -39,9 +39,9 @@ export function useBoardActions() {
 	const t = useT();
 	const { find } = usePeople();
 	const key = flatKey(flat, 'announcements');
-	/** The post a write is on its way for; one at a time. */
-	const [busyId, setBusyId] = useState<string | null>(null);
-	const writing = useRef(false);
+	/** The posts a write is on its way for; one write per post. */
+	const [busy, setBusy] = useState<readonly string[]>([]);
+	const writing = useRef(new Set<string>());
 
 	const edit = (id: string, change: (post: Announcement) => Announcement[]) =>
 		client.setQueryData<Board>(
@@ -60,9 +60,9 @@ export function useBoardActions() {
 		run: () => Promise<void>,
 		refusal: (code: string) => Message = announcementActionError,
 	): Promise<boolean> {
-		if (writing.current) return false;
-		writing.current = true;
-		setBusyId(id);
+		if (writing.current.has(id)) return false;
+		writing.current.add(id);
+		setBusy([...writing.current]);
 		try {
 			await client.cancelQueries({ queryKey: key });
 			await run();
@@ -75,8 +75,8 @@ export function useBoardActions() {
 			show({ text: t(writeError(code, message)) });
 			return false;
 		} finally {
-			writing.current = false;
-			setBusyId(null);
+			writing.current.delete(id);
+			setBusy([...writing.current]);
 			void client.invalidateQueries({ queryKey: key });
 			void client.invalidateQueries({ queryKey: flatKey(flat, 'dashboard') });
 		}
@@ -110,12 +110,16 @@ export function useBoardActions() {
 		const ack = ackOf(post);
 		const without = { ...post, myReactions: post.myReactions.filter((given) => given !== ack) };
 		// Ticked off before the newest reply: given once more, it counts from now.
-		if (post.myReactions.includes(ack) && !(await react(post, ack))) return false;
+		const again = post.myReactions.includes(ack);
+		if (again && !(await react(post, ack))) return false;
 		if (!(await react(without, ack))) return false;
 		const ticked = { ...without, myReactions: [...without.myReactions, ack] };
 		show({
 			text: t('pinboard.notices.archived'),
-			action: { label: t('shell.ui.undo'), onPress: () => void react(ticked, ack) },
+			// The time of the first tick is gone, so there is no way back to that state.
+			...(again
+				? {}
+				: { action: { label: t('shell.ui.undo'), onPress: () => void react(ticked, ack) } }),
 		});
 		return true;
 	}
@@ -200,5 +204,5 @@ export function useBoardActions() {
 			() => ({ key: 'pinboard.comment.removeFailed' }),
 		);
 
-	return { busyId, react, tickOff, resolve, togglePinned, remove, reply, removeReply };
+	return { busy, react, tickOff, resolve, togglePinned, remove, reply, removeReply };
 }

@@ -82,7 +82,13 @@ function TodayRow({
 	const besideTakeOver = useBesideTakeOver();
 	const today = useToday();
 	const title = typeof item.title === 'string' ? item.title : t(item.title);
-	const detail = typeof item.detail === 'string' ? item.detail : t(item.detail);
+	const detail =
+		typeof item.detail === 'string'
+			? item.detail
+			: item.kind === 'announcement'
+				? // Only posts the member took on get here.
+					t('pinboard.card.takersWithYou', { count: 1, names: t('pinboard.card.you') })
+				: t(item.detail);
 	// "You owe Lena" and the sum belong together; the sum goes below.
 	const sum =
 		item.amountCents === undefined

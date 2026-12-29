@@ -63,7 +63,7 @@ export function Board({
 	const now = useNow();
 	const own = usePeople().find(flat.memberId)?.name ?? '';
 	const board = useBoard();
-	const { busyId, tickOff } = useBoardActions();
+	const { busy, tickOff } = useBoardActions();
 	const [open, setOpen] = useState(false);
 	const posts = (board.data?.announcements ?? []).filter(
 		(post) => !isAnnouncementArchived(post, now) && !post.myReactions.includes('take'),
@@ -107,7 +107,7 @@ export function Board({
 								<PostRow
 									post={post}
 									now={now}
-									busy={busyId === post.id}
+									busy={busy.includes(post.id)}
 									onTick={() => void tickOff(post)}
 								/>
 							</Moving>

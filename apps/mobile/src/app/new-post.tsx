@@ -48,7 +48,9 @@ function Form({ post }: { post?: Announcement }) {
 	// meanwhile; after that refusal it is the current one, and what was entered stays.
 	const [base, setBase] = useState(post);
 	const [content, setContent] = useState(post?.content ?? '');
-	const [kind, setKind] = useState<AnnouncementKind>(post?.kind ?? 'info');
+	const [chosenKind, setKind] = useState<AnnouncementKind | null>(post?.kind ?? null);
+	// Until a kind is picked by hand, a question mark at the end makes it a question, as on the web.
+	const kind = chosenKind ?? (content.trimEnd().endsWith('?') ? 'question' : 'info');
 	const [pinned, setPinned] = useState(false);
 	const [busy, setBusy] = useState(false);
 	const [error, setError] = useState<string | null>(null);
