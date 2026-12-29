@@ -149,7 +149,9 @@ function Details({ expense }: { expense: Expense }) {
 							size="large"
 							label={t('expenses.row.edit')}
 							disabled={busy}
-							onPress={() => router.push({ pathname: '/new-expense', params: { id: expense.id } })}
+							onPress={() =>
+								router.navigate({ pathname: '/new-expense', params: { id: expense.id } })
+							}
 						/>
 					) : null}
 					{canDelete(expense, flat.memberId) ? (

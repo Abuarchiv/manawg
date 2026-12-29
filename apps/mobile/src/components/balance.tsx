@@ -20,7 +20,7 @@ type Balance = ReturnType<typeof ownBalances>['own'][number];
 function useSettleDebt() {
 	const router = useRouter();
 	return (debt: OwnDebt) =>
-		router.push({
+		router.navigate({
 			pathname: '/settle/[memberId]',
 			params: { memberId: debt.memberId, currency: debt.currency },
 		});

@@ -14,6 +14,20 @@ export const PUSH_TRANSPORT = Platform.OS === 'ios' ? 'apns' : 'fcm';
 /** Whether this build may get push: `app.config.ts` knows how it was signed and configured. */
 export const PUSH_IN_BUILD = Constants.expoConfig?.extra?.push?.[Platform.OS] === true;
 
+// While the app is open, `expo-notifications` passes a message without a notification part of its own
+// on to JavaScript and shows nothing on Android. The server sends such messages, so that a tap reaches
+// the app; shown from here, they look and behave like the ones that arrive while it is closed.
+if (Platform.OS === 'android')
+	Notifications.addNotificationReceivedListener(({ request: { identifier, content, trigger } }) => {
+		const message = trigger && 'remoteMessage' in trigger ? trigger.remoteMessage : null;
+		if (!message || message.notification || !(content.title || content.body)) return;
+		void Notifications.scheduleNotificationAsync({
+			identifier,
+			content: { title: content.title, body: content.body, data: content.data },
+			trigger: { channelId: message.data.channelId ?? 'default' },
+		}).catch(() => {});
+	});
+
 /** Without a connection Apple does not answer at all. */
 const TOKEN_TIMEOUT_MS = 20_000;
 

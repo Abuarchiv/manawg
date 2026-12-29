@@ -57,7 +57,7 @@ export function ExpenseRow({ expense }: { expense: Expense }) {
 	return (
 		<Row
 			label={[description, total, paidBy, note].join(', ')}
-			onPress={() => router.push({ pathname: '/expense/[id]', params: { id: expense.id } })}
+			onPress={() => router.navigate({ pathname: '/expense/[id]', params: { id: expense.id } })}
 		>
 			<PersonThing
 				things={[expensePicture(description, expense.category, locale)]}

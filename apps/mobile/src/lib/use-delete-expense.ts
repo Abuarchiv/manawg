@@ -5,10 +5,13 @@ import { expenseActionError } from '@/features/expenses/expense-errors';
 import type { ExpensesResponse } from '@/features/expenses/expense-list-response';
 import type { Expense } from '@/features/expenses/expense-types';
 import type { Message } from '@/shared/i18n/message';
+import { useSnackbar } from '~/components/snackbar';
 import { api, errorCode } from '~/lib/api';
 import { errorFeedback, successFeedback } from '~/lib/haptics';
+import { useT } from '~/lib/i18n';
 import { flatKey, flatPath } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
+import { useIsOpen } from '~/lib/use-is-open';
 
 /** Whether the server would let this member delete the expense. */
 export function canDelete(expense: Expense, memberId: string): boolean {
@@ -19,6 +22,9 @@ export function canDelete(expense: Expense, memberId: string): boolean {
 }
 
 export function useDeleteExpense({ onDeleted }: { onDeleted: () => void }) {
+	const t = useT();
+	const show = useSnackbar();
+	const isOpen = useIsOpen();
 	const flat = useFlat();
 	const client = useQueryClient();
 	const [busy, setBusy] = useState(false);
@@ -42,11 +48,12 @@ export function useDeleteExpense({ onDeleted }: { onDeleted: () => void }) {
 			const code = errorCode(cause);
 			// An earlier attempt without an answer, or someone else, has already deleted it.
 			if (code !== 'expense_not_found') {
-				setError(
+				const problem: Message =
 					code === 'not_owner'
 						? { key: 'expenses.notices.deleteForbidden' }
-						: expenseActionError(code),
-				);
+						: expenseActionError(code);
+				if (isOpen()) setError(problem);
+				else show({ text: t(problem) });
 				setBusy(false);
 				errorFeedback();
 				reload();

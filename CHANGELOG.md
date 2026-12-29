@@ -64,6 +64,12 @@ settled.
     texts are hidden on this phone.
   - Closing a report with text in it asks first.
   - Someone moved out and taken back in gets notifications again.
+  - Android: notifications also show while the app is open. Before, they were lost.
+  - Only the page in view asks the server for news, instead of all four every 30 seconds.
+  - Screen readers say that a reminder went out and why an invitation failed. They read the amount
+    and the time in the activity, and the date of a payment.
+  - A quick double tap opens a sheet once. The shopping item with a name that is on the list already
+    marks the name, not the amount.
 
 ## [0.7.0] - 2026-12-28
 

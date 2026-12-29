@@ -67,7 +67,7 @@ export default function Chores() {
 	return (
 		<Screen
 			title={t('shell.nav.plan')}
-			main={{ label: t('chores.page.add'), onPress: () => router.push('/new-chore') }}
+			main={{ label: t('chores.page.add'), onPress: () => router.navigate('/new-chore') }}
 			queries={[chores, members]}
 			loadError={{ key: 'chores.load.plan' }}
 			skeleton={<ChoresSkeleton />}
@@ -368,7 +368,9 @@ function PickedDay({
 							<Button
 								variant="secondary"
 								label={t('chores.page.addForDay')}
-								onPress={() => router.push({ pathname: '/new-chore', params: { dueDay: day.key } })}
+								onPress={() =>
+									router.navigate({ pathname: '/new-chore', params: { dueDay: day.key } })
+								}
 								style={{ alignSelf: 'flex-start' }}
 							/>
 						) : null}
@@ -432,7 +434,7 @@ function EmptyPlan() {
 				key={title.key}
 				label={name}
 				onPress={() =>
-					router.push({
+					router.navigate({
 						pathname: '/new-chore',
 						params: { title: name, intervalDays, recurrenceType },
 					})
@@ -449,7 +451,7 @@ function EmptyPlan() {
 			<QuietCard thing="gloves" title={t('chores.empty.title')} detail={t('chores.empty.body')} />
 			<Section title={t('chores.empty.suggestions')}>
 				<View>
-					<Row onPress={() => router.push('/new-chore')}>
+					<Row onPress={() => router.navigate('/new-chore')}>
 						<View style={{ width: FACE.row, alignItems: 'center' }}>
 							<Glyph name="plus" size={24} color={colors.foreground} strokeWidth={2.2} />
 						</View>
@@ -477,7 +479,7 @@ function MonthDone({ counts }: { counts: Record<string, number> }) {
 	return (
 		<Fold
 			title={t('chores.fairness.title')}
-			aside={`${t('chores.fairness.doneIn', { month: monthName.format(new Date(today)) })} ${done}`}
+			aside={`${t('chores.fairness.doneIn', { month: monthName.format(new Date(today)) })} · ${done}`}
 		>
 			<View>
 				{active.map((person) => {

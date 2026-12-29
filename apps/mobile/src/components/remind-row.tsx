@@ -7,6 +7,7 @@ import { useT } from '~/lib/i18n';
 import type { Person } from '~/lib/people';
 import { flatPath } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
+import { useAnnounce } from '~/lib/use-announce';
 
 /** Answers of the server that have their own sentence; anything else is worth another tap. */
 const REASONS: Record<string, MessageKey> = {
@@ -24,6 +25,8 @@ export function RemindRow({ choreId, person }: { choreId: string; person: Person
 	const flat = useFlat();
 	const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'done' | 'blocked'>('idle');
 	const [note, setNote] = useState<MessageKey | null>(null);
+	// Only the title says so, and the row is no button any more.
+	useAnnounce(status === 'sent' || status === 'done' ? t(`chores.remind.${status}`) : null);
 
 	async function send() {
 		setStatus('sending');
