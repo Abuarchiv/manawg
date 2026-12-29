@@ -90,7 +90,7 @@ const tr: NativeMessages = {
 	showTexts: 'Metinleri yeniden göster',
 	textBlocked: 'Metin hakaret içeriyor. Lütfen başka türlü yaz.',
 	push: 'Bu telefonda bildirimler',
-	pushHint: 'Sohbet, pano, görevler, alışveriş, giderler ve yeni ev arkadaşları hakkında',
+	pushHint: 'Sohbet, pano, takvim, görevler, alışveriş, giderler ve yeni ev arkadaşları hakkında',
 	pushTwice: 'Bildirimler iki kez mi geliyor? ManaWG web uygulamasını ana ekrandan kaldır.',
 	pushBlocked: 'Bu telefonun ayarları ManaWG bildirimlerine izin vermiyor.',
 	pushOpenSettings: 'Ayarları aç',

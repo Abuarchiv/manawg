@@ -49,8 +49,23 @@ export function datesByDay(
 	return days;
 }
 
+/** The date that starts at `start`, or the one on that day after the time of the event was moved. */
+export function dateAt(event: CalendarEvent, start: string): EventOccurrence | undefined {
+	const at = Date.parse(start);
+	if (Number.isNaN(at)) return undefined;
+	const near = expandRecurrence(
+		eventToInput(event),
+		new Date(at - MS_PER_DAY),
+		new Date(at + MS_PER_DAY),
+	);
+	return (
+		near.find((date) => date.startsAt === start) ??
+		near.find((date) => dayOf(date) === dayOf({ ...date, startsAt: start }))
+	);
+}
+
 /**
- * The date of an event a sheet is about: the one that starts at `start`, otherwise the next one.
+ * The date of an event a sheet is about: the one it was opened on, otherwise the next one.
  * An event that is over shows when it began; that one is no date of the series to change alone.
  */
 export function dateOf(
@@ -60,7 +75,7 @@ export function dateOf(
 ): EventOccurrence {
 	const input = eventToInput(event);
 	return (
-		(start && expandRecurrence(input, start, start).find((date) => date.startsAt === start)) ||
+		(start && dateAt(event, start)) ||
 		expandAgendaRecurrence(input, new Date(now), new Date(now + YEAR_MS))[0] || {
 			...input,
 			eventId: event.id,

@@ -508,6 +508,12 @@ function EmptyPlan() {
 			<Fold title={t('chores.empty.more')} aside={String(STARTER_CHORES.length - FIRST_ROWS)}>
 				<View>{STARTER_CHORES.slice(FIRST_ROWS).map(suggestion)}</View>
 			</Fold>
+			<Button
+				variant="plain"
+				label={t('events.page.month')}
+				onPress={() => router.push('/calendar')}
+				leading={<Glyph name="calendar" size={18} color={colors.foreground} />}
+			/>
 		</>
 	);
 }

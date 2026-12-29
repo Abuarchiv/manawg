@@ -88,7 +88,7 @@ const en: NativeMessages = {
 	showTexts: 'Show texts again',
 	textBlocked: 'The text contains an insult. Please word it differently.',
 	push: 'Notifications on this phone',
-	pushHint: 'About chat, noticeboard, chores, shopping, expenses and new flatmates',
+	pushHint: 'About chat, noticeboard, calendar, chores, shopping, expenses and new flatmates',
 	pushTwice: 'Getting notifications twice? Remove the ManaWG web app from the Home Screen.',
 	pushBlocked: 'The settings of this phone do not allow notifications from ManaWG.',
 	pushOpenSettings: 'Open settings',

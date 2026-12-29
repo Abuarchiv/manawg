@@ -90,7 +90,7 @@ const pt: NativeMessages = {
 	showTexts: 'Voltar a mostrar os textos',
 	textBlocked: 'O texto contém um insulto. Escreve-o de outra forma.',
 	push: 'Notificações neste telemóvel',
-	pushHint: 'Sobre chat, quadro, tarefas, compras, despesas e novos colegas de casa',
+	pushHint: 'Sobre chat, quadro, calendário, tarefas, compras, despesas e novos colegas de casa',
 	pushTwice: 'Recebes notificações a dobrar? Remove a app web do ManaWG do ecrã principal.',
 	pushBlocked: 'As definições deste telemóvel não permitem notificações do ManaWG.',
 	pushOpenSettings: 'Abrir definições',

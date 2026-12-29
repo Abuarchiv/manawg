@@ -11,7 +11,7 @@ import { useSnackbar } from '~/components/snackbar';
 import { Button, ErrorText, Typography } from '~/components/ui';
 import { confirm } from '~/lib/confirm';
 import { opening, plannedDay } from '~/lib/day-label';
-import { dateOf, dayOf } from '~/lib/event-dates';
+import { dateAt, dateOf, dayOf } from '~/lib/event-dates';
 import { useHiddenMembers } from '~/lib/hidden-members';
 import { locale, useT } from '~/lib/i18n';
 import { openReport } from '~/lib/open-report';
@@ -19,6 +19,7 @@ import { usePeople } from '~/lib/people';
 import { useEvent, useMembers } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
 import { useEventActions } from '~/lib/use-event-actions';
+import { useIsOpen } from '~/lib/use-is-open';
 import { useNow } from '~/lib/use-today';
 
 /** An event to read: what and when, below it where, how often and who entered it. */
@@ -34,7 +35,7 @@ export default function EventDetail() {
 	return (
 		<ExpenseSheet title={t('events.edit.titleEvent')} home="/chores">
 			{event ? (
-				<Details event={event} start={start} />
+				<Details event={event} start={start} gone={query.data?.event === null} />
 			) : (
 				<SheetFallback
 					queries={[query]}
@@ -46,12 +47,22 @@ export default function EventDetail() {
 	);
 }
 
-function Details({ event, start }: { event: CalendarEvent; start: string | undefined }) {
+function Details({
+	event,
+	start,
+	gone,
+}: {
+	event: CalendarEvent;
+	start: string | undefined;
+	/** The event is deleted; `event` is what it was. */
+	gone: boolean;
+}) {
 	const t = useT();
 	const router = useRouter();
 	const flat = useFlat();
 	const show = useSnackbar();
 	const close = useCloseSheet('/chores');
+	const isOpen = useIsOpen();
 	const now = useNow();
 	const { find } = usePeople();
 	const { hidden } = useHiddenMembers();
@@ -59,7 +70,10 @@ function Details({ event, start }: { event: CalendarEvent; start: string | undef
 	const { changeDate, remove, busy } = useEventActions();
 	const [error, setError] = useState<string | null>(null);
 
-	const date = dateOf(event, start, now);
+	// The sheet stays with the date it was opened on, so "only this date" never means another one.
+	const [opened] = useState(() => dateOf(event, start, now));
+	const left = opened.recurring ? dateAt(event, opened.startsAt) : dateOf(event, start, now);
+	const date = left ?? opened;
 	const { title, location, description } = event;
 	const thing = eventThing(title, locale);
 	const author = event.createdByMemberId;
@@ -71,14 +85,19 @@ function Details({ event, start }: { event: CalendarEvent; start: string | undef
 	async function drop(onlyDate: boolean) {
 		setError(null);
 		const refusal = await (onlyDate ? changeDate(event, date.startsAt, null) : remove(event));
-		if (refusal) return setError(t(refusal.text));
+		if (refusal) {
+			const text = t(refusal.text);
+			return isOpen() ? setError(text) : show({ text });
+		}
 		close();
 		show({ text: t(onlyDate ? 'events.toast.removed' : 'events.toast.deleted') });
 	}
 
+	const day = opening(plannedDay(dayOf(date), now));
+
 	function askDrop() {
 		if (date.recurring) {
-			return Alert.alert(t('events.deleteDialog.titleEvent'), title, [
+			return Alert.alert(t('events.deleteDialog.titleEvent'), `${title}\n${day}`, [
 				{ text: t('native.cancel'), style: 'cancel' },
 				{
 					text: t('events.edit.deleteOccurrence'),
@@ -101,12 +120,15 @@ function Details({ event, start }: { event: CalendarEvent; start: string | undef
 		});
 	}
 
+	// While it is busy, the sheet is on its way out after its own delete.
+	if (!busy && (gone || !left)) return <SheetFallback queries={[]} gone="events.errors.gone" />;
+
 	const words = (
 		<>
 			<Typography variant="card" accessibilityRole="header">
 				{title}
 			</Typography>
-			<Typography style={{ marginTop: 6 }}>{opening(plannedDay(dayOf(date), now))}</Typography>
+			<Typography style={{ marginTop: 6 }}>{day}</Typography>
 			<Typography color="mutedForeground">
 				{opening(t(formatEventTimeOfDay(date, locale)))}
 			</Typography>

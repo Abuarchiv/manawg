@@ -24,6 +24,8 @@ test('a sheet is about the date that was tapped, otherwise about the next one', 
 	assert.equal(dateOf(weekly, undefined, now).startsAt, '2026-12-29T18:00:00.000Z');
 	const without = event({ recurrence: `FREQ=WEEKLY;EXDATE=${tapped}` });
 	assert.equal(dateOf(without, tapped, now).startsAt, '2026-12-29T18:00:00.000Z');
+	const later = event({ recurrence: 'FREQ=WEEKLY', startsAt: '2026-12-01T19:30:00.000Z' });
+	assert.equal(dateOf(later, tapped, now).startsAt, '2027-01-12T19:30:00.000Z');
 	assert.equal(dateOf(weekly, 'nonsense', now).startsAt, '2026-12-29T18:00:00.000Z');
 });
 

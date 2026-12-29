@@ -93,7 +93,8 @@ const pl: NativeMessages = {
 	showTexts: 'Pokaż teksty ponownie',
 	textBlocked: 'Tekst zawiera obelgę. Napisz to inaczej.',
 	push: 'Powiadomienia na tym telefonie',
-	pushHint: 'O czacie, tablicy, zadaniach, zakupach, wydatkach i nowych współlokatorach',
+	pushHint:
+		'O czacie, tablicy, kalendarzu, zadaniach, zakupach, wydatkach i nowych współlokatorach',
 	pushTwice:
 		'Powiadomienia przychodzą podwójnie? Usuń aplikację internetową ManaWG z ekranu głównego.',
 	pushBlocked: 'Ustawienia tego telefonu nie pozwalają na powiadomienia z ManaWG.',

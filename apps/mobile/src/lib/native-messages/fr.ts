@@ -98,7 +98,7 @@ const fr: NativeMessages = {
 	textBlocked: 'Le texte contient une insulte. Écris-le autrement.',
 	push: 'Notifications sur ce téléphone',
 	pushHint:
-		'Sur le chat, les annonces, les tâches, les courses, les dépenses et les nouveaux colocs',
+		'Sur le chat, les annonces, le calendrier, les tâches, les courses, les dépenses et les nouveaux colocs',
 	pushTwice:
 		'Tu reçois les notifications en double\u00a0? Supprime l’appli web ManaWG de l’écran d’accueil.',
 	pushBlocked: 'Les réglages de ce téléphone n’autorisent pas les notifications de ManaWG.',

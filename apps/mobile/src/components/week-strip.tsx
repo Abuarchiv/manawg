@@ -111,30 +111,32 @@ export function WeekStrip({
 		<View>
 			{onTurn && middle ? (
 				<View style={styles.head}>
-					<Typography style={{ flex: 1 }}>{opening(month.format(noon(middle.key)))}</Typography>
-					{onMonth ? (
-						<Button
-							variant="plain"
-							label={t('events.page.month')}
-							onPress={onMonth}
-							leading={<Glyph name="calendar" size={18} color={colors.foreground} />}
-						/>
-					) : null}
-					<Tappable
-						accessibilityRole="button"
-						accessibilityLabel={t(turned ? 'chores.week.previous' : 'chores.week.next')}
-						onPress={() => {
-							tapFeedback();
-							onTurn(!turned);
-						}}
-						style={styles.turn}
-					>
-						<Glyph
-							name={turned ? 'chevronLeft' : 'chevronRight'}
-							size={20}
-							color={colors.foreground}
-						/>
-					</Tappable>
+					<Typography style={{ flexGrow: 1 }}>{opening(month.format(noon(middle.key)))}</Typography>
+					<View style={styles.ways}>
+						{onMonth ? (
+							<Button
+								variant="plain"
+								label={t('events.page.month')}
+								onPress={onMonth}
+								leading={<Glyph name="calendar" size={18} color={colors.foreground} />}
+							/>
+						) : null}
+						<Tappable
+							accessibilityRole="button"
+							accessibilityLabel={t(turned ? 'chores.week.previous' : 'chores.week.next')}
+							onPress={() => {
+								tapFeedback();
+								onTurn(!turned);
+							}}
+							style={styles.turn}
+						>
+							<Glyph
+								name={turned ? 'chevronLeft' : 'chevronRight'}
+								size={20}
+								color={colors.foreground}
+							/>
+						</Tappable>
+					</View>
 				</View>
 			) : null}
 			<View style={styles.strip}>
@@ -205,7 +207,15 @@ export function WeekStrip({
 }
 
 const styles = StyleSheet.create({
-	head: { flexDirection: 'row', alignItems: 'center', minHeight: TOUCH, marginBottom: 4 },
+	/** Large text puts the ways onto a second line. */
+	head: {
+		flexDirection: 'row',
+		flexWrap: 'wrap',
+		alignItems: 'center',
+		minHeight: TOUCH,
+		marginBottom: 4,
+	},
+	ways: { flexDirection: 'row', alignItems: 'center', marginLeft: 'auto' },
 	turn: {
 		width: TOUCH,
 		height: TOUCH,

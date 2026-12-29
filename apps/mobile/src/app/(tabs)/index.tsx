@@ -32,7 +32,7 @@ export default function Home() {
 	const board = useBoard();
 	const { people, find } = usePeople();
 	const { complete, doneIds } = useCompleteChore();
-	const { dates } = useUpcomingEvents();
+	const { query: events, dates } = useUpcomingEvents();
 	const now = useToday();
 	const minute = useNow();
 	// The chore just done keeps the green panel until the page is left; a failed one does not.
@@ -44,7 +44,14 @@ export default function Home() {
 	return (
 		<Screen
 			title={flat.name}
-			queries={[dashboard, chores, members, board]}
+			queries={[
+				dashboard,
+				chores,
+				members,
+				board,
+				// Reloads with the page, which also stands without it.
+				{ data: null, isPending: false, error: null, refetch: events.refetch },
+			]}
 			loadError={{ key: 'home.loadError.lead' }}
 			skeleton={<HomeSkeleton />}
 		>

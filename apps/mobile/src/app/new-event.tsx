@@ -40,7 +40,7 @@ import { clock, TimePicker } from '~/components/time-picker';
 import { Button, Chip, ErrorText, Field, Labelled, Row, RowWords } from '~/components/ui';
 import { useKeepEntries } from '~/lib/confirm';
 import { opening, plannedDay } from '~/lib/day-label';
-import { dateOf, dayOf } from '~/lib/event-dates';
+import { dateAt, dayOf } from '~/lib/event-dates';
 import { errorFeedback } from '~/lib/haptics';
 import { locale, useT } from '~/lib/i18n';
 import { flatKey, useEvent } from '~/lib/queries';
@@ -61,7 +61,21 @@ const wall = (value: string) => Date.parse(`${value}Z`);
 const fromWall = (ms: number) => new Date(ms).toISOString().slice(0, 16);
 const dayAfter = (day: string) => dayPart(fromWall(wall(`${day}T00:00`) + MS_PER_DAY));
 
+/** The end lies on the day after the start because its time is earlier. */
+const isOvernight = ({ startsAt, endsAt }: EventFormValues) =>
+	dayPart(endsAt) === dayAfter(dayPart(startsAt)) && timePart(endsAt) < timePart(startsAt);
+
 const suggestedOn = (day: string) => toDatetimeLocalValue(suggestedStart(new Date(`${day}T00:00`)));
+
+/** None for a rule the form cannot express; that one stays as it is until another is chosen. */
+function repeatsOf(recurrence: string) {
+	const rule = parseRecurrenceRule(recurrence);
+	const isPlain =
+		rule?.interval === 1 && !rule.byDay && rule.count === undefined && rule.until === undefined;
+	return RECURRENCE_OPTIONS.find(({ value }) =>
+		rule ? isPlain && value === rule.freq : value === '',
+	);
+}
 
 const titleDay = dateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short' });
 
@@ -76,8 +90,8 @@ function ChangeEvent({ id, start }: { id: string; start: string | undefined }) {
 	const query = useEvent(id);
 	const event = query.data?.event;
 	const [date] = useState(() => {
-		const opened = event && start ? dateOf(event, start, 0) : null;
-		return opened?.recurring && opened.startsAt === start ? opened : null;
+		const opened = event && start ? dateAt(event, start) : undefined;
+		return opened?.recurring ? opened : null;
 	});
 	// Somebody can delete it meanwhile; what was entered stays on the form.
 	const [opened] = useState(event);
@@ -98,7 +112,7 @@ function ChangeEvent({ id, start }: { id: string; start: string | undefined }) {
 function Form({
 	day,
 	event,
-	date = null,
+	date: opened = null,
 }: {
 	/** The day a new event is for. */
 	day?: string | undefined;
@@ -115,8 +129,10 @@ function Form({
 	const now = useNow();
 	const { create, update, changeDate, busy } = useEventActions();
 	const titleField = useRef<TextInputInstance>(null);
+	const [date, setDate] = useState(opened);
+	const [alone, setAlone] = useState(true);
 	/** The date that is changed alone; null for the whole series and for a single event. */
-	const [only, setOnly] = useState(date);
+	const only = alone ? date : null;
 	// The version the form was opened on, so the server can tell that somebody else changed the
 	// event meanwhile; after that refusal it is the current one, and what was entered stays.
 	const [base, setBase] = useState<{ event?: CalendarEvent; values: EventFormValues }>(() =>
@@ -138,8 +154,8 @@ function Form({
 	// What was set by hand; the title leaves it alone.
 	const [locked, setLocked] = useState(UNLOCKED);
 	const [dismissed, setDismissed] = useState(false);
-	/** The end lies on the day after the start because its time is earlier. */
-	const [overnight, setOvernight] = useState(false);
+	/** Another end time decides again on which day the end is; one picked by hand stays. */
+	const [overnight, setOvernight] = useState(() => isOvernight(base.values));
 	const [problem, setProblem] = useState<{ field: string; text: string } | null>(null);
 
 	// Typing goes first; the day in the title is read right after.
@@ -207,15 +223,21 @@ function Form({
 		});
 	}
 
-	function pickScope(next: EventOccurrence | null) {
-		if (!base.event || next === only) return;
-		const fresh = eventEditValues(base.event, next);
-		setOnly(next);
+	function pickScope(next: boolean) {
+		if (!base.event || next === alone) return;
+		const fresh = eventEditValues(base.event, next ? date : null);
+		setAlone(next);
 		setBase({ event: base.event, values: fresh });
-		setValues(fresh);
-		setOvernight(false);
+		// The words that were typed stay; day and time are those of the date or of the series.
+		const { title, location, description } = rebaseEventForm(base.values, fresh, values);
+		setValues({ ...fresh, title, location, description });
+		setOvernight(isOvernight(fresh));
 		setProblem(null);
 	}
+
+	const cached = (eventId: string) =>
+		client.getQueryData<{ event: CalendarEvent | null }>([...flatKey(flat, 'events'), eventId])
+			?.event;
 
 	async function save() {
 		show(null);
@@ -256,20 +278,20 @@ function Form({
 					});
 		if (!refusal) {
 			if (isOpen()) {
-				// The date is an event of its own now, so the sheet it was opened from is of no use.
-				if (only) router.dismiss(2);
+				// The sheet it was opened from is about a date the series no longer has.
+				const saved = date && stored && cached(stored.id);
+				if (only || (saved && !dateAt(saved, date.startsAt))) router.dismiss(2);
 				else router.back();
 			}
 			return show({ text: t(stored ? 'events.toast.changed' : 'events.toast.saved') });
 		}
 		if (!isOpen()) return show({ text: t(refusal.text) });
-		const latest =
-			stored &&
-			refusal.code === 'event_changed' &&
-			client.getQueryData<{ event: CalendarEvent | null }>([...flatKey(flat, 'events'), stored.id])
-				?.event;
+		const latest = stored && refusal.code === 'event_changed' && cached(stored.id);
 		if (latest) {
-			const fresh = eventEditValues(latest, only);
+			// The date may start or end at another time now.
+			const current = date && (dateAt(latest, date.startsAt) ?? date);
+			const fresh = eventEditValues(latest, only && current);
+			setDate(current);
 			setValues(rebaseEventForm(base.values, fresh, values));
 			setBase({ event: latest, values: fresh });
 		}
@@ -277,13 +299,12 @@ function Form({
 	}
 
 	const textOf = (field: string) => (problem?.field === field ? problem.text : null);
-	const rule = parseRecurrenceRule(recurrence);
-	// A rule the form cannot express stays as it is until another is chosen.
-	const isPlain =
-		rule?.interval === 1 && !rule.byDay && rule.count === undefined && rule.until === undefined;
-	const repeats = RECURRENCE_OPTIONS.find(({ value }) =>
-		rule ? isPlain && value === rule.freq : value === '',
-	);
+	const repeats = repeatsOf(recurrence);
+	const recognised =
+		fromTitle &&
+		t('events.form.fromTitle', {
+			when: [titleDay.format(new Date(startsAt)), ...(allDay ? [] : [clock(startTime)])].join(', '),
+		});
 	const place = (
 		<>
 			<Field
@@ -375,25 +396,21 @@ function Form({
 									date: titleDay.format(new Date(`${dayOf(date)}T12:00`)),
 								})}
 								selected={only !== null}
-								onPress={() => pickScope(date)}
+								onPress={() => pickScope(true)}
 							/>
 							<Chip
 								label={t('events.edit.scopeSeries')}
 								selected={only === null}
-								onPress={() => pickScope(null)}
+								onPress={() => pickScope(false)}
 							/>
 						</Choices>
 					</Labelled>
 				) : null}
-				{fromTitle ? (
+				{recognised ? (
 					<Button
 						variant="secondary"
-						label={t('events.form.fromTitle', {
-							when: [
-								titleDay.format(new Date(startsAt)),
-								...(allDay ? [] : [clock(startTime)]),
-							].join(', '),
-						})}
+						label={recognised}
+						accessibilityLabel={`${recognised}, ${t('events.form.removeSuggestion')}`}
 						leading={<Glyph name="close" size={14} color={colors.foreground} />}
 						onPress={() => setDismissed(true)}
 						style={{ alignSelf: 'flex-start' }}
@@ -465,7 +482,15 @@ function Form({
 										key={option.value}
 										label={t(option.label)}
 										selected={option === repeats}
-										onPress={() => change({ recurrence: option.value && `FREQ=${option.value}` })}
+										onPress={() =>
+											change({
+												// The rule it had also knows the dates that were taken out.
+												recurrence:
+													option === repeatsOf(base.values.recurrence)
+														? base.values.recurrence
+														: option.value && `FREQ=${option.value}`,
+											})
+										}
 									/>
 								))}
 							</Choices>
