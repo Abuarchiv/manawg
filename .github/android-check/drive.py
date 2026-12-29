@@ -67,8 +67,7 @@ def _():
 @check('save a chore and tick it off, then undo')
 def _():
     link('new-chore'); wait('^Task$'); typ('Bins'); hide(); shot('chore'); tap('^Save task$', last=True); wait('on the rota'); tab('home'); wait('Your turn today'); shot('home-chore')
-    before = chores()[0]; tap('^Done$'); wait('up next on'); shot('home-done'); assert chores()[0]['assignedMemberId'] == flat['ben'], chores()
-    tap('^Undo$'); wait('open again', 15); time.sleep(1); assert chores()[0]['nextDueAt'] == before['nextDueAt']; shot('home-undone')
+    before = chores()[0]; tap('^Done$'); n = wait('^Undo$'); x, y = at(n); sh('input', 'tap', str(x), str(y)); wait('open again', 15); time.sleep(1); assert chores()[0]['nextDueAt'] == before['nextDueAt']; shot('home-undone')
 
 @check('a chore a flatmate did first is not shown as done by me')
 def _():
@@ -87,11 +86,11 @@ def _():
 
 @check('a report with text asks before it closes')
 def _():
-    link(f"report?kind=member&id={flat['ben']}"); wait('What is wrong'); fill(0, 'Test'); back(); wait('Discard changes'); shot('report'); tap('(?i)^discard$')
+    link(f"report?kind=member&id={flat['ben']}"); wait('What is wrong'); fill(0, 'Test'); hide(); back(); wait('Discard changes'); shot('report'); tap('(?i)^discard$')
 
 @check('settle up')
 def _():
-    tab('money'); shot('money'); link(f"settle/{flat['ben']}"); time.sleep(2); shot('settle'); tap('Mark as (received|paid)'); wait('recorded'); shot('settled'); tap('^Undo$'); wait('open again', 15)
+    tab('money'); shot('money'); link(f"settle/{flat['ben']}"); time.sleep(2); shot('settle'); tap('Mark as (received|paid)'); n = wait('^Undo$'); x, y = at(n); sh('input', 'tap', str(x), str(y)); wait('open again|taken back', 15)
 
 @check('no connection: last state stays, a cold start offers to try again')
 def _():

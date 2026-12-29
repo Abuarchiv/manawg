@@ -80,7 +80,7 @@ def wait(pat, s=25, gone=False, **k):
         n = match(nodes(), pat, **k)
         if bool(n) != gone: return n
         if time.time() > end: raise AssertionError(f"{'still there' if gone else 'not found'}: {pat}")
-        time.sleep(.4)
+        time.sleep(.1)
 def has(pat, **k): return match(nodes(), pat, **k)
 def at(n): b = n['b']; return (b[0] + b[2]) // 2, (b[1] + b[3]) // 2
 def tap(pat, s=25, **k):
@@ -129,6 +129,7 @@ def check(name):
             shot('FAIL-' + re.sub(r'\W+', '-', name)[:50])
             try: print(screen(), flush=True)
             except Exception: pass
+            slow.clear(); fail.clear(); online(); stop(); launch(); time.sleep(6)
         return f
     return run
 def finish():
