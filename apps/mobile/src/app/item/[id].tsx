@@ -13,6 +13,7 @@ import { useT } from '~/lib/i18n';
 import { openReport } from '~/lib/open-report';
 import { useMembers, useShopping } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
+import { useIsOpen } from '~/lib/use-is-open';
 import { useShoppingActions } from '~/lib/use-shopping-actions';
 
 /** An item of the shopping list: its name and amount to change, and the way to take it off. */
@@ -76,6 +77,7 @@ function ItemForm({ item }: { item: ShoppingItem }) {
 	const t = useT();
 	const close = useCloseSheet('/shopping');
 	const show = useSnackbar();
+	const isOpen = useIsOpen();
 	const { change } = useShoppingActions();
 	// The version the form was opened on, so the server can tell that someone else changed the item
 	// meanwhile; after that refusal it is the current one, and what was entered stays.
@@ -99,6 +101,7 @@ function ItemForm({ item }: { item: ShoppingItem }) {
 		}
 		errorFeedback();
 		const { text, latest } = refused;
+		if (!isOpen()) return show({ text });
 		if (latest) {
 			if (name === base.name) setName(latest.name);
 			if (quantity === (base.quantity ?? '')) setQuantity(latest.quantity ?? '');

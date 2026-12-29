@@ -54,7 +54,16 @@ settled.
   - Large amounts keep their comma clear of the digits: "7,70" looked like "77,0".
   - Android: the app follows when the language of the phone changes. A day picked in the calendar and
     a ticked shopping item are round again instead of square.
-  - Screen readers say errors and results out loud.
+  - Screen readers say errors and results out loud. They name the way to undo as well, and it stays
+    for half a minute.
+  - Whoever closes a form while it is being saved stays on the page below and is told when saving
+    failed. Before, the app went back twice, and what was entered was gone without a word.
+  - A chore that a flatmate has moved or deleted meanwhile is no longer shown as done on the start
+    page.
+  - An expense made from the shopping list no longer carries "Hidden" for items of somebody whose
+    texts are hidden on this phone.
+  - Closing a report with text in it asks first.
+  - Someone moved out and taken back in gets notifications again.
 
 ## [0.7.0] - 2026-12-28
 

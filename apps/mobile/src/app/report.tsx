@@ -5,6 +5,7 @@ import type { MessageKey } from '@/shared/i18n/message';
 import { SHEET_BODY, Sheet } from '~/components/sheet';
 import { Button, Field, Spoken, Typography } from '~/components/ui';
 import { ApiError, api, MAIL_TIMEOUT_MS } from '~/lib/api';
+import { useKeepEntries } from '~/lib/confirm';
 import { errorFeedback, successFeedback } from '~/lib/haptics';
 import { type NativeKey, useT } from '~/lib/i18n';
 import type { ReportKind } from '~/lib/open-report';
@@ -31,6 +32,7 @@ export default function Report() {
 	const [error, setError] = useState<MessageKey | NativeKey | null>(null);
 	const [busy, setBusy] = useState(false);
 	const [sent, setSent] = useState(false);
+	useKeepEntries(!sent && !busy && reason.trim() !== '');
 
 	async function submit() {
 		if (!reason.trim()) return setError('native.reportReasonMissing');

@@ -95,7 +95,7 @@ export const turnPushOff = registry.turnOff;
 export async function syncPush(flats: readonly Flat[], lost?: string): Promise<void> {
 	// Reading the token alone lets the phone receive again what the server still sends to the account
 	// before; only a registration in a flat ends that.
-	if (flats.length === 0) return;
+	if (flats.length === 0) return registry.leaveAll().catch(() => {});
 	try {
 		const { chosen, allowed } = await readPush();
 		if (!chosen || !allowed) return;
