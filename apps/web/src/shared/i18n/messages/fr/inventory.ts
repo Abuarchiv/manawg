@@ -45,7 +45,7 @@ export default {
 	empty: {
 		title: 'Qu’avez-vous toujours à la maison\u00a0?',
 		description:
-			'Touche-le. Quand un produit vient à manquer, il passe tout seul sur la liste de courses.',
+			'Touche tout ce que vous avez. Quand un produit vient à manquer, il passe tout seul sur la liste de courses.',
 		addAria: 'Ajouter {name}',
 		addedAria: '{name} est dans les réserves',
 		starters: {

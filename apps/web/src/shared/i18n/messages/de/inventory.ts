@@ -37,7 +37,7 @@ export default {
 	},
 	empty: {
 		title: 'Was habt ihr immer da?',
-		description: 'Tippe es an. Geht etwas aus, kommt es von selbst auf die Einkaufsliste.',
+		description: 'Tippe an, was passt. Geht etwas aus, kommt es von selbst auf die Einkaufsliste.',
 		addAria: '{name} hinzufügen',
 		addedAria: '{name} ist im Regal',
 		starters: {

@@ -44,7 +44,8 @@ export default {
 	},
 	empty: {
 		title: '¿Qué tenéis siempre en casa?',
-		description: 'Tócalo. Cuando algo se acaba, pasa solo a la lista de la compra.',
+		description:
+			'Toca todo lo que tengáis. Cuando algo se acaba, pasa solo a la lista de la compra.',
 		addAria: 'Añadir {name}',
 		addedAria: '{name} está en la estantería',
 		starters: {

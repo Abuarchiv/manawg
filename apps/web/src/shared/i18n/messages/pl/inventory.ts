@@ -45,7 +45,7 @@ export default {
 	},
 	empty: {
 		title: 'Co zawsze macie w domu?',
-		description: 'Stuknijcie to. Gdy coś się kończy, samo trafia na listę zakupów.',
+		description: 'Stuknijcie wszystko, co macie. Gdy coś się kończy, samo trafia na listę zakupów.',
 		addAria: 'Dodaj: {name}',
 		addedAria: '{name} już jest na półce',
 		starters: {

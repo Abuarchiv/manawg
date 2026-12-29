@@ -44,7 +44,8 @@ export default {
 	},
 	empty: {
 		title: 'Evde hep ne bulunur?',
-		description: 'Üzerine dokun. Bir şey bitince alışveriş listesine kendiliğinden eklenir.',
+		description:
+			'Evde bulunanlara dokun. Bir şey bitince alışveriş listesine kendiliğinden eklenir.',
 		addAria: 'Ekle: {name}',
 		addedAria: '{name} rafta',
 		starters: {

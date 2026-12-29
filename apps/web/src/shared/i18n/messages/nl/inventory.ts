@@ -44,7 +44,8 @@ export default {
 	},
 	empty: {
 		title: 'Wat hebben jullie altijd in huis?',
-		description: 'Tik het aan. Als iets op is, komt het vanzelf op de boodschappenlijst.',
+		description:
+			'Tik alles aan wat jullie hebben. Als iets op is, komt het vanzelf op de boodschappenlijst.',
 		addAria: '{name} toevoegen',
 		addedAria: '{name} staat op de plank',
 		starters: {

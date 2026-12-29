@@ -44,7 +44,8 @@ export default {
 	},
 	empty: {
 		title: 'What do you always have at home?',
-		description: 'Tap it. When something runs out, it goes onto the shopping list by itself.',
+		description:
+			'Tap whatever applies. When something runs out, it goes onto the shopping list by itself.',
 		addAria: 'Add {name}',
 		addedAria: '{name} is on the shelf',
 		starters: {
