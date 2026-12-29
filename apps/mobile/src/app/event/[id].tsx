@@ -130,7 +130,7 @@ function Details({ event, start }: { event: CalendarEvent; start: string | undef
 				{description ? <Fact label={t('events.form.note')}>{description}</Fact> : null}
 				{creator ? (
 					<Typography variant="meta" color="mutedForeground">
-						{t('events.edit.createdBy', { name: isOwn ? t('native.you') : creator.name })}
+						{t('events.edit.createdBy', { name: creator.name })}
 					</Typography>
 				) : null}
 				{canChange ? null : (
