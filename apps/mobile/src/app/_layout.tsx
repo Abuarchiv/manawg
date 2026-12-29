@@ -122,7 +122,8 @@ function Navigation() {
 	const router = useRouter();
 	const loading = state.status === 'loading' && !outdated;
 	const signedIn = state.status === 'signedIn';
-	useScreenViews(!outdated && (signedIn || state.status === 'signedOut'));
+	const flatOpen = signedIn && state.flat !== null;
+	useScreenViews(!outdated && (signedIn || state.status === 'signedOut'), flatOpen);
 
 	useEffect(() => {
 		if (!loading) SplashScreen.hide();
@@ -146,7 +147,6 @@ function Navigation() {
 		sheetCornerRadius: 28,
 		contentStyle: { backgroundColor: colors.background },
 	} as const;
-	const flatOpen = signedIn && state.flat !== null;
 	return (
 		<Stack screenOptions={{ headerShown: false }}>
 			<Stack.Protected guard={flatOpen}>
@@ -177,16 +177,15 @@ function Navigation() {
 }
 
 /**
- * Counts each screen once it is on; before the router is ready it has no segments. The timer skips
- * the screen that a redirect leaves at once, such as the home page of somebody signed out.
+ * Counts each screen once it is on; before the router is ready it has no segments. The app starts on
+ * the tabs and leaves them at once without an open flat, so nobody has seen them then.
  */
-function useScreenViews(ready: boolean) {
+function useScreenViews(ready: boolean, flatOpen: boolean) {
 	const segments: string[] = useSegments();
-	const route = ready ? segments.join('/') : '';
+	const seen = ready && (flatOpen || segments[0] !== '(tabs)');
+	const route = seen ? segments.join('/') : '';
 	useEffect(() => {
-		if (!route) return;
-		const timer = setTimeout(() => trackScreen(route.split('/')), 0);
-		return () => clearTimeout(timer);
+		if (route) trackScreen(route.split('/'));
 	}, [route]);
 }
 
