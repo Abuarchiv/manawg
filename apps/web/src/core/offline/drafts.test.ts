@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { buildQueueEditDraft, buildQueueEditHref, isEmptyModuleDraft } from './drafts';
+import { buildQueueEditHref, isEmptyModuleDraft } from './drafts';
+import { buildQueueEditDraft } from './queue-edit-draft';
 
 const action = (type: string, payload: Record<string, unknown>) =>
 	({ id: `queued-${type}`, type, payload }) as never;

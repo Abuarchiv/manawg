@@ -13,7 +13,6 @@ import { useWg } from '@/components/wg/WgContextProvider';
 import { useOnlineStatus } from '@/core/hooks/use-online-status';
 import {
 	buildDraftKey,
-	buildQueueEditDraft,
 	buildQueueEditHref,
 	isEmptyModuleDraft,
 	readDraft,
@@ -27,6 +26,7 @@ import {
 } from '@/core/offline/offline-client';
 import { holdsImageReview } from '@/core/offline/offline-failure-copy';
 import { getOfflineActionSummary, type OfflineAction } from '@/core/offline/offline-queue';
+import { buildQueueEditDraft } from '@/core/offline/queue-edit-draft';
 import { relativeTimeMessage } from '@/core/utils/time';
 import type { Locale } from '@/shared/i18n/locale';
 import { type Message, useMessage } from '@/shared/i18n/message';
