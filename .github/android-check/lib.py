@@ -1,5 +1,5 @@
 """Drives the app through adb and the accessibility tree. Texts are the English ones."""
-import json, os, re, subprocess, sys, threading, time, traceback, urllib.parse, urllib.request, http.client, http.cookiejar
+import json, uuid, os, re, subprocess, sys, threading, time, traceback, urllib.parse, urllib.request, http.client, http.cookiejar
 import xml.etree.ElementTree as ET
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 
@@ -13,19 +13,28 @@ def sh(*a, check=False, raw=False):
     return r.stdout.decode(errors='replace')
 
 # ---- a proxy between phone and server, to slow single answers down
-slow = {}   # path prefix -> seconds
+slow = {}   # regex on 'METHOD path' -> seconds
+fail = {}   # regex -> status, answered without asking the server
 seen = []
 class Proxy(BaseHTTPRequestHandler):
     protocol_version = 'HTTP/1.1'
     def log_message(self, *a): pass
     def go(self):
         body = self.rfile.read(int(self.headers.get('content-length') or 0))
+        call = f'{self.command} {self.path}'
+        wait_s = next((s for p, s in list(slow.items()) if re.search(p, call)), 0)
+        bad = next((s for p, s in list(fail.items()) if re.search(p, call)), 0)
+        if bad:
+            time.sleep(wait_s); seen.append((time.time(), self.command, self.path, bad))
+            self.send_response(bad); self.send_header('content-type', 'application/json'); self.send_header('content-length', '19'); self.end_headers()
+            try: self.wfile.write(b'{"error":"broken"}  '[:19])
+            except OSError: pass
+            return
         c = http.client.HTTPConnection('localhost', 8080, timeout=60)
         c.request(self.command, self.path, body, {k: v for k, v in self.headers.items()})
         r = c.getresponse(); data = r.read()
         seen.append((time.time(), self.command, self.path, r.status))
-        for p, s in list(slow.items()):
-            if self.path.startswith(p): time.sleep(s)
+        time.sleep(wait_s)
         try:
             self.send_response(r.status)
             for k, v in r.getheaders():
@@ -97,6 +106,7 @@ class Mate:
         self.jar = http.cookiejar.CookieJar(); self.o = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(self.jar))
     def api(self, path, body=None, method=None, **h):
         r = urllib.request.Request(APP + path, None if body is None else json.dumps(body).encode(), {'origin': APP, 'content-type': 'application/json', **h}, method=method or ('GET' if body is None else 'POST'))
+        if body is not None: r.add_header('idempotency-key', str(uuid.uuid4()))
         try: return json.loads(self.o.open(r, timeout=30).read() or b'null')
         except urllib.error.HTTPError as e: raise RuntimeError(f'{method} {path} {e.code} {e.read().decode()[:300]}')
     def sign_up(self):

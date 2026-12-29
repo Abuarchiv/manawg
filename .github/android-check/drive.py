@@ -1,46 +1,130 @@
 import os, sys; sys.path.insert(0, os.path.dirname(__file__))
 from lib import *
+TZ = 'Europe/Berlin'; TAB = {'home': '^Home$', 'plan': '^Plan$', 'shop': '^Shopping$', 'money': '^Money$'}
+sh('settings', 'put', 'global', 'auto_time_zone', '0'); sh('cmd', 'alarm', 'set-timezone', TZ)
+sh('settings', 'put', 'secure', 'show_ime_with_hard_keyboard', '1'); online()
+anna, ben = Mate('Anna'), Mate('Ben'); flat = {}
+def tab(n): tap(TAB[n], last=True); time.sleep(1)
+def selected(n): return any(x['sel'] and re.search(TAB[n], x['d'] or x['t']) for x in nodes())
+def expenses(): return ben.api(f"/api/wg/{flat['code']}/expenses")['expenses']
+def chores(): return ben.api(f"/api/wg/{flat['code']}/chores")['chores']
+def new_expense(amount, words):
+    link('new-expense'); wait('^Amount$'); typ(amount); fill(1, words); hide()
 
-sh('settings', 'put', 'global', 'auto_time_zone', '0'); sh('cmd', 'alarm', 'set-timezone', 'Europe/Berlin')
-sh('settings', 'put', 'secure', 'show_ime_with_hard_keyboard', '1')
-online()
-anna = Mate('Anna')
-
-@check('1.2.0 starts and creates an account')
+@check('sign up in 1.2.0, update to the new version, still signed in')
 def _():
-    sh('install', f'{B}/apk-old/old.apk', raw=True, check=True); launch()
-    wait('Create account|Sign in', 90); shot('start')
-    tap('Create account', last=True); shot('register')
-    fill(0, 'Anna'); hide(); fill(1, anna.mail); hide(); shot('filled')
-    tap('Continue|Send|Create account', cls='Button') if has('Continue|Create account', cls='Button') else tap('Continue')
-    wait('digit code'); typ(code(anna.mail)); wait('Create a new flat', 40); shot('no-flat')
+    sh('install', f'{B}/apk-old/old.apk', raw=True, check=True); launch(); wait('Create account', 90)
+    tap('Create account', last=True); fill(0, 'Anna'); hide(); fill(1, anna.mail); hide(); tap('^Continue$', last=True)
+    wait('digit code'); typ(code(anna.mail)); wait('Create a new flat', 40)
+    sh('install', '-r', f'{B}/apk-new/new.apk', raw=True, check=True); launch(); wait('Create a new flat', 60)
 
-@check('update to 1.3.0 keeps the account')
+@check('a new flat opens although the app was left while it was being created')
 def _():
-    print(sh('install', '-r', f'{B}/apk-new/new.apk', raw=True, check=True)); launch()
-    wait('Create a new flat', 60); shot('after-update')
-    return re.search(r'versionName=\S+', sh('dumpsys', 'package', PKG))[0]
+    tap('Create a new flat'); wait('Flat name'); fill(0, 'North'); hide(); assert has('EUR')
+    slow['GET /api/wg/mine'] = 7; tap('^Create flat$', last=True); time.sleep(2); home(); time.sleep(2); launch()
+    wait('^Plan$', 60); slow.clear(); shot('new-flat'); assert has('^North$')
 
-@check('new flat: English phone in Berlin suggests euro')
+@check('a flatmate joins')
 def _():
-    tap('Create a new flat'); wait('Flat name'); time.sleep(1); shot('create-berlin')
-    assert has('Euro|EUR'), 'no euro on the page'
-    back()
+    ben.sign_up()
+    o = urllib.request.build_opener  # Anna's own requests go through a second session
+    anna.api('/api/auth/code-request', {'email': anna.mail}); time.sleep(3)
+    ms = lambda: json.load(urllib.request.urlopen(f'http://localhost:18025/api/v1/search?query=to:{urllib.parse.quote(anna.mail)}'))['messages']
+    for _ in range(40):
+        if len(ms()) > 1: break
+        time.sleep(1)
+    anna.api('/api/auth/code-verify', {'email': anna.mail, 'token': code(anna.mail)})
+    f = anna.api('/api/wg/mine')['wgs'][0]; flat.update(f)
+    url = anna.api(f"/api/wg/{f['code']}/invites", {})['url']; token = url.rstrip('/').split('/')[-1]; flat['token'] = token
+    ben.api(f"/api/wg/{f['code']}/members", {'name': 'Ben', 'inviteToken': token})
+    flat['ben'] = ben.api('/api/wg/mine')['wgs'][0]['memberId']
 
-@check('new flat: time zone Tokyo suggests yen')
+@check('save an expense')
 def _():
-    stop(); sh('cmd', 'alarm', 'set-timezone', 'Asia/Tokyo'); launch(); tap('Create a new flat'); wait('Flat name'); time.sleep(1); shot('create-tokyo')
-    assert has('[Yy]en|JPY'), 'no yen on the page'
+    stop(); launch(); wait('^Money$', 60); tab('money'); new_expense('12.51', 'Pizza'); shot('expense-filled')
+    tap('^Save expense$', last=True); wait('Expense saved|saved', 20); shot('expense-saved')
+    e = expenses()[0]; assert e['amountCents'] == 1251 and sorted(s['amountCents'] for s in e['splits']) == [625, 626], e
+    assert selected('money')
 
-@check('create a flat')
+@check('closing the form while it saves stays on the page and tells the result')
 def _():
-    stop(); sh('cmd', 'alarm', 'set-timezone', 'Europe/Berlin'); launch(); tap('Create a new flat'); wait('Flat name')
-    fill(0, 'North'); hide(); tap('^Create flat$', last=True); wait('^Home$', 40); time.sleep(2); shot('home-empty')
+    new_expense('20', 'Slow'); slow['POST .*/expenses'] = 7
+    tap('^Save expense$', last=True); time.sleep(1); back(); time.sleep(1); shot('closed-while-saving')
+    assert not has('^Save expense$'), 'the form did not close'
+    wait('saved', 20); shot('closed-saved'); slow.clear(); assert selected('money'), 'left the page'
+    assert [e for e in expenses() if e['description'] == 'Slow' and e['amountCents'] == 2000]
 
-for tab in ('Plan|Rota|Cleaning', 'Shopping', 'Finance|Expenses|Money'):
-    @check(f'tab {tab}')
-    def _(tab=tab): tap(tab, last=True); time.sleep(2); shot('tab')
-for page in ('new-expense', 'new-chore', 'account'):
-    @check(f'page {page}')
-    def _(page=page): link(page); time.sleep(2); shot(page); hide(); back(); shot(page + '-back')
+@check('closing the form while saving fails says so')
+def _():
+    new_expense('30', 'Broken'); slow['POST .*/expenses'] = 5; fail['POST .*/expenses'] = 500
+    tap('^Save expense$', last=True); time.sleep(1); back(); n = wait('could not be saved|could not|failed', 20); shot('closed-failed')
+    slow.clear(); fail.clear(); assert selected('money'), 'left the page'; return say(n)
+
+@check('back asks before entries are lost')
+def _():
+    new_expense('5', 'Keep'); back(); wait('Discard changes'); shot('discard'); tap('(?i)keep editing'); wait('^Save expense$'); back(); tap('(?i)^discard$'); wait('^Money$'); assert not has('^Save expense$')
+
+@check('save a chore and tick it off, then undo')
+def _():
+    link('new-chore'); wait('^Task$'); typ('Bins'); hide(); shot('chore'); tap('^Save task$', last=True); wait('on the rota'); tab('home'); wait('Your turn today'); shot('home-chore')
+    before = chores()[0]; tap('^Done$'); wait('up next on'); shot('home-done'); assert chores()[0]['assignedMemberId'] == flat['ben'], chores()
+    tap('^Undo$'); wait('open again', 15); time.sleep(1); assert chores()[0]['nextDueAt'] == before['nextDueAt']; shot('home-undone')
+
+@check('a chore a flatmate did first is not shown as done by me')
+def _():
+    tab('plan'); tab('home'); wait('Your turn today'); c = chores()[0]
+    ben.api(f"/api/wg/{flat['code']}/chores/{c['id']}/complete", {'expectedNextDueAt': c['nextDueAt'], 'expectedAssignedMemberId': c['assignedMemberId'], 'completedAt': time.strftime('%Y-%m-%dT%H:%M:%S.000Z', time.gmtime())})
+    tap('^Done$'); n = wait('already done|has changed|could not be ticked', 15); time.sleep(3); shot('done-by-other')
+    assert not match(nodes(), '^Done$'), 'shows the green panel'; return say(n)
+
+@check('shopping: add, tick, undo a removal, turn into an expense')
+def _():
+    tab('shop'); tap('^Item name$|^Add item$', cls='EditText'); typ('Oat milk'); sh('input', 'keyevent', '66'); time.sleep(1); hide(); wait('Oat milk'); shot('shopping')
+    ben.api(f"/api/wg/{flat['code']}/shopping", {'name': 'Bread', 'quantity': '2'}); tab('home'); tab('shop')
+    tap('^Oat milk', cls='CheckBox') if has('^Oat milk', cls='CheckBox') else tap('^Oat milk')
+    wait('^Add expense', 20); shot('receipt'); tap('^Add expense'); wait('^Amount$'); hide(); assert has('Shopping: Oat milk'); shot('receipt-form'); back(); time.sleep(1)
+    if has('(?i)^discard$'): tap('(?i)^discard$')
+
+@check('a report with text asks before it closes')
+def _():
+    link(f"report?kind=member&id={flat['ben']}"); wait('What is wrong'); fill(0, 'Test'); back(); wait('Discard changes'); shot('report'); tap('(?i)^discard$')
+
+@check('settle up')
+def _():
+    tab('money'); shot('money'); link(f"settle/{flat['ben']}"); time.sleep(2); shot('settle'); tap('Mark as (received|paid)'); wait('recorded'); shot('settled'); tap('^Undo$'); wait('open again', 15)
+
+@check('no connection: last state stays, a cold start offers to try again')
+def _():
+    offline(); tab('home'); tab('shop'); home(); launch(); time.sleep(4); shot('offline-warm')
+    stop(); launch(); n = wait('Try again|connection', 60); shot('offline-cold'); online()
+    if has('Try again'): tap('Try again')
+    wait('^Plan$', 60); shot('online-again'); return say(n)
+
+@check('switch flats while the list is loading')
+def _():
+    anna.api('/api/wg', {'name': 'South', 'creatorName': 'Anna', 'currency': 'JPY'}); stop(); launch(); wait('^Plan$|North', 60)
+    link('account'); tap('Switch flat'); wait('^South'); wait('^North')
+    slow['GET /api/wg/mine'] = 8; home(); launch(); time.sleep(1); tap('^South'); wait('^Plan$', 30); time.sleep(11); slow.clear(); shot('south')
+    assert has('^South$') and not has('^North$'), 'went back to the other flat'
+    link('new-expense'); wait('^Amount$'); assert has('¥'), 'not in yen'; shot('south-yen'); hide(); back()
+
+@check('sign out and in again with a code')
+def _():
+    link('account'); tap('^Sign out$'); wait('Send code by email', 30); fill(0, ben.mail); hide(); tap('Send code by email'); wait('digit code')
+    time.sleep(4); typ(code(ben.mail)); wait('^Plan$', 40); assert has('^North$'); shot('ben')
+
+@check('invitation link of a flat I am in opens it')
+def _(): link(f"invite/{flat['token']}"); time.sleep(4); shot('invite')
+
+LOOKS = [('de-dark', 'de-DE', 'yes', '1.0', None), ('tr-small-large', 'tr-TR', 'no', '2.0', '720x1280/360'), ('pl-small', 'pl-PL', 'yes', '1.3', '720x1280/360')]
+for name, lang, night, font, size in LOOKS:
+    @check(f'pictures {name}')
+    def _(name=name, lang=lang, night=night, font=font, size=size):
+        sh('cmd', 'locale', 'set-app-locales', PKG, '--locales', lang); sh('cmd', 'uimode', 'night', night); sh('settings', 'put', 'system', 'font_scale', font)
+        if size: s, d = size.split('/'); sh('wm', 'size', s); sh('wm', 'density', d)
+        stop(); launch(); time.sleep(9); shot(name + '-home')
+        w = [n for n in nodes() if n['c'] == 'FrameLayout' and n['d'] and n['b'][1] > 900]
+        for n in w[1:]: tap(n); time.sleep(1.5); shot(name + '-tab')
+        for p in ('new-expense', 'new-chore', 'account', f"member/{flat['ben']}", f"settle/{flat['id']}", f"chore/{chores()[0]['id']}", f"expense/{expenses()[0]['id']}"):
+            link(p); time.sleep(1.5); hide(); shot(name + '-' + p.split('/')[0]); back(); time.sleep(.5)
 finish()
