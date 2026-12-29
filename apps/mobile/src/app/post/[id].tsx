@@ -109,7 +109,7 @@ function Post({ post }: { post: Announcement }) {
 				actions.push({
 					icon: 'pencil',
 					label: t('pinboard.card.edit'),
-					onPress: () => router.push({ pathname: '/new-post', params: { id: post.id } }),
+					onPress: () => router.navigate({ pathname: '/new-post', params: { id: post.id } }),
 				});
 		}
 		if (canModerate)
@@ -370,7 +370,7 @@ function Asks({
 					<Button
 						variant="secondary"
 						label={t(`pinboard.source.${post.source}`)}
-						onPress={() => router.push(source.route)}
+						onPress={() => router.navigate(source.route)}
 					/>
 				) : null}
 				{offersTake ? (

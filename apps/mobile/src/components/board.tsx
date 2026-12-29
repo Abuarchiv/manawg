@@ -79,7 +79,7 @@ export function Board({
 			<Tappable
 				accessibilityRole="button"
 				accessibilityLabel={t('pinboard.page.addPost')}
-				onPress={() => router.push('/new-post')}
+				onPress={() => router.navigate('/new-post')}
 				scale={0.98}
 				style={{ flexDirection: 'row', alignItems: 'center', gap: 12 }}
 			>
@@ -172,7 +172,7 @@ function PostRow({
 				accessibilityLabel={[post.pinnedAt && t('pinboard.card.pinned'), text, detail]
 					.filter(Boolean)
 					.join(', ')}
-				onPress={() => router.push(`/post/${post.id}`)}
+				onPress={() => router.navigate(`/post/${post.id}`)}
 				scale={0.98}
 				style={{ flex: 1, minWidth: 0, flexDirection: 'row', alignItems: 'center', gap: 12 }}
 			>
