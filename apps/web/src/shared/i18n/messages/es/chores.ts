@@ -176,6 +176,7 @@ export default {
 		complete: 'Marcar como completada',
 		completeForOther: 'Lo he hecho yo',
 		doneEarlier: 'Hecha otro día',
+		undoDone: 'Deshacer «hecha»',
 		doneOn: 'Hecha el',
 		actionsAria: 'Más acciones: {title}',
 		edit: 'Editar',

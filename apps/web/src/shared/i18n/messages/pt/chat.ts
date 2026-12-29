@@ -109,7 +109,8 @@ export default {
 		deleteConfirm: 'Eliminar agora',
 	},
 	system: {
-		joined: '{name} entrou na casa.',
+		joined:
+			'{count, plural, =0 {{name} entraram na casa.} one {{name} entrou na casa.} many {{name} entraram na casa.} other {{name} entraram na casa.}}',
 		left: '{name} saiu da casa.',
 		expenseCreated: '{actor} adicionou {description} no valor de {amount}.',
 		expenseCreatedNoAmount: '{actor} adicionou {description}.',

@@ -109,7 +109,8 @@ export default {
 		deleteConfirm: 'Nu verwijderen',
 	},
 	system: {
-		joined: '{name} is lid geworden van het huis.',
+		joined:
+			'{count, plural, one {{name} is lid geworden van het huis.} other {{name} zijn lid geworden van het huis.}}',
 		left: '{name} heeft het huis verlaten.',
 		expenseCreated: '{actor} heeft {description} voor {amount} ingevoerd.',
 		expenseCreatedNoAmount: '{actor} heeft {description} ingevoerd.',

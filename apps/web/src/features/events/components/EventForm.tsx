@@ -89,7 +89,6 @@ export function EventForm({
 	idPrefix,
 	values,
 	onChange,
-	startOn = (day) => `${day}T${timePart(values.startsAt) || EVENING}`,
 	error,
 	serverError,
 	busy,
@@ -107,8 +106,6 @@ export function EventForm({
 	idPrefix: string;
 	values: EventFormValues;
 	onChange: (patch: Partial<EventFormValues>) => void;
-	/** The start on another day; a new event suggests another time there. */
-	startOn?: (day: string) => string;
 	error: EventFormError | null;
 	serverError: string | null;
 	busy: boolean;
@@ -147,7 +144,8 @@ export function EventForm({
 	};
 
 	function changeDay(day: string): void {
-		const next = day && startOn(day);
+		// The time that shows stays.
+		const next = day && `${day}T${timePart(startsAt) || EVENING}`;
 		// The end keeps its distance to the start.
 		const end = Date.parse(endsAt) + Date.parse(next) - Date.parse(startsAt);
 		onChange({

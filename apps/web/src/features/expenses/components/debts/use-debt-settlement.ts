@@ -3,13 +3,17 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { type MutableRefObject, useEffect, useRef, useState } from 'react';
 import { useToast } from '@/components/ui/Toast';
-import { resolveIdempotencyKey, shouldReleaseIdempotencyKey } from '@/core/http/idempotency-key';
+import {
+	createIdempotencyKey,
+	resolveIdempotencyKey,
+	shouldReleaseIdempotencyKey,
+} from '@/core/http/idempotency-key';
 import { apiFetch } from '@/core/infra/api-client';
 import { formatMoney, normalizeCurrency } from '@/core/utils/money';
 import type { SimplifiedDebt } from '@/features/expenses/debt-reduction';
 import { useMessage } from '@/shared/i18n/message';
 import { haptic } from '@/shared/lib/haptics';
-import { settlementError } from './settlement-errors';
+import { cashVoidError, settlementError } from './settlement-errors';
 
 /** What the server can settle for a debt right now; the confirmation must match it. */
 export interface SettlementPreview {
@@ -66,6 +70,8 @@ export function useDebtSettlement({
 	const toast = useToast();
 	const locale = useLocale();
 	const t = useTranslations('expenses-debts.settle');
+	const tCash = useTranslations('expenses-debts.cash');
+	const tShell = useTranslations('shell.ui');
 	const message = useMessage();
 	const money = (cents: number) => formatMoney(cents, debt.currency, { locale });
 	const names = {
@@ -124,10 +130,28 @@ export function useDebtSettlement({
 	}
 
 	/** The button confirms; the words follow once the sheet is gone. */
-	function finish(cents: number, recorded: string): void {
+	function finish(cents: number, recorded: string, onUndo?: () => void): void {
 		haptic('medium');
 		setPaidCents(cents);
-		farewellRef.current = () => toast.success(recorded);
+		const undo = onUndo && { action: { label: tShell('undo'), onAction: onUndo } };
+		farewellRef.current = () => toast.success(recorded, undo);
+	}
+
+	/** Takes back a cash payment that was just recorded, as its own sheet does later. */
+	async function voidPayment(paymentId: string, paid: { amount: string }): Promise<void> {
+		const idempotencyKey = createIdempotencyKey();
+		if (!idempotencyKey) {
+			toast.error(tCash('voidKeyUnavailable'));
+			return;
+		}
+		const res = await apiFetch(`${cashEndpoint}/${encodeURIComponent(paymentId)}`, {
+			method: 'DELETE',
+			memberId: currentMemberId,
+			headers: { 'Idempotency-Key': idempotencyKey },
+		});
+		if (res.ok) toast.success(tCash('voided', { ...paid, from: names.from, to: names.to }));
+		else toast.error(message(cashVoidError(res.error)));
+		onSettled();
 	}
 
 	async function record<T>(
@@ -209,7 +233,7 @@ export function useDebtSettlement({
 	/** Enter the net debt, or the part of it that was paid, as a cash payment. */
 	async function settleCash(cents: number): Promise<void> {
 		if (!preview || preview.netCents <= 0) return;
-		await record<{ amountCents: number }>(
+		await record<{ paymentId: string; amountCents: number }>(
 			cashEndpoint,
 			cashRequestRef,
 			{
@@ -217,7 +241,7 @@ export function useDebtSettlement({
 				expectedNetCents: preview.netCents,
 				...(cents < preview.netCents && { amountCents: cents }),
 			},
-			({ amountCents }) => {
+			({ paymentId, amountCents }) => {
 				const paid = { amount: money(amountCents), ...names };
 				const remaining = preview.netCents - amountCents;
 				finish(
@@ -225,6 +249,7 @@ export function useDebtSettlement({
 					remaining > 0
 						? t('recordedWithRemaining', { ...paid, remaining: money(remaining) })
 						: t('recorded', paid),
+					() => void voidPayment(paymentId, paid),
 				);
 			},
 		);

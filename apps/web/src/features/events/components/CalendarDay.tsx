@@ -13,6 +13,7 @@ import type { CalendarEntry } from '@/features/events/components/calendar-entrie
 export function CalendarDay({
 	day,
 	entries,
+	expected,
 	today,
 	failed,
 	highlightEventId,
@@ -21,6 +22,8 @@ export function CalendarDay({
 }: CalendarRowContext & {
 	day: Date;
 	entries: CalendarEntry[];
+	/** Chores whose rhythm reaches this day after their next round. */
+	expected: string[];
 	today: Date;
 	/** Without loaded events an empty day says nothing. */
 	failed: boolean;
@@ -63,7 +66,13 @@ export function CalendarDay({
 					})}
 				</ul>
 			) : (
-				!failed && <p className="py-1 text-muted-foreground">{t('noEvents')}</p>
+				!failed &&
+				expected.length === 0 && <p className="py-1 text-muted-foreground">{t('noEvents')}</p>
+			)}
+			{expected.length > 0 && (
+				<p className="py-1 text-meta text-muted-foreground">
+					{t('expected', { chores: expected.join(', ') })}
+				</p>
 			)}
 		</section>
 	);

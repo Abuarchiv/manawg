@@ -172,6 +172,7 @@ export default {
 		complete: 'Als erledigt markieren',
 		completeForOther: 'Ich habe es erledigt',
 		doneEarlier: 'Schon früher erledigt',
+		undoDone: 'Erledigt zurücknehmen',
 		doneOn: 'Erledigt am',
 		actionsAria: 'Weitere Aktionen: {title}',
 		edit: 'Bearbeiten',

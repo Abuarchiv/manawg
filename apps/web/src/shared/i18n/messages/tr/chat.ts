@@ -108,7 +108,7 @@ export default {
 		deleteConfirm: 'Şimdi sil',
 	},
 	system: {
-		joined: '{name} eve katıldı.',
+		joined: '{count, plural, one {{name} eve katıldı.} other {{name} eve katıldı.}}',
 		left: '{name} evden ayrıldı.',
 		expenseCreated: '{actor} gider ekledi: {description}, {amount}.',
 		expenseCreatedNoAmount: '{actor} gider ekledi: {description}.',

@@ -37,6 +37,17 @@ export function planShoppingPaste(
 	return { rows: rows.slice(0, PASTE_MAX), onList, rest: Math.max(0, rows.length - PASTE_MAX) };
 }
 
+/**
+ * The items in a line typed by hand. A lowercase word behind the only comma describes the item
+ * ("Milch, laktosefrei"), and so does an amount ("Eier, 10 Stück").
+ */
+export function typedItems(text: string): string[] {
+	const entries = splitShoppingList(text);
+	const [first = '', second = ''] = entries;
+	const describes = /^\p{Lu}/u.test(first) && /^(?:\p{Ll}|\d+\s*\S*$)/u.test(second);
+	return entries.length === 2 && describes ? [text.trim()] : entries;
+}
+
 /** The same text for the one-line field: line breaks become commas. */
 export function pasteAsText(text: string): string {
 	return text

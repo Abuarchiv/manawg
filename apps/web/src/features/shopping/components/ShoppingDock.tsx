@@ -85,7 +85,10 @@ export function ShoppingDock({
 	);
 	// Text already typed stays; the new text goes behind it.
 	const intoField = (text: string): void =>
-		addBar.onChange(pasteAsText([addBar.value, text].filter((part) => part.trim()).join('\n')));
+		addBar.onChange(
+			pasteAsText([addBar.value, text].filter((part) => part.trim()).join('\n')),
+			true,
+		);
 	// A text from elsewhere waits: a list is asked about, anything else replaces the field, so it
 	// does not run together with a leftover draft into one name.
 	useNewParam(

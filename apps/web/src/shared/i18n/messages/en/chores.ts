@@ -171,6 +171,7 @@ export default {
 		complete: 'Mark as done',
 		completeForOther: 'I did it',
 		doneEarlier: 'Done on an earlier day',
+		undoDone: 'Not done after all',
 		doneOn: 'Done on',
 		actionsAria: 'More actions: {title}',
 		edit: 'Edit',

@@ -89,9 +89,9 @@ export function EventStage({
 
 /** Lower part of an event sheet. */
 export const SHEET_BODY = '@container relative flex min-w-0 grow flex-col px-5 pt-4 pb-4';
-/** Scroll area of the sheet. */
+/** Scroll area of the sheet, with room above the panel for the thing that looks out of it. */
 export const SHEET_SCROLL =
-	'flex min-h-0 grow scroll-pb-4 flex-col overflow-y-auto overscroll-contain';
+	'-mt-3 pt-3 flex min-h-0 grow scroll-pb-4 flex-col overflow-y-auto overscroll-contain';
 /** Buttons of the sheet; the content fades out above them. */
 export const SHEET_FOOTER =
 	'relative bg-popover pt-1 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-4 before:bg-linear-to-t before:from-popover before:to-transparent';

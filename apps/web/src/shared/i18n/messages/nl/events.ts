@@ -50,6 +50,7 @@ export default {
 			'{date}{events, plural, =0 {} one {, # afspraak} other {, # afspraken}}{hasChores, select, yes {, schoonmaakrooster} other {}}',
 		dayListLabel: 'Afspraken op de gekozen dag',
 		noEvents: 'Niets gepland.',
+		expected: 'Verwacht: {chores}',
 	},
 	time: {
 		allDay: 'hele dag',

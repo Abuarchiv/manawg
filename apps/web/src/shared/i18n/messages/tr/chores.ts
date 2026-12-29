@@ -173,6 +173,7 @@ export default {
 		complete: 'Tamamlandı olarak işaretle',
 		completeForOther: 'Ben yaptım',
 		doneEarlier: 'Daha önce yapıldı',
+		undoDone: 'Yapıldı işaretini geri al',
 		doneOn: 'Yapıldığı gün',
 		actionsAria: 'Diğer işlemler: {title}',
 		edit: 'Düzenle',

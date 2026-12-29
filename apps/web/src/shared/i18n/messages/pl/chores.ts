@@ -174,6 +174,7 @@ export default {
 		complete: 'Oznacz jako zrobione',
 		completeForOther: 'Zrobione przeze mnie',
 		doneEarlier: 'Zrobione wcześniej',
+		undoDone: 'Cofnij wykonanie',
 		doneOn: 'Zrobione dnia',
 		actionsAria: 'Więcej działań: {title}',
 		edit: 'Edytuj',

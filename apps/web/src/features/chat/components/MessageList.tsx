@@ -19,6 +19,7 @@ import {
 	groupMessagesByDay,
 } from '../chat-pure';
 import { parseStoryReply } from '../chat-story';
+import { foldJoins } from '../chat-system';
 import type { BubbleMessage, ReactionSummary } from '../chat-types';
 import { useBottomEdgeAnchor } from '../hooks/use-bottom-edge-anchor';
 import { MessageBubble } from './MessageBubble';
@@ -214,7 +215,14 @@ export function MessageList({
 		[messages],
 	);
 	const names = useMemo(() => members.map((member) => member.name), [members]);
-	const groups = useMemo(() => groupMessagesByDay(visibleMessages), [visibleMessages]);
+	const groups = useMemo(
+		() =>
+			groupMessagesByDay(visibleMessages).map((group) => ({
+				...group,
+				messages: foldJoins(group.messages, firstUnreadId),
+			})),
+		[visibleMessages, firstUnreadId],
+	);
 	const oldestId = visibleMessages[0]?.id;
 	const lastOwnId = visibleMessages.findLast(
 		(message) =>

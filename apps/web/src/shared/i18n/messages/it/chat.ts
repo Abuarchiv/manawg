@@ -108,7 +108,8 @@ export default {
 		deleteConfirm: 'Elimina ora',
 	},
 	system: {
-		joined: '{name} ora fa parte della casa.',
+		joined:
+			'{count, plural, one {{name} ora fa parte della casa.} many {{name} ora fanno parte della casa.} other {{name} ora fanno parte della casa.}}',
 		left: '{name} ha lasciato la casa.',
 		expenseCreated: '{actor} ha aggiunto {description} per {amount}.',
 		expenseCreatedNoAmount: '{actor} ha aggiunto {description}.',

@@ -176,6 +176,7 @@ export default {
 		complete: 'Segna come fatto',
 		completeForOther: 'L’ho fatto io',
 		doneEarlier: 'Fatto un altro giorno',
+		undoDone: 'Annulla «fatto»',
 		doneOn: 'Fatto il',
 		actionsAria: 'Altre azioni: {title}',
 		edit: 'Modifica',

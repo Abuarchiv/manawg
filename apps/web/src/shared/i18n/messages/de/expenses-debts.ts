@@ -103,6 +103,7 @@ export default {
 		howMuch:
 			'{fromSelf, select, yes {Wie viel hast du bezahlt?} other {Wie viel hat {from} bezahlt?}}',
 		part: 'Nur einzelne Ausgaben',
+		partRest: 'Die übrigen {amount} kommen aus der Verrechnung in der WG.',
 		all: 'Ganzer Betrag',
 		other: 'Anderer Betrag',
 		tooMuch: 'Offen sind nur {amount}.',

@@ -22,7 +22,10 @@ export default {
 		unsure: 'Mesajın ulaşıp ulaşmadığı kesin değil.',
 		offline: 'Bunun için bağlantı gerekiyor.',
 		failed: 'Gönderilemedi. Birazdan tekrar dene.',
-		behind: '{self, select, yes {Ödeme sırası sende.} other {Ödeme sırası: {name}.}}',
+		behind:
+			'{self, select, yes {En çok borç sende, ödeme sırası da sende.} other {En çok borç {name} adlı kişide, ödeme sırası da onda.}}',
+		ask: 'Sohbette sor',
+		askDraft: 'Alışverişe gidiyorum. Bir şeye ihtiyacınız var mı?',
 	},
 	suggestions: {
 		lowStock: 'Azalıyor',

@@ -50,6 +50,7 @@ export default {
 			'{date}{events, plural, =0 {} one {, # événement} other {, # événements}}{hasChores, select, yes {, planning ménage} other {}}',
 		dayListLabel: 'Événements du jour sélectionné',
 		noEvents: 'Rien de prévu.',
+		expected: 'Prévu : {chores}',
 	},
 	time: {
 		allDay: 'toute la journée',

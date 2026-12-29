@@ -51,6 +51,7 @@ export default {
 			'{date}{events, plural, =0 {} one {, # wydarzenie} few {, # wydarzenia} many {, # wydarzeń} other {, # wydarzenia}}{hasChores, select, yes {, grafik sprzątania} other {}}',
 		dayListLabel: 'Wydarzenia w wybranym dniu',
 		noEvents: 'Nic w planach.',
+		expected: 'Przewidywane: {chores}',
 	},
 	time: {
 		allDay: 'cały dzień',

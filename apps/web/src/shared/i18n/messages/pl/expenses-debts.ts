@@ -104,6 +104,7 @@ export default {
 		recorded: 'Zapisane',
 		howMuch: '{fromSelf, select, yes {Ile płacisz?} other {Ile płaci {from}?}}',
 		part: 'Tylko pojedyncze wydatki',
+		partRest: 'Pozostałe {amount} wynika z kompensaty długów w mieszkaniu.',
 		all: 'Cała kwota',
 		other: 'Inna kwota',
 		tooMuch: 'Do zapłaty jest tylko {amount}.',

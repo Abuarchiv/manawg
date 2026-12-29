@@ -109,7 +109,8 @@ export default {
 		deleteConfirm: 'Usuń teraz',
 	},
 	system: {
-		joined: '{name} dołącza do mieszkania.',
+		joined:
+			'{count, plural, one {{name} dołącza do mieszkania.} few {{name} dołączają do mieszkania.} many {{name} dołączają do mieszkania.} other {{name} dołączają do mieszkania.}}',
 		left: '{name} opuszcza mieszkanie.',
 		expenseCreated: '{actor} dodaje: {description} za {amount}.',
 		expenseCreatedNoAmount: '{actor} dodaje: {description}.',

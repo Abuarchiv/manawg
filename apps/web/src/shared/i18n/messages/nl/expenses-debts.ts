@@ -106,6 +106,7 @@ export default {
 		howMuch:
 			'{fromSelf, select, yes {Hoeveel heb je betaald?} other {Hoeveel heeft {from} betaald?}}',
 		part: 'Alleen losse uitgaven',
+		partRest: 'De overige {amount} komt uit de verrekening binnen het huis.',
 		all: 'Heel bedrag',
 		other: 'Ander bedrag',
 		tooMuch: 'Er staat maar {amount} open.',

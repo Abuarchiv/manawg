@@ -174,6 +174,7 @@ export default {
 		complete: 'Marcar como feita',
 		completeForOther: 'Fui eu que fiz',
 		doneEarlier: 'Feita noutro dia',
+		undoDone: 'Afinal não foi feita',
 		doneOn: 'Feita em',
 		actionsAria: 'Mais ações: {title}',
 		edit: 'Editar',

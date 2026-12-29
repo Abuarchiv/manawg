@@ -22,7 +22,10 @@ export default {
 		unsure: 'No es seguro que el aviso haya llegado.',
 		offline: 'Para esto necesitas conexión.',
 		failed: 'No se pudo enviar. Vuelve a intentarlo en un momento.',
-		behind: '{self, select, yes {Te toca pagar a ti.} other {Le toca pagar a {name}.}}',
+		behind:
+			'{self, select, yes {Eres quien más debe: te toca pagar.} other {{name} es quien más debe: le toca pagar.}}',
+		ask: 'Preguntar en el chat',
+		askDraft: 'Voy a hacer la compra. ¿Necesitáis algo?',
 	},
 	suggestions: {
 		lowStock: 'Se está acabando',

@@ -5,11 +5,11 @@ import { richArgument } from '@/components/entry/rich-argument';
 import { ThingPhoto, ThingTile } from '@/components/ui/thing';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { formatTimeFull } from '@/core/utils/time';
-import { dateTimeFormat } from '@/shared/i18n/intl';
+import { dateTimeFormat, listFormat } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
 import { choreThing, expenseThing } from '@/shared/things';
-import { systemAmountText } from '../chat-system';
+import { joinedNames, systemAmountText } from '../chat-system';
 
 interface SystemMessageProps {
 	shareCode: string;
@@ -21,6 +21,8 @@ interface SystemMessageProps {
 	compact: boolean;
 }
 
+/** So many faces stand before the names of those who joined. */
+const FACES = 3;
 const LINK_FOCUS = 'outline-none focus-visible:ring-3 focus-visible:ring-ring';
 
 function asString(value: unknown, fallback: string): string {
@@ -43,12 +45,29 @@ export function SystemMessage({
 	const name = richArgument(<b key="actor">{actor}</b>);
 	const isOwn = data.actorMemberId === currentMemberId;
 	switch (systemKind) {
-		case 'member.joined':
+		case 'member.joined': {
+			const names = joinedNames(data);
+			if (names.length === 0) names.push(t('someone'));
+			return (
+				<SystemPill
+					picture={
+						<span className="flex shrink-0 -space-x-2">
+							{names.slice(0, FACES).map((member, index) => (
+								// biome-ignore lint/suspicious/noArrayIndexKey: two people may share a name
+								<MemberAvatar key={index} name={member} size={20} />
+							))}
+						</span>
+					}
+				>
+					{t('joined', { name: listFormat(locale).format(names), count: names.length })}
+				</SystemPill>
+			);
+		}
 		case 'member.left': {
 			const member = asString(data.name, t('someone'));
 			return (
 				<SystemPill picture={<MemberAvatar name={member} size={20} />}>
-					{t(systemKind === 'member.joined' ? 'joined' : 'left', { name: member })}
+					{t('left', { name: member })}
 				</SystemPill>
 			);
 		}

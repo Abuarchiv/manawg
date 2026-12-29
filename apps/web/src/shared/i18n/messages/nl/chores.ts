@@ -177,6 +177,7 @@ export default {
 		complete: 'Als klaar markeren',
 		completeForOther: 'Ik heb het gedaan',
 		doneEarlier: 'Al eerder gedaan',
+		undoDone: 'Toch niet gedaan',
 		doneOn: 'Gedaan op',
 		actionsAria: 'Meer acties: {title}',
 		edit: 'Bewerken',

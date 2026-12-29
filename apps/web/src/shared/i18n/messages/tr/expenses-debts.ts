@@ -105,6 +105,7 @@ export default {
 		recorded: 'Kaydedildi',
 		howMuch: '{fromSelf, select, yes {Ne kadar ödedin?} other {{from} ne kadar ödedi?}}',
 		part: 'Yalnızca tek tek giderler',
+		partRest: 'Kalan {amount} evdeki borçların mahsuplaşmasından geliyor.',
 		all: 'Tamamı',
 		other: 'Başka tutar',
 		tooMuch: 'Açık olan yalnızca {amount}.',

@@ -177,6 +177,7 @@ export default {
 		complete: 'Marquer comme faite',
 		completeForOther: 'C’est moi qui l’ai fait',
 		doneEarlier: 'Déjà faite un autre jour',
+		undoDone: 'Annuler « faite »',
 		doneOn: 'Faite le',
 		actionsAria: 'Plus d’actions\u00a0: {title}',
 		edit: 'Modifier',

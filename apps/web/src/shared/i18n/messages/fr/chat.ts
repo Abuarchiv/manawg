@@ -109,7 +109,8 @@ export default {
 		deleteConfirm: 'Supprimer maintenant',
 	},
 	system: {
-		joined: '{name} a rejoint la coloc.',
+		joined:
+			'{count, plural, one {{name} a rejoint la coloc.} many {{name} ont rejoint la coloc.} other {{name} ont rejoint la coloc.}}',
 		left: '{name} a quitté la coloc.',
 		expenseCreated: '{actor} a ajouté {description} pour {amount}.',
 		expenseCreatedNoAmount: '{actor} a ajouté {description}.',

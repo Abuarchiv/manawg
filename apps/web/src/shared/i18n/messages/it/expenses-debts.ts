@@ -106,6 +106,7 @@ export default {
 		recorded: 'Registrato',
 		howMuch: '{fromSelf, select, yes {Quanto hai pagato?} other {Quanto ha pagato {from}?}}',
 		part: 'Solo singole spese',
+		partRest: 'I restanti {amount} vengono dalla compensazione tra coinquilini.',
 		all: 'Tutto',
 		other: 'Altro importo',
 		tooMuch: 'Restano da saldare solo {amount}.',

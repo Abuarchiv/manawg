@@ -23,7 +23,9 @@ export default {
 		offline: 'Do tego potrzebne jest połączenie.',
 		failed: 'Nie udało się wysłać. Spróbuj ponownie za chwilę.',
 		behind:
-			'{self, select, yes {Teraz twoja kolej na płacenie.} other {Teraz kolej na płacenie: {name}.}}',
+			'{self, select, yes {Masz największy dług, więc teraz twoja kolej na płacenie.} other {{name} ma największy dług i teraz płaci.}}',
+		ask: 'Zapytaj na czacie',
+		askDraft: 'Idę na zakupy. Potrzebujecie czegoś?',
 	},
 	suggestions: {
 		lowStock: 'Kończy się',

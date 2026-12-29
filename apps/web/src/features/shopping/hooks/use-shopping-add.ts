@@ -22,6 +22,7 @@ import { NAME_MAX } from '@/features/shopping/components/constants';
 import type { ShoppingItem } from '@/features/shopping/components/shopping-types';
 import { parseShoppingInput } from '@/features/shopping/parse-shopping-input';
 import { shoppingAddError, shoppingDuplicateError } from '@/features/shopping/shopping-errors';
+import { typedItems } from '@/features/shopping/shopping-paste';
 import { TEMP_ITEM_ID_PREFIX } from '@/features/shopping/shopping-view';
 import type { Locale } from '@/shared/i18n/locale';
 import { type Message, useMessage } from '@/shared/i18n/message';
@@ -84,6 +85,8 @@ export function useShoppingAdd({
 	const inFlightTextRef = useRef<string | null>(null);
 	const addIdempotencyKeyRef = useRef<PendingIdempotentRequest | null>(null);
 	const nameValueRef = useRef('');
+	/** The text came as one piece, so its commas do not separate items. */
+	const asOneRef = useRef(false);
 	const appliedPrefillRef = useRef<string | null>(null);
 	const draftKey = buildDraftKey(wg.shareCode, identity.memberId, 'shopping');
 
@@ -100,6 +103,7 @@ export function useShoppingAdd({
 
 	/** Text handed over from elsewhere replaces the field and the queued edit it may hold. */
 	const prefill = useStableCallback((text: string): void => {
+		asOneRef.current = true;
 		setNewName(text.slice(0, NAME_MAX));
 		setQueueEditId(null);
 	});
@@ -316,14 +320,31 @@ export function useShoppingAdd({
 
 	// Stable identities let the memoized field skip page renders: a render that lands between the
 	// browser writing typed text and React's input listener would reset the controlled value.
-	const changeName = useStableCallback((value: string): void => {
+	const changeName = useStableCallback((value: string, asOne?: boolean): void => {
 		const next = value.replace(/^\s+/, '');
+		asOneRef.current = next !== '' && (asOne === true || asOneRef.current);
 		nameValueRef.current = next;
 		setNewName(next);
 		// The message was about the text before.
 		setAddError(null);
 	});
-	const submit = useStableCallback((): void => void add());
+	/** Several items typed in one go; from the first one that fails on they return to the field. */
+	async function addEach(items: string[]): Promise<void> {
+		changeName('');
+		for (const [index, item] of items.entries()) {
+			const { name, quantity } = parseShoppingInput(item, locale);
+			if ((await add(name, quantity)) !== 'failed') continue;
+			if (nameValueRef.current !== '') return;
+			nameValueRef.current = items.slice(index).join(', ');
+			setNewName(nameValueRef.current);
+			return;
+		}
+	}
+	const submit = useStableCallback((): void => {
+		// A queued entry that is being edited stays one entry.
+		const items = queueEditId || asOneRef.current ? [] : typedItems(newName);
+		void (items.length > 1 ? addEach(items) : add());
+	});
 	/** The item the message pointed to is ticked off or gone, or has got the amount asked for. */
 	const clearDuplicate = useStableCallback((changed: boolean): void => {
 		if (!addError?.key.startsWith('shopping.errors.duplicate')) return;

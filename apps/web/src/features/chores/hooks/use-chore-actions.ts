@@ -8,6 +8,7 @@ import { choreCompletionFeedback } from '@/features/chores/chore-completion';
 import { choreActionErrorMessage } from '@/features/chores/chore-errors';
 import { chooseNextAvailableMember, predictNextDueAt } from '@/features/chores/chore-fairness';
 import { getChoreStatus } from '@/features/chores/chore-status';
+import { keptReceipt } from '@/features/chores/chore-undo-receipt';
 import type { Chore } from '@/features/chores/components/chore-types';
 import { pendingKeys } from '@/features/chores/pending-keys';
 import type { Locale } from '@/shared/i18n/locale';
@@ -216,6 +217,17 @@ export function useChoreActions(ctx: ChorePageContext) {
 		endPending(chore.id);
 	}
 
+	/** Takes the last completion back, long after its row stopped offering that. */
+	function handleUndo(chore: Chore): void {
+		const receipt = keptReceipt({ shareCode: wg.shareCode, memberId: identity.memberId }, chore);
+		if (!receipt) return;
+		undoAction({ kind: 'completed', next: null, receipt }, chore, () => {
+			reopen(chore.id);
+			put({ ...chore, ...receipt.previous });
+			void load(false);
+		})?.onAction();
+	}
+
 	/** Cancel also clears the error, which would otherwise linger as a page banner after the dialog closes. */
 	function cancelComplete(): void {
 		setActionError(null);
@@ -315,6 +327,7 @@ export function useChoreActions(ctx: ChorePageContext) {
 		completeConfirmId,
 		cancelComplete,
 		handleComplete,
+		handleUndo,
 		handleSkip,
 		handleSwapRequest,
 		handleTakeOver,

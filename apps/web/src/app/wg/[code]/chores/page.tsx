@@ -266,6 +266,10 @@ export default function ChoresPage() {
 						doneAt,
 					)
 				}
+				onUndo={(chore) => {
+					closeSheet();
+					actions.handleUndo(chore);
+				}}
 				onTakeOver={(chore) => {
 					closeSheet();
 					void actions.handleTakeOver(chore);

@@ -22,7 +22,10 @@ export default {
 		unsure: 'Non è certo che il messaggio sia arrivato.',
 		offline: 'Per questo serve la connessione.',
 		failed: 'Invio non riuscito. Riprova tra un momento.',
-		behind: '{self, select, yes {Tocca a te pagare.} other {Tocca a {name} pagare.}}',
+		behind:
+			'{self, select, yes {Hai il debito più alto: tocca a te pagare.} other {{name} ha il debito più alto: tocca a {name} pagare.}}',
+		ask: 'Chiedi in chat',
+		askDraft: 'Vado a fare la spesa. Vi serve qualcosa?',
 	},
 	suggestions: {
 		lowStock: 'In esaurimento',

@@ -106,7 +106,7 @@ export default {
 		deleteConfirm: 'Delete now',
 	},
 	system: {
-		joined: '{name} joined the flat.',
+		joined: '{count, plural, one {{name} joined the flat.} other {{name} joined the flat.}}',
 		left: '{name} left the flat.',
 		expenseCreated: '{actor} added {description} for {amount}.',
 		expenseCreatedNoAmount: '{actor} added {description}.',

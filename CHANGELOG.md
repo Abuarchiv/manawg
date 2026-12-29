@@ -14,6 +14,12 @@ settled.
   and says what stays open.
 - A chore can be entered for an earlier day, up to six days back: "Done on an earlier day" in the
   menu of its sheet.
+- Undo lasts longer. The notice after a payment has "Undo", and the sheet of a chore takes "done"
+  back for a day, on the device where it was ticked off.
+- Several shopping items can be typed at once: "eggs, butter, 2 bread" becomes three. "Milk,
+  lactose-free" stays one.
+- "I am going shopping" can ask the others in the chat what they still need. The words are already
+  written, you only send them.
 
 ### Changed
 
@@ -38,6 +44,13 @@ settled.
   - Fixed costs you may not change say who can.
   - The invitation shows everybody who lives in the flat, not only the first five.
   - The notification settings say when the push for an event comes.
+  - Bought items show the day when it was not today.
+  - "I am going shopping" says why somebody should pay: they owe the most.
+  - A free day in the calendar names the chores that are expected then, as the plan does.
+  - The sheet of an expense says who can change it, and a share that was never paid in cash is
+    "balanced by other expenses" instead of settled.
+  - A new amount for a fixed cost says from when it counts.
+  - Flatmates who join one after the other are one line in the chat.
 - Native app, with its next version:
   - The plan shows one week at a time and moves to the next or last one. What is done stays in its
     week, later rounds of a chore are shown as well, and a free day offers to add a chore for it.
@@ -80,6 +93,9 @@ settled.
 - The first visit to the chat starts at the first message since you moved in, with the line above
   it. The badge counted those messages, but the chat opened at the end.
 - "Saved" no longer covers the amount of the next expense.
+- The time of a new event stays as it was when you pick another day.
+- Photos at the top of a sheet are not cut off, and on a narrow phone the shares of an expense stay
+  readable while you type them in.
 - The plan keeps your late chore on top after a reload.
 - The activity names the author of the post somebody answered. For older posts the words below could
   be mistaken for the answer.
