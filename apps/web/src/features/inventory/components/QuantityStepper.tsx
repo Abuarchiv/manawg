@@ -59,7 +59,8 @@ export function QuantityStepper({
 				<span ref={amountRef} className="text-lg leading-5 font-bold">
 					{formatDecimal(quantity, locale)}
 				</span>{' '}
-				<span className="text-xs leading-4 text-muted-foreground">
+				{/* A plain number counts pieces. */}
+				<span className={unit === 'piece' ? 'sr-only' : 'text-xs leading-4 text-muted-foreground'}>
 					{t('unit', { unit, count: quantity })}
 				</span>
 			</p>

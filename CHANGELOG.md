@@ -15,6 +15,15 @@ settled.
   is chosen when the flat is created; the admin changes it in the settings of the web app.
   Earlier versions record in euros only, so they now ask for the update before they go on.
 - Dark mode is chosen in one row of the settings, like the language, instead of from three pictures.
+- The web app says less at once:
+  - Supplies that run low say "All on the list" once instead of in every row, and a plain number
+    counts pieces.
+  - The hint to install the app waits until the welcome of a new flat is closed, and it no longer
+    covers "Try again" on an error page.
+  - Suggested chores end in a plus instead of an empty ring, which looked like ticking them off.
+  - The currency stands next to appearance and language in the settings.
+  - "Use elsewhere" on a message or post is now "Add elsewhere", because it makes an event, a
+    shopping item, a chore or an expense out of it.
 - Native app, with its next version:
   - The plan shows one week at a time and moves to the next or last one. What is done stays in its
     week, later rounds of a chore are shown as well, and a free day offers to add a chore for it.
@@ -47,6 +56,13 @@ settled.
   - Android: the app follows when the language of the phone changes. A day picked in the calendar and
     a ticked shopping item are round again instead of square.
   - Screen readers say errors and results out loud.
+
+### Fixed
+
+- The activity names the author of the post somebody answered. For older posts the words below could
+  be mistaken for the answer.
+- German: after a payment the sheet says that nothing is open "zwischen euch" (between the two of
+  you). It used to sound as if the other person had no debts left at all.
 
 ## [0.7.0] - 2026-12-28
 

@@ -198,21 +198,20 @@ export function buildFeed(
 	}
 
 	function toText(run: readonly ActivityItem[], item: ActivityItem, area?: Area, deed?: Deed) {
-		const { change = 'created', href, subject: name } = item;
+		const { change = 'created', postAuthor, subject: name } = item;
 		const self = selfOf(item);
 		const say = (key: MessageKey, values: Message['values'] = {}) =>
 			render({ key, values: { self, ...values } });
 		if (isPost(item)) return say('activity.feed.posted');
 		if (change === 'answered') {
-			const post = loaded.find((other) => isPost(other) && other.href === href);
-			const whose = !post
+			const whose = !postAuthor
 				? 'none'
-				: post.memberId === currentMemberId
+				: postAuthor.id === currentMemberId
 					? 'yours'
-					: post.memberId === item.memberId
+					: postAuthor.id === item.memberId
 						? 'own'
 						: 'other';
-			return say('activity.feed.answered', { whose, name: post?.memberName ?? '' });
+			return say('activity.feed.answered', { whose, name: postAuthor?.name ?? '' });
 		}
 		const taken = run.length > 1 && takenOut(run);
 		if (name && taken) return say('audit.inventoryConsumed.feed', { name, ...taken });

@@ -23,6 +23,7 @@ export default {
 	unit: '{unit, select, piece {{count, plural, =1 {ud.} other {uds.}}} litre {L} kilogram {kg} roll {{count, plural, =1 {rollo} other {rollos}}} pack {{count, plural, =1 {paquete} other {paquetes}}} other {{unit}}}',
 	list: {
 		low: 'Se están acabando',
+		allListed: 'Todo en la lista',
 		movedToShelf:
 			'{count, plural, one {{name} se está acabando y ahora está arriba del todo.} other {# artículos se están acabando y ahora están arriba del todo.}}',
 		movedToRows:
@@ -42,9 +43,8 @@ export default {
 		listedBy: '{who, select, self {lo has añadido tú} other {lo ha añadido {name}}}',
 	},
 	empty: {
-		title: '¿Qué tiene que haber siempre en casa?',
-		description:
-			'Toca lo que tenéis en casa. Cuando algo se acaba, pasa solo a la lista de la compra.',
+		title: '¿Qué tenéis siempre en casa?',
+		description: 'Tócalo. Cuando algo se acaba, pasa solo a la lista de la compra.',
 		addAria: 'Añadir {name}',
 		addedAria: '{name} está en la estantería',
 		starters: {

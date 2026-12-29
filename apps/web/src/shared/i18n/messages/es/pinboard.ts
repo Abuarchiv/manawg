@@ -61,7 +61,7 @@ export default {
 	/** Short enough for the ground beside a row being swiped. */
 	swipe: { reply: 'Responder', seen: 'Visto', take: 'Lo hago', join: 'Ayudo', ok: 'Vale' },
 	reuse: {
-		title: 'Usar en otro sitio',
+		title: 'Apuntar en otro sitio',
 		calendar: 'Añadir al calendario',
 		shopping: 'Añadir a la lista de la compra',
 		chore: 'Añadir al plan de limpieza',
@@ -87,8 +87,8 @@ export default {
 		editAria: 'Editar publicación: {subject}',
 		copy: 'Copiar texto',
 		copyAria: 'Copiar texto: {subject}',
-		reuse: 'Usar en otro sitio',
-		reuseAria: 'Usar la publicación en otro sitio: {subject}',
+		reuse: 'Apuntar en otro sitio',
+		reuseAria: 'Apuntar la publicación en otro sitio: {subject}',
 		copied: 'Texto copiado.',
 		copyFailed: 'No se pudo copiar. Selecciona el texto a mano en las respuestas.',
 		pin: 'Fijar',

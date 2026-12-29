@@ -23,6 +23,7 @@ export default {
 	unit: '{unit, select, piece {st.} litre {L} kilogram {kg} roll {{count, plural, =1 {rol} other {rollen}}} pack {{count, plural, =1 {pak} other {pakken}}} other {{unit}}}',
 	list: {
 		low: 'Bijna op',
+		allListed: 'Alles staat op de lijst',
 		movedToShelf:
 			'{count, plural, one {{name} is bijna op en staat nu bovenaan.} other {# artikelen zijn bijna op en staan nu bovenaan.}}',
 		movedToRows:
@@ -42,9 +43,8 @@ export default {
 		listedBy: '{who, select, self {toegevoegd door jou} other {toegevoegd door {name}}}',
 	},
 	empty: {
-		title: 'Wat moet er altijd in huis zijn?',
-		description:
-			'Tik aan wat jullie in huis hebben. Als iets op is, komt het vanzelf op de boodschappenlijst.',
+		title: 'Wat hebben jullie altijd in huis?',
+		description: 'Tik het aan. Als iets op is, komt het vanzelf op de boodschappenlijst.',
 		addAria: '{name} toevoegen',
 		addedAria: '{name} staat op de plank',
 		starters: {

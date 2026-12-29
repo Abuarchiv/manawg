@@ -28,7 +28,6 @@ import { ListSkeleton } from '@/features/chores/components/ListSkeleton';
 import { RestartPlan } from '@/features/chores/components/RestartPlan';
 import { useChoresPage } from '@/features/chores/hooks/use-chores-page';
 import { pendingKeys } from '@/features/chores/pending-keys';
-import { cn } from '@/shared/lib/cn';
 import { useNewParam } from '@/shared/lib/use-new-param';
 import { usePreload } from '@/shared/lib/use-preload';
 import { whenOnline } from '@/shared/lib/when-online';
@@ -153,7 +152,7 @@ export default function ChoresPage() {
 							<Link
 								href={`/wg/${encodeURIComponent(wg.shareCode)}/calendar`}
 								prefetch
-								className={cn(buttonVariants({ variant: 'secondary', size: 'sm' }), 'mr-3')}
+								className={buttonVariants({ variant: 'secondary', size: 'sm' })}
 							>
 								{tEvents('month')}
 							</Link>

@@ -15,6 +15,8 @@ export default {
 	unit: '{unit, select, piece {Stück} litre {L} kilogram {kg} roll {{count, plural, =1 {Rolle} other {Rollen}}} pack {{count, plural, =1 {Packung} other {Packungen}}} other {{unit}}}',
 	list: {
 		low: 'Bald leer',
+		/** Under the heading when every supply below it is on the shopping list. */
+		allListed: 'Alles auf der Liste',
 		movedToShelf:
 			'{count, plural, one {{name} ist bald leer und steht jetzt ganz oben.} other {# Vorräte sind bald leer und stehen jetzt ganz oben.}}',
 		movedToRows:
@@ -34,9 +36,8 @@ export default {
 		listedBy: '{who, select, self {von dir eingetragen} other {von {name} eingetragen}}',
 	},
 	empty: {
-		title: 'Was soll immer da sein?',
-		description:
-			'Tippe an, was ihr dahabt. Geht etwas aus, kommt es von selbst auf die Einkaufsliste.',
+		title: 'Was habt ihr immer da?',
+		description: 'Tippe es an. Geht etwas aus, kommt es von selbst auf die Einkaufsliste.',
 		addAria: '{name} hinzufügen',
 		addedAria: '{name} ist im Regal',
 		starters: {

@@ -95,7 +95,7 @@ export default {
 		payee: '{toSelf, select, yes {dich} other {{to}}}',
 		// Who the debt is with, seen by the reader; part of the three lines below.
 		where:
-			'{fromSelf, select, yes {bei {to}} other {{toSelf, select, yes {bei {from}} other {zwischen {from} und {to}}}}}',
+			'{fromSelf, select, yes {zwischen euch} other {{toSelf, select, yes {zwischen euch} other {zwischen {from} und {to}}}}}',
 		open: 'Offen {where}',
 		rest: '{paid, select, yes {Jetzt} other {Danach}} sind {where} noch {rest} offen',
 		restNone: '{paid, select, yes {Jetzt} other {Danach}} ist {where} nichts mehr offen',

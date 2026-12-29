@@ -9,6 +9,7 @@ import {
 	INVENTORY_CATEGORIES,
 	type InventoryItemDto,
 	type InventoryMutationItemDto,
+	normalizeForMatch,
 } from '@/features/inventory/inventory';
 import { InventoryFormDrawer } from './InventoryFormDrawer';
 import { InventoryItemSheet } from './InventoryItemSheet';
@@ -17,8 +18,6 @@ import type { ShoppingMarks } from './ListMark';
 import { QuickRestockSheet } from './QuickRestockSheet';
 import { StarterShelf } from './StarterShelf';
 import { QUICK_RESTOCK_ID } from './shelf-motion';
-
-/** Photo size of what runs low. */
 
 interface InventoryListProps {
 	items: InventoryItemDto[];
@@ -55,6 +54,8 @@ export function InventoryList({
 	const [startedEmpty] = useState(items.length === 0);
 
 	const { low, rest } = useSettledGroups(items, sheetOpen || quickOpen || editOpen);
+	const allListed =
+		low.length > 1 && low.every(({ name }) => marks.listed?.has(normalizeForMatch(name)));
 	const grouped = groupItemsByCategory(rest);
 	const categories = INVENTORY_CATEGORIES.filter((category) => grouped[category].length > 0);
 	const canRestock = low.length > 0 || items.some((item) => item.decrementCount30d > 0);
@@ -101,9 +102,12 @@ export function InventoryList({
 				{low.length > 0 && (
 					<section aria-labelledby="inventory-low" className="flex flex-col gap-1.5">
 						<SectionBar id="inventory-low" title={t('list.low')} action={quickButton} />
+						{allListed && (
+							<p className="-mt-1.5 text-meta text-muted-foreground">{t('list.allListed')}</p>
+						)}
 						<ul className="-mx-5 flex flex-col">
 							{low.map((item) => (
-								<InventoryRow key={item.id} {...supply(item)} low />
+								<InventoryRow key={item.id} {...supply(item)} low allListed={allListed} />
 							))}
 						</ul>
 					</section>

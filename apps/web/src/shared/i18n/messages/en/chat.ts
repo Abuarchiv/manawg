@@ -65,7 +65,7 @@ export default {
 		copy: 'Copy',
 		copied: 'Message copied.',
 		copyFailed: 'Copying did not work. Try again.',
-		reuse: 'Use elsewhere…',
+		reuse: 'Add elsewhere…',
 		editDraft: 'Continue editing draft',
 		edit: 'Edit',
 		delete: 'Delete',

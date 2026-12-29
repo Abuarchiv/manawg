@@ -59,7 +59,7 @@ export default {
 	/** Short enough for the ground beside a row being swiped. */
 	swipe: { reply: 'Antwort', seen: 'Gesehen', take: 'Mach ich', join: 'Helfe mit', ok: 'Passt' },
 	reuse: {
-		title: 'Weiterverwenden',
+		title: 'Woanders eintragen',
 		calendar: 'In den Kalender eintragen',
 		shopping: 'Auf die Einkaufsliste setzen',
 		chore: 'In den Putzplan eintragen',
@@ -85,8 +85,8 @@ export default {
 		editAria: 'Beitrag bearbeiten: {subject}',
 		copy: 'Text kopieren',
 		copyAria: 'Text kopieren: {subject}',
-		reuse: 'Weiterverwenden',
-		reuseAria: 'Beitrag weiterverwenden: {subject}',
+		reuse: 'Woanders eintragen',
+		reuseAria: 'Beitrag woanders eintragen: {subject}',
 		copied: 'Text kopiert.',
 		copyFailed: 'Kopieren nicht möglich. Markiere den Text in den Antworten von Hand.',
 		pin: 'Fixieren',

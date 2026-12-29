@@ -64,7 +64,7 @@ export default {
 		copy: 'Kopieren',
 		copied: 'Nachricht kopiert.',
 		copyFailed: 'Kopieren hat nicht geklappt. Versuche es erneut.',
-		reuse: 'Weiterverwenden …',
+		reuse: 'Woanders eintragen …',
 		editDraft: 'Entwurf weiterbearbeiten',
 		edit: 'Bearbeiten',
 		delete: 'Löschen',
