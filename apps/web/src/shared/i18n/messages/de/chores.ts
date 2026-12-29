@@ -130,6 +130,7 @@ export default {
 		assigneeAwayShort: '{name} weg',
 		away: 'Dann weg',
 		free: 'Noch frei',
+		freed: 'Aufgaben, die dann frei werden: {titles}',
 		freeSince: '{kind, select, weekday {Frei seit\u00a0{day}} other {Frei seit dem\u00a0{day}}}',
 		since: '{kind, select, weekday {seit {day}} other {seit dem {day}}}',
 		expected: 'Voraussichtlich, {cadence}',

@@ -30,6 +30,7 @@ export default {
 	},
 	agenda: {
 		you: 'Tu',
+		away: '{self, select, yes {Sei via} other {{name} è via}}',
 		done: 'Fatto',
 		recurring: 'ricorrente',
 	},

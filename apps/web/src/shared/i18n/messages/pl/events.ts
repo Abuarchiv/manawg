@@ -31,6 +31,7 @@ export default {
 	},
 	agenda: {
 		you: 'Ty',
+		away: '{self, select, yes {Nie ma cię w domu} other {{name} jest poza domem}}',
 		done: 'Zrobione',
 		recurring: 'cykliczne',
 	},

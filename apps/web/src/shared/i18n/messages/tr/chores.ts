@@ -130,6 +130,7 @@ export default {
 		assigneeAwayShort: '{name} yok',
 		away: 'O gün yok',
 		free: 'Atanmamış',
+		freed: 'Kimseye atanmamış kalacak görevler: {titles}',
 		freeSince:
 			'{kind, select, weekday {{day}\u00a0gününden beri atanmamış} other {{day}\u00a0tarihinden beri atanmamış}}',
 		since: '{kind, select, weekday {{day} gününden beri} other {{day} tarihinden beri}}',

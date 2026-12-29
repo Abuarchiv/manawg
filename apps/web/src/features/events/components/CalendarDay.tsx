@@ -17,6 +17,7 @@ export function CalendarDay({
 	failed,
 	highlightEventId,
 	action,
+	children,
 	...row
 }: CalendarRowContext & {
 	day: Date;
@@ -27,6 +28,8 @@ export function CalendarDay({
 	/** Event from the push link (`?highlight=`). */
 	highlightEventId: string | null;
 	action?: ReactNode;
+	/** What holds for the whole day, above its entries. */
+	children?: ReactNode;
 }) {
 	const t = useTranslations('events.month');
 	const dayText = useDayText();
@@ -44,6 +47,7 @@ export function CalendarDay({
 				<h2 className="min-w-0 first-letter:uppercase">{dayText(day)}</h2>
 				{action}
 			</div>
+			{children}
 			{entries.length > 0 ? (
 				<ul
 					key={day.getTime()}

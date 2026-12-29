@@ -85,6 +85,7 @@ export default {
 		interval: '{months, plural, =1 {monatlich} =12 {jährlich} other {alle # Monate}}',
 		ownShare: 'Dein Anteil {amount}',
 		withoutYou: 'Ohne dich',
+		movedOutWillPause: 'Fixkosten, die dann pausieren: {titles}',
 		movedOutPaused:
 			'Pausiert, weil ein beteiligtes Mitglied ausgezogen ist. Passe die Anteile an und setze die Fixkosten dann fort.',
 		movedOutBlocked:

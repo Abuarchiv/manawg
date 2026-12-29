@@ -27,6 +27,7 @@ import { type EventOccurrence, eventDateForDisplay } from '@/features/events/eve
 import { useCalendarPage } from '@/features/events/hooks/use-calendar-page';
 import { haptic } from '@/shared/lib/haptics';
 import { usePageMemory } from '@/shared/lib/use-page-memory';
+import { AwayOnDay } from './AwayOnDay';
 import { useOwnChoreCompletion } from './use-own-chore-completion';
 
 const firstOfMonth = (date: Date) => new Date(date.getFullYear(), date.getMonth(), 1);
@@ -198,7 +199,9 @@ export default function CalendarPage() {
 						highlightEventId={highlightEventId}
 						action={backToToday}
 						{...rows}
-					/>
+					>
+						<AwayOnDay day={shownDay} />
+					</CalendarDay>
 				) : (
 					backToToday
 				)}

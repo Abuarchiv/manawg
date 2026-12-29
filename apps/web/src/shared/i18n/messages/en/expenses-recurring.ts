@@ -86,6 +86,7 @@ export default {
 		interval: '{months, plural, =1 {every month} =12 {every year} other {every # months}}',
 		ownShare: 'Your share {amount}',
 		withoutYou: 'Without you',
+		movedOutWillPause: 'Fixed costs that will pause: {titles}',
 		movedOutPaused:
 			'Paused because a member who shares these costs has moved out. Adjust the shares, then resume it.',
 		movedOutBlocked:

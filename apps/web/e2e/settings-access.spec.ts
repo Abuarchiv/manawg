@@ -121,7 +121,7 @@ test.describe('settings access responsive', () => {
 			`**/api/wg/${FIXTURE_WG.shareCode}/members/${FIXTURE_WG.memberId}`,
 			async (route) => {
 				if (route.request().method() === 'GET')
-					return route.fulfill({ json: { openBalances: [] } });
+					return route.fulfill({ json: { openBalances: [], freedChores: [], pausedCosts: [] } });
 				if (route.request().method() === 'PATCH') {
 					patchRequests += 1;
 					return route.fulfill({

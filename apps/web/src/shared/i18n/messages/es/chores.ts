@@ -134,6 +134,7 @@ export default {
 		assigneeAwayShort: '{name}, fuera',
 		away: 'No estará',
 		free: 'Sin asignar',
+		freed: 'Tareas que quedan sin asignar: {titles}',
 		freeSince: '{kind, select, other {Sin asignar desde el\u00a0{day}}}',
 		since: '{kind, select, other {desde el {day}}}',
 		expected: 'Previsto, {cadence}',

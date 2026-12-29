@@ -88,6 +88,7 @@ export default {
 		editAria: 'Editar publicação: {subject}',
 		copy: 'Copiar texto',
 		copyAria: 'Copiar texto: {subject}',
+		copyPassword: 'Copiar palavra-passe',
 		reuse: 'Usar noutro sítio',
 		reuseAria: 'Usar a publicação noutro sítio: {subject}',
 		copied: 'Texto copiado.',

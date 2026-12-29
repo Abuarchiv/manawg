@@ -30,6 +30,7 @@ export default {
 	},
 	agenda: {
 		you: 'Toi',
+		away: '{self, select, yes {Tu n’es pas là} other {{name} n’est pas là}}',
 		done: 'Fait',
 		recurring: 'récurrent',
 	},

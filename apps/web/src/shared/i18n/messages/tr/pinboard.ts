@@ -87,6 +87,7 @@ export default {
 		editAria: 'Gönderiyi düzenle: {subject}',
 		copy: 'Metni kopyala',
 		copyAria: 'Metni kopyala: {subject}',
+		copyPassword: 'Şifreyi kopyala',
 		reuse: 'Başka yerde kullan',
 		reuseAria: 'Gönderiyi başka yerde kullan: {subject}',
 		copied: 'Metin kopyalandı.',

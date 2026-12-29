@@ -8,6 +8,13 @@ settled.
 
 ## [Unreleased]
 
+### Added
+
+- The calendar shows who is away on the chosen day. A tap leads to the absences.
+- Before someone moves out, the app names the chores nobody is on afterwards and the fixed costs
+  that pause.
+- A post with a line like "Password: …" offers to copy only the password.
+
 ### Changed
 
 - In a browser tab the mark is larger and plain white, so it stays clear at 16 pixels.
@@ -47,6 +54,11 @@ settled.
   - Android: the app follows when the language of the phone changes. A day picked in the calendar and
     a ticked shopping item are round again instead of square.
   - Screen readers say errors and results out loud.
+
+### Fixed
+
+- A notification about a reply to a pinned post no longer shows its text on the lock screen. The
+  reply may hold the new Wi-Fi password.
 
 ## [0.7.0] - 2026-12-28
 

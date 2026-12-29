@@ -129,6 +129,7 @@ export default {
 		assigneeAwayShort: '{name} away',
 		away: 'Away then',
 		free: 'Not assigned',
+		freed: 'Chores left without anyone: {titles}',
 		freeSince: '{kind, select, other {Not assigned since\u00a0{day}}}',
 		since: '{kind, select, other {since {day}}}',
 		expected: 'Expected, {cadence}',

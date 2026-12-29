@@ -582,6 +582,8 @@ test.describe('invitations', () => {
 						json: {
 							member: { id: otherMember.id, name: otherMember.name, active: true },
 							openBalances: [],
+							freedChores: ['Bad putzen', 'Müll rausbringen'],
+							pausedCosts: ['Internet'],
 							finalMail: false,
 						},
 					});
@@ -633,6 +635,10 @@ test.describe('invitations', () => {
 		// The same amount as on the money page, said to the person reading it.
 		await expect(dialog.getByText(`Du schuldest ${otherMember.name}`)).toBeVisible();
 		await expect(dialog.getByText(/^12,50\s€$/)).toBeVisible();
+		await expect(
+			dialog.getByText('Aufgaben, die dann frei werden: Bad putzen und Müll rausbringen'),
+		).toBeVisible();
+		await expect(dialog.getByText('Fixkosten, die dann pausieren: Internet')).toBeVisible();
 
 		const confirmButton = dialog.getByRole('button', { name: 'Ja, ausgezogen', exact: true });
 		await expect(confirmButton).toBeEnabled();

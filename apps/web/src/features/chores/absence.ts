@@ -1,4 +1,4 @@
-import { berlinDayKey, endOfBerlinDay } from '@/core/utils/berlin-day';
+import { berlinDayKey, endOfBerlinDay, toBerlinDayKey } from '@/core/utils/berlin-day';
 import { parseTimestamp } from '@/core/utils/time';
 import { isYearInRange } from '@/shared/lib/limits';
 
@@ -66,6 +66,16 @@ export function getAbsentAssigneeChoreIds(
 		if (getAbsentMemberIds(absences, at).includes(chore.assignedMemberId)) ids.add(chore.id);
 	}
 	return ids;
+}
+
+/** Who is away on a day ("2026-12-29"), whoever leaves first on top. */
+export function absencesOn<T extends Pick<AbsenceInput, 'startDate' | 'endDate'>>(
+	absences: readonly T[],
+	day: string,
+): T[] {
+	return absences.filter(
+		({ startDate, endDate }) => toBerlinDayKey(startDate) <= day && day <= toBerlinDayKey(endDate),
+	);
 }
 
 function isAbsenceActive(startDate: string, endDate: string, at: number): boolean {

@@ -132,6 +132,7 @@ export default {
 		assigneeAwayShort: '{name} poza domem',
 		away: 'Wtedy poza domem',
 		free: 'Wolne',
+		freed: 'Zadania, które będą wolne: {titles}',
 		freeSince: '{kind, select, other {Wolne, termin:\u00a0{day}}}',
 		since: '{kind, select, other {termin: {day}}}',
 		expected: 'Przewidywane, {cadence}',

@@ -153,6 +153,9 @@ mock.module('@/core/auth/auth-user-emails', {
 mock.module('@/features/expenses/server/member-open-balances', {
 	namedExports: { loadMemberOpenBalances: async () => [] },
 });
+mock.module('@/features/expenses/server/move-out-effects', {
+	namedExports: { loadMoveOutEffects: async () => ({ freedChores: [], pausedCosts: [] }) },
+});
 mock.module('@/features/expenses/server/move-out-mail', {
 	namedExports: {
 		sendMoveOutMail: async (input: { wgId: string; memberId: string }) => {

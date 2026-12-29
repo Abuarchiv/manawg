@@ -88,6 +88,7 @@ export default {
 		interval: '{months, plural, =1 {todos os meses} =12 {todos os anos} other {a cada # meses}}',
 		ownShare: 'A tua parte {amount}',
 		withoutYou: 'Sem ti',
+		movedOutWillPause: 'Despesas fixas que ficam em pausa: {titles}',
 		movedOutPaused:
 			'Em pausa porque saiu de casa um membro que partilha estes custos. Ajusta as partes e depois retoma a despesa.',
 		movedOutBlocked:

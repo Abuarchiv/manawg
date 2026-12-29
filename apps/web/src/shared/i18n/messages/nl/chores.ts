@@ -135,6 +135,7 @@ export default {
 		assigneeAwayShort: '{name} weg',
 		away: 'Dan weg',
 		free: 'Niet toegewezen',
+		freed: 'Taken die dan niet meer toegewezen zijn: {titles}',
 		freeSince: '{kind, select, other {Niet toegewezen sinds\u00a0{day}}}',
 		since: '{kind, select, other {sinds {day}}}',
 		expected: 'Verwacht, {cadence}',

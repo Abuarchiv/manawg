@@ -88,6 +88,7 @@ export default {
 			'{months, plural, =1 {co miesiąc} =12 {co rok} one {co # miesiąc} few {co # miesiące} many {co # miesięcy} other {co # miesiąca}}',
 		ownShare: 'Twój udział {amount}',
 		withoutYou: 'Bez ciebie',
+		movedOutWillPause: 'Stałe opłaty, które zostaną wstrzymane: {titles}',
 		movedOutPaused:
 			'Wstrzymane, bo wyprowadziła się osoba, która ma w tym udział. Popraw udziały i wznów opłatę.',
 		movedOutBlocked:

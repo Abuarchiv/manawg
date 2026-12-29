@@ -88,6 +88,7 @@ export default {
 		editAria: 'Edytuj wpis: {subject}',
 		copy: 'Kopiuj tekst',
 		copyAria: 'Kopiuj tekst: {subject}',
+		copyPassword: 'Kopiuj hasło',
 		reuse: 'Użyj gdzie indziej',
 		reuseAria: 'Użyj wpisu gdzie indziej: {subject}',
 		copied: 'Skopiowano tekst.',
