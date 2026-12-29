@@ -4,7 +4,6 @@ import {
 	describeError,
 	envelopeUrl,
 	errorReason,
-	featureUse,
 	funnelStep,
 	reportError,
 	routeTemplate,
@@ -12,27 +11,6 @@ import {
 	startTelemetry,
 	trackWrite,
 } from '~/lib/telemetry';
-
-test('only successful writes of a feature are counted', () => {
-	const use = (method: string, path: string, body?: unknown) => {
-		const found = featureUse(method, `/api/wg/ABC123/${path}`, body);
-		return found && `${found.feature} ${found.action}`;
-	};
-	assert.equal(use('POST', 'expenses'), 'expenses create');
-	assert.equal(use('PATCH', 'expenses/e-1'), 'expenses update');
-	assert.equal(use('POST', 'payments/manual'), 'settlement create');
-	assert.equal(use('DELETE', 'payments/manual/p-1'), 'settlement delete');
-	assert.equal(use('POST', 'chores/c-1/complete'), 'chores complete');
-	assert.equal(use('POST', 'chores/c-1/complete/undo'), 'chores update');
-	assert.equal(use('PATCH', 'shopping/s-1', { bought: true }), 'shopping complete');
-	assert.equal(use('PATCH', 'shopping/s-1', { bought: false }), 'shopping update');
-	assert.equal(use('GET', 'expenses'), null);
-	assert.equal(use('POST', 'chat/read'), null);
-	assert.equal(use('POST', 'notifications'), null);
-	assert.equal(use('POST', 'chores/c-1/remind'), null);
-	assert.equal(featureUse('POST', '/api/auth/sign-in'), null);
-	assert.equal(featureUse('POST', '/api/wg'), null);
-});
 
 test('a screen is named by its route, never by a value', () => {
 	assert.equal(routeTemplate(['(tabs)']), '/');
@@ -92,6 +70,15 @@ test('what leaves the phone carries no address, message or repeated write', asyn
 	assert.equal(sent.length, 0);
 	trackWrite('POST', '/api/wg/ABC123/expenses', { title: 'Milk' }, {});
 	assert.doesNotMatch(sent[0]?.body ?? '', /ABC123|Milk/);
+	const { event: name, properties } = JSON.parse(sent[0]?.body ?? '');
+	assert.deepEqual(
+		[name, properties.feature, properties.action],
+		['feature_used', 'expenses', 'create'],
+	);
+	trackWrite('PATCH', '/api/wg/ABC123/shopping/s-1', { bought: true });
+	assert.match(sent[1]?.body ?? '', /"feature":"shopping","action":"complete"/);
+	trackWrite('POST', '/api/wg/ABC123/chat/read', {});
+	assert.equal(sent.length, 2);
 
 	const error = new Error('Mina owes 5');
 	const first = reportError(error, true);
@@ -100,11 +87,11 @@ test('what leaves the phone carries no address, message or repeated write', asyn
 		first,
 		'a repeated fatal error waits for the first report',
 	);
-	assert.equal(sent.length, 2);
-	const [header, , event] = (sent[1]?.body ?? '').split('\n').map((line) => JSON.parse(line));
+	assert.equal(sent.length, 3);
+	const [header, , event] = (sent[2]?.body ?? '').split('\n').map((line) => JSON.parse(line));
 	assert.equal(header.sdk.settings.infer_ip, 'never');
 	assert.equal(event.sdk.settings.infer_ip, 'never');
-	assert.doesNotMatch(sent[1]?.body ?? '', /Mina/);
+	assert.doesNotMatch(sent[2]?.body ?? '', /Mina/);
 	answer();
 	await first;
 });

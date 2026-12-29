@@ -113,7 +113,10 @@ const RULES: Rule[] = [
 	...byMethod('DELETE', new RegExp(`^imports${ID}$`), 'import'),
 ];
 
-/** Which feature a successful write used, or null when it does not count. */
+/**
+ * Which feature a successful write used, or null when it does not count. The web app hands in the
+ * JSON it sent, the native app the object.
+ */
 export function featureUsed(method: string, path: string, body?: unknown): FeatureUse | null {
 	const route = /^\/api\/wg\/[^/]+\/([^?#]+)/.exec(path)?.[1];
 	if (!route) return null;
@@ -123,7 +126,7 @@ export function featureUsed(method: string, path: string, body?: unknown): Featu
 	if (typeof action !== 'function') return { feature, action };
 	let parsed: unknown;
 	try {
-		parsed = typeof body === 'string' ? JSON.parse(body) : undefined;
+		parsed = typeof body === 'string' ? JSON.parse(body) : body;
 	} catch {
 		parsed = undefined;
 	}

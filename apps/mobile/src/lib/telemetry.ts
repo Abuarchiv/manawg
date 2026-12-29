@@ -4,8 +4,11 @@
  * development build, sends nothing. No cookies, no ids of people or flats, no free text and no error
  * messages: every value comes from a fixed list or a checked pattern.
  *
- * Nothing is imported here, so that `node --test` can load it; `_layout.tsx` hands in the device.
+ * No native module is imported here, so that `node --test` can load it; `_layout.tsx` hands in the
+ * device.
  */
+import { featureUsed } from '@/shared/lib/feature-used';
+
 const POSTHOG_URL = 'https://eu.i.posthog.com/i/v0/e/';
 const FATAL_WAIT_MS = 2000;
 const MAX_ERRORS = 20;
@@ -18,53 +21,6 @@ export type Device = {
 	apiUrl: string;
 	randomUUID: () => string;
 };
-
-type Action = 'create' | 'update' | 'delete' | 'complete';
-type Feature = 'expenses' | 'settlement' | 'chores' | 'shopping';
-export type FeatureUse = { feature: Feature; action: Action };
-
-const BY_METHOD = { POST: 'create', PATCH: 'update', DELETE: 'delete' } as const;
-
-type Method = keyof typeof BY_METHOD;
-
-/**
- * The writes below `/api/wg/<code>/` that this app makes and that count as using a feature, named as
- * in the web app (`apps/web/src/shared/lib/feature-used.ts`). `*` is one id. A rule without an action
- * takes it from the method.
- */
-const WRITES: readonly [string, Feature, Action?][] = [
-	['expenses', 'expenses'],
-	['expenses/*', 'expenses'],
-	['payments/manual', 'settlement'],
-	['payments/manual/*', 'settlement'],
-	['chores', 'chores'],
-	['chores/*', 'chores'],
-	['chores/*/complete', 'chores', 'complete'],
-	['chores/*/complete/undo', 'chores', 'update'],
-	['chores/*/skip', 'chores', 'update'],
-	['shopping', 'shopping'],
-	['shopping/*', 'shopping'],
-];
-
-const matches = (rule: string, path: string[]) => {
-	const parts = rule.split('/');
-	return parts.length === path.length && parts.every((part, i) => part === '*' || part === path[i]);
-};
-
-/** What a successful write used, or null for reads, read receipts, accounts and settings. */
-export function featureUse(method: string, path: string, body?: unknown): FeatureUse | null {
-	const route = /^\/api\/wg\/[^/]+\/([^?]+)/.exec(path)?.[1];
-	if (!route || !(method in BY_METHOD)) return null;
-	const parts = route.split('/');
-	const rule = WRITES.find(([pattern]) => matches(pattern, parts));
-	if (!rule) return null;
-	const [pattern, feature, fixed] = rule;
-	const ticked =
-		pattern === 'shopping/*' &&
-		method === 'PATCH' &&
-		(body as { bought?: unknown } | undefined)?.bought === true;
-	return { feature, action: ticked ? 'complete' : (fixed ?? BY_METHOD[method as Method]) };
-}
 
 const SIGN_IN_STEPS: Record<string, string> = {
 	'/api/auth/code-request': 'code_request',
@@ -240,8 +196,8 @@ export function trackPushEnabled(): void {
 export function trackWrite(method: string, path: string, body?: unknown, answer?: unknown): void {
 	// A repeated request with a known idempotency key was counted the first time.
 	if ((answer as { duplicate?: unknown } | null | undefined)?.duplicate === true) return;
-	const use = featureUse(method, path, body);
-	if (use) capture('feature_used', use);
+	const use = featureUsed(method, path, body);
+	if (use) capture('feature_used', { ...use });
 	const step = funnelStep(method, path, body, answer);
 	if (!step) return;
 	// Another code for the same address belongs to the same registration. The address stays here.
