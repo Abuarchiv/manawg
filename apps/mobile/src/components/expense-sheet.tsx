@@ -9,6 +9,7 @@ import { SheetSnackbar } from '~/components/snackbar';
 import { Button, Spoken } from '~/components/ui';
 import { type NativeKey, useT } from '~/lib/i18n';
 import { useColors } from '~/lib/theme';
+import { useIsOpen } from '~/lib/use-is-open';
 import { useLoadFailure, useRefresh } from '~/lib/use-refresh';
 
 type Loadable = {
@@ -24,10 +25,15 @@ type Loadable = {
 const isLoading = (query: Loadable) =>
 	query.isPending || (query.isFetching && !query.isFetchedAfterMount);
 
-/** Leaves a sheet; one opened by a link has no screen below it to go back to. */
+/** Leaves a sheet that is still open; one opened by a link has no screen below it to go back to. */
 export function useCloseSheet(home: Href = '/expenses') {
 	const router = useRouter();
-	return () => (router.canGoBack() ? router.back() : router.replace(home));
+	const isOpen = useIsOpen();
+	return () => {
+		if (!isOpen()) return;
+		if (router.canGoBack()) router.back();
+		else router.replace(home);
+	};
 }
 
 /**

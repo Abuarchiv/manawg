@@ -22,6 +22,7 @@ import { useT } from '~/lib/i18n';
 import { flatKey, flatPath } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
 import { useIdempotent } from '~/lib/use-idempotent';
+import { useIsOpen } from '~/lib/use-is-open';
 import { useToday } from '~/lib/use-today';
 
 const WEEKLY: Cadence = { count: 1, unit: 'weeks' };
@@ -50,6 +51,7 @@ export default function NewChore() {
 	const client = useQueryClient();
 	const show = useSnackbar();
 	const idempotent = useIdempotent();
+	const isOpen = useIsOpen();
 	const params = useLocalSearchParams<{
 		title?: string;
 		intervalDays?: string;
@@ -105,7 +107,7 @@ export default function NewChore() {
 			successFeedback();
 			void client.invalidateQueries({ queryKey: flatKey(flat, 'chores') });
 			void client.invalidateQueries({ queryKey: flatKey(flat, 'dashboard') });
-			router.back();
+			if (isOpen()) router.back();
 			show({ text: t('native.choreAdded', { title: body.title }) });
 		} catch (cause) {
 			const code = errorCode(cause);

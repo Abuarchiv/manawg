@@ -136,6 +136,9 @@ export default function Shopping() {
 								<Moving>
 									<ReceiptRow
 										names={purchases.items.map((item) => props(item).item.name)}
+										words={purchases.items
+											.filter((item) => props(item).item.name === item.name)
+											.map((item) => item.name)}
 										onOpen={purchases.onOpen}
 										onDismiss={purchases.dismiss}
 									/>
@@ -176,10 +179,13 @@ export default function Shopping() {
 /** After a shopping trip: the way to enter what it cost, or to put the question away. */
 function ReceiptRow({
 	names,
+	words,
 	onOpen,
 	onDismiss,
 }: {
 	names: string[];
+	/** The names everyone may read in the expense: without those that only this phone hides. */
+	words: string[];
 	/** Gets the words the form starts with. */
 	onOpen: (description: string) => void;
 	onDismiss: () => void;
@@ -191,9 +197,10 @@ function ReceiptRow({
 		<View style={{ flexDirection: 'row', alignItems: 'center' }}>
 			<Row
 				onPress={() => {
-					const description = t('shopping.receipt.description', {
-						names: names.slice(0, NAMED).join(', '),
-					});
+					const description =
+						words.length > 0
+							? t('shopping.receipt.description', { names: words.slice(0, NAMED).join(', ') })
+							: '';
 					onOpen(description);
 					router.push({
 						pathname: '/new-expense',

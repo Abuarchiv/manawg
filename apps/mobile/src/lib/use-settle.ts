@@ -15,6 +15,7 @@ import { sameBody } from '~/lib/idempotent';
 import { flatKey, flatPath } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
 import { useIdempotent } from '~/lib/use-idempotent';
+import { useIsOpen } from '~/lib/use-is-open';
 import { useUndoPayment } from '~/lib/use-undo-payment';
 
 /** An open debt seen from the signed-in person; `owed` means the other one owes. */
@@ -71,6 +72,7 @@ export function useSettle({ onDone }: { onDone: () => void }) {
 	const client = useQueryClient();
 	const show = useSnackbar();
 	const idempotent = useIdempotent();
+	const isOpen = useIsOpen();
 	const [busy, setBusy] = useState<'record' | 'remind' | null>(null);
 	const [error, setError] = useState<Message | null>(null);
 
@@ -92,7 +94,9 @@ export function useSettle({ onDone }: { onDone: () => void }) {
 			await send();
 			successFeedback();
 		} catch (cause) {
-			setError(failure(errorCode(cause)));
+			const problem = failure(errorCode(cause));
+			if (isOpen()) setError(problem);
+			else show({ text: t(problem) });
 			setBusy(null);
 			errorFeedback();
 			reload();
