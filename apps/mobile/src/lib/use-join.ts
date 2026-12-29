@@ -5,6 +5,7 @@ import { ApiError, api, errorCode } from '~/lib/api';
 import { shareCodeOf, writeError } from '~/lib/api-errors';
 import { sameBody } from '~/lib/idempotent';
 import { useSession } from '~/lib/session';
+import { trackJoinFailed } from '~/lib/telemetry';
 import { useIdempotent } from '~/lib/use-idempotent';
 
 /** Joins the flat of an invitation and opens it, also for somebody who is in it already. */
@@ -51,6 +52,7 @@ export function useJoin() {
 			if (own) {
 				await openFlat(own);
 			} else {
+				trackJoinFailed(errorCode(cause));
 				const status = cause instanceof ApiError ? cause.status : 500;
 				setError(writeError(errorCode(cause), joinErrorMessage(status, errorCode(cause))));
 			}

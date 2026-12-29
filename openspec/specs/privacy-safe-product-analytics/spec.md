@@ -85,6 +85,13 @@ The app SHALL capture `signup_form_used` for the first input on the sign-up form
 - **WHEN** the install card is held back behind the invitation card
 - **THEN** `prompt_step` `shown` is captured only once the card is visible
 
+### Requirement: The same steps in the native app
+The native app SHALL send `signup_submitted`, `signup_confirmed`, `login_completed`, `wg_created`, `wg_joined`, `auth_failed` and `invite_join_failed` with the meaning and properties they have in the web app, and none of the other funnel events.
+
+#### Scenario: Somebody joined before
+- **WHEN** the server answers that the person already lives in the flat and the app opens it
+- **THEN** no `invite_join_failed` event is captured
+
 ### Requirement: Sharing from the settings and cancelled shares
 The invite sheet in the settings SHALL capture `invite_sheet_shared` with the `method` `share` or `copy` for every successful hand-on of the link. Closing a share sheet without sharing SHALL capture `invite_share_cancelled` without properties, wherever it was opened.
 

@@ -10,7 +10,7 @@ import {
 } from '~/lib/api-errors';
 import { API_URL } from '~/lib/config';
 import { locale } from '~/lib/i18n';
-import { trackWrite } from '~/lib/telemetry';
+import { trackFailure, trackWrite } from '~/lib/telemetry';
 import { hasBlockedText } from '~/lib/text-filter';
 
 export { ApiError };
@@ -88,6 +88,7 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
 			});
 			text = await response.text();
 		} catch {
+			trackFailure(path, NETWORK_ERROR_CODE);
 			throw new ApiError(0, NETWORK_ERROR_CODE);
 		}
 		let data: unknown;
@@ -101,6 +102,7 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
 			return data as T;
 		}
 		const code = readErrorCode(data) || codeFromStatus(response.status);
+		trackFailure(path, code);
 		if (code === 'auth_required' && path.startsWith('/api/wg')) access?.sessionEnded();
 		if (memberId && isMembershipLost(code)) access?.membershipLost(memberId);
 		throw new ApiError(response.status, code, data);

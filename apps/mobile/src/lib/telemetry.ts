@@ -66,6 +66,32 @@ export function featureUse(method: string, path: string, body?: unknown): Featur
 	return { feature, action: ticked ? 'complete' : (fixed ?? BY_METHOD[method as Method]) };
 }
 
+const SIGN_IN_STEPS: Record<string, string> = {
+	'/api/auth/code-request': 'code_request',
+	'/api/auth/code-verify': 'code_verify',
+	'/api/auth/sign-in': 'password',
+};
+
+/** The step to an account or a flat that a successful request completes, named as in the web app. */
+export function funnelStep(
+	method: string,
+	path: string,
+	body?: unknown,
+	answer?: unknown,
+): string | null {
+	if (method !== 'POST') return null;
+	const { name, inviteToken } = (body ?? {}) as Record<string, unknown>;
+	if (path === '/api/wg') return 'wg_created';
+	if (/^\/api\/wg\/[^/]+\/members$/.test(path)) return inviteToken ? 'wg_joined' : null;
+	const step = SIGN_IN_STEPS[path];
+	// Only a registration sends a name along.
+	if (step === 'code_request') return name === undefined ? null : 'signup_submitted';
+	if (step === 'password') return 'login_completed';
+	if (step !== 'code_verify') return null;
+	const pending = (answer as { passwordPending?: unknown } | undefined)?.passwordPending === true;
+	return name !== undefined || pending ? 'signup_confirmed' : 'login_completed';
+}
+
 /** `['(tabs)', 'chores']` is `/chores`, `['chore', '[id]']` is `/chore/[id]`: file names, never values. */
 export function routeTemplate(segments: readonly string[]): string {
 	const parts = segments.filter((part) => !/^\(.*\)$/.test(part));
@@ -153,6 +179,7 @@ let device: Device | null = null;
 let posthogKey: string | undefined;
 let sentryUrl: string | null = null;
 let screen = '/';
+let signupSubmitted = false;
 const reported = new Set<string>();
 let sending: Promise<unknown> | undefined;
 
@@ -215,6 +242,25 @@ export function trackWrite(method: string, path: string, body?: unknown, answer?
 	if ((answer as { duplicate?: unknown } | null | undefined)?.duplicate === true) return;
 	const use = featureUse(method, path, body);
 	if (use) capture('feature_used', use);
+	const step = funnelStep(method, path, body, answer);
+	// A code that is requested again belongs to the same registration.
+	if (!step || (step === 'signup_submitted' && signupSubmitted)) return;
+	signupSubmitted = step === 'signup_submitted';
+	capture(step);
+}
+
+/** An API error code is lowercase snake case; anything else is not passed on. */
+const safeCode = (code: string) => (/^[a-z0-9_]{1,40}$/.test(code) ? code : 'other');
+
+/** For `api()`, after a request has failed; only the ways into an account count. */
+export function trackFailure(path: string, code: string): void {
+	const step = SIGN_IN_STEPS[path];
+	if (step) capture('auth_failed', { step, code: safeCode(code) });
+}
+
+/** For an invitation that did not lead into the flat. */
+export function trackJoinFailed(code: string): void {
+	capture('invite_join_failed', { code: safeCode(code) });
 }
 
 /** Sends one error, each kind once per run of the app. Settles when the request has ended. */

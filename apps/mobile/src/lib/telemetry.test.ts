@@ -5,6 +5,7 @@ import {
 	envelopeUrl,
 	errorReason,
 	featureUse,
+	funnelStep,
 	reportError,
 	routeTemplate,
 	stackFrames,
@@ -106,4 +107,24 @@ test('what leaves the phone carries no address, message or repeated write', asyn
 	assert.doesNotMatch(sent[1]?.body ?? '', /Mina/);
 	answer();
 	await first;
+});
+
+test('the steps to an account and a flat are named as in the web app', () => {
+	const step = (path: string, body?: unknown, answer?: unknown) =>
+		funnelStep('POST', path, body, answer);
+	const email = 'mina@example.org';
+	assert.equal(step('/api/auth/code-request', { email, name: 'Mina' }), 'signup_submitted');
+	assert.equal(step('/api/auth/code-request', { email }), null);
+	assert.equal(step('/api/auth/code-verify', { email, name: 'Mina' }), 'signup_confirmed');
+	assert.equal(
+		step('/api/auth/code-verify', { email }, { passwordPending: true }),
+		'signup_confirmed',
+	);
+	assert.equal(step('/api/auth/code-verify', { email }, {}), 'login_completed');
+	assert.equal(step('/api/auth/sign-in', { email }), 'login_completed');
+	assert.equal(step('/api/auth/sign-out'), null);
+	assert.equal(step('/api/wg', { name: 'Flat' }), 'wg_created');
+	assert.equal(step('/api/wg/ABC123/members', { name: 'Mina', inviteToken: 't' }), 'wg_joined');
+	assert.equal(step('/api/wg/ABC123/expenses', { name: 'Mina' }), null);
+	assert.equal(funnelStep('GET', '/api/wg'), null);
 });
