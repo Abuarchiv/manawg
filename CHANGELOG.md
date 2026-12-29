@@ -15,8 +15,14 @@ settled.
   it; reminders go out between 8:00 and 16:00 there. Existing flats stay on Europe/Berlin. On a
   self-hosted instance the update migrates the database by itself.
 
+### Fixed
+
+- The currency suggested for a new flat is right on iPhones and in Safari in countries whose time
+  zone was renamed, such as India, Vietnam, Ukraine and Argentina. Before, it followed the language.
+
 ### Changed
 
+- The example amounts shown before signing in are in the visitor's currency where it is a common one.
 - In a browser tab the mark is larger and plain white, so it stays clear at 16 pixels.
 - Native app 1.2.0: the Android app from manawg.com records in the currency of the flat. It
   is chosen when the flat is created; the admin changes it in the settings of the web app.
@@ -41,6 +47,8 @@ settled.
     round button, and titles keep the hook of a ş or ç.
   - With large system text, names wrap in full instead of being cut off, and figures stay centred.
   - Currencies are listed by name, not only by code.
+  - The currency suggested for a new flat follows where the phone is, as on the web. Before, a phone
+    set to American English suggested the dollar everywhere.
   - An expense in the activity opens it. Its sheet says when a share is offset by a payment or by
     other expenses, and payments stay in sight when all expenses are deleted.
   - A chore ticked off on the start page leaves it at once. Before, a second tap could tick off the
