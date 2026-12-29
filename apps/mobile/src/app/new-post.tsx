@@ -1,7 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, Switch, View } from 'react-native';
+import { ScrollView, Switch, useWindowDimensions, View } from 'react-native';
 import { rebaseAnnouncementEdit } from '@/features/announcements/announcement-edits';
 import {
 	announcementCreateError,
@@ -46,6 +46,7 @@ function Form({ post }: { post?: Announcement }) {
 	const idempotent = useIdempotent();
 	const show = useSnackbar();
 	const isOpen = useIsOpen();
+	const { fontScale } = useWindowDimensions();
 	// The version the form was opened on, so the server can tell that someone else changed the post
 	// meanwhile; after that refusal it is the current one, and what was entered stays.
 	const [base, setBase] = useState(post);
@@ -167,7 +168,13 @@ function Form({ post }: { post?: Announcement }) {
 					maxLength={CONTENT_MAX}
 					multiline
 					autoFocus
-					style={{ minHeight: 88, maxHeight: 280, paddingVertical: 12, textAlignVertical: 'top' }}
+					style={{
+						// Room for two lines, which the hint of an empty field takes up in some languages.
+						minHeight: Math.max(88, 28 + 48 * fontScale),
+						maxHeight: 280,
+						paddingVertical: 12,
+						textAlignVertical: 'top',
+					}}
 				/>
 				<Labelled label={t('pinboard.fields.kind')}>
 					<View

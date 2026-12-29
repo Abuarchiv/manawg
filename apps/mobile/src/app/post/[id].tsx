@@ -170,7 +170,11 @@ function Post({ post }: { post: Announcement }) {
 			});
 		if (actions.length === 0) return;
 		tapFeedback();
-		setMenu({ title: comment.authorName, text: comment.content, actions });
+		setMenu({
+			title: comment.memberId === flat.memberId ? t('home.stories.you') : comment.authorName,
+			text: comment.content,
+			actions,
+		});
 	}
 
 	return (
@@ -487,6 +491,8 @@ function ReplyField({
 	const { fontScale } = useWindowDimensions();
 	const [text, setText] = useState('');
 	const words = text.trim();
+	/** The field while it is empty; the button stands level with its one line. */
+	const emptyHeight = Math.max(TOUCH, 22 + 22 * fontScale);
 	useKeepEntries(words !== '');
 	return (
 		<View
@@ -521,7 +527,7 @@ function ReplyField({
 						textAlignVertical: 'center',
 					},
 					// As in the chat: an empty field on iOS measures itself too low for large text.
-					text === '' && { height: Math.max(TOUCH, 22 + 22 * fontScale) },
+					text === '' && { height: emptyHeight },
 				]}
 			/>
 			{words ? (
@@ -541,6 +547,7 @@ function ReplyField({
 					style={{
 						width: TOUCH,
 						height: TOUCH,
+						marginVertical: (emptyHeight - TOUCH) / 2,
 						borderRadius: TOUCH / 2,
 						alignItems: 'center',
 						justifyContent: 'center',
