@@ -164,19 +164,173 @@ function currencyOfCountry(country: string): Currency {
 	return (found?.[0] as Currency | undefined) ?? DEFAULT_CURRENCY;
 }
 
-type LocaleWithZones = Intl.Locale & { getTimeZones?: () => string[]; timeZones?: string[] };
+/**
+ * The time zones (IANA, only the city, old and new names) of each currency. Written out because
+ * browsers disagree: Safari reports Asia/Kolkata but lists Asia/Calcutta for India, and Hermes, the
+ * engine of the native app, has no such list. Zones in Europe that are missing here have the euro.
+ */
+const CITIES: Partial<Record<Currency, string>> = {
+	AED: 'Dubai',
+	AFN: 'Kabul',
+	ALL: 'Tirane',
+	AMD: 'Yerevan',
+	AOA: 'Luanda',
+	ARS: 'Buenos_Aires Catamarca Cordoba Jujuy La_Rioja Mendoza Rio_Gallegos Salta San_Juan San_Luis Tucuman Ushuaia',
+	AUD: 'Adelaide Brisbane Broken_Hill Christmas Cocos Darwin Enderbury Eucla Funafuti Hobart Kanton Kiritimati Lindeman Lord_Howe Melbourne Nauru Norfolk Perth Sydney Tarawa',
+	AWG: 'Aruba',
+	AZN: 'Baku',
+	BAM: 'Sarajevo',
+	BBD: 'Barbados',
+	BDT: 'Dhaka',
+	BHD: 'Bahrain',
+	BIF: 'Bujumbura',
+	BMD: 'Bermuda',
+	BND: 'Brunei',
+	BOB: 'La_Paz',
+	BRL: 'Araguaina Bahia Belem Boa_Vista Campo_Grande Cuiaba Eirunepe Fortaleza Maceio Manaus Noronha Porto_Velho Recife Rio_Branco Santarem Sao_Paulo',
+	BSD: 'Nassau',
+	BTN: 'Thimphu',
+	BWP: 'Gaborone',
+	BYN: 'Minsk',
+	BZD: 'Belize',
+	CAD: 'Atikokan Blanc-Sablon Cambridge_Bay Coral_Harbour Creston Dawson Dawson_Creek Edmonton Fort_Nelson Glace_Bay Goose_Bay Halifax Inuvik Iqaluit Moncton Rankin_Inlet Regina Resolute St_Johns Swift_Current Toronto Vancouver Whitehorse Winnipeg',
+	CDF: 'Kinshasa Lubumbashi',
+	CHF: 'Vaduz Zurich',
+	CLP: 'Coyhaique Easter Punta_Arenas Santiago',
+	CNY: 'Shanghai Urumqi',
+	COP: 'Bogota',
+	CRC: 'Costa_Rica',
+	CUP: 'Havana',
+	CVE: 'Cape_Verde',
+	CZK: 'Prague',
+	DJF: 'Djibouti',
+	DKK: 'Copenhagen Danmarkshavn Faeroe Faroe Godthab Nuuk Scoresbysund Thule',
+	DOP: 'Santo_Domingo',
+	DZD: 'Algiers',
+	EGP: 'Cairo',
+	ERN: 'Asmara Asmera',
+	ETB: 'Addis_Ababa',
+	EUR: 'Azores Canary Cayenne Ceuta Famagusta Guadeloupe Kerguelen Madeira Marigot Martinique Mayotte Miquelon Nicosia Reunion St_Barthelemy',
+	FJD: 'Fiji',
+	FKP: 'Stanley',
+	GBP: 'Guernsey Isle_of_Man Jersey London South_Georgia',
+	GEL: 'Tbilisi',
+	GHS: 'Accra',
+	GIP: 'Gibraltar',
+	GMD: 'Banjul',
+	GNF: 'Conakry',
+	GTQ: 'Guatemala',
+	GYD: 'Guyana',
+	HKD: 'Hong_Kong',
+	HNL: 'Tegucigalpa',
+	HTG: 'Port-au-Prince',
+	HUF: 'Budapest',
+	IDR: 'Jakarta Jayapura Makassar Pontianak',
+	ILS: 'Gaza Hebron Jerusalem',
+	INR: 'Calcutta Kolkata',
+	IQD: 'Baghdad',
+	IRR: 'Tehran',
+	ISK: 'Reykjavik',
+	JMD: 'Jamaica',
+	JOD: 'Amman',
+	JPY: 'Tokyo',
+	KES: 'Nairobi',
+	KGS: 'Bishkek',
+	KHR: 'Phnom_Penh',
+	KMF: 'Comoro',
+	KPW: 'Pyongyang',
+	KRW: 'Seoul',
+	KWD: 'Kuwait',
+	KYD: 'Cayman',
+	KZT: 'Almaty Aqtau Aqtobe Atyrau Oral Qostanay Qyzylorda',
+	LAK: 'Vientiane',
+	LBP: 'Beirut',
+	LKR: 'Colombo',
+	LRD: 'Monrovia',
+	LSL: 'Maseru',
+	LYD: 'Tripoli',
+	MAD: 'Casablanca El_Aaiun',
+	MDL: 'Chisinau',
+	MGA: 'Antananarivo',
+	MKD: 'Skopje',
+	MMK: 'Rangoon Yangon',
+	MNT: 'Hovd Ulaanbaatar',
+	MOP: 'Macau',
+	MRU: 'Nouakchott',
+	MUR: 'Mauritius',
+	MVR: 'Maldives',
+	MWK: 'Blantyre',
+	MXN: 'Bahia_Banderas Cancun Chihuahua Ciudad_Juarez Hermosillo Matamoros Mazatlan Merida Mexico_City Monterrey Ojinaga Tijuana',
+	MYR: 'Kuala_Lumpur Kuching',
+	MZN: 'Maputo',
+	NAD: 'Windhoek',
+	NGN: 'Lagos',
+	NIO: 'Managua',
+	NOK: 'Longyearbyen Oslo',
+	NPR: 'Kathmandu Katmandu',
+	NZD: 'Auckland Chatham Fakaofo Niue Pitcairn Rarotonga',
+	OMR: 'Muscat',
+	PAB: 'Panama',
+	PEN: 'Lima',
+	PGK: 'Bougainville Port_Moresby',
+	PHP: 'Manila',
+	PKR: 'Karachi',
+	PLN: 'Warsaw',
+	PYG: 'Asuncion',
+	QAR: 'Qatar',
+	RON: 'Bucharest',
+	RSD: 'Belgrade',
+	RUB: 'Anadyr Astrakhan Barnaul Chita Irkutsk Kaliningrad Kamchatka Khandyga Kirov Krasnoyarsk Magadan Moscow Novokuznetsk Novosibirsk Omsk Sakhalin Samara Saratov Srednekolymsk Tomsk Ulyanovsk Ust-Nera Vladivostok Volgograd Yakutsk Yekaterinburg',
+	RWF: 'Kigali',
+	SAR: 'Riyadh',
+	SBD: 'Guadalcanal',
+	SCR: 'Mahe',
+	SDG: 'Khartoum',
+	SEK: 'Stockholm',
+	SGD: 'Singapore',
+	SHP: 'St_Helena',
+	SLE: 'Freetown',
+	SOS: 'Mogadishu',
+	SRD: 'Paramaribo',
+	SSP: 'Juba',
+	STN: 'Sao_Tome',
+	SYP: 'Damascus',
+	SZL: 'Mbabane',
+	THB: 'Bangkok',
+	TJS: 'Dushanbe',
+	TMT: 'Ashgabat',
+	TND: 'Tunis',
+	TOP: 'Tongatapu',
+	TRY: 'Istanbul',
+	TTD: 'Port_of_Spain',
+	TWD: 'Taipei',
+	TZS: 'Dar_es_Salaam',
+	UAH: 'Kiev Kyiv Simferopol Uzhgorod Zaporozhye',
+	UGX: 'Kampala',
+	USD: 'Adak Anchorage Beulah Boise Center Chagos Chicago Chuuk Denver Detroit Dili El_Salvador Galapagos Grand_Turk Guam Guayaquil Honolulu Indianapolis Juneau Knox Kosrae Kralendijk Kwajalein Los_Angeles Louisville Majuro Marengo Menominee Metlakatla Midway Monticello New_Salem New_York Nome Pago_Pago Palau Petersburg Phoenix Pohnpei Ponape Puerto_Rico Saipan Sitka St_Thomas Tell_City Tortola Truk Vevay Vincennes Wake Winamac Yakutat',
+	UYU: 'Montevideo',
+	UZS: 'Samarkand Tashkent',
+	VES: 'Caracas',
+	VND: 'Ho_Chi_Minh Saigon',
+	VUV: 'Efate',
+	WST: 'Apia',
+	XAF: 'Bangui Brazzaville Douala Libreville Malabo Ndjamena',
+	XCD: 'Anguilla Antigua Dominica Grenada Montserrat St_Kitts St_Lucia St_Vincent',
+	XCG: 'Curacao Lower_Princes',
+	XOF: 'Abidjan Bamako Bissau Dakar Lome Niamey Ouagadougou Porto-Novo',
+	XPF: 'Gambier Marquesas Noumea Tahiti Wallis',
+	YER: 'Aden',
+	ZAR: 'Johannesburg',
+	ZMW: 'Lusaka',
+	ZWG: 'Harare',
+};
 
-/** Outside the euro only: a time zone in none of these countries says nothing. */
+/** Null for a zone that says nothing about the place, such as UTC. */
 function currencyOfTimeZone(timeZone: string): Currency | null {
-	for (const [currency, list] of Object.entries(COUNTRIES)) {
-		for (const country of list.split(' ')) {
-			const locale = new Intl.Locale(`und-${country}`) as LocaleWithZones;
-			if ((locale.getTimeZones?.() ?? locale.timeZones)?.includes(timeZone)) {
-				return currency as Currency;
-			}
-		}
-	}
-	return null;
+	const city = timeZone.slice(timeZone.lastIndexOf('/') + 1);
+	const found = Object.entries(CITIES).find(([, list]) => list.split(' ').includes(city));
+	if (found) return found[0] as Currency;
+	return timeZone.startsWith('Europe/') ? DEFAULT_CURRENCY : null;
 }
 
 /**
@@ -186,7 +340,6 @@ function currencyOfTimeZone(timeZone: string): Currency | null {
 export function suggestCurrency(languages: readonly string[], timeZone: string): Currency {
 	const nearby = currencyOfTimeZone(timeZone);
 	if (nearby) return nearby;
-	if (timeZone.startsWith('Europe/')) return DEFAULT_CURRENCY;
 	for (const language of languages) {
 		const country = /-([A-Z]{2})\b/.exec(language)?.[1];
 		if (country) return currencyOfCountry(country);

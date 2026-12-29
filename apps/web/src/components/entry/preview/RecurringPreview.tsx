@@ -1,10 +1,8 @@
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
-import { formatMoney } from '@/core/utils/money';
-import { DEFAULT_CURRENCY } from '@/core/validators/currencies';
-import type { Locale } from '@/shared/i18n/locale';
 import { RowPicture, RowText } from './parts';
+import { useExampleMoney } from './use-example-money';
 
 /** Cents per month; the licence fee is paid every three months. */
 const COSTS = [
@@ -17,11 +15,10 @@ const FLATMATES = 4;
 /** What the flat pays every month, together or for each person. */
 export function RecurringPreview() {
 	const t = useTranslations('entry.preview.recurring');
-	const locale = useLocale() as Locale;
+	const exampleMoney = useExampleMoney();
 	const [view, setView] = useState<'all' | 'each'>('all');
 	const parts = view === 'each' ? FLATMATES : 1;
-	const money = (cents: number) =>
-		formatMoney(Math.round(cents / parts), DEFAULT_CURRENCY, { locale });
+	const money = (cents: number) => exampleMoney(Math.round(cents / parts));
 	return (
 		<>
 			<ToggleGroup
