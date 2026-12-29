@@ -3,6 +3,7 @@ import { MonaSans_400Regular } from '@expo-google-fonts/mona-sans/400Regular';
 import { MonaSans_600SemiBold } from '@expo-google-fonts/mona-sans/600SemiBold';
 import { Newsreader_400Regular } from '@expo-google-fonts/newsreader/400Regular';
 import { QueryClientProvider } from '@tanstack/react-query';
+import { reloadAppAsync } from 'expo';
 import Constants from 'expo-constants';
 import { randomUUID } from 'expo-crypto';
 import { useFonts } from 'expo-font';
@@ -10,7 +11,6 @@ import {
 	DarkTheme,
 	DefaultTheme,
 	type ErrorBoundaryProps,
-	ErrorBoundary as RouterErrorBoundary,
 	Stack,
 	ThemeProvider,
 	useRouter,
@@ -18,7 +18,7 @@ import {
 } from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import { Dimensions, Platform, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { LoadError } from '~/components/screen';
@@ -52,12 +52,25 @@ if (Platform.OS === 'android' || Platform.OS === 'ios') {
 	});
 }
 
-export function ErrorBoundary(props: ErrorBoundaryProps) {
+/** Stands in for the whole app, so nothing of the layout below is around it. */
+export function ErrorBoundary({ error }: ErrorBoundaryProps) {
 	useEffect(() => {
 		SplashScreen.hide();
-		reportErrorScreen(props.error);
-	}, [props.error]);
-	return <RouterErrorBoundary {...props} />;
+		reportErrorScreen(error);
+	}, [error]);
+	return (
+		<I18nProvider>
+			<StatusBar style="auto" />
+			<Centered>
+				<LoadError
+					lead={{ key: 'shell.errorPage.somethingWrong' }}
+					error={error}
+					// A fresh start, because what broke the screen may still be in memory.
+					onRetry={() => void reloadAppAsync()}
+				/>
+			</Centered>
+		</I18nProvider>
+	);
 }
 
 export default function RootLayout() {
@@ -180,8 +193,23 @@ function useScreenViews(ready: boolean) {
 /** The first check of the session got no answer: offer a retry instead of a sign-in form. */
 function SessionUnknown() {
 	const { refresh } = useSession();
-	const colors = useColors();
 	const [busy, setBusy] = useState(false);
+	return (
+		<Centered>
+			<LoadError
+				lead={{ key: 'entry.public.loadFailed' }}
+				busy={busy}
+				onRetry={() => {
+					setBusy(true);
+					void refresh().finally(() => setBusy(false));
+				}}
+			/>
+		</Centered>
+	);
+}
+
+function Centered({ children }: { children: ReactNode }) {
+	const colors = useColors();
 	return (
 		<View
 			style={{
@@ -191,14 +219,7 @@ function SessionUnknown() {
 				backgroundColor: colors.background,
 			}}
 		>
-			<LoadError
-				lead={{ key: 'entry.public.loadFailed' }}
-				busy={busy}
-				onRetry={() => {
-					setBusy(true);
-					void refresh().finally(() => setBusy(false));
-				}}
-			/>
+			{children}
 		</View>
 	);
 }

@@ -47,6 +47,7 @@ settled.
   - Android: the app follows when the language of the phone changes. A day picked in the calendar and
     a ticked shopping item are round again instead of square.
   - Screen readers say errors and results out loud.
+  - When a screen breaks, the app says so in the language of the phone and offers a fresh start.
 - With analytics or error reporting turned on, both now tell more and send less code: the
   analytics SDK is gone, and the events add browser, system, device class, language, used features,
   loading times, error screens and where people give up on signing in, inviting, notifications and
