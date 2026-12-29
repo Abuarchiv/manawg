@@ -47,9 +47,13 @@ function parseItem(value: unknown): OutboxItem | null {
 	};
 }
 
-export function readOutbox(key: string): OutboxItem[] {
-	const items = readDraft<{ items?: unknown }>(key)?.items;
+/** The items as they were stored, without what does not look like one. */
+export function parseOutbox(items: unknown): OutboxItem[] {
 	return Array.isArray(items) ? items.map(parseItem).filter((item) => item !== null) : [];
+}
+
+export function readOutbox(key: string): OutboxItem[] {
+	return parseOutbox(readDraft<{ items?: unknown }>(key)?.items);
 }
 
 /** Stores the items; false when the browser refused it. */

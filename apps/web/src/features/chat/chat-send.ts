@@ -39,12 +39,24 @@ export type ChatSendResult =
 	| { ok: false; reason: 'replay_expired' }
 	| { ok: false; reason: 'rejected'; error: string };
 
+/** `apiFetch` in the web app; the native app has its own way to the server. */
+export type ChatRequest = <T>(
+	url: string,
+	init: {
+		method: 'POST' | 'DELETE';
+		memberId: string;
+		headers: { 'Idempotency-Key': string };
+		body?: string;
+	},
+) => Promise<{ ok: true; data: T } | { ok: false; status: number; error: string }>;
+
 interface ChatSendDeps {
 	messagesUrl: string;
 	memberId: string;
 	pending: PendingChatSend;
 	persistPending: PersistPendingChatSend;
 	createKey?: () => string | null;
+	request?: ChatRequest;
 }
 
 function isChatMessage(value: unknown): value is ChatMessageDto {
@@ -88,6 +100,7 @@ export async function postChatMessage(
 		pending,
 		persistPending,
 		createKey = createIdempotencyKey,
+		request = apiFetch,
 	}: ChatSendDeps,
 ): Promise<ChatSendResult> {
 	const fingerprint = JSON.stringify(input);
@@ -109,7 +122,7 @@ export async function postChatMessage(
 		return { ok: false, reason: 'key_unavailable' };
 	}
 	pending.current = pendingRequest;
-	const res = await apiFetch<{ message: ChatMessageDto; warning: NotificationWarning }>(
+	const res = await request<{ message: ChatMessageDto; warning: NotificationWarning }>(
 		messagesUrl,
 		{
 			method: 'POST',

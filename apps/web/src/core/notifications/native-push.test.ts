@@ -297,21 +297,16 @@ test('a broken service account names the variable, never its content', async () 
 	}
 });
 
-test('chat, pinboard, calendar and supplies are not sent to native devices', async () => {
+test('pinboard, calendar and supplies are not sent to native devices', async () => {
 	rows = [device('apns'), device('fcm')];
-	for (const event of [
-		'chat.message',
-		'announcement.posted',
-		'event.created',
-		'inventory.low_stock',
-	] as const) {
+	for (const event of ['announcement.posted', 'event.created', 'inventory.low_stock'] as const) {
 		assert.deepEqual(await sendPush('member-1', event, message, 'normal'), {
 			sent: 0,
 			failures: [],
 		});
 	}
 	assert.equal(received.length + google.sent.length, 0);
-	assert.equal((await sendPush('member-1', 'member.joined', message, 'normal')).sent, 2);
+	assert.equal((await sendPush('member-1', 'chat.message', message, 'normal')).sent, 2);
 });
 
 test('without its keys a transport is skipped and its devices stay', async () => {

@@ -38,7 +38,7 @@ const NEW_SUBSCRIPTION_GONE_DELAYS_MS = [1_000, 2_000, 4_000] as const;
 const NEW_SUBSCRIPTION_GRACE_MS = 2 * 60_000;
 
 /** The native apps have no screen for these yet, so a tap would lead nowhere. */
-const WEB_ONLY_EVENTS = /^(chat|announcement|event|inventory)\./;
+const WEB_ONLY_EVENTS = /^(announcement|event|inventory)\./;
 
 /** The contact the push services reach for abuse; null in development and tests, where push is skipped. */
 function resolveVapidSubject(): string | null {

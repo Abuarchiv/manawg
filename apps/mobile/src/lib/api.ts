@@ -104,3 +104,30 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
 		clearTimeout(timeout);
 	}
 }
+
+/** `api` in the shape of the web app's `apiFetch`, for the logic both apps share. */
+export async function apiResult<T>(
+	path: string,
+	{
+		headers,
+		body,
+		...options
+	}: {
+		method?: 'POST' | 'DELETE';
+		memberId: string;
+		headers?: { 'Idempotency-Key': string };
+		body?: string;
+	},
+): Promise<{ ok: true; data: T } | { ok: false; status: number; error: string }> {
+	try {
+		const data = await api<T>(path, {
+			...options,
+			...(headers ? { idempotencyKey: headers['Idempotency-Key'] } : {}),
+			...(body === undefined ? {} : { body: JSON.parse(body) }),
+		});
+		return { ok: true, data };
+	} catch (error) {
+		if (error instanceof ApiError) return { ok: false, status: error.status, error: error.code };
+		throw error;
+	}
+}

@@ -135,7 +135,7 @@ export function Screen({
 }
 
 /** The own face in the header: the way to the account and the flat's settings. */
-function OwnFace() {
+export function OwnFace() {
 	const t = useT();
 	const router = useRouter();
 	const flat = useFlat();

@@ -4,13 +4,17 @@ import { useT } from '~/lib/i18n';
 import { useInvite } from '~/lib/use-invite';
 
 /** One quiet line with the invitation while nobody else lives in the flat. */
-export function InviteRow() {
+export function InviteRow({ text, centered = false }: { text?: string; centered?: boolean }) {
 	const t = useT();
 	const { invite, inviting, error } = useInvite();
 	return (
-		<View style={{ alignItems: 'flex-start', gap: 8 }}>
-			<Typography variant="meta" color="mutedForeground">
-				{t('home.soloInvite.text')}
+		<View style={{ alignItems: centered ? 'center' : 'flex-start', gap: 8 }}>
+			<Typography
+				variant="meta"
+				color="mutedForeground"
+				style={centered && { textAlign: 'center' }}
+			>
+				{text ?? t('home.soloInvite.text')}
 			</Typography>
 			<Button
 				variant="secondary"

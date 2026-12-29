@@ -1,7 +1,7 @@
 import { NativeTabs } from 'expo-router/native-tabs';
 import { countOwnDueChores } from '@/components/wg/own-due-chores';
 import { useT } from '~/lib/i18n';
-import { useChores } from '~/lib/queries';
+import { useChatUnread, useChores } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
 import { FONT, useColors } from '~/lib/theme';
 
@@ -25,6 +25,10 @@ const ICONS = {
 	finances: {
 		default: require('../../../assets/tabs/finances.png'),
 		selected: require('../../../assets/tabs/finances-filled.png'),
+	},
+	chat: {
+		default: require('../../../assets/tabs/chat.png'),
+		selected: require('../../../assets/tabs/chat-filled.png'),
 	},
 };
 
@@ -50,6 +54,7 @@ export default function TabsLayout() {
 	const flat = useFlat();
 	const chores = useChores();
 	const due = countOwnDueChores(chores.data?.chores ?? [], flat.memberId);
+	const unread = useChatUnread().data;
 	return (
 		<NativeTabs
 			tintColor={colors.foreground}
@@ -68,6 +73,12 @@ export default function TabsLayout() {
 			{tab('chores', t('shell.nav.plan'), ICONS.plan, due > 0 ? String(due) : null)}
 			{tab('shopping', t('shell.nav.shoppingTab'), ICONS.shopping)}
 			{tab('expenses', t('shell.nav.finance'), ICONS.finances)}
+			{tab(
+				'chat',
+				t('shell.nav.chat'),
+				ICONS.chat,
+				unread?.count ? `${unread.count}${unread.overflow ? '+' : ''}` : null,
+			)}
 		</NativeTabs>
 	);
 }

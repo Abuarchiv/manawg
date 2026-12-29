@@ -2,6 +2,7 @@ import { focusManager, QueryClient, useQuery } from '@tanstack/react-query';
 import { AppState, Platform } from 'react-native';
 import type { FeedActivityItem } from '@/composition/activity-types';
 import type { TodayImportantInput } from '@/composition/dashboard-today';
+import type { ChatUnreadCountResponse } from '@/features/chat/chat-unread-count';
 import type { ChoreListResponse } from '@/features/chores/components/chore-types';
 import type { ExpensesResponse } from '@/features/expenses/expense-list-response';
 import type { ShoppingItem } from '@/features/shopping/components/shopping-types';
@@ -90,3 +91,6 @@ export function useExpenses(enabled = true) {
 
 export const useMembers = () =>
 	useFlatQuery<{ members: Member[]; viewerIsAdmin: boolean }>('members');
+
+export const CHAT_UNREAD = 'chat/unread-count';
+export const useChatUnread = () => useFlatQuery<ChatUnreadCountResponse>(CHAT_UNREAD);

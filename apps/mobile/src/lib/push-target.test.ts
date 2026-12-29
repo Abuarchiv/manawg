@@ -13,6 +13,16 @@ test('a notification leads to the entry it is about', () => {
 	});
 });
 
+test('a chat notification leads to its message', () => {
+	assert.deepEqual(pushTarget('/wg/ABC/chat#message-m-1'), {
+		code: 'ABC',
+		route: '/chat',
+		message: 'm-1',
+	});
+	assert.deepEqual(pushTarget('/wg/ABC/chat#other'), { code: 'ABC', route: '/chat' });
+	assert.deepEqual(pushTarget('/wg/ABC/expenses#message-m-1'), { code: 'ABC', route: '/expenses' });
+});
+
 test('without an entry it leads to the tab, and to the start for a page the app lacks', () => {
 	const route = (url: string) => pushTarget(url)?.route;
 	assert.equal(route('/wg/ABC/shopping?highlight=s-1'), '/shopping');
