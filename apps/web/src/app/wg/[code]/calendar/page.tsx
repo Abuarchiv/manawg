@@ -60,7 +60,8 @@ export default function CalendarPage() {
 	function showDay(day: Date): void {
 		// The same month keeps its object: the grid slides only when the month really changes.
 		if (firstOfMonth(day).getTime() !== month.getTime()) setMonth(firstOfMonth(day));
-		setPickedDay(day);
+		// Without its time: events from earlier that day would seem to have begun on a day before.
+		setPickedDay(new Date(day.getFullYear(), day.getMonth(), day.getDate()));
 	}
 
 	// A push link leads to the day of its event. An event beyond the loaded window has no day to

@@ -125,6 +125,8 @@ export default {
 		duplicate: '“{name}” ya está pendiente en la lista.',
 		duplicateWithQuantity:
 			'“{name}” ya está pendiente en la lista. Toca el artículo para cambiar la cantidad.',
+		onList:
+			'Ya en la lista: {names}.{amounts, select, yes { Toca un artículo para cambiar la cantidad.} other {}}',
 		clearNotAdmin:
 			'Solo los administradores pueden quitar los artículos comprados para todo el piso compartido.',
 		clearSubject: 'No se han podido quitar los artículos comprados',

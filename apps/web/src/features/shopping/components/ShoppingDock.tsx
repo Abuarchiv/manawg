@@ -6,6 +6,7 @@ import { ThumbAction } from '@/components/wg/ThumbAction';
 import { useStableCallback } from '@/core/hooks/use-stable-callback';
 import type { AddOutcome } from '@/features/shopping/hooks/use-shopping-add';
 import { parseShoppingInput } from '@/features/shopping/parse-shopping-input';
+import { isOnListNote } from '@/features/shopping/shopping-errors';
 import { matchNames } from '@/features/shopping/shopping-history';
 import { pasteAsText, planShoppingPaste } from '@/features/shopping/shopping-paste';
 import type { Locale } from '@/shared/i18n/locale';
@@ -27,7 +28,6 @@ import type { FreshPurchases } from './use-fresh-purchases';
 
 /** The photos of all suggestions are loaded once the page is quiet, so they are there offline. */
 const PRELOAD_MS = 2000;
-const ON_LIST = 'shopping.errors.duplicate';
 
 const loadPasteSheet = () =>
 	import('./ShoppingPasteSheet').then((module) => module.ShoppingPasteSheet);
@@ -143,8 +143,7 @@ export function ShoppingDock({
 							error && (
 								<div key={error.key} className="rounded-xl bg-background shadow-float">
 									<Alert
-										// Already on the list is good news, unless an amount is left to enter.
-										variant={error.key === ON_LIST ? 'default' : 'destructive'}
+										variant={isOnListNote(error) ? 'default' : 'destructive'}
 										id={error === addError ? ADD_ERROR_ID : undefined}
 									>
 										<AlertDescription>{render(error)}</AlertDescription>
@@ -175,7 +174,7 @@ export function ShoppingDock({
 							{...addBar}
 							onPasteList={pasteList}
 							inUse={inUse}
-							invalid={addError !== null && addError.key !== ON_LIST}
+							invalid={addError !== null && !isOnListNote(addError)}
 						/>
 					</div>
 				</div>
