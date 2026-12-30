@@ -23,6 +23,7 @@ import { initials, useGround } from '~/lib/people';
 import {
 	BUTTON,
 	type Colors,
+	caret,
 	FIELD,
 	FONT,
 	INK,
@@ -504,7 +505,7 @@ export function Field({
 				accessibilityLabel={label}
 				accessibilityHint={error ?? hint}
 				placeholderTextColor={colors.mutedForeground}
-				selectionColor={colors.foreground}
+				{...caret(colors.foreground)}
 				{...props}
 				onFocus={(event) => {
 					setFocused(true);

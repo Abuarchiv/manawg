@@ -8,7 +8,7 @@ import { useSnackbarLift } from '~/components/snackbar';
 import { Thing } from '~/components/thing';
 import { AddButton } from '~/components/ui';
 import { locale, useT } from '~/lib/i18n';
-import { FIELD, FONT, GUTTER, TOUCH, useColors } from '~/lib/theme';
+import { caret, FIELD, FONT, GUTTER, TOUCH, useColors } from '~/lib/theme';
 import { useKeyboardUp } from '~/lib/use-keyboard-up';
 
 /** The field with the room above and below it. */
@@ -63,7 +63,7 @@ export function ShoppingAddBar({ onAdd }: { onAdd: (text: string) => Promise<boo
 					accessibilityLabel={t('shopping.addBar.nameAria')}
 					placeholder={t(focused ? 'shopping.addBar.example' : 'shopping.addBar.placeholder')}
 					placeholderTextColor={colors.mutedForeground}
-					selectionColor={colors.foreground}
+					{...caret(colors.foreground)}
 					value={text}
 					onChangeText={setText}
 					onFocus={() => setFocused(true)}

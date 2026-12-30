@@ -13,7 +13,7 @@ import { ErrorText, MemberAvatar, nameLines, Tappable, Typography } from '~/comp
 import { tapFeedback } from '~/lib/haptics';
 import { locale, useT } from '~/lib/i18n';
 import type { Person } from '~/lib/people';
-import { FACE, FONT, useColors } from '~/lib/theme';
+import { caret, FACE, FONT, useColors } from '~/lib/theme';
 
 /** The largest amount with group separators and three decimals. */
 const AMOUNT_MAX_LENGTH = 16;
@@ -108,7 +108,7 @@ export function AmountInput({
 							ref={ref}
 							accessibilityLabel={t('expenses-form.fields.amount')}
 							accessibilityHint={error ?? undefined}
-							selectionColor={colors.foreground}
+							{...caret(colors.foreground)}
 							allowFontScaling={false}
 							value={value}
 							onChangeText={onChangeText}

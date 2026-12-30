@@ -11,7 +11,7 @@ import { CADENCE_MAX, type Cadence, everyText } from '~/lib/chore-text';
 import { tapFeedback } from '~/lib/haptics';
 import { locale, useT } from '~/lib/i18n';
 import type { Person } from '~/lib/people';
-import { FACE, FONT, TOUCH, useColors } from '~/lib/theme';
+import { caret, FACE, FONT, TOUCH, useColors } from '~/lib/theme';
 import { useAnnounce } from '~/lib/use-announce';
 
 /** The title of the chore typed on the colour of whoever has the first turn; the photo follows the words. */
@@ -90,7 +90,7 @@ function TitleField({
 				accessibilityLabel={label}
 				value={value}
 				onChangeText={(text) => onChange(text.replace(/\s*\n\s*/g, ' ').trimStart())}
-				selectionColor={colors.foreground}
+				{...caret(colors.foreground)}
 				maxLength={CHORE_TITLE_MAX}
 				autoFocus={autoFocus}
 				onLayout={({ nativeEvent }) => setWidth(nativeEvent.layout.width)}
