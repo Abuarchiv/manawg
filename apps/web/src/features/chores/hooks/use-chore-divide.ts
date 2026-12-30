@@ -97,11 +97,10 @@ export function useChoreDivide(ctx: ChorePageContext) {
 				const titles = saved.filter((chore) => chore.assignedMemberId === id).map((c) => c.title);
 				if (titles.length === 0) return [];
 				const who = id === identity.memberId ? t('row.you') : name;
-				return saved.length > NAMED_CHORES
-					? `${who} ${titles.length}`
-					: `${who}: ${listFormat(locale).format(titles)}`;
+				const many = saved.length > NAMED_CHORES;
+				return `${who} (${many ? titles.length : listFormat(locale).format(titles)})`;
 			})
-			.join(saved.length > NAMED_CHORES ? ', ' : '; ');
+			.join(', ');
 	}
 
 	async function submit(): Promise<void> {
