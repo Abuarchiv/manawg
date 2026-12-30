@@ -49,6 +49,7 @@ import { locale, useT } from '~/lib/i18n';
 import { usePeople } from '~/lib/people';
 import { useMembers, useRecurring } from '~/lib/queries';
 import { keepShares, recurringChanges } from '~/lib/recurring';
+import { useRecurringSuggestion } from '~/lib/recurring-hints';
 import { useFlat } from '~/lib/session';
 import { GUTTER } from '~/lib/theme';
 import { useIsOpen } from '~/lib/use-is-open';
@@ -83,16 +84,26 @@ type Entered = {
 	inputs?: Record<string, string>;
 };
 
-/** A new fixed cost, or with an `id` the change of a stored one. */
+/**
+ * A new fixed cost, or with an `id` the change of a stored one. `suggested` starts it with the
+ * expense that comes back every month.
+ */
 export default function NewRecurring() {
 	const t = useT();
-	const { id, description } = useLocalSearchParams<{ id?: string; description?: string }>();
+	const { id, description, suggested } = useLocalSearchParams<{
+		id?: string;
+		description?: string;
+		suggested?: string;
+	}>();
 	const recurring = useRecurring();
 	const members = useMembers();
 	const stored = id ? recurring.data?.recurringExpenses.find((item) => item.id === id) : undefined;
 	// Stays on the form after someone has deleted it, so nothing typed gets lost.
 	const [shown, setShown] = useState(stored);
 	if (stored && stored !== shown) setShown(stored);
+	// As it was when the form opened: saving it takes the suggestion away.
+	const { found } = useRecurringSuggestion();
+	const [suggestion] = useState(suggested && found ? found.values : null);
 	if (!members.data || (id && !shown)) {
 		return (
 			<Sheet
@@ -114,12 +125,21 @@ export default function NewRecurring() {
 	return (
 		<RecurringForm
 			stored={shown ?? null}
+			suggestion={suggestion}
 			name={description?.slice(0, DESCRIPTION_MAX_LENGTH) ?? ''}
 		/>
 	);
 }
 
-function RecurringForm({ stored, name }: { stored: RecurringExpense | null; name: string }) {
+function RecurringForm({
+	stored,
+	suggestion,
+	name,
+}: {
+	stored: RecurringExpense | null;
+	suggestion: RecurringFormValues | null;
+	name: string;
+}) {
 	const t = useT();
 	const flat = useFlat();
 	const close = useCloseSheet();
@@ -144,16 +164,17 @@ function RecurringForm({ stored, name }: { stored: RecurringExpense | null; name
 	const descriptionField = useRef<TextInputInstance>(null);
 	const rowsTop = useRef(0);
 
-	const [currency] = useState(before?.currency ?? flat.currency);
-	const start: RecurringFormValues | undefined = before ?? undefined;
+	// What the fields start with; everything about editing reads `before`.
+	const start = before ?? suggestion ?? undefined;
+	const [currency] = useState(start?.currency ?? flat.currency);
 	const today = dayKeyOf(new Date(useToday()), flat.timeZone);
-	const startDay = before ? toDayKey(before.nextDueAt, flat.timeZone) : today;
-	const description = entered.description ?? before?.description ?? name;
+	const startDay = start ? toDayKey(start.nextDueAt, flat.timeZone) : today;
+	const description = entered.description ?? start?.description ?? name;
 	const amount =
-		entered.amount ?? (before ? formatAmountInput(before.amountCents, currency, locale) : '');
+		entered.amount ?? (start ? formatAmountInput(start.amountCents, currency, locale) : '');
 	const category =
 		entered.category ??
-		before?.category ??
+		start?.category ??
 		// Without a hint in the words a fixed cost is most likely about the flat itself.
 		resolveDefaultCategory({
 			description,
@@ -162,8 +183,8 @@ function RecurringForm({ stored, name }: { stored: RecurringExpense | null; name
 			lastCategory: 'housing',
 			ui: locale,
 		});
-	const payerId = entered.payerId ?? before?.paidByMemberId ?? flat.memberId;
-	const months = entered.months ?? before?.intervalMonths ?? 1;
+	const payerId = entered.payerId ?? start?.paidByMemberId ?? flat.memberId;
+	const months = entered.months ?? start?.intervalMonths ?? 1;
 	const day = entered.day ?? startDay;
 
 	const startSplit = initialEqualParticipants(start, active);
@@ -187,7 +208,7 @@ function RecurringForm({ stored, name }: { stored: RecurringExpense | null; name
 					locale,
 					rotationOffset: 0,
 					participantIds,
-					previousSplits: before?.splits,
+					previousSplits: start?.splits,
 				})
 			: null;
 	const built = equal?.ok
@@ -360,7 +381,7 @@ function RecurringForm({ stored, name }: { stored: RecurringExpense | null; name
 			>
 				<AmountInput
 					ref={amountField}
-					autoFocus={!before}
+					autoFocus={!start}
 					value={amount}
 					currency={currency}
 					error={errors.amount ?? null}

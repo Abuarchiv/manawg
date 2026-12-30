@@ -2,6 +2,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import type { RecurringExpense } from '@/features/expenses/expense-types';
 import type { RecurringFormValues } from '@/features/expenses/recurring-form-model';
+import { type MissingTemplate, takeInBody } from '@/features/expenses/recurring-missing';
 import { api, errorCode } from '~/lib/api';
 import { errorFeedback, successFeedback } from '~/lib/haptics';
 import { sameBody } from '~/lib/idempotent';
@@ -85,6 +86,14 @@ export function useRecurringActions() {
 			}),
 		);
 
+	/** Takes people who moved in later into the shares of these fixed costs. */
+	const takeIn = (entries: readonly MissingTemplate<RecurringExpense>[]) =>
+		run('save', async () => {
+			for (const { template, splits } of entries) {
+				if (splits) await patch(template.id, takeInBody(template, splits));
+			}
+		});
+
 	const setPaused = ({ id }: RecurringExpense, paused: boolean) =>
 		run('pause', async () => {
 			await patch(id, { paused });
@@ -106,5 +115,5 @@ export function useRecurringActions() {
 			edit((items) => items.filter((item) => item.id !== id));
 		});
 
-	return { create, save, setPaused, remove, busy };
+	return { create, save, takeIn, setPaused, remove, busy };
 }

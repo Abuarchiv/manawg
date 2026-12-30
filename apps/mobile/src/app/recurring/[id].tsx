@@ -6,7 +6,9 @@ import { expensePicture } from '@/features/expenses/components/ledger/expense-pi
 import type { RecurringExpense } from '@/features/expenses/expense-types';
 import { recurringActionError, recurringDeleteError } from '@/features/expenses/recurring-errors';
 import { canManageRecurringTemplate } from '@/features/expenses/recurring-expenses';
+import { missingFromTemplate } from '@/features/expenses/recurring-missing';
 import { recurringDay } from '@/features/expenses/recurring-status';
+import { listFormat } from '@/shared/i18n/intl';
 import type { Message } from '@/shared/i18n/message';
 import { ActionRow } from '~/components/action-row';
 import { ExpenseSheet, Fact, SheetFallback, useCloseSheet } from '~/components/expense-sheet';
@@ -19,7 +21,7 @@ import { Button, ErrorText, MemberAvatar, Row, RowWords, Typography } from '~/co
 import { confirm } from '~/lib/confirm';
 import { locale, useT } from '~/lib/i18n';
 import { usePeople } from '~/lib/people';
-import { useMembers, useRecurring } from '~/lib/queries';
+import { type Member, useMembers, useRecurring } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
 import { FACE } from '~/lib/theme';
 import { useIsOpen } from '~/lib/use-is-open';
@@ -38,7 +40,7 @@ export default function RecurringDetail() {
 	return (
 		<ExpenseSheet title={t('expenses-recurring.page.title')}>
 			{item && members.data ? (
-				<Details item={item} isAdmin={members.data.viewerIsAdmin} />
+				<Details item={item} members={members.data.members} isAdmin={members.data.viewerIsAdmin} />
 			) : (
 				<SheetFallback
 					queries={[recurring, members]}
@@ -50,7 +52,15 @@ export default function RecurringDetail() {
 	);
 }
 
-function Details({ item, isAdmin }: { item: RecurringExpense; isAdmin: boolean }) {
+function Details({
+	item,
+	members,
+	isAdmin,
+}: {
+	item: RecurringExpense;
+	members: Member[];
+	isAdmin: boolean;
+}) {
 	const t = useT();
 	const flat = useFlat();
 	const router = useRouter();
@@ -72,6 +82,12 @@ function Details({ item, isAdmin }: { item: RecurringExpense; isAdmin: boolean }
 		id === flat.memberId ? -1 : people.findIndex((person) => person.id === id);
 	const splits = [...item.splits].sort((a, b) => place(a.debtorMemberId) - place(b.debtorMemberId));
 	const canManage = canManageRecurringTemplate(item, flat.memberId, isAdmin);
+	/** Who can take in the signed-in person, who moved in after this was set up. */
+	const canAdd = missingFromTemplate(item, members).includes(flat.memberId)
+		? members.filter(
+				(member) => member.active && (member.isAdmin || member.id === item.createdByMemberId),
+			)
+		: [];
 
 	function refuse(message: Message) {
 		if (isOpen()) setError(message);
@@ -190,7 +206,13 @@ function Details({ item, isAdmin }: { item: RecurringExpense; isAdmin: boolean }
 				</View>
 			) : (
 				<Typography variant="meta" color="mutedForeground">
-					{t('expenses-recurring.row.notAllowed')}
+					{canAdd.length > 0
+						? t('expenses-recurring.missing.you', {
+								names: listFormat(locale, 'disjunction').format(
+									canAdd.map((member) => member.name),
+								),
+							})
+						: t('expenses-recurring.row.notAllowed')}
 				</Typography>
 			)}
 		</>

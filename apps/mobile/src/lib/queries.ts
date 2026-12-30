@@ -18,6 +18,7 @@ export type Member = {
 	color: string | null;
 	active: boolean;
 	isAdmin: boolean;
+	joinedAt?: string;
 };
 
 /** The part of the dashboard answer the start tab shows; the server type would pull in its database code. */

@@ -5,13 +5,15 @@ import { expensePicture } from '@/features/expenses/components/ledger/expense-pi
 import type { RecurringExpense } from '@/features/expenses/expense-types';
 import { monthlyLoad } from '@/features/expenses/monthly-load';
 import { recurringDay, recurringStatus } from '@/features/expenses/recurring-status';
+import { listFormat } from '@/shared/i18n/intl';
 import { Glyph } from '~/components/glyph';
 import { PersonThing } from '~/components/person-thing';
 import { ThingTile } from '~/components/thing';
-import { nameLines, Row, RowWords, Typography } from '~/components/ui';
+import { MemberAvatar, nameLines, Row, RowWords, Typography } from '~/components/ui';
 import { locale, useT } from '~/lib/i18n';
 import { usePeople } from '~/lib/people';
 import { useRecurring } from '~/lib/queries';
+import { useLeftOut } from '~/lib/recurring-hints';
 import { useFlat } from '~/lib/session';
 import { FACE, useColors } from '~/lib/theme';
 import { useToday } from '~/lib/use-today';
@@ -89,6 +91,37 @@ export function RecurringRow({ item }: { item: RecurringExpense }) {
 	);
 }
 
+/** Says that fixed costs leave out somebody who moved in later, and leads to taking them in. */
+export function LeftOutRow() {
+	const t = useT();
+	const router = useRouter();
+	const colors = useColors();
+	const { find } = usePeople();
+	const { entries } = useLeftOut();
+	const names = [...new Set(entries.flatMap((entry) => entry.missing))].map(
+		(id) => find(id)?.name ?? '',
+	);
+	const [first] = names;
+	if (first === undefined) return null;
+	const list = listFormat(locale);
+	return (
+		<Row onPress={() => router.navigate('/recurring/shares')}>
+			<MemberAvatar name={first} size={FACE.row} />
+			<RowWords
+				title={t('expenses-recurring.missing.row', {
+					names: list.format(names),
+					what:
+						entries.length > 2
+							? t('expenses-recurring.missing.several', { count: entries.length })
+							: list.format(entries.map((entry) => entry.template.description)),
+				})}
+				detail={t('expenses-recurring.missing.rowDetail')}
+			/>
+			<Glyph name="chevronRight" size={20} color={colors.mutedForeground} />
+		</Row>
+	);
+}
+
 /** The way from the Money page to the fixed costs, with what they come to per month. */
 export function RecurringEntry() {
 	const t = useT();
@@ -100,19 +133,22 @@ export function RecurringEntry() {
 		formatMoney(Math.round(totalCents), currency, { locale }),
 	);
 	return (
-		<Row onPress={() => router.navigate('/recurring')}>
-			<ThingTile thing="bulb" size={FACE.row} />
-			<RowWords
-				title={t('expenses-recurring.page.title')}
-				detail={
-					sums.length > 0
-						? `${t('expenses-recurring.page.perMonth')} ${sums.join(', ')}`
-						: items?.length === 0
-							? t('expenses-recurring.list.emptyTitle')
-							: undefined
-				}
-			/>
-			<Glyph name="chevronRight" size={20} color={colors.mutedForeground} />
-		</Row>
+		<View>
+			<Row onPress={() => router.navigate('/recurring')}>
+				<ThingTile thing="bulb" size={FACE.row} />
+				<RowWords
+					title={t('expenses-recurring.page.title')}
+					detail={
+						sums.length > 0
+							? `${t('expenses-recurring.page.perMonth')} ${sums.join(', ')}`
+							: items?.length === 0
+								? t('expenses-recurring.list.emptyTitle')
+								: undefined
+					}
+				/>
+				<Glyph name="chevronRight" size={20} color={colors.mutedForeground} />
+			</Row>
+			<LeftOutRow />
+		</View>
 	);
 }

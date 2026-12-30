@@ -7,15 +7,16 @@ import { SheetFallback } from '~/components/expense-sheet';
 import { Glyph } from '~/components/glyph';
 import { QuietCard } from '~/components/lead';
 import { Money } from '~/components/money';
-import { RecurringRow } from '~/components/recurring-row';
+import { LeftOutRow, RecurringRow } from '~/components/recurring-row';
 import { Section } from '~/components/screen';
 import { SHEET_BODY, Sheet } from '~/components/sheet';
 import { ThingTile } from '~/components/thing';
-import { Button, Row, RowWords, Typography } from '~/components/ui';
+import { Button, Row, RowWords, Tappable, Typography } from '~/components/ui';
 import { locale, useT } from '~/lib/i18n';
 import { useMembers, useRecurring } from '~/lib/queries';
+import { useRecurringSuggestion } from '~/lib/recurring-hints';
 import { useFlat } from '~/lib/session';
-import { FACE, useColors } from '~/lib/theme';
+import { FACE, TOUCH, useColors } from '~/lib/theme';
 
 /** Typical fixed costs of a flat; each opens the form with its name filled in. */
 const SUGGESTIONS = ['rent', 'electricity', 'internet', 'streaming'] as const;
@@ -53,10 +54,15 @@ export default function Recurring() {
 						gone="expenses.notices.templateGone"
 					/>
 				) : items.length === 0 ? (
-					<Nothing />
+					<>
+						<Suggestion />
+						<Nothing />
+					</>
 				) : (
 					<>
 						<PerMonth />
+						<LeftOutRow />
+						<Suggestion />
 						{active.length > 0 ? (
 							<Section title={t('expenses-recurring.list.next')}>
 								<View>
@@ -108,6 +114,49 @@ function PerMonth() {
 					</Typography>
 				</View>
 			))}
+		</View>
+	);
+}
+
+/** An expense the signed-in person enters every month: one tap opens the form with its values. */
+function Suggestion() {
+	const t = useT();
+	const router = useRouter();
+	const colors = useColors();
+	const { found, dismiss } = useRecurringSuggestion();
+	if (!found) return null;
+	const { description: name, category, amountCents, currency } = found.values;
+	return (
+		<View style={{ flexDirection: 'row', alignItems: 'center' }}>
+			<Row
+				style={{ flex: 1 }}
+				onPress={() =>
+					router.navigate({ pathname: '/new-recurring', params: { suggested: 'yes' } })
+				}
+			>
+				<ThingTile thing={expensePicture(name, category, locale)} size={FACE.row} />
+				<RowWords
+					title={t('expenses-recurring.found.row', { name })}
+					detail={t('expenses-recurring.found.detail', {
+						amount: formatMoney(amountCents, currency, { locale }),
+						count: found.count,
+					})}
+				/>
+			</Row>
+			<Tappable
+				accessibilityRole="button"
+				accessibilityLabel={t('expenses-recurring.found.dismiss', { name })}
+				onPress={dismiss}
+				style={{
+					width: TOUCH,
+					height: TOUCH,
+					marginRight: -12,
+					alignItems: 'center',
+					justifyContent: 'center',
+				}}
+			>
+				<Glyph name="close" size={18} color={colors.mutedForeground} />
+			</Tappable>
 		</View>
 	);
 }

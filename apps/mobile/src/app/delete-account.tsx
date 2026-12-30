@@ -8,6 +8,7 @@ import { ApiError } from '~/lib/api';
 import { errorFeedback } from '~/lib/haptics';
 import { forgetHiddenMembers } from '~/lib/hidden-members';
 import { useT } from '~/lib/i18n';
+import { forgetRecurringHints } from '~/lib/recurring-hints';
 import { useSession } from '~/lib/session';
 import { useIsOpen } from '~/lib/use-is-open';
 
@@ -45,7 +46,9 @@ export default function DeleteAccount() {
 		try {
 			const flats = state.status === 'signedIn' ? state.flats : [];
 			const status = await deleteAccount();
-			forgetHiddenMembers(flats.map((flat) => flat.memberId));
+			const members = flats.map((flat) => flat.memberId);
+			void forgetHiddenMembers(members);
+			void forgetRecurringHints(members);
 			show({
 				text: t(
 					status === 'pending'
