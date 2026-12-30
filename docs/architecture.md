@@ -349,14 +349,13 @@ Mutation error copy goes through `mutationError` (`core/http/error-codes.ts`); f
   URL or caller property goes along; in the page path, WG codes and invite tokens are replaced by
   `[code]` / `[token]`. The extra properties of the funnel steps are the API error code of `invite_join_failed` and `auth_failed` (lowercase snake
   case, otherwise `other`), the `step` of `auth_failed`, the `method` of `invite_card_shared` and `invite_step_shared`
-  (`share`, `copy` or `whatsapp`) and the `method` of `solo_invite_shared` and `invite_sheet_shared` (`share` or `copy`); any
+  (`share`, `copy`, `whatsapp` or `qr`) and the `method` of `solo_invite_shared` and `invite_sheet_shared` (`share` or `copy`); any
   other method is sent as `copy`. The invite card on the WG
-  home (`InviteCard.tsx`) counts the same way as the step: a completed share sheet, a copy or a
-  WhatsApp tap, never a cancelled sheet or a failed copy. The invite step after creating a WG (`app/login/InviteStep.tsx`) sends `invite_step_shown`
+  home (`InviteCard.tsx`) counts the same way as the step: a completed share sheet, a copy, a
+  WhatsApp tap or the QR code, never a cancelled sheet or a failed copy. The invite step after creating a WG (`app/login/InviteStep.tsx`) sends `invite_step_shown`
   once its link is ready, `invite_step_shared` for each completed share sheet, copy (also the share
-  sheet's clipboard fallback) or WhatsApp tap, and `invite_step_skipped` when the creator goes to
-  the flat without one; a cancelled share sheet or failed copy sends nothing. Showing the QR code
-  sends nothing either, but the step then no longer counts as skipped. The server-side `/auth/callback` leaves a two-minute `manawg_funnel`
+  sheet's clipboard fallback), WhatsApp tap or QR code shown, and `invite_step_skipped` when the creator goes to
+  the flat without one; a cancelled share sheet or failed copy sends nothing. The server-side `/auth/callback` leaves a two-minute `manawg_funnel`
   cookie that holds only the step name; `FunnelBeacon` reads it once, deletes it and sends the
   event. Events are sent at once. `first_expense_created` means the first expense this device sees (empty list), `first_shopping_item_added` the first item on a loaded, empty shopping list and `first_chore_completed` the first completion on a plan where no chore shows a last completion yet; all three can repeat per device and miss entries queued offline. `signup_started` fires once per page session when the sign-up form is first shown. Preview deployments,
   loopback hosts and automated browsers (`navigator.webdriver`) send nothing.

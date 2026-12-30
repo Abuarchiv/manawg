@@ -199,7 +199,7 @@ export function useCurrentInviteShare(source: 'card' | 'row') {
 	}
 
 	/** Only a link that left the page counts: a cancelled share sheet or a failed copy sends nothing. */
-	function reportShared(method: 'share' | 'copy' | 'whatsapp'): void {
+	function reportShared(method: 'share' | 'copy' | 'whatsapp' | 'qr'): void {
 		rememberInviteShared(identity.memberId);
 		if (source === 'card') posthog.capture('invite_card_shared', { method });
 		else posthog.capture('solo_invite_shared', { method });
@@ -272,6 +272,7 @@ export function useCurrentInviteShare(source: 'card' | 'row') {
 		share: () => send('share'),
 		copyLink: () => send('copy'),
 		openWhatsApp,
+		qrShown: () => reportShared('qr'),
 		retry: () => setAttempt((n) => n + 1),
 	};
 }

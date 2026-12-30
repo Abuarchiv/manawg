@@ -96,7 +96,7 @@ The native app SHALL send `signup_submitted`, `signup_confirmed`, `login_complet
 The invite sheet in the settings SHALL capture `invite_sheet_shared` with the `method` `share` or `copy` for every successful hand-on of the link. Closing a share sheet without sharing SHALL capture `invite_share_cancelled` without properties, wherever it was opened.
 
 ### Requirement: Invite step events
-The invite step shown right after creating a WG SHALL capture `invite_step_shown` once its invite link is ready, `invite_step_shared` for every successful hand-on of the link, and `invite_step_skipped` when the creator goes to the flat without one. The only property is the `method` of `invite_step_shared`: `share` (share sheet completed), `copy` (link copied, also when the share button falls back to the clipboard) or `whatsapp` (WhatsApp link tapped); any other value is sent as `copy`.
+The invite step shown right after creating a WG SHALL capture `invite_step_shown` once its invite link is ready, `invite_step_shared` for every successful hand-on of the link, and `invite_step_skipped` when the creator goes to the flat without one. The only property is the `method` of `invite_step_shared`: `share` (share sheet completed), `copy` (link copied, also when the share button falls back to the clipboard), `whatsapp` (WhatsApp link tapped) or `qr` (QR code shown); any other value is sent as `copy`.
 
 #### Scenario: The share sheet is cancelled
 - **WHEN** the creator closes the share sheet without sharing, or copying the link fails
@@ -108,10 +108,10 @@ The invite step shown right after creating a WG SHALL capture `invite_step_shown
 
 #### Scenario: The creator shows the QR code
 - **WHEN** the creator opens the QR code of the invitation in the step
-- **THEN** no event is captured, and going to the flat afterwards does not capture `invite_step_skipped`
+- **THEN** `invite_step_shared` is captured with the `method` `qr`, and going to the flat afterwards does not capture `invite_step_skipped`
 
 ### Requirement: Invite card events
-The invite card on the WG home SHALL capture `invite_card_shared` for every successful hand-on of the link. Its only property is the `method`: `share` (share sheet completed), `copy` (link copied, also when the share button falls back to the clipboard) or `whatsapp` (WhatsApp link tapped); any other value is sent as `copy`.
+The invite card on the WG home SHALL capture `invite_card_shared` for every successful hand-on of the link. Its only property is the `method`: `share` (share sheet completed), `copy` (link copied, also when the share button falls back to the clipboard), `whatsapp` (WhatsApp link tapped) or `qr` (QR code shown); any other value is sent as `copy`.
 
 #### Scenario: Sharing from the card is cancelled
 - **WHEN** the member closes the share sheet without sharing, or copying the link fails

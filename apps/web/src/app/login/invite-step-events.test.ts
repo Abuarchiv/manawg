@@ -170,7 +170,10 @@ test('showing the QR code hands the link on, so the step was not skipped', async
 	assert.ok(qr);
 	(qr.onShown as () => void)();
 	tap(await render(), flatButton);
-	assert.deepEqual(captured, [{ event: 'invite_step_shown' }]);
+	assert.deepEqual(captured, [
+		{ event: 'invite_step_shown' },
+		{ event: 'invite_step_shared', properties: { method: 'qr' } },
+	]);
 	assert.equal(skips, 1);
 });
 

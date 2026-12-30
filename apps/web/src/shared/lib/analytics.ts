@@ -69,7 +69,7 @@ function eventProperties(event: string, given: CaptureProperties): CaptureProper
 			return { method: checked(given.method, /^(share|copy)$/, 'copy') };
 		case 'invite_card_shared':
 		case 'invite_step_shared':
-			return { method: checked(given.method, /^(share|copy|whatsapp)$/, 'copy') };
+			return { method: checked(given.method, /^(share|copy|whatsapp|qr)$/, 'copy') };
 		case 'feature_used':
 			return {
 				feature: checked(

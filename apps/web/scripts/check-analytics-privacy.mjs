@@ -43,10 +43,10 @@ const PRODUCT_EVENTS = [
 ];
 // The share methods each share event may report.
 const SHARE_METHODS = {
-	invite_card_shared: ['share', 'copy', 'whatsapp'],
+	invite_card_shared: ['share', 'copy', 'whatsapp', 'qr'],
 	solo_invite_shared: ['share', 'copy'],
 	invite_sheet_shared: ['share', 'copy'],
-	invite_step_shared: ['share', 'copy', 'whatsapp'],
+	invite_step_shared: ['share', 'copy', 'whatsapp', 'qr'],
 };
 const env = {
 	NODE_ENV: 'production',
@@ -149,7 +149,7 @@ for (const [code, expected] of [
 }
 // The share method is one of the event's own words; anything else counts as a copy.
 for (const [event, methods] of Object.entries(SHARE_METHODS)) {
-	for (const method of ['share', 'copy', 'whatsapp', 'email', secret, undefined]) {
+	for (const method of ['share', 'copy', 'whatsapp', 'qr', 'email', secret, undefined]) {
 		const expected = methods.includes(method) ? method : 'copy';
 		assert.deepEqual(own(event, { method, url: secret }), { method: expected });
 	}
