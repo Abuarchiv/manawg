@@ -224,6 +224,7 @@ export function useChoreActions(ctx: ChorePageContext) {
 		const pendingKey = pendingKeys.undo(chore.id);
 		if (!receipt || isPending(pendingKey)) return;
 		startPending(pendingKey);
+		const onKeyboard = document.activeElement?.matches(':focus-visible');
 		undoAction(
 			{ kind: 'completed', next: null, receipt },
 			chore,
@@ -231,6 +232,11 @@ export function useChoreActions(ctx: ChorePageContext) {
 				reopen(chore.id);
 				put({ ...chore, ...receipt.previous });
 				void load(false);
+				if (!onKeyboard) return;
+				// The button that had the focus is gone; the chore stands in its row again.
+				requestAnimationFrame(() =>
+					document.querySelector<HTMLElement>(`#chore-${CSS.escape(chore.id)} button`)?.focus(),
+				);
 			},
 			() => endPending(pendingKey),
 		)?.onAction();

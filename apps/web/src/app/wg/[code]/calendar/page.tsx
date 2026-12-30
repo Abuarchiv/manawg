@@ -27,6 +27,7 @@ import { calendarEntries, entriesOfDay } from '@/features/events/components/cale
 import { EventCreateModal } from '@/features/events/components/EventCreateModal';
 import { EventSheet } from '@/features/events/components/EventSheet';
 import { TimeZoneNotice } from '@/features/events/components/TimeZoneNotice';
+import { isSameDay } from '@/features/events/event-display';
 import { type EventOccurrence, eventDateForDisplay } from '@/features/events/events';
 import { useCalendarPage } from '@/features/events/hooks/use-calendar-page';
 import { haptic } from '@/shared/lib/haptics';
@@ -114,9 +115,10 @@ export default function CalendarPage() {
 		});
 	}
 
-	/** A moved event takes the calendar along; any other change leaves the shown day alone. */
-	function followMove(from: string, { startsAt, allDay }: UpdateEventPayload): void {
-		if (Date.parse(from) !== Date.parse(startsAt)) showDay(eventDateForDisplay(startsAt, allDay));
+	/** An event moved to another day takes the calendar along; any other change leaves it alone. */
+	function followMove(from: Date, { startsAt, allDay }: UpdateEventPayload): void {
+		const start = eventDateForDisplay(startsAt, allDay);
+		if (!isSameDay(from, start)) showDay(start);
 	}
 
 	const isThisMonth = month.getTime() === firstOfMonth(today).getTime();
@@ -247,12 +249,13 @@ export default function CalendarPage() {
 				onUpdate={async (id, payload) => {
 					await calendar.updateEvent(id, payload);
 					// A series carries its first date, which may be years back.
-					if (editing && !editing.recurrence) followMove(editing.startsAt, payload);
+					if (!editing || editing.recurrence) return;
+					followMove(eventDateForDisplay(editing.startsAt, editing.allDay), payload);
 				}}
 				onDelete={calendar.deleteEvent}
 				onUpdateOccurrence={async (id, startsAt, payload) => {
 					await calendar.updateOccurrence(id, startsAt, payload);
-					followMove(startsAt, payload);
+					followMove(eventDateForDisplay(startsAt, Boolean(editing?.allDay)), payload);
 				}}
 				onDeleteOccurrence={calendar.deleteOccurrence}
 			/>

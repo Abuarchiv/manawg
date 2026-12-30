@@ -48,8 +48,8 @@ settled.
   - Bought items show the day when it was not today.
   - "I am going shopping" says why somebody should pay: they owe the most.
   - A free day in the calendar names the chores that are expected then, as the plan does.
-  - The sheet of an expense says who can change it, and a share that was never paid in cash is
-    "counts in the balances" instead of settled.
+  - The sheet of an expense says who can change it, and a share that was never paid in cash says
+    "Counts in the balances" instead of settled.
   - A new amount for a fixed cost says from when it counts.
   - Flatmates who join one after the other are one line in the chat.
   - The same thing done several times in a row is one line in the activity, with how often.

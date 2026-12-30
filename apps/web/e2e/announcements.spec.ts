@@ -139,6 +139,7 @@ test.describe('pinboard comment edit focus', () => {
 		const newPost = {
 			...announcement(),
 			id: 'new-post-after-comment',
+			authorMemberId: 'member-other',
 			content: 'Zusätzlicher Beitrag',
 			comments: [],
 		};
@@ -601,7 +602,10 @@ test.describe('pinboard refresh', () => {
 		let initialReadPending = true;
 		const initialRead = createRequestGate();
 		const retained = announcement('post-retained-after-refresh', 'Beitrag A');
-		const deleted = announcement('post-deleted-after-refresh', 'Beitrag B gelöscht');
+		const deleted = {
+			...announcement('post-deleted-after-refresh', 'Beitrag B gelöscht'),
+			authorMemberId: 'member-other',
+		};
 		await page.route(`**/api/wg/${SHARE_CODE}/announcements*`, async (route) => {
 			if (route.request().method() !== 'GET') return route.continue();
 			if (initialReadPending) {
