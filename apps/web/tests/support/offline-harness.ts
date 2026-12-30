@@ -29,7 +29,7 @@ export interface QueueModule {
 	/** Typed as non-empty because the tests read the first entry of queues they just filled. */
 	readOfflineQueue(): [Action, ...Action[]];
 	needsManualOfflineResolution(action: Action): boolean;
-	isOfflineActionQueued(id: string): boolean;
+	isOfflineActionUnsent(id: string): boolean;
 	adoptLocalAccount(authUserId: string): Promise<void>;
 	filterOfflineActionsForAuthUser(actions: Action[], authUserId: string | null): Action[];
 }

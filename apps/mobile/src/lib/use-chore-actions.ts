@@ -72,7 +72,7 @@ export function useChoreActions() {
 		}
 	}
 
-	const save = (chore: Chore, changes: ChoreEditChanges) =>
+	const save = (chore: Chore, changes: ChoreEditChanges & { reopenSwapRequest?: boolean }) =>
 		run('save', chore.id, async () => {
 			const { chore: stored } = await api<{ chore: Partial<Chore> }>(
 				flatPath(flat, `chores/${chore.id}`),

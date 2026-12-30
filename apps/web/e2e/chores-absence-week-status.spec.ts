@@ -111,11 +111,14 @@ test.describe('chore absence cache', () => {
 		await page.route(`**/api/wg/${shareCode}/chores`, (route) =>
 			route.fulfill({ json: { chores: [chore], monthCompletions: {} } }),
 		);
-		await page.route(`**/api/wg/${shareCode}/absences`, (route) =>
-			route.request().method() === 'GET'
-				? route.fulfill({ json: { absences: [] } })
-				: route.abort(),
-		);
+		// On the context: after the reload the service worker sends the requests.
+		await page
+			.context()
+			.route(`**/api/wg/${shareCode}/absences`, (route) =>
+				route.request().method() === 'GET'
+					? route.fulfill({ json: { absences: [] } })
+					: route.abort(),
+			);
 		await navigateToFeature(page, `/wg/${shareCode}/chores`);
 		await dismissOnboarding(page);
 		await openAbsences(page);

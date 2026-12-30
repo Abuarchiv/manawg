@@ -8,7 +8,7 @@ import {
 	removeDraft,
 	writeDraft,
 } from '@/core/offline/drafts';
-import { isOfflineActionQueued, removeQueuedAction } from '@/core/offline/offline-client';
+import { isOfflineActionUnsent, removeQueuedAction } from '@/core/offline/offline-client';
 import type { OfflineActionType } from '@/core/offline/offline-queue';
 import { berlinDayKey } from '@/core/utils/berlin-day';
 import { getAbsentMemberIds } from '@/features/chores/absence';
@@ -203,7 +203,7 @@ export function useChoreCreate(
 
 	/** The edited queue entry may have been synced meanwhile; a new create would duplicate it. */
 	function editedQueueItemWasSent(type: OfflineActionType): boolean {
-		return queueEditId !== null && editsQueued(type) && !isOfflineActionQueued(queueEditId);
+		return queueEditId !== null && editsQueued(type) && !isOfflineActionUnsent(queueEditId);
 	}
 
 	function leaveQueueEdit(type: OfflineActionType): void {

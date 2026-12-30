@@ -2,7 +2,7 @@
 
 import { useLocale } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { isOfflineActionQueued, removeQueuedAction } from '@/core/offline/offline-client';
+import { isOfflineActionUnsent, removeQueuedAction } from '@/core/offline/offline-client';
 import type { OfflineActionType } from '@/core/offline/offline-queue';
 import {
 	buildSplitsFromForm,
@@ -79,7 +79,7 @@ export function useExpenseFormSupport(
 	/** The edited queue entry may have been synced meanwhile; a new create would duplicate it. */
 	function discardSentQueueEdit(type: OfflineActionType): boolean {
 		const { queueEditId, queueEditType } = form;
-		if (!queueEditId || queueEditType !== type || isOfflineActionQueued(queueEditId)) return false;
+		if (!queueEditId || queueEditType !== type || isOfflineActionUnsent(queueEditId)) return false;
 		form.resetForm();
 		form.setShowForm(false);
 		notify.warning(t({ key: 'expenses-form.notices.queueEditAlreadySent' }));

@@ -13,7 +13,7 @@ import {
 } from './offline-failure-copy';
 import { isPendingImageToken } from './offline-images';
 import { type OfflineAction, serializeOfflineAction } from './offline-queue';
-import { REVIEW_REQUIRED_STATE, replayWindowReviewError } from './offline-store';
+import { REVIEW_REQUIRED_STATE, readOfflineQueue, replayWindowReviewError } from './offline-store';
 
 /** How a replay attempt is judged: which outcomes count as synced, retried or held for review. */
 
@@ -193,4 +193,28 @@ export function pendingImageUploadFailure(err: unknown): FailureState | null {
 	const hold =
 		match[1] === 'sign' && isTerminalReplayStatus(status) && !isSessionExpired(match[3] ?? null);
 	return requestFailureState(status, match[3], hold);
+}
+
+/**
+ * True when the server clearly turned the entry down. Any other entry that went out once may be
+ * stored already, and changing it then would store it twice.
+ */
+export function wasRefused(entry: OfflineAction): boolean {
+	return entry.lastErrorMessage?.key === 'offline.state.serverCheck';
+}
+
+/** A photo still waiting for its upload means the entry itself never went out. */
+export function neverSent({ lastAttemptAt, payload }: OfflineAction): boolean {
+	const { imageUrl } = payload;
+	return !lastAttemptAt || (typeof imageUrl === 'string' && isPendingImageToken(imageUrl));
+}
+
+/**
+ * Whether the entry a form is changing still waits and has not reached the server. The queue goes
+ * out when a page opens, so an entry may be on its way by the time its changes are saved.
+ */
+export function isOfflineActionUnsent(id: string): boolean {
+	return readOfflineQueue().some(
+		(entry) => entry.id === id && (wasRefused(entry) || neverSent(entry)),
+	);
 }

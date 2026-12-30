@@ -8,6 +8,7 @@
 export {
 	createRecurringAdvanceRetry,
 	editQueuedPayload,
+	isOfflineActionUnsent,
 	needsManualOfflineResolution,
 } from './offline-replay-rules';
 export {
@@ -16,7 +17,6 @@ export {
 	discardQueuedEntry,
 	enqueueOfflineAction,
 	filterOfflineActionsForAuthUser,
-	isOfflineActionQueued,
 	OFFLINE_QUEUE_EVENT,
 	OFFLINE_SYNCED_EVENT,
 	offlineQueueReplaySupported,

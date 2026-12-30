@@ -13,7 +13,7 @@ import type { NotificationWarning } from '@/core/notifications/notification-warn
 import { buildDraftKey, readDraft, removeDraft, writeDraft } from '@/core/offline/drafts';
 import {
 	enqueueOfflineAction,
-	isOfflineActionQueued,
+	isOfflineActionUnsent,
 	removeQueuedAction,
 } from '@/core/offline/offline-client';
 import { createQueuedShoppingItem } from '@/core/offline/offline-queue';
@@ -156,7 +156,7 @@ export function useShoppingAdd({
 			: { name: submittedName.trim(), quantity: amount };
 		if (name.length === 0) return 'failed';
 		// The edited queue entry may have been synced meanwhile; a new create would duplicate it.
-		if (fromInput && queueEditId && !isOfflineActionQueued(queueEditId)) {
+		if (fromInput && queueEditId && !isOfflineActionUnsent(queueEditId)) {
 			setQueueEditId(null);
 			setNewName('');
 			removeDraft(draftKey);

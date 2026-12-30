@@ -25,8 +25,8 @@ import {
 	updateOfflineQueue,
 } from '@/core/offline/offline-client';
 import { holdsImageReview } from '@/core/offline/offline-failure-copy';
-import { isPendingImageToken } from '@/core/offline/offline-images';
 import { getOfflineActionSummary, type OfflineAction } from '@/core/offline/offline-queue';
+import { neverSent, wasRefused } from '@/core/offline/offline-replay-rules';
 import { relativeTimeMessage } from '@/core/utils/time';
 import type { Locale } from '@/shared/i18n/locale';
 import { type Message, useMessage } from '@/shared/i18n/message';
@@ -40,20 +40,6 @@ function entryPage(shareCode: string, type: OfflineAction['type']): string {
 				? 'expenses'
 				: 'chores';
 	return `/wg/${encodeURIComponent(shareCode)}/${page}`;
-}
-
-/**
- * True when the server clearly turned the entry down. Any other entry that went out once may be
- * stored already, and changing it then would store it twice.
- */
-function wasRefused(entry: OfflineAction): boolean {
-	return entry.lastErrorMessage?.key === 'offline.state.serverCheck';
-}
-
-/** A photo still waiting for its upload means the entry itself never went out. */
-function neverSent({ lastAttemptAt, payload }: OfflineAction): boolean {
-	const { imageUrl } = payload;
-	return !lastAttemptAt || (typeof imageUrl === 'string' && isPendingImageToken(imageUrl));
 }
 
 /** Entries that are only on this device, newest first, each with what can be done about it. */

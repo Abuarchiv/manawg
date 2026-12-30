@@ -112,9 +112,11 @@ settled.
   answer.
 - A chat message is no longer dropped without a word when the same text was sent just before it.
 - An entry that may have been sent already can no longer be edited in the list of unsent entries,
-  which could book an expense twice. It can still be sent or discarded.
+  which could book an expense twice. It can still be sent or discarded. The same goes for an entry
+  that goes out while its form is open.
 - "Plan again" leaves chores alone that keep their day. It used to move the day for good.
-- Undoing a take-over opens the swap request of the other person again.
+- Undoing a take-over opens the swap request of the other person again, on the web and in the native
+  app.
 - Moving an all-day event over a clock change keeps its last day.
 - Tapping tomorrow's row of a daily event on the start page opens tomorrow, not today.
 - A fixed cost saved offline on the 31st stays on month ends when it is edited before it is sent.
@@ -153,8 +155,9 @@ settled.
 - Taking the photo out of an unsent entry deletes it only when that change is saved.
 - A chore ticked off offline on one page and once more on another is sent once. The second one was
   left behind as an entry to check.
-- Linking a Google account that was cancelled, or that belongs to another ManaWG account, leads back
-  to the settings and says so. It used to end on a page about an expired mail link.
+- Linking a Google account that was cancelled leads back to the settings. So does one that belongs to
+  another ManaWG account, and the settings say so. Both used to end on a page about an expired mail
+  link.
 - Native app: closing an expense or a chore while it is being saved no longer closes the page below
   it as well, and an error is shown there.
 - Native app: every debt somebody owes you can be reminded of, not only those from a shared expense
