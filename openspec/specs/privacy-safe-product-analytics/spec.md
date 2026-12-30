@@ -17,7 +17,7 @@ The app SHALL send analytics only when configured, to the EU capture endpoint of
 - **THEN** it is sent at once; there is nothing to wait for
 
 ### Requirement: Common properties
-Every event SHALL carry only fixed or checked values: the host, the page path as a route template, the user agent, `$browser`, `$os`, `$device_type`, `surface` (`browser` or `pwa`), `locale` (a language the app ships) and `app_version`. `$referring_domain` (domain only), `utm_source`, `utm_medium` and `ref` go on the first page view and on the activation and funnel events, held in memory only.
+Every event SHALL carry only fixed or checked values: the host, the page path as a route template, the user agent, `$browser`, `$os`, `$device_type`, `surface` (`browser` or `pwa`), `locale` (a language the app ships) and `app_version`. The native app sends `surface` `android-app` or `ios-app` and no `$browser`. `$referring_domain` (domain only), `utm_source`, `utm_medium` and `ref` go on the first page view and on the activation and funnel events, held in memory only.
 
 ### Requirement: Page views and web vitals
 The app SHALL send one `$pageview` for the first load and one for each change of path. It SHALL send one `$web_vitals` event per page load when the page is first hidden, with the rounded LCP, CLS, INP and FCP values it has.
@@ -71,7 +71,7 @@ The app SHALL capture the funnel steps `signup_started`, `signup_submitted`, `si
 - **THEN** the page it redirects to sends `signup_confirmed` or `login_completed` exactly once and the one-shot marker cookie is deleted. The cookie `manawg_funnel` lives two minutes, holds only the step name and carries no identifier
 
 ### Requirement: Where people stop
-The app SHALL capture `signup_form_used` for the first input on the sign-up form, once per page session, and `google_started` when somebody taps the Google button to sign in or up. It SHALL capture `auth_failed` when a sign-in or sign-up request fails, with a `step` (`google`, `code_request`, `code_verify`, `password`, or `callback` for the page an external sign-in or a mailed link fails back to) and the API error `code` under the rules of `invite_join_failed`. It SHALL capture `prompt_step` with a `prompt` (`push` or `install`) and a `step` (`shown`, `opened`, `accepted`, `dismissed` or `blocked`). `shown` and a `callback` failure count once: neither a remount of the push offer nor a reload of the page counts again. The address, the name, the mailed code and the password never go along.
+The app SHALL capture `signup_form_used` for the first input in a field of the sign-up form, once per page session, and `google_started` when somebody taps the Google button to sign in or up. It SHALL capture `auth_failed` when a sign-in or sign-up request fails, with a `step` (`google`, `code_request`, `code_verify`, `password`, or `callback` for the page an external sign-in or a mailed link fails back to) and the API error `code` under the rules of `invite_join_failed`. It SHALL capture `prompt_step` with a `prompt` (`push` or `install`) and a `step` (`shown`, `opened`, `accepted`, `dismissed` or `blocked`). `shown` counts once per page load, also when the offer is mounted again. A `callback` failure counts once: a reload of the page does not count again. The address, the name, the mailed code and the password never go along.
 
 #### Scenario: A mailed code is wrong
 - **WHEN** the server rejects the typed code

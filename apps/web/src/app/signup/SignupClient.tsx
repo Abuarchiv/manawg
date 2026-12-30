@@ -54,11 +54,14 @@ export function SignupClient({ intentQuery }: { intentQuery: string }) {
 	// The first letter typed or filled in tells a visitor who tries from one who only looks.
 	useEffect(() => {
 		if (signupFormUsedSent) return;
-		const used = () => {
+		const used = ({ target }: Event) => {
+			// The language menu below the form is an input as well.
+			if (!(target instanceof HTMLInputElement)) return;
+			document.removeEventListener('input', used);
 			signupFormUsedSent = true;
 			posthog.capture('signup_form_used');
 		};
-		document.addEventListener('input', used, { once: true });
+		document.addEventListener('input', used);
 		return () => document.removeEventListener('input', used);
 	}, []);
 
