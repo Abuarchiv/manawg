@@ -41,7 +41,7 @@ import { usePeople } from '~/lib/people';
 import { pushTarget } from '~/lib/push-target';
 import { useBoard, useChores, useMembers } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
-import { FACE, FONT, RADIUS, TOUCH, useColors } from '~/lib/theme';
+import { caret, FACE, FONT, RADIUS, TOUCH, useColors } from '~/lib/theme';
 import { ackOf, useBoardActions } from '~/lib/use-board-actions';
 import { useNow } from '~/lib/use-today';
 
@@ -516,7 +516,7 @@ function ReplyField({
 				accessibilityLabel={t('pinboard.footer.replyAria', { subject })}
 				placeholder={t('pinboard.footer.replyPlaceholder')}
 				placeholderTextColor={colors.mutedForeground}
-				selectionColor={colors.foreground}
+				{...caret(colors.foreground)}
 				multiline
 				maxLength={COMMENT_MAX}
 				value={text}

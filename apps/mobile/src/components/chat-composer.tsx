@@ -20,7 +20,7 @@ import { errorFeedback, tapFeedback } from '~/lib/haptics';
 import { useT } from '~/lib/i18n';
 import { useNameInk } from '~/lib/people';
 import { hasBlockedWord } from '~/lib/text-filter';
-import { FACE, FIELD, FONT, TOUCH, useColors } from '~/lib/theme';
+import { caret, FACE, FIELD, FONT, TOUCH, useColors } from '~/lib/theme';
 import { useChatDraft } from '~/lib/use-chat-outbox';
 import { useKeyboardUp } from '~/lib/use-keyboard-up';
 
@@ -220,7 +220,7 @@ export function ChatComposer({
 						accessibilityLabel={t('chat.composer.inputAria')}
 						placeholder={t('chat.composer.placeholder')}
 						placeholderTextColor={colors.mutedForeground}
-						selectionColor={colors.foreground}
+						{...caret(colors.foreground)}
 						multiline
 						value={text}
 						onChangeText={(next) => {
