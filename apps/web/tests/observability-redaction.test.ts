@@ -90,7 +90,7 @@ test('Sentry strips personal data and WG codes from error events', async () => {
 		transaction: 'GET /wg/private-code/expenses?tab=all',
 	});
 
-	assert.equal(event.user, undefined);
+	assert.deepEqual(event.user, { geo: {} });
 	assert.deepEqual(event.request, {
 		method: 'GET',
 		url: 'https://manawg.com/wg/[redacted]/expenses',
@@ -316,6 +316,7 @@ test('pinned Sentry SDK envelopes omit inferred IPs and automatic sessions', () 
 				| undefined;
 			assert.ok(event);
 			assert.equal(event.sdk?.settings?.infer_ip, 'never');
+			assert.deepEqual((event as { user?: unknown }).user, { geo: {} }, 'no city from the address');
 			assert.deepEqual(event.request, {
 				method: 'GET',
 				url: 'https://manawg.com/api/calendar/[redacted]/[redacted]',

@@ -319,7 +319,8 @@ Mutation error copy goes through `mutationError` (`core/http/error-codes.ts`); f
 - **Sentry** (`core/infra/sentry.ts`, only with `NEXT_PUBLIC_SENTRY_DSN`):
   `beforeSendError` (`core/infra/sentry-privacy.ts`) drops user, message, extra and most
   contexts, normalizes error names, strips query strings, redacts share codes in `/wg/<code>`,
-  calendar tokens and storage object paths, and only keeps allowlisted or pattern-checked tags.
+  calendar tokens and storage object paths, sends an empty place so that Sentry derives no city from
+  the address of the sender, and only keeps allowlisted or pattern-checked tags.
   The exception message is replaced by a fixed reason (`core/infra/error-reason.ts`: `network`,
   `db-auth`, `chunk-load`, `react-418`, ...), read through causes and `AggregateError`, else by
   `[redacted]`; Postgres and system error codes become the tags `dbCode` and `sysCode`, and

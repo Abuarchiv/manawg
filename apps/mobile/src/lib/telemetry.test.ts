@@ -92,6 +92,7 @@ test('what leaves the phone carries no address, message or repeated write', asyn
 	const [header, , event] = (sent[2]?.body ?? '').split('\n').map((line) => JSON.parse(line));
 	assert.equal(header.sdk.settings.infer_ip, 'never');
 	assert.equal(event.sdk.settings.infer_ip, 'never');
+	assert.deepEqual(event.user, { geo: {} }, 'no city derived from the address');
 	assert.doesNotMatch(sent[2]?.body ?? '', /Mina/);
 	answer();
 	await first;

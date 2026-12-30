@@ -57,7 +57,9 @@ settled.
 
 ### Fixed
 
-- With error reporting turned on, a server report no longer carries the push address of a device.
+- With error reporting turned on, a server report no longer carries the push address of a device, and
+  Sentry no longer notes the city an error came from.
+- With error reporting turned on, monthly statements that could not be mailed are reported.
 - A page translated by the browser no longer turns into the error screen when you sign in or sign
   up.
 

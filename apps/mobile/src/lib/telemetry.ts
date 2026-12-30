@@ -250,6 +250,8 @@ export function reportError(
 			level: fatal ? 'fatal' : 'error',
 			release: `manawg-mobile@${device.appVersion}`,
 			dist: device.build,
+			// An empty place, or Sentry derives the city from the sender's address.
+			user: { geo: {} },
 			environment: 'production',
 			tags: {
 				os: osName(device.platform),
