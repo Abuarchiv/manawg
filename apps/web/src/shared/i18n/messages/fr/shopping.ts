@@ -126,6 +126,8 @@ export default {
 		duplicate: '«\u00a0{name}\u00a0» est déjà sur la liste.',
 		duplicateWithQuantity:
 			'«\u00a0{name}\u00a0» est déjà sur la liste. Touche l’article pour modifier la quantité.',
+		onList:
+			'Déjà sur la liste\u00a0: {names}.{amounts, select, yes { Touche un article pour modifier la quantité.} other {}}',
 		clearNotAdmin: 'Seuls les admins peuvent retirer les articles achetés pour toute la coloc.',
 		clearSubject: 'Impossible de retirer les articles achetés',
 	},

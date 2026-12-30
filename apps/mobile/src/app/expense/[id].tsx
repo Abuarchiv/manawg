@@ -79,7 +79,7 @@ function Details({ expense }: { expense: Expense }) {
 					? t('expenses.row.statusPaid')
 					: offset.has(split.id)
 						? t('expenses.row.statusOffset')
-						: t(isPayer ? 'expenses.row.statusOpenToYou' : 'expenses.row.statusOpen');
+						: t('expenses.row.statusOpen');
 
 	function confirmDelete() {
 		Alert.alert(

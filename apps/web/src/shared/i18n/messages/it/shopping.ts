@@ -125,6 +125,8 @@ export default {
 		duplicate: '«{name}» è già in lista tra le cose da comprare.',
 		duplicateWithQuantity:
 			'«{name}» è già in lista tra le cose da comprare. Tocca l’articolo per cambiare la quantità.',
+		onList:
+			'Già in lista: {names}.{amounts, select, yes { Tocca un articolo per cambiare la quantità.} other {}}',
 		clearNotAdmin: 'Solo gli admin possono rimuovere gli articoli comprati per tutta la casa.',
 		clearSubject: 'Impossibile rimuovere gli articoli comprati',
 	},

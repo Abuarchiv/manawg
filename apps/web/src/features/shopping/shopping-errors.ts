@@ -1,5 +1,8 @@
 import { isNetworkError, isRetryableServerError, mutationError } from '@/core/http/error-codes';
 import { NAME_MAX, QUANTITY_MAX } from '@/features/shopping/components/constants';
+import { parseShoppingInput } from '@/features/shopping/parse-shopping-input';
+import { listFormat } from '@/shared/i18n/intl';
+import type { Locale } from '@/shared/i18n/locale';
 import type { Message } from '@/shared/i18n/message';
 
 function withSubject(subject: Message, detail: Message): Message {
@@ -38,6 +41,20 @@ export function shoppingDuplicateError(name: string, withQuantityHint = false): 
 		key: withQuantityHint ? 'shopping.errors.duplicateWithQuantity' : 'shopping.errors.duplicate',
 		values: { name },
 	};
+}
+
+/** Several items typed at once: the ones that were on the list before, as they were typed. */
+export function shoppingOnListNote(items: string[], locale: Locale): Message {
+	const amounts = items.some((item) => parseShoppingInput(item, locale).quantity) ? 'yes' : 'no';
+	return {
+		key: 'shopping.errors.onList',
+		values: { names: listFormat(locale).format(items), amounts },
+	};
+}
+
+/** Good news, unless an amount of a single item is left to enter. */
+export function isOnListNote({ key }: Message): boolean {
+	return key === 'shopping.errors.duplicate' || key === 'shopping.errors.onList';
 }
 
 export type ShoppingActionVerb = 'checked' | 'reopened' | 'removed' | 'changed';

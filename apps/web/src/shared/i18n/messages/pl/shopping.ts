@@ -124,6 +124,8 @@ export default {
 		actionFallback: '{subject}. Spróbuj ponownie za chwilę.',
 		duplicate: '„{name}” już jest na liście.',
 		duplicateWithQuantity: '„{name}” już jest na liście. Stuknij pozycję, aby zmienić ilość.',
+		onList:
+			'Już na liście: {names}.{amounts, select, yes { Stuknij pozycję, aby zmienić ilość.} other {}}',
 		clearNotAdmin: 'Tylko admini mogą usuwać kupione rzeczy dla całego mieszkania.',
 		clearSubject: 'Nie udało się usunąć kupionych rzeczy',
 	},

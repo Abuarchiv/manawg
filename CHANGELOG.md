@@ -97,6 +97,8 @@ settled.
   it. The badge counted those messages, but the chat opened at the end.
 - "Saved" no longer covers the amount of the next expense.
 - The time of a new event stays as it was when you pick another day.
+- After saving an event the calendar shows its day once, not again in front of earlier events.
+- Items typed at once that are already on the list are named together in one note.
 - Photos at the top of a sheet are not cut off, and on a narrow phone the shares of an expense stay
   readable while you type them in.
 - The plan keeps your late chore on top after a reload.

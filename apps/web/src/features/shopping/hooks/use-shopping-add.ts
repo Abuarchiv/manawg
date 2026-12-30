@@ -21,7 +21,11 @@ import type { PendingOverlay } from '@/core/sync/use-synced-collection';
 import { NAME_MAX } from '@/features/shopping/components/constants';
 import type { ShoppingItem } from '@/features/shopping/components/shopping-types';
 import { parseShoppingInput } from '@/features/shopping/parse-shopping-input';
-import { shoppingAddError, shoppingDuplicateError } from '@/features/shopping/shopping-errors';
+import {
+	shoppingAddError,
+	shoppingDuplicateError,
+	shoppingOnListNote,
+} from '@/features/shopping/shopping-errors';
 import { typedItems } from '@/features/shopping/shopping-paste';
 import { TEMP_ITEM_ID_PREFIX } from '@/features/shopping/shopping-view';
 import type { Locale } from '@/shared/i18n/locale';
@@ -330,30 +334,24 @@ export function useShoppingAdd({
 		setAddError(null);
 	});
 	/**
-	 * Several items typed in one go. From the first one that fails on they return to the field, in
-	 * front of what was typed meanwhile, and so do amounts for items that are already on the list.
+	 * Several items typed in one go. Those already on the list are named together at the end. When
+	 * one fails, everything not on the list as typed returns to the field, in front of new text.
 	 */
 	async function addEach(items: string[]): Promise<void> {
 		changeName('');
-		const left: string[] = [];
-		let duplicate: string | null = null;
+		const onList: string[] = [];
 		for (const [index, item] of items.entries()) {
 			const { name, quantity } = parseShoppingInput(item, locale);
 			const outcome = await add(name, quantity);
-			if (outcome === 'failed') {
-				left.push(...items.slice(index));
-				duplicate = null;
-				break;
-			}
-			if (outcome !== 'duplicate' || !quantity) continue;
-			left.push(item);
-			duplicate ??= name;
+			if (outcome === 'duplicate') onList.push(item);
+			if (outcome !== 'failed') continue;
+			nameValueRef.current = [...onList, ...items.slice(index), nameValueRef.current]
+				.filter(Boolean)
+				.join('; ');
+			setNewName(nameValueRef.current);
+			return;
 		}
-		if (left.length === 0) return;
-		// The items behind it took the message away.
-		if (duplicate) setAddError(shoppingDuplicateError(duplicate, true));
-		nameValueRef.current = [...left, nameValueRef.current].filter(Boolean).join('; ');
-		setNewName(nameValueRef.current);
+		if (onList.length > 0) setAddError(shoppingOnListNote(onList, locale));
 	}
 	const submit = useStableCallback((): void => {
 		// A queued entry that is being edited stays one entry.
@@ -363,7 +361,7 @@ export function useShoppingAdd({
 	/** The item the message pointed to is ticked off or gone, or has got the amount asked for. */
 	const clearDuplicate = useStableCallback((changed: boolean): void => {
 		if (!addError?.key.startsWith('shopping.errors.duplicate')) return;
-		if (changed) changeName(typedItems(newName, locale).slice(1).join('; '));
+		if (changed) changeName('');
 		else setAddError(null);
 	});
 
