@@ -80,6 +80,9 @@ settled.
   - With large text, who paid an expense wraps instead of running out of the screen.
   - A quick double tap opens a sheet once. The shopping item with a name that is on the list already
     marks the name, not the amount.
+- Native app, with the version after that: fixed costs such as rent and electricity. The money page
+  leads to them; they can be added, changed, paused and deleted, and split evenly, by weight or by
+  amount. One that is due on the start page opens there, and so does its notification.
 
 ## [0.7.0] - 2026-12-28
 

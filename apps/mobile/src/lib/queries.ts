@@ -6,9 +6,10 @@ import type { FeedActivityItem } from '@/composition/activity-types';
 import type { TodayImportantInput } from '@/composition/dashboard-today';
 import type { ChoreListResponse } from '@/features/chores/components/chore-types';
 import type { ExpensesResponse } from '@/features/expenses/expense-list-response';
+import type { RecurringExpense } from '@/features/expenses/expense-types';
 import type { ShoppingItem } from '@/features/shopping/components/shopping-types';
 import { ApiError, api } from '~/lib/api';
-import { useShownChore, useShownExpense } from '~/lib/hidden-members';
+import { useShownChore, useShownExpense, useShownText } from '~/lib/hidden-members';
 import { type Flat, useFlat } from '~/lib/session';
 
 export type Member = {
@@ -98,6 +99,21 @@ export function useExpenses(enabled = true) {
 	return useFlatQuery<ExpensesResponse>('expenses', {
 		enabled,
 		select: (data) => ({ ...data, expenses: data.expenses.map(shown) }),
+	});
+}
+
+export type RecurringResponse = { recurringExpenses: RecurringExpense[] };
+
+/** What the flat pays again and again, the next booking first. */
+export function useRecurring() {
+	const shown = useShownText();
+	return useFlatQuery<RecurringResponse>('recurring-expenses', {
+		select: (data) => ({
+			recurringExpenses: data.recurringExpenses.map((item) => ({
+				...item,
+				description: shown(item.createdByMemberId, item.description),
+			})),
+		}),
 	});
 }
 

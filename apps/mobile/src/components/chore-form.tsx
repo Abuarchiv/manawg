@@ -14,7 +14,8 @@ import type { Person } from '~/lib/people';
 import { BUTTON, FACE, FONT, TOUCH, useColors } from '~/lib/theme';
 import { useAnnounce } from '~/lib/use-announce';
 
-function Chip({
+/** One of a few short answers side by side. */
+export function Chip({
 	label,
 	selected,
 	onPress,

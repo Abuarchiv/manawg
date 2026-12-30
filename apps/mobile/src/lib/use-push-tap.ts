@@ -40,7 +40,8 @@ export function usePushTap(): void {
 		// The lists on the phone are older than the notification.
 		void queryClient.invalidateQueries({ queryKey: ['flat', target.code] });
 		const { route } = target;
-		const entry = route.startsWith('/chore/') || route.startsWith('/expense/');
+		// Everything but a tab opens on top of one.
+		const entry = /^\/(chore|expense|recurring)\b/.test(route);
 		if (!entry || changedFlat.current) router.dismissTo(entry ? '/' : route);
 		if (entry) router.navigate(route);
 		changedFlat.current = false;

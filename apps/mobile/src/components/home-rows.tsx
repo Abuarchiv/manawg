@@ -99,7 +99,9 @@ function TodayRow({
 				? () => router.navigate('/shopping')
 				: item.kind === 'debt'
 					? () => router.navigate('/expenses')
-					: undefined;
+					: item.kind === 'recurring' && item.entityId
+						? () => router.navigate(`/recurring/${item.entityId}`)
+						: undefined;
 	const words = (
 		<>
 			{item.people ? (

@@ -6,7 +6,7 @@ import type { Message, MessageKey } from '@/shared/i18n/message';
 import { LoadError } from '~/components/screen';
 import { SHEET_BODY, SHEET_HEADER_TOP, SheetHeader } from '~/components/sheet';
 import { SheetSnackbar } from '~/components/snackbar';
-import { Button, Spoken } from '~/components/ui';
+import { Button, Row, Spoken, Typography } from '~/components/ui';
 import { type NativeKey, useT } from '~/lib/i18n';
 import { useColors } from '~/lib/theme';
 import { useIsOpen } from '~/lib/use-is-open';
@@ -98,5 +98,19 @@ export function SheetFallback({
 			<Spoken variant="heading">{t(gone)}</Spoken>
 			<Button variant="secondary" label={t('native.done')} onPress={close} />
 		</>
+	);
+}
+
+/** One answer of a sheet: what it is on the left, the answer on the right. */
+export function Fact({ label, children }: { label: string; children: ReactNode }) {
+	return (
+		<View accessible>
+			<Row style={{ justifyContent: 'space-between', minHeight: 48 }}>
+				<Typography>{label}</Typography>
+				<Typography variant="strong" style={{ flexShrink: 1, textAlign: 'right' }}>
+					{children}
+				</Typography>
+			</Row>
+		</View>
 	);
 }
