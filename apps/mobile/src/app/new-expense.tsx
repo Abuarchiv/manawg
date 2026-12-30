@@ -31,7 +31,7 @@ import { Button, ErrorText, Field, Typography } from '~/components/ui';
 import { api, errorCode } from '~/lib/api';
 import { TEXT_BLOCKED_CODE, writeError } from '~/lib/api-errors';
 import { API_URL } from '~/lib/config';
-import { useKeepEntries } from '~/lib/confirm';
+import { useKeepEntries, useStillOpen } from '~/lib/confirm';
 import { dayLabel } from '~/lib/day-label';
 import {
 	editedSplits,
@@ -107,6 +107,7 @@ function ExpenseForm({ stored, prefill }: { stored: Expense | null; prefill: Ent
 	const show = useSnackbar();
 	const shown = useShownExpense();
 	const idempotent = useIdempotent();
+	const stillOpen = useStillOpen();
 	const expenses = useExpenses().data?.expenses ?? [];
 	const members = usePeople().people.filter((person) => person.active);
 
@@ -211,6 +212,7 @@ function ExpenseForm({ stored, prefill }: { stored: Expense | null; prefill: Ent
 
 	/** A refused text is a matter of its field; everything else the server says stands at the button. */
 	function refuse(code: string, text: string) {
+		if (!stillOpen.current) return show({ text });
 		if (code !== TEXT_BLOCKED_CODE) return setErrors({ form: text });
 		setErrors({ description: text });
 		scroll.current?.scrollTo({ y: 0 });
@@ -246,7 +248,7 @@ function ExpenseForm({ stored, prefill }: { stored: Expense | null; prefill: Ent
 			);
 			void reload();
 			successFeedback();
-			router.back();
+			if (stillOpen.current) router.back();
 			show({ text: t('expenses-form.notices.updated') });
 		} catch (cause) {
 			const code = errorCode(cause);
@@ -297,7 +299,7 @@ function ExpenseForm({ stored, prefill }: { stored: Expense | null; prefill: Ent
 			);
 			void reload();
 			successFeedback();
-			router.back();
+			if (stillOpen.current) router.back();
 			show({ text: t('expenses-form.notices.saved') });
 		} catch (cause) {
 			const code = errorCode(cause);

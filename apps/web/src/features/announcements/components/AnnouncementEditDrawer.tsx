@@ -9,9 +9,12 @@ import { SheetBar } from '@/components/wg/SheetBar';
 import { SubmitButton } from '@/components/wg/SubmitButton';
 import { readDraft, removeDraft, writeDraft } from '@/core/offline/drafts';
 import {
+	type AnnouncementEditDraft,
 	type AnnouncementEditResult,
 	rebaseAnnouncementEdit,
+	resumeAnnouncementEdit,
 } from '@/features/announcements/announcement-edits';
+import { announcementEditError } from '@/features/announcements/announcement-errors';
 import type {
 	Announcement,
 	AnnouncementKind,
@@ -53,12 +56,13 @@ export function AnnouncementEditDrawer({
 	const render = useMessage();
 	const [base, setBase] = useState(announcement);
 	const [awaitingRebase, setAwaitingRebase] = useState(false);
-	const [draft] = useState(() =>
-		readDraft<{ content?: string; kind?: AnnouncementKind }>(draftKey),
+	const [draft] = useState(() => readDraft<AnnouncementEditDraft>(draftKey));
+	const [start] = useState(() => resumeAnnouncementEdit(announcement, draft));
+	const [content, setContent] = useState(start.content);
+	const [kind, setKind] = useState<AnnouncementKind>(start.kind);
+	const [error, setError] = useState<Message | null>(
+		start.changed ? announcementEditError('announcement_changed') : null,
 	);
-	const [content, setContent] = useState(draft?.content || base.content);
-	const [kind, setKind] = useState<AnnouncementKind>(draft?.kind ?? base.kind);
-	const [error, setError] = useState<Message | null>(null);
 	const [saving, setSaving] = useState(false);
 	const savingRef = useRef(false);
 	const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -76,8 +80,8 @@ export function AnnouncementEditDrawer({
 
 	useEffect(() => {
 		if (unchanged) removeDraft(draftKey);
-		else writeDraft(draftKey, { content, kind });
-	}, [content, draftKey, kind, unchanged]);
+		else writeDraft(draftKey, { content, kind, base: { content: base.content, kind: base.kind } });
+	}, [base, content, draftKey, kind, unchanged]);
 
 	function change(next: { content?: string; kind?: AnnouncementKind }) {
 		if (next.content !== undefined) setContent(next.content);

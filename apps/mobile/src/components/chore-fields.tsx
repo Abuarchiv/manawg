@@ -8,9 +8,11 @@ import {
 	StarterPicker,
 } from '~/components/chore-form';
 import { Fold } from '~/components/section-head';
+import { useSnackbar } from '~/components/snackbar';
 import { ErrorText, Labelled } from '~/components/ui';
 import { TEXT_BLOCKED_CODE } from '~/lib/api-errors';
 import type { Cadence } from '~/lib/chore-text';
+import { useStillOpen } from '~/lib/confirm';
 import { dayLabel } from '~/lib/day-label';
 import { errorFeedback } from '~/lib/haptics';
 import { useT } from '~/lib/i18n';
@@ -43,9 +45,12 @@ const PART_OF_CODE: Record<string, Part> = {
 export function useChoreProblem() {
 	const [problem, setProblem] = useState<{ part: Part; text: string } | null>(null);
 	const titleField = useRef<TextInputInstance>(null);
+	const stillOpen = useStillOpen();
+	const show = useSnackbar();
 
 	function fail(part: Part, text: string) {
 		errorFeedback();
+		if (!stillOpen.current) return show({ text });
 		setProblem({ part, text });
 		// Focus also scrolls the field into view.
 		if (part === 'title') titleField.current?.focus();

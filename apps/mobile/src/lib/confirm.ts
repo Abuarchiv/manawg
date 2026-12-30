@@ -1,5 +1,5 @@
 import { usePreventRemove } from 'expo-router';
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Alert } from 'react-native';
 import { useT } from '~/lib/i18n';
 import { useFlat } from '~/lib/session';
@@ -20,6 +20,21 @@ export function confirm(
 		{ text: t('native.cancel'), style: 'cancel' },
 		{ text: action, style: 'destructive', onPress: onConfirm },
 	]);
+}
+
+/**
+ * Whether the form is still on screen. It can be closed while it saves: then the answer must not
+ * close the screen below, and an error needs a notice, because the form that would show it is gone.
+ */
+export function useStillOpen() {
+	const open = useRef(true);
+	useEffect(() => {
+		open.current = true;
+		return () => {
+			open.current = false;
+		};
+	}, []);
+	return open;
 }
 
 /** Back, the close button and the swipe ask first while a form holds something not yet saved. */

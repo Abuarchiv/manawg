@@ -147,6 +147,16 @@ settled.
 - A chat message that waited longer than a week can be sent again after taking it back.
 - Cancelling or moving a whole series reaches people during their quiet hours when one of its dates
   is within a day, as it does for a single event.
+- A message sent in a chat that was closed and opened again meanwhile stays in sight.
+- A kept edit of a post says when somebody else changed the post in the meantime. Saving it used to
+  replace their text without a word.
+- Taking the photo out of an unsent entry deletes it only when that change is saved.
+- A chore ticked off offline on one page and once more on another is sent once. The second one was
+  left behind as an entry to check.
+- Linking a Google account that was cancelled, or that belongs to another ManaWG account, leads back
+  to the settings and says so. It used to end on a page about an expired mail link.
+- Native app: closing an expense or a chore while it is being saved no longer closes the page below
+  it as well, and an error is shown there.
 - Native app: every debt somebody owes you can be reminded of, not only those from a shared expense
   between the two of you.
 

@@ -19,7 +19,7 @@ import {
 	type PersistPendingChatSend,
 	pendingChatSendIsReplaySafe,
 } from '../chat-send';
-import type { BubbleMessage } from '../chat-types';
+import type { BubbleMessage, ChatMessageDto } from '../chat-types';
 
 /**
  * One per flat and member, outside the component: a send goes on after the chat is left, and the
@@ -29,6 +29,8 @@ interface LiveOutbox {
 	items: readonly OutboxItem[];
 	sending: boolean;
 	listeners: Set<() => void>;
+	/** Of the chat that is open now, which need not be the one that sent the message. */
+	onSent: ((message: ChatMessageDto) => void) | null;
 }
 const EMPTY: readonly OutboxItem[] = [];
 const outboxes = new Map<string, LiveOutbox>();
@@ -37,7 +39,7 @@ const outboxes = new Map<string, LiveOutbox>();
 function liveOutbox(key: string): LiveOutbox {
 	let outbox = outboxes.get(key);
 	if (!outbox) {
-		outbox = { items: EMPTY, sending: false, listeners: new Set() };
+		outbox = { items: EMPTY, sending: false, listeners: new Set(), onSent: null };
 		outboxes.set(key, outbox);
 	}
 	return outbox;
@@ -53,19 +55,26 @@ interface ChatOutboxOptions {
 	memberId: string;
 	/** The history as the server knows it. */
 	messages: readonly BubbleMessage[];
-	/** Delivers one message; answers with its server id or with the reason it failed. */
+	/** Delivers one message; answers with the server's copy or with the reason it failed. */
 	deliver: (
 		input: ChatMessageInput,
 		pending: PendingChatSend,
 		persistPending: PersistPendingChatSend,
-	) => Promise<{ id: string } | { error: Message }>;
+	) => Promise<{ message: ChatMessageDto } | { error: Message }>;
+	onSent: (message: ChatMessageDto) => void;
 }
 
 /**
  * Own messages between "Senden" and the answer of the server. They show at once, go out one after
  * the other and stay as failed bubbles, also across a reload, until they are sent or taken back.
  */
-export function useChatOutbox({ draftKey, memberId, messages, deliver }: ChatOutboxOptions) {
+export function useChatOutbox({
+	draftKey,
+	memberId,
+	messages,
+	deliver,
+	onSent,
+}: ChatOutboxOptions) {
 	const key = chatOutboxKey(draftKey);
 	const items = useSyncExternalStore(
 		useCallback(
@@ -98,6 +107,14 @@ export function useChatOutbox({ draftKey, memberId, messages, deliver }: ChatOut
 		const outbox = liveOutbox(key);
 		if (!outbox.sending) show(outbox, readOutbox(key));
 	}, [key]);
+	const showSent = useStableCallback(onSent);
+	useEffect(() => {
+		const outbox = liveOutbox(key);
+		outbox.onSent = showSent;
+		return () => {
+			if (outbox.onSent === showSent) outbox.onSent = null;
+		};
+	}, [key, showSent]);
 
 	const drain = useStableCallback(async () => {
 		const outbox = liveOutbox(key);
@@ -113,8 +130,9 @@ export function useChatOutbox({ draftKey, memberId, messages, deliver }: ChatOut
 				if ('error' in result) patch(item.id, { status: 'failed', error: result.error });
 				else {
 					haptic('medium');
-					bubbleKeys.current.set(result.id, item.id);
-					store(withoutDelivered(outbox.items, item.id, result.id));
+					bubbleKeys.current.set(result.message.id, item.id);
+					outbox.onSent?.(result.message);
+					store(withoutDelivered(outbox.items, item.id, result.message.id));
 				}
 			}
 		} finally {

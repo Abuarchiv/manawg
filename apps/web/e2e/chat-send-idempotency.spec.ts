@@ -18,6 +18,7 @@ test.describe('chat send after an unknown result', () => {
 	}) => {
 		const { id: wgId, memberId, memberName, shareCode } = FIXTURE_WG;
 		const posted: string[] = [];
+		const delivered: object[] = [];
 		let answer: () => void = () => {};
 		const slow = new Promise<void>((resolve) => {
 			answer = resolve;
@@ -33,7 +34,7 @@ test.describe('chat send after an unknown result', () => {
 		await page.route(`**/api/wg/${shareCode}/chat/messages*`, async (route) => {
 			if (route.request().method() !== 'POST') {
 				return route.fulfill({
-					json: { messages: [], reactions: [], reads: [], readMarker: null },
+					json: { messages: delivered, reactions: [], reads: [], readMarker: null },
 				});
 			}
 			const { body } = route.request().postDataJSON() as { body: string };
@@ -53,6 +54,7 @@ test.describe('chat send after an unknown result', () => {
 				editedAt: null,
 				deletedAt: null,
 			};
+			delivered.push(message);
 			return route.fulfill({ json: { message, warning: null } });
 		});
 		await navigateToFeature(page, `/wg/${shareCode}/chat`);
@@ -64,15 +66,14 @@ test.describe('chat send after an unknown result', () => {
 		const second = page.locator('[data-slot="bubble-content"]').filter({ hasText: 'Zweite' });
 		await expect(second).toBeVisible();
 
-		const nav = page.getByRole('navigation');
-		await nav.getByRole('link', { name: /^Start/ }).click();
+		await page.getByRole('link', { name: 'Chat schließen' }).click();
 		await expect(page.getByRole('textbox', { name: 'Chat-Nachricht' })).toHaveCount(0);
 		await page.goBack();
 		await expect(second).toBeVisible();
 		await expect(page.getByRole('button', { name: 'Erneut senden' })).toHaveCount(0);
 		answer();
 		await expect.poll(() => posted).toEqual(['Erste', 'Zweite']);
-		await expect(second).toHaveCount(0);
+		await expect(second).toHaveCount(1);
 		expect(posted).toEqual(['Erste', 'Zweite']);
 	});
 

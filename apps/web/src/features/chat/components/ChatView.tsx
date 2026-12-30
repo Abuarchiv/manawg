@@ -56,6 +56,7 @@ export function ChatView({ wgId, shareCode, initialMessages, initialReactions }:
 		memberId: identity.memberId,
 		messages,
 		deliver: chat.sendMessage,
+		onSent: chat.showSent,
 	});
 	const shown = useMemo(() => [...messages, ...outbox.outgoing], [messages, outbox.outgoing]);
 	const online = useOnlineStatus();

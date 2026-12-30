@@ -32,7 +32,8 @@ export function affectedStarts(event: {
 			allDay: event.allDay,
 			recurrence: event.recurrence,
 		},
-		new Date(now),
+		// An all-day date matters until its day is over.
+		new Date(event.allDay ? now - MS_PER_DAY : now),
 		new Date(now + MS_PER_DAY),
 	).map(({ startsAt }) => Date.parse(startsAt));
 }

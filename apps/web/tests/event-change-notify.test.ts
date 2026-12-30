@@ -242,6 +242,12 @@ test('a series is urgent exactly when one of its dates is within a day', async (
 		await call(itemRoute.DELETE, 'DELETE');
 		assert.equal(dispatched[0]?.urgent, urgent, recurrence);
 	}
+	// Today's date of an all-day series counts until the day is over.
+	reset();
+	const thisMorning = new Date(Date.now() - 7 * DAY - 6 * 60 * 60 * 1000);
+	selectRows = [eventRow(thisMorning, { recurrence: 'FREQ=WEEKLY', allDay: true })];
+	await call(itemRoute.DELETE, 'DELETE');
+	assert.equal(dispatched[0]?.urgent, true);
 	// Moved away from tomorrow: the date that is off counts, too.
 	reset();
 	selectRows = [eventRow(lastWeek, { recurrence: 'FREQ=WEEKLY' })];

@@ -118,7 +118,9 @@ test.describe('chore absence cache', () => {
 		);
 		await navigateToFeature(page, `/wg/${shareCode}/chores`);
 		await dismissOnboarding(page);
-		const sheet = await openAbsences(page);
+		await openAbsences(page);
+		// Its name changes with what it shows.
+		const sheet = page.getByRole('dialog');
 		const add = sheet.getByRole('button', { name: 'Abwesenheit eintragen' });
 		const save = async (reason: string) => {
 			await sheet.getByPlaceholder(/^Grund/).fill(reason);

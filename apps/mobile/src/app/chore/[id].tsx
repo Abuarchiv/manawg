@@ -18,7 +18,7 @@ import { useSnackbar } from '~/components/snackbar';
 import { Button, ErrorText } from '~/components/ui';
 import { writeError } from '~/lib/api-errors';
 import { cadenceFields, cadenceOf } from '~/lib/chore-text';
-import { confirm, useKeepEntries } from '~/lib/confirm';
+import { confirm, useKeepEntries, useStillOpen } from '~/lib/confirm';
 import { useT } from '~/lib/i18n';
 import { openReport } from '~/lib/open-report';
 import { usePeople } from '~/lib/people';
@@ -69,6 +69,7 @@ function EditChore({ stored }: { stored: Chore }) {
 	const { save, skip, remove, reload, busy } = useChoreActions();
 	const { complete, doneIds } = useCompleteChore();
 	const problem = useChoreProblem();
+	const stillOpen = useStillOpen();
 	// The form follows the plan until something is entered or done here. From then on a reload in the
 	// background does not move it, so the server can tell that someone else saved meanwhile; then it
 	// follows, and what was entered stays.
@@ -96,7 +97,7 @@ function EditChore({ stored }: { stored: Chore }) {
 	}
 
 	function finish(text: string) {
-		close();
+		if (stillOpen.current) close();
 		show({ text });
 	}
 
@@ -141,7 +142,7 @@ function EditChore({ stored }: { stored: Chore }) {
 		setHeld(true);
 		problem.clear();
 		const code = await complete(chore);
-		if (code === null) return close();
+		if (code === null) return stillOpen.current ? close() : undefined;
 		if (ROUND_OVER.has(code)) await follow();
 	}
 

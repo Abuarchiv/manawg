@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { createQueuedChoreCompletion } from '../src/core/offline/offline-queue.ts';
 
 const {
 	CHORE_COMPLETION_COPY,
@@ -154,5 +155,56 @@ test('maintenance and expired sessions are not reported as a generic failure', a
 		}
 	} finally {
 		globalThis.fetch = realFetch;
+	}
+});
+
+test('a chore that waits in the offline queue is not sent or queued a second time', async () => {
+	const store = new Map<string, string>();
+	const localStorage = {
+		getItem: (key: string) => store.get(key) ?? null,
+		setItem: (key: string, value: string) => void store.set(key, value),
+		removeItem: (key: string) => void store.delete(key),
+	};
+	const realFetch = globalThis.fetch;
+	Object.defineProperty(globalThis, 'window', { configurable: true, value: { localStorage } });
+	Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: localStorage });
+	const occurrence = {
+		id: 'c1',
+		title: 'Bad',
+		nextDueAt: '2026-10-06T10:00:00.000Z',
+		assignedMemberId: 'm1',
+	};
+	const queued = createQueuedChoreCompletion({
+		wgId: 'wg',
+		shareCode: 'ABC',
+		memberId: 'm1',
+		idempotencyKey: 'key-1',
+		choreId: 'c1',
+		expectedNextDueAt: occurrence.nextDueAt,
+		expectedAssignedMemberId: 'm1',
+	});
+	store.set('manawg:offline-actions', JSON.stringify([queued]));
+	const requests: string[] = [];
+	globalThis.fetch = (async (url: string) => {
+		requests.push(url);
+		return new Response(JSON.stringify({ error: 'auth_required' }), { status: 401 });
+	}) as typeof fetch;
+	const tap = (nextDueAt: string) =>
+		submitChoreCompletion(
+			{ wgId: 'wg', shareCode: 'ABC', memberId: 'm1', keys: new Map() },
+			{ ...occurrence, nextDueAt },
+		);
+	try {
+		assert.deepEqual(await tap(occurrence.nextDueAt), {
+			kind: 'queued',
+			queuedActionId: queued.id,
+		});
+		assert.equal(requests.length, 0);
+		await tap('2026-10-13T10:00:00.000Z');
+		assert.equal(requests.length, 1, 'the next round is a chore of its own');
+	} finally {
+		globalThis.fetch = realFetch;
+		Reflect.deleteProperty(globalThis, 'window');
+		Reflect.deleteProperty(globalThis, 'localStorage');
 	}
 });

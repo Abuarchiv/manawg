@@ -16,7 +16,7 @@ import { WeekStrip } from '~/components/week-strip';
 import { api, errorCode } from '~/lib/api';
 import { writeError } from '~/lib/api-errors';
 import { CADENCE_MAX, type Cadence, cadenceFields, cadenceOf } from '~/lib/chore-text';
-import { useKeepEntries } from '~/lib/confirm';
+import { useKeepEntries, useStillOpen } from '~/lib/confirm';
 import { successFeedback } from '~/lib/haptics';
 import { useT } from '~/lib/i18n';
 import { flatKey, flatPath } from '~/lib/queries';
@@ -71,6 +71,7 @@ export default function NewChore() {
 	const dueDay = picked ?? preset;
 	const [busy, setBusy] = useState(false);
 	const problem = useChoreProblem();
+	const stillOpen = useStillOpen();
 	useKeepEntries(
 		!busy &&
 			(values.title.trim() !== prefilled.trim() ||
@@ -105,7 +106,7 @@ export default function NewChore() {
 			successFeedback();
 			void client.invalidateQueries({ queryKey: flatKey(flat, 'chores') });
 			void client.invalidateQueries({ queryKey: flatKey(flat, 'dashboard') });
-			router.back();
+			if (stillOpen.current) router.back();
 			show({ text: t('native.choreAdded', { title: body.title }) });
 		} catch (cause) {
 			const code = errorCode(cause);
