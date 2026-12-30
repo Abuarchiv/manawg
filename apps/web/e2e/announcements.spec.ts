@@ -426,7 +426,7 @@ test.describe('pinboard refresh', () => {
 	function announcement(id: string, content: string, comments: Record<string, unknown>[] = []) {
 		return {
 			id,
-			authorMemberId: MEMBER_ID,
+			authorMemberId: MEMBER_ID as string,
 			content,
 			imageUrl: null,
 			kind: 'info',
