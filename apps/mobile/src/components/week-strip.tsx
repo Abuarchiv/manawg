@@ -2,8 +2,9 @@ import { StyleSheet, View } from 'react-native';
 import { berlinDayKey } from '@/core/utils/berlin-day';
 import type { PlanDay } from '@/features/chores/chore-week';
 import type { Chore } from '@/features/chores/components/chore-types';
-import { dateTimeFormat, shortWeekday } from '@/shared/i18n/intl';
+import { dateTimeFormat } from '@/shared/i18n/intl';
 import { Glyph } from '~/components/glyph';
+import { WeekdayName } from '~/components/month-picker';
 import { Button, MemberAvatar, Tappable, Typography } from '~/components/ui';
 import { opening } from '~/lib/day-label';
 import { tapFeedback } from '~/lib/haptics';
@@ -170,15 +171,7 @@ export function WeekStrip({
 							hitSlop={{ left: 3, right: 3 }}
 							style={[styles.day, current && { backgroundColor: colors.secondary }]}
 						>
-							<Typography
-								variant="meta"
-								color="mutedForeground"
-								maxFontSizeMultiplier={1.3}
-								numberOfLines={1}
-								adjustsFontSizeToFit
-							>
-								{shortWeekday(date, locale, 'UTC')}
-							</Typography>
+							<WeekdayName date={date} />
 							<View
 								// Android draws a square once a flattened view gets a colour later.
 								collapsable={false}

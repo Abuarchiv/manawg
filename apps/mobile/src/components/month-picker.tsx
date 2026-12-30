@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { StyleSheet, View } from 'react-native';
+import { PixelRatio, StyleSheet, View } from 'react-native';
 import { berlinDayKey } from '@/core/utils/berlin-day';
 import { MS_PER_DAY } from '@/core/utils/time';
 import { weekdayIndex } from '@/features/chores/chore-week';
@@ -44,6 +44,31 @@ function weeksOf(month: string): (string | null)[][] {
 	while (cells.length % DAYS > 0) cells.push(null);
 	return Array.from({ length: cells.length / DAYS }, (_, row) =>
 		cells.slice(row * DAYS, (row + 1) * DAYS),
+	);
+}
+
+const NAME_LINE = 18;
+const NAME_SCALE_MAX = 1.3;
+
+/** "Mon" over a column of days. A long one gets smaller and keeps its line, so the figures below stay level. */
+export function WeekdayName({ date }: { date: Date }) {
+	return (
+		<View
+			style={{
+				minHeight: NAME_LINE * Math.min(PixelRatio.getFontScale(), NAME_SCALE_MAX),
+				justifyContent: 'center',
+			}}
+		>
+			<Typography
+				variant="meta"
+				color="mutedForeground"
+				maxFontSizeMultiplier={NAME_SCALE_MAX}
+				numberOfLines={1}
+				adjustsFontSizeToFit
+			>
+				{shortWeekday(date, locale, 'UTC')}
+			</Typography>
+		</View>
 	);
 }
 
@@ -110,15 +135,7 @@ export function MonthPicker({
 				{/* The first of January 2024 was a Monday. */}
 				{Array.from({ length: DAYS }, (_, index) => noon(`2024-01-0${index + 1}`)).map((date) => (
 					<View key={date.getTime()} style={styles.name}>
-						<Typography
-							variant="meta"
-							color="mutedForeground"
-							maxFontSizeMultiplier={1.3}
-							numberOfLines={1}
-							adjustsFontSizeToFit
-						>
-							{shortWeekday(date, locale, 'UTC')}
-						</Typography>
+						<WeekdayName date={date} />
 					</View>
 				))}
 			</View>

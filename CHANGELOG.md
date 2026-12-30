@@ -29,6 +29,8 @@ settled.
     opens the month. Add, change and remove an event, a series as a whole or only one of its dates;
     a day or time in the title is taken over. The next events are on the start page, and their
     notifications and reminders reach the phone.
+  - A tap on the tab that is already open goes back to the top of the page, in the chat to the newest
+    message.
 - Native app, with its next version:
   - The plan shows one week at a time and moves to the next or last one. What is done stays in its
     week, later rounds of a chore are shown as well, and a free day offers to add a chore for it.

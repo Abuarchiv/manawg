@@ -265,10 +265,13 @@ export const nameLines = () => (PixelRatio.getFontScale() > 1 ? 4 : 2);
 export function RowWords({
 	title,
 	detail,
+	detailLines,
 	style,
 }: {
 	title: string;
 	detail?: string | undefined;
+	/** For a sentence that explains and has to be read to its end. */
+	detailLines?: number;
 	style?: StyleProp<ViewStyle>;
 }) {
 	const lines = nameLines();
@@ -278,7 +281,7 @@ export function RowWords({
 				{title}
 			</Typography>
 			{detail ? (
-				<Typography variant="meta" color="mutedForeground" numberOfLines={lines}>
+				<Typography variant="meta" color="mutedForeground" numberOfLines={detailLines ?? lines}>
 					{detail}
 				</Typography>
 			) : null}

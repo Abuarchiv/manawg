@@ -1,3 +1,4 @@
+import { useScrollToTop } from 'expo-router';
 import { type ReactNode, type Ref, useEffect, useImperativeHandle, useRef, useState } from 'react';
 import { ActivityIndicator, FlatList, type FlatListInstance, StyleSheet, View } from 'react-native';
 import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
@@ -72,6 +73,8 @@ export function ChatList({
 		// Without a movement: the row that comes in would stop it halfway.
 		toNewest: () => toNewest(false),
 	}));
+	// The chat tab, tapped again. The list is upside down, so its top is the newest message.
+	useScrollToTop(list);
 
 	// With more news than fit on the screen, the history starts where they begin.
 	const unreadIndex = rows.findIndex((row) => row.unread);

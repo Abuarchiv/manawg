@@ -137,6 +137,7 @@ export default function Calendar() {
 					<RowWords
 						title={t('events.subscription.summary')}
 						detail={t('events.subscription.intro')}
+						detailLines={8}
 					/>
 					<Glyph name="chevronRight" size={20} color={colors.mutedForeground} />
 				</Row>

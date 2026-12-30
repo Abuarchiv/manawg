@@ -1,5 +1,5 @@
-import { useIsFocused, useRouter } from 'expo-router';
-import type { ReactNode, Ref } from 'react';
+import { useIsFocused, useRouter, useScrollToTop } from 'expo-router';
+import { type ReactNode, type RefObject, useRef } from 'react';
 import { Platform, RefreshControl, ScrollView, type ScrollViewInstance, View } from 'react-native';
 import { initialWindowMetrics, SafeAreaView } from 'react-native-safe-area-context';
 import { classifyApiError } from '@/core/http/error-codes';
@@ -56,7 +56,7 @@ export function Screen({
 	/** The shape of the content while its first answer is on the way. */
 	skeleton: ReactNode;
 	/** For a page that moves its content itself. */
-	scroll?: Ref<ScrollViewInstance>;
+	scroll?: RefObject<ScrollViewInstance | null>;
 	children: () => ReactNode;
 }) {
 	const colors = useColors();
@@ -66,6 +66,10 @@ export function Screen({
 	const missing = queries.some((query) => query.data === undefined);
 	const error = useLoadFailure(queries);
 	useSnackbarLift(main ? ROUND_MAIN + 16 : 0);
+	// The tab in view, tapped again: back to the top.
+	const own = useRef<ScrollViewInstance>(null);
+	const page = scroll ?? own;
+	useScrollToTop(page);
 	return (
 		<SafeAreaView edges={['top']} style={{ flex: 1, backgroundColor: colors.background }}>
 			<View style={{ paddingHorizontal: GUTTER, paddingTop: 8, paddingBottom: 12, gap: 12 }}>
@@ -84,7 +88,7 @@ export function Screen({
 				{header}
 			</View>
 			<ScrollView
-				ref={scroll}
+				ref={page}
 				keyboardShouldPersistTaps="handled"
 				keyboardDismissMode="on-drag"
 				contentContainerStyle={{
