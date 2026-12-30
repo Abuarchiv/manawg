@@ -494,7 +494,7 @@ answers `503 cron_secret_missing`, with a wrong header `401`.
 | `/api/cron/recurring-advance` | `10 0`, `10 8` and `10 16 * * *` | Turns due, unpaused recurring-expense templates into expenses, in the flats where it is day (max 500 per run, batches of 10) and advances them. |
 | `/api/cron/chore-reminders` | `0 0`, `0 8` and `0 16 * * *` | Push reminders for assigned chores due today or yesterday, and once more a week after the due day, in the flats where it is day (8:00 to 16:00), 12 h throttle per chore, max 500. |
 | `/api/cron/event-reminders` | `0 1`, `0 9` and `0 17 * * *` | Push reminders for calendar events (including recurring occurrences) starting tomorrow, in the flats where it is day. |
-| `/api/cron/monthly-statements` | `0 7 1-5 * *` | Mails the statement of the finished month. Day 1 sends; days 2–5 retry what failed or was deferred by the provider quota. |
+| `/api/cron/monthly-statements` | `0 7 1-5 * *` | Mails the statement of the finished month. Day 1 sends; days 2–5 retry what failed or was deferred by the provider quota, and serve flats whose month was still running or had a fixed cost left to book. |
 
 ## Troubleshooting
 

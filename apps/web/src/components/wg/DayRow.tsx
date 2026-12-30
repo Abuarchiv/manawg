@@ -21,6 +21,7 @@ export function DayRow({
 	readOnly,
 	required,
 	errorId,
+	today,
 }: {
 	id: string;
 	label: ReactNode;
@@ -39,8 +40,10 @@ export function DayRow({
 	required?: boolean;
 	/** Id of the message that says what is wrong with the day; nothing is wrong without it. */
 	errorId?: string | undefined;
+	/** Today as `YYYY-MM-DD` where the day follows the flat instead of this device. */
+	today?: string;
 }) {
-	const dayText = useDayText();
+	const dayText = useDayText(today);
 	const day = value ? new Date(`${value}T00:00`) : null;
 	return (
 		<DetailRow

@@ -4,6 +4,12 @@ import { computeNetBalances, type SimplifiedDebt, simplifyDebts } from './debt-r
 import { EXPENSE_CATEGORIES, type ExpenseCategory } from './expense-categories';
 import type { ExpensePaymentInput } from './expense-payment-input';
 
+/**
+ * Day 1 sends; days 2-5 retry what failed or was deferred by the provider quota, and serve flats
+ * whose month or bookings were not finished before.
+ */
+export const LAST_STATEMENT_SEND_DAY = 5;
+
 export interface StatementExpense {
 	id: string;
 	paidByMemberId: string;

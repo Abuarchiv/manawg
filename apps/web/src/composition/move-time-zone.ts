@@ -120,7 +120,11 @@ export async function moveWgToTimeZone(
 		const ids = rows.map((row) => row.id);
 		await tx
 			.update(expenses)
-			.set({ occurredAt: new Date(occurredAt), updatedAt: bumped(expenses.updatedAt) })
+			.set({
+				occurredAt: new Date(occurredAt),
+				// A new version, but not "edited today": nobody touched the expense.
+				updatedAt: sql`${expenses.updatedAt} + interval '1 millisecond'`,
+			})
 			.where(inArray(expenses.id, ids));
 	}
 }

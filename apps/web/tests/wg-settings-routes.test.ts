@@ -269,6 +269,7 @@ test('a new time zone far ahead leaves every expense in its month', { skip }, as
 				amountCents: 1000,
 				category: 'housing',
 				occurredAt: new Date(occurredAt),
+				updatedAt: new Date(occurredAt),
 			});
 		const response = await f.patch(f.a.admin.userId, f.a.code, { timeZone: 'Pacific/Auckland' });
 		assert.equal(response.status, 200);
@@ -280,6 +281,11 @@ test('a new time zone far ahead leaves every expense in its month', { skip }, as
 			'2027-11-10T09:00:00.000Z',
 			// Between midnight in Auckland and midnight UTC, so it is the 30th in both.
 			'2027-11-30T05:30:00.000Z',
+		]);
+		// The list says "edited" with this date, and nobody edited the expense.
+		assert.deepEqual(rows.map((row) => row.updatedAt.toISOString()).sort(), [
+			'2027-11-10T09:00:00.000Z',
+			'2027-11-30T11:00:00.001Z',
 		]);
 	});
 });

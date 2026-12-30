@@ -9,6 +9,7 @@ const {
 	buildRecurringSplits,
 	initialManualMap,
 } = await import('./recurring-form-model');
+const { dayKeyOf } = await import('@/core/utils/flat-day');
 const { todayInputValue } = await import('@/core/utils/local-date');
 
 test('amount errors tell too many decimals, too large and too small apart', () => {
@@ -91,7 +92,7 @@ test('a first due date in the past but within range announces its back-bookings'
 
 test('an unchanged long-overdue date stays valid in edit mode', () => {
 	const initialIso = new Date(Date.now() - 400 * 86_400_000).toISOString();
-	const unchanged = todayInputValue(new Date(initialIso));
+	const unchanged = dayKeyOf(new Date(initialIso), 'Europe/Berlin');
 	assert.deepEqual(
 		recurringDueCheck(unchanged, initialIso, todayInputValue(), 1, 'Europe/Berlin'),
 		{

@@ -43,6 +43,7 @@ type Deps = {
 	expenses: typeof import('../src/core/db/index.ts').expenses;
 	expenseSplits: typeof import('../src/core/db/index.ts').expenseSplits;
 	expensePayments: typeof import('../src/core/db/index.ts').expensePayments;
+	recurringExpenses: typeof import('../src/core/db/index.ts').recurringExpenses;
 	wgMembers: typeof import('../src/core/db/index.ts').wgMembers;
 	wgs: typeof import('../src/core/db/index.ts').wgs;
 	load: typeof import('../src/features/expenses/server/statement-plans.ts').loadStatementPlans;
@@ -61,6 +62,7 @@ before(async () => {
 		expenses: core.expenses,
 		expenseSplits: core.expenseSplits,
 		expensePayments: core.expensePayments,
+		recurringExpenses: core.recurringExpenses,
 		wgMembers: core.wgMembers,
 		wgs: core.wgs,
 		load: plans.loadStatementPlans,
@@ -265,4 +267,42 @@ test('each recipient gets the language the member stored', { skip }, async () =>
 		['Anna', 'de'],
 		['Ben', 'en'],
 	]);
+});
+
+test('a fixed cost of the month that is not booked yet holds the statement back', {
+	skip,
+}, async () => {
+	const { wg, members } = await setup('other');
+	const [payer] = members;
+	assert.ok(payer);
+	// 22:30 UTC on 30 September is already October in Berlin, the zone of the flat.
+	const template = (nextDueAt: string, pausedAt: Date | null = null) => ({
+		wgId: wg.id,
+		createdByMemberId: payer.id,
+		paidByMemberId: payer.id,
+		amountCents: 50000,
+		currency: 'EUR',
+		description: 'Miete',
+		category: 'housing',
+		splitsJson: '[]',
+		anchorAt: new Date(nextDueAt),
+		nextDueAt: new Date(nextDueAt),
+		pausedAt,
+	});
+	await d.db
+		.insert(d.recurringExpenses)
+		.values([
+			template('2026-09-30T22:30:00Z'),
+			template('2026-09-30T12:00:00Z', new Date('2026-09-01T12:00:00Z')),
+		]);
+	mock.timers.enable({ apis: ['Date'], now: new Date('2026-10-01T07:00:00Z') });
+	try {
+		assert.ok(await planOf('2026-09', wg.id));
+		await d.db.insert(d.recurringExpenses).values(template('2026-09-30T12:00:00Z'));
+		assert.equal(await planOf('2026-09', wg.id), undefined);
+		mock.timers.setTime(new Date('2026-10-05T07:00:00Z').getTime());
+		assert.ok(await planOf('2026-09', wg.id), 'the last run sends anyway');
+	} finally {
+		mock.timers.reset();
+	}
 });

@@ -6,12 +6,15 @@ import type { Locale } from '@/shared/i18n/locale';
 /** From here on a day and month alone could mean another year. */
 export const FAR_MS = 300 * MS_PER_DAY;
 
-/** A day in words: "Heute, 23. Dezember" or "Fr., 25. Dez."; the year only where it is in doubt. */
-export function useDayText(): (date: Date, width?: 'short' | 'long') => string {
+/**
+ * A day in words: "Heute, 23. Dezember" or "Fr., 25. Dez."; the year only where it is in doubt.
+ * `today` (`YYYY-MM-DD`) is the current day of the flat for days that follow it, not this device.
+ */
+export function useDayText(today?: string): (date: Date, width?: 'short' | 'long') => string {
 	const t = useTranslations('common.time');
 	const locale = useLocale() as Locale;
 	return (date, width = 'long') => {
-		const now = new Date();
+		const now = today ? new Date(`${today}T00:00`) : new Date();
 		const isDay = (offset: number) =>
 			date.toDateString() ===
 			new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset).toDateString();
