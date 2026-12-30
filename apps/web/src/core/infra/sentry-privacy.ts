@@ -202,7 +202,8 @@ export function sanitizeSentryBreadcrumb<T>(breadcrumb: T): T | null {
 export function sanitizeSentryEvent<T>(event: T): T {
 	// Same reason as above: only the fields written below are described.
 	const safe = event as unknown as SentryEventShape;
-	safe.user = undefined;
+	// Sentry fills a missing place with the city of the sender's address, even if it stores no address.
+	safe.user = { geo: {} };
 	safe.message = undefined;
 	safe.logentry = undefined;
 	safe.extra = undefined;
