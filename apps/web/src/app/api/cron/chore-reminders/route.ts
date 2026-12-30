@@ -18,10 +18,10 @@ import { endOfDay, nextDayStart, prevDayStart, startOfDay } from '@/core/utils/f
 import { MS_PER_DAY, MS_PER_HOUR } from '@/core/utils/time';
 import { DISPATCH_BATCH_SIZE } from '@/features/events/event-reminder-dispatch';
 
-// Minimum gap between reminders for one chore. Each flat is reminded once a day; 18 h keeps a
-// manual replay, retry or clock drift from firing twice on the same day without depending on
-// calendar-day (TZ/DST) maths.
-const REMINDER_THROTTLE_MS = 18 * 60 * 60 * 1000;
+// Minimum gap between reminders for one chore. Each flat is reminded once a day, within
+// eight hours; 12 h keeps a manual replay, retry or clock drift from firing twice on the same day.
+// Not longer: where the clocks go forward, two days' runs can lie 16 h apart.
+const REMINDER_THROTTLE_MS = 12 * 60 * 60 * 1000;
 const REMINDER_CLAIM_SCOPE = 'chore-reminders';
 // Per-run cap; throttled chores are excluded in SQL, so a larger backlog is
 // drained by the following runs instead of being loaded in one go.

@@ -1,7 +1,18 @@
 // Module-level API checks against the local real stack (see README), part 1: shopping,
 // inventory, events, calendar subscription, expenses, settlement, manual payments, recurring
 // expenses with the cron. Continues with modules-admin.mjs (one summary at the end).
-import { BASE, CRON, call, DAY, expect, iso, setup, sql, VERBOSE } from './modules-lib.mjs';
+import {
+	BASE,
+	CRON,
+	call,
+	DAY,
+	expect,
+	iso,
+	moveToNoon,
+	setup,
+	sql,
+	VERBOSE,
+} from './modules-lib.mjs';
 
 const { A, B, code, annaId, benId } = await setup();
 
@@ -283,6 +294,7 @@ const xStranger = await call(B, 'PATCH', `/api/wg/${code}/expenses/${x1.body.exp
 expect(xStranger.status >= 400, 'foreign expense not editable', JSON.stringify(xStranger));
 
 // ---- Recurring + cron
+await moveToNoon(A, code);
 const rc = await call(A, 'POST', `/api/wg/${code}/recurring-expenses`, {
 	description: 'Internet',
 	category: 'housing',

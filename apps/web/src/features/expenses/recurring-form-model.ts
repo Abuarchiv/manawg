@@ -1,5 +1,6 @@
 import { formatAmountInput, parseAmount } from '@/core/utils/amount';
-import { inputDateToIso, isoToInputDate } from '@/core/utils/local-date';
+import { toDayKey } from '@/core/utils/flat-day';
+import { inputDateToIso } from '@/core/utils/local-date';
 import { isRecurringDueAtInRange } from '@/core/validators/recurring-due-range';
 import type { ExpenseCategory } from '@/features/expenses/expense-categories';
 import { amountErrorReason, amountErrorValues } from '@/features/expenses/expense-constants';
@@ -126,7 +127,7 @@ export function recurringDueCheck(
 	intervalMonths: number,
 	zone: string,
 ): { outOfRange: boolean; missedBookings: number } {
-	const changed = initialNextDueAt === undefined || nextDueAt !== isoToInputDate(initialNextDueAt);
+	const changed = initialNextDueAt === undefined || nextDueAt !== toDayKey(initialNextDueAt, zone);
 	const iso = inputDateToIso(nextDueAt, zone);
 	if (!changed || iso === null) return { outOfRange: false, missedBookings: 0 };
 	if (!isRecurringDueAtInRange(iso)) return { outOfRange: true, missedBookings: 0 };
