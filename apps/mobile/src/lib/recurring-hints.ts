@@ -8,8 +8,9 @@ import {
 	type RecurringCandidate,
 	suggestRecurringExpense,
 } from '@/features/expenses/recurring-suggestion';
+import { useHiddenMembers } from '~/lib/hidden-members';
 import { memberSets } from '~/lib/member-sets';
-import { useExpenses, useMembers, useRecurring } from '~/lib/queries';
+import { useExpenses, useMembers, useRecurring, useRecurringAsEntered } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
 import { useToday } from '~/lib/use-today';
 
@@ -51,19 +52,23 @@ export function useLeftOut(): {
 /** An expense the signed-in person enters every month, as the values of a fixed cost. */
 export function useRecurringSuggestion(): {
 	found: RecurringCandidate | null;
-	dismiss: () => void;
+	dismiss: (key: string) => void;
 } {
 	const { memberId, currency, timeZone } = useFlat();
 	const away = putAway.useSet(memberId);
+	const { hidden } = useHiddenMembers();
 	const expenses = useExpenses().data?.expenses;
-	const templates = useRecurring().data?.recurringExpenses;
+	const templates = useRecurringAsEntered().data?.recurringExpenses;
 	const members = useMembers().data?.members;
 	const now = new Date(useToday());
 	const found =
 		away === null || !expenses || !templates || !members
 			? null
 			: suggestRecurringExpense({
-					expenses,
+					// The text of a hidden member is replaced, and must not become a title for everybody.
+					expenses: expenses.filter(
+						({ authorMemberId, paidByMemberId }) => !hidden.has(authorMemberId ?? paidByMemberId),
+					),
 					templates,
 					members,
 					memberId,
@@ -72,5 +77,5 @@ export function useRecurringSuggestion(): {
 					...(away ? { dismissed: away } : {}),
 					now,
 				});
-	return { found, dismiss: () => void (found && putAway.add(memberId, [found.key])) };
+	return { found, dismiss: (key) => void putAway.add(memberId, [key]) };
 }

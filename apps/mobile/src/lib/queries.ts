@@ -118,5 +118,8 @@ export function useRecurring() {
 	});
 }
 
+/** The same with the texts of hidden members: to compare them with others, never to show them. */
+export const useRecurringAsEntered = () => useFlatQuery<RecurringResponse>('recurring-expenses');
+
 export const useMembers = () =>
 	useFlatQuery<{ members: Member[]; viewerIsAdmin: boolean }>('members');

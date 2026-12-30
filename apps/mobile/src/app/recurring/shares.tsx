@@ -1,5 +1,5 @@
-import { useRouter } from 'expo-router';
-import { useState } from 'react';
+import { useIsFocused, useRouter } from 'expo-router';
+import { useEffect, useState } from 'react';
 import { View } from 'react-native';
 import { formatMoney } from '@/core/utils/money';
 import { expensePicture } from '@/features/expenses/components/ledger/expense-picture';
@@ -40,6 +40,12 @@ export default function RecurringShares() {
 	) {
 		setEntries(current);
 	}
+	// Nothing left to decide: put away, changed by hand in the form above, or by someone else.
+	const focused = useIsFocused();
+	const settled = busy === null && current.length === 0;
+	useEffect(() => {
+		if (focused && settled) close();
+	}, [focused, settled, close]);
 	const [skipped, setSkipped] = useState<readonly string[]>([]);
 	const [error, setError] = useState<string | null>(null);
 	const nameOf = (id: string) => find(id)?.name ?? '';
@@ -102,17 +108,16 @@ export default function RecurringShares() {
 					variant="plain"
 					label={t('expenses-recurring.missing.leave')}
 					disabled={busy !== null}
-					onPress={() => {
-						leaveAsIs();
-						close();
-					}}
+					onPress={leaveAsIs}
 				/>
 			</View>
 		</ExpenseSheet>
 	);
 }
 
-const keyOf = ({ template, missing }: Entry) => `${template.id}:${template.updatedAt}:${missing}`;
+/** A booking moves the due day without counting as a change, and the server compares both. */
+const keyOf = ({ template, missing }: Entry) =>
+	[template.id, template.updatedAt, template.nextDueAt, ...missing].join(':');
 
 /** One fixed cost with what each person carries after it and before. */
 function Line({

@@ -102,8 +102,8 @@ export default function NewRecurring() {
 	const [shown, setShown] = useState(stored);
 	if (stored && stored !== shown) setShown(stored);
 	// As it was when the form opened: saving it takes the suggestion away.
-	const { found } = useRecurringSuggestion();
-	const [suggestion] = useState(suggested && found ? found.values : null);
+	const { found, dismiss } = useRecurringSuggestion();
+	const [suggestion] = useState(suggested ? found : null);
 	if (!members.data || (id && !shown)) {
 		return (
 			<Sheet
@@ -125,7 +125,9 @@ export default function NewRecurring() {
 	return (
 		<RecurringForm
 			stored={shown ?? null}
-			suggestion={suggestion}
+			suggestion={suggestion?.values ?? null}
+			// Under another name it would be suggested again, and booked twice.
+			onCreated={() => suggestion && dismiss(suggestion.key)}
 			name={description?.slice(0, DESCRIPTION_MAX_LENGTH) ?? ''}
 		/>
 	);
@@ -134,10 +136,12 @@ export default function NewRecurring() {
 function RecurringForm({
 	stored,
 	suggestion,
+	onCreated,
 	name,
 }: {
 	stored: RecurringExpense | null;
 	suggestion: RecurringFormValues | null;
+	onCreated: () => void;
 	name: string;
 }) {
 	const t = useT();
@@ -298,7 +302,9 @@ function RecurringForm({
 		if (found.amount || found.description) {
 			scroll.current?.scrollTo({ y: 0 });
 			(found.amount ? amountField : descriptionField).current?.focus();
-		} else if (found.due || found.split) scroll.current?.scrollTo({ y: rowsTop.current - GUTTER });
+		} else if (found.due) scroll.current?.scrollTo({ y: rowsTop.current - GUTTER });
+		// The message stands below the people and has to be there before it can be scrolled to.
+		else if (found.split) requestAnimationFrame(() => scroll.current?.scrollToEnd());
 	}
 
 	function problems(): Errors {
@@ -327,6 +333,7 @@ function RecurringForm({
 		if (changes && Object.keys(changes).length === 0) return close();
 		const code = before && changes ? await save(before, changes) : await create(values);
 		if (code === null) {
+			if (!before) onCreated();
 			close();
 			return show({
 				text: t(

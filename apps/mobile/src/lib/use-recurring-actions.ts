@@ -45,9 +45,10 @@ export function useRecurringActions() {
 		} catch (cause) {
 			errorFeedback();
 			const code = errorCode(cause);
+			const reloaded = reload();
 			// The next try starts from what the server has now.
 			if (code === 'recurring_expense_changed' || code === 'recurring_expense_not_found')
-				await reload();
+				await reloaded;
 			setBusy(null);
 			return code;
 		}
@@ -67,14 +68,21 @@ export function useRecurringActions() {
 
 	const create = (values: RecurringFormValues) =>
 		run('save', async () => {
-			await idempotent('create', sameBody(values), (idempotencyKey, body) =>
-				api(flatPath(flat, 'recurring-expenses'), {
-					method: 'POST',
-					body,
-					memberId: flat.memberId,
-					idempotencyKey,
-				}),
+			const { recurringExpense } = await idempotent(
+				'create',
+				sameBody(values),
+				(idempotencyKey, body) =>
+					api<Answer>(flatPath(flat, 'recurring-expenses'), {
+						method: 'POST',
+						body,
+						memberId: flat.memberId,
+						idempotencyKey,
+					}),
 			);
+			edit((items) => [
+				...items.filter((item) => item.id !== recurringExpense.id),
+				recurringExpense,
+			]);
 		});
 
 	const save = (stored: RecurringExpense, changes: Partial<RecurringFormValues>) =>

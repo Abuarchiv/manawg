@@ -6,7 +6,7 @@ import { expensePicture } from '@/features/expenses/components/ledger/expense-pi
 import type { RecurringExpense } from '@/features/expenses/expense-types';
 import { recurringActionError, recurringDeleteError } from '@/features/expenses/recurring-errors';
 import { canManageRecurringTemplate } from '@/features/expenses/recurring-expenses';
-import { missingFromTemplate } from '@/features/expenses/recurring-missing';
+import { templatesMissingPeople } from '@/features/expenses/recurring-missing';
 import { recurringDay } from '@/features/expenses/recurring-status';
 import { listFormat } from '@/shared/i18n/intl';
 import type { Message } from '@/shared/i18n/message';
@@ -83,11 +83,14 @@ function Details({
 	const splits = [...item.splits].sort((a, b) => place(a.debtorMemberId) - place(b.debtorMemberId));
 	const canManage = canManageRecurringTemplate(item, flat.memberId, isAdmin);
 	/** Who can take in the signed-in person, who moved in after this was set up. */
-	const canAdd = missingFromTemplate(item, members).includes(flat.memberId)
-		? members.filter(
-				(member) => member.active && (member.isAdmin || member.id === item.createdByMemberId),
-			)
-		: [];
+	const canAdd = members.filter(
+		(member) =>
+			member.active &&
+			templatesMissingPeople([item], members, {
+				memberId: member.id,
+				isAdmin: member.isAdmin,
+			}).some((entry) => entry.missing.includes(flat.memberId)),
+	);
 
 	function refuse(message: Message) {
 		if (isOpen()) setError(message);

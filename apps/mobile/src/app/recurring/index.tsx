@@ -146,7 +146,7 @@ function Suggestion() {
 			<Tappable
 				accessibilityRole="button"
 				accessibilityLabel={t('expenses-recurring.found.dismiss', { name })}
-				onPress={dismiss}
+				onPress={() => dismiss(found.key)}
 				style={{
 					width: TOUCH,
 					height: TOUCH,
