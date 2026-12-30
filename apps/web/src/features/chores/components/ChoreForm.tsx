@@ -70,7 +70,10 @@ export function ChoreForm({
 						awayIds={awayIds}
 						due={{
 							label: t('firstDue'),
-							empty: dayText(formDueAt(values, wg.timeZone), 'short'),
+							empty: dayText(
+								new Date(`${dayKeyOf(formDueAt(values, wg.timeZone), wg.timeZone)}T12:00`),
+								'short',
+							),
 							min: dayKeyOf(new Date(), wg.timeZone),
 						}}
 						pending={pending}

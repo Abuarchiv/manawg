@@ -258,6 +258,32 @@ test('an admin changes the currency alone, and the audit entry names both', { sk
 	});
 });
 
+test('a new time zone far ahead leaves every expense in its month', { skip }, async () => {
+	await withFixture(async (f) => {
+		// Noon of 30 November in Berlin is 1 December in Auckland; the morning is the same day in both.
+		for (const occurredAt of ['2027-11-30T11:00:00.000Z', '2027-11-10T09:00:00.000Z'])
+			await f.database.insert(schema.expenses).values({
+				wgId: f.a.id,
+				paidByMemberId: f.a.admin.id,
+				description: 'Rent',
+				amountCents: 1000,
+				category: 'housing',
+				occurredAt: new Date(occurredAt),
+			});
+		const response = await f.patch(f.a.admin.userId, f.a.code, { timeZone: 'Pacific/Auckland' });
+		assert.equal(response.status, 200);
+		const rows = await f.database
+			.delete(schema.expenses)
+			.where(eq(schema.expenses.wgId, f.a.id))
+			.returning();
+		assert.deepEqual(rows.map((row) => row.occurredAt.toISOString()).sort(), [
+			'2027-11-10T09:00:00.000Z',
+			// Between midnight in Auckland and midnight UTC, so it is the 30th in both.
+			'2027-11-30T05:30:00.000Z',
+		]);
+	});
+});
+
 test('a new time zone keeps the day and hour of what the flat has planned', { skip }, async () => {
 	await withFixture(async (f) => {
 		const refused = await f.patch(f.a.admin.userId, f.a.code, { timeZone: 'Mars/Olympus' });

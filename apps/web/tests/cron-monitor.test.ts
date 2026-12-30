@@ -63,8 +63,8 @@ test('the monitored schedule matches the Vercel cron', async () => {
 		'utf8',
 	);
 	const schedule = route.match(/RECURRING_ADVANCE_SCHEDULE = '([^']+)'/)?.[1];
-	assert.equal(
-		schedule,
-		vercel.crons.find((c) => c.path === '/api/cron/recurring-advance')?.schedule,
-	);
+	const hours = vercel.crons
+		.filter((c) => c.path === '/api/cron/recurring-advance')
+		.map((c) => c.schedule.replace(/^10 (\d+) \* \* \*$/, '$1'));
+	assert.equal(schedule, `10 ${hours.join(',')} * * *`);
 });

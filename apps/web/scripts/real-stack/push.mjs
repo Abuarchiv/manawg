@@ -5,7 +5,7 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from '@playwright/test';
-import { BASE, CRON, call, DAY, expect, finish, setup } from './modules-lib.mjs';
+import { BASE, CRON, call, DAY, expect, finish, moveToNoon, setup } from './modules-lib.mjs';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const { A, B, code, annaId } = await setup();
@@ -86,13 +86,8 @@ expect(
 const event = await shown(/Heizung/);
 expect(!!event, 'pinboard post from Ben arrives as push', JSON.stringify(event));
 
-// The crons remind Anna of her chore due today and of tomorrow's meeting. They do so by day only, so
-// the flat moves to where it is noon now (Etc/GMT-3 is three hours ahead).
-const hoursToNoon = 12 - new Date().getUTCHours();
-const moved = await call(A, 'PATCH', `/api/wg/${code}`, {
-	timeZone: `Etc/GMT${hoursToNoon > 0 ? '-' : '+'}${Math.abs(hoursToNoon)}`,
-});
-expect(moved.status === 200, 'flat moved to noon', JSON.stringify(moved.body).slice(0, 200));
+// The crons remind Anna of her chore due today and of tomorrow's meeting.
+await moveToNoon(A, code);
 const chore = await call(A, 'POST', `/api/wg/${code}/chores`, {
 	title: 'Altglas wegbringen',
 	intervalDays: 7,

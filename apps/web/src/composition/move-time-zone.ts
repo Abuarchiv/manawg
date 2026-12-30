@@ -1,5 +1,5 @@
 import 'server-only';
-import { and, eq, gte, isNotNull, sql } from 'drizzle-orm';
+import { and, eq, gte, inArray, isNotNull, sql } from 'drizzle-orm';
 import type { PgColumn } from 'drizzle-orm/pg-core';
 import { chores, expenses, memberAbsences, recurringExpenses, wgEvents } from '@/core/db/schema';
 import type { DbTransaction } from '@/core/db/transaction';
@@ -8,7 +8,8 @@ import { ruleInZone } from '@/features/events/recurrence-shift';
 
 /**
  * Keeps every stored day of the flat when its time zone changes: due dates and absences move to
- * the same day and clock time in the new zone. Timed events start at the instants they did, because
+ * the same day and clock time in the new zone, and an expense that would land on another day, and so
+ * perhaps in another month's statement, is put back on its own. Timed events start at the instants they did, because
  * they are entered in the device's zone; a series repeats from there by the new clock, and
  * `ruleInZone` keeps its removed and last dates. All-day events are UTC days already.
  */
@@ -106,5 +107,20 @@ export async function moveWgToTimeZone(
 				.set({ recurringDueAt: sameDay(dueAt) })
 				.where(eq(expenses.id, id));
 		}
+	}
+	const expenseRows = await tx
+		.select({ id: expenses.id, occurredAt: expenses.occurredAt })
+		.from(expenses)
+		.where(eq(expenses.wgId, wgId));
+	const moved = Map.groupBy(
+		expenseRows.filter((row) => dayKeyOf(row.occurredAt, from) !== dayKeyOf(row.occurredAt, to)),
+		(row) => sameDay(row.occurredAt).getTime(),
+	);
+	for (const [occurredAt, rows] of moved) {
+		const ids = rows.map((row) => row.id);
+		await tx
+			.update(expenses)
+			.set({ occurredAt: new Date(occurredAt), updatedAt: bumped(expenses.updatedAt) })
+			.where(inArray(expenses.id, ids));
 	}
 }
