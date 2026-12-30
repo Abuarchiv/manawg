@@ -29,8 +29,8 @@ test('an error keeps type, reason and frames, never its message or a path', () =
 		type: 'TypeError',
 		reason: 'network',
 		frames: [
-			{ function: 'anonymous', filename: 'index.android.bundle', lineno: 1, colno: 90 },
-			{ function: 'send', filename: 'main.jsbundle', lineno: 1, colno: 200 },
+			{ function: 'anonymous', filename: 'app:///index.android.bundle', lineno: 1, colno: 90 },
+			{ function: 'send', filename: 'app:///main.jsbundle', lineno: 1, colno: 201 },
 		],
 	});
 	assert.deepEqual(describeError('Mina owes 5'), { type: 'Error', reason: undefined, frames: [] });
@@ -62,6 +62,7 @@ test('what leaves the phone carries no address, message or repeated write', asyn
 		tablet: false,
 		locale: 'de',
 		appVersion: '1.2.3',
+		build: '7',
 		apiUrl: 'https://app.example.org',
 		randomUUID: () => '00000000-0000-4000-8000-000000000000',
 	});

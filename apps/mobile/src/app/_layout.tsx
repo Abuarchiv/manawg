@@ -47,6 +47,11 @@ if (Platform.OS === 'android' || Platform.OS === 'ios') {
 				: Math.min(Dimensions.get('screen').width, Dimensions.get('screen').height) >= 600,
 		locale,
 		appVersion: Constants.expoConfig?.version ?? '',
+		build: String(
+			(Platform.OS === 'ios'
+				? Constants.expoConfig?.ios?.buildNumber
+				: Constants.expoConfig?.android?.versionCode) ?? '',
+		),
 		apiUrl: API_URL,
 		randomUUID,
 	});

@@ -18,6 +18,8 @@ export type Device = {
 	tablet: boolean;
 	locale: string;
 	appVersion: string;
+	/** Tells apart the source maps of two builds of one version. */
+	build: string;
 	apiUrl: string;
 	randomUUID: () => string;
 };
@@ -87,16 +89,19 @@ export function errorReason(message: string): string | undefined {
 
 type Frame = { function: string; filename: string; lineno: number; colno: number };
 
-/** Frames of a Hermes or JavaScriptCore stack, oldest first. Paths shrink to the file name. */
+/**
+ * Frames of a Hermes or JavaScriptCore stack, oldest first. Paths shrink to the file name, written the
+ * way Sentry looks for the source map of a bundle.
+ */
 export function stackFrames(stack: string, message = ''): Frame[] {
 	const frames: Frame[] = [];
 	// The stack starts with the message, which may look like a frame and must not be read as one.
 	for (const line of (message ? stack.replace(message, '') : stack).split('\n')) {
 		const match =
-			/^\s*at (?:(.*?) \()?(?:address at )?([^()]+?):(\d+):(\d+)\)?$/.exec(line) ??
-			/^([^@\s]*)@(.+?):(\d+):(\d+)$/.exec(line);
+			/^\s*at (?:(.*?) \()?(address at )?([^()]+?):(\d+):(\d+)\)?$/.exec(line) ??
+			/^([^@\s]*)()@(.+?):(\d+):(\d+)$/.exec(line);
 		if (!match) continue;
-		const [, name, url = '', lineno, colno] = match;
+		const [, name, bytecode, url = '', lineno, colno] = match;
 		const file =
 			url
 				.split(/\?|\/\/&/)[0]
@@ -104,9 +109,10 @@ export function stackFrames(stack: string, message = ''): Frame[] {
 				.pop() ?? '';
 		frames.push({
 			function: name && /^(new )?[\w$.<>?#[\]]{1,100}$/.test(name) ? name : '?',
-			filename: /^[\w.-]{1,80}$/.test(file) ? file : '[other]',
+			filename: /^[\w.-]{1,80}$/.test(file) ? `app:///${file}` : '[other]',
 			lineno: Number(lineno),
-			colno: Number(colno),
+			// Hermes counts the bytes of its bytecode from 0, Sentry counts columns from 1.
+			colno: Number(colno) + (bytecode ? 1 : 0),
 		});
 	}
 	return frames.slice(0, 50).reverse();
@@ -222,7 +228,11 @@ export function trackJoinFailed(code: string): void {
 }
 
 /** Sends one error, each kind once per run of the app. Settles when the request has ended. */
-export function reportError(error: unknown, fatal = false): Promise<unknown> | undefined {
+export function reportError(
+	error: unknown,
+	fatal = false,
+	boundary?: 'root',
+): Promise<unknown> | undefined {
 	if (!device || !sentryUrl) return;
 	try {
 		const { type, reason, frames } = describeError(error);
@@ -239,12 +249,14 @@ export function reportError(error: unknown, fatal = false): Promise<unknown> | u
 			platform: 'javascript',
 			level: fatal ? 'fatal' : 'error',
 			release: `manawg-mobile@${device.appVersion}`,
+			dist: device.build,
 			environment: 'production',
 			tags: {
 				os: osName(device.platform),
 				surface: `${device.platform}-app`,
 				device: device.tablet ? 'Tablet' : 'Mobile',
 				...(reason ? { reason } : {}),
+				...(boundary ? { boundary } : {}),
 			},
 			exception: {
 				values: [{ type, value: reason ?? '[redacted]', stacktrace: { frames } }],
@@ -270,7 +282,7 @@ export function reportError(error: unknown, fatal = false): Promise<unknown> | u
 /** For the error screen of the router. */
 export function reportErrorScreen(error: unknown): void {
 	capture('error_shown', { boundary: 'root' });
-	void reportError(error);
+	void reportError(error, false, 'root');
 }
 
 type ErrorHandler = (error: unknown, isFatal?: boolean) => void;
