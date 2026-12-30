@@ -147,7 +147,8 @@ export function MonthPicker({
 						const off = (min !== undefined && day < min) || (max !== undefined && day > max);
 						const selected = day === value;
 						const mark = markOf?.(day);
-						const date = longDay.format(noon(day));
+						const named = longDay.format(noon(day));
+						const date = day === today ? t('chores.week.today', { day: named }) : named;
 						return (
 							<Tappable
 								key={day}

@@ -4,7 +4,6 @@ import { Clipboard, KeyboardAvoidingView, ScrollView, View } from 'react-native'
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { SYSTEM_MESSAGE_KIND } from '@/core/feed-kinds';
 import { canDeleteMessage, canEditMessage, countChatReaders } from '@/features/chat/chat-pure';
-import type { PendingChatSendRequest } from '@/features/chat/chat-send';
 import { parseStoryReply } from '@/features/chat/chat-story';
 import type { BubbleMessage, ReactionSummary } from '@/features/chat/chat-types';
 import type { Message } from '@/shared/i18n/message';
@@ -23,7 +22,7 @@ import { LoadError, OwnFace } from '~/components/screen';
 import { ChatSkeleton } from '~/components/skeleton';
 import { useSnackbar } from '~/components/snackbar';
 import { Thing } from '~/components/thing';
-import { Typography } from '~/components/ui';
+import { Spoken, Typography } from '~/components/ui';
 import { chatRows } from '~/lib/chat-rows';
 import { confirm } from '~/lib/confirm';
 import { errorFeedback, successFeedback, tapFeedback } from '~/lib/haptics';
@@ -70,8 +69,6 @@ function Room({ flat }: { flat: Flat }) {
 	const { message: pushTarget } = useLocalSearchParams<{ message?: string }>();
 	/** The words an edit has put aside. */
 	const aside = useRef('');
-	/** Of a message that came back to the field and may have reached the server after all. */
-	const uncertain = useRef<PendingChatSendRequest | null>(null);
 
 	const names = useMemo(() => people.map((person) => person.name), [people]);
 	const others = people.filter((person) => person.active && person.id !== viewerId);
@@ -189,11 +186,7 @@ function Room({ flat }: { flat: Flat }) {
 	function submit(text: string, mentionMemberIds: string[]) {
 		const edited = subject?.kind === 'edit' ? byId.get(subject.id) : undefined;
 		if (edited) return void saveEdit(edited, text);
-		outbox.send(
-			{ body: text, mentionMemberIds, replyToMessageId: subject?.id ?? null },
-			uncertain.current,
-		);
-		uncertain.current = null;
+		outbox.send({ body: text, mentionMemberIds, replyToMessageId: subject?.id ?? null });
 		setSubject(null);
 		list.current?.toNewest();
 	}
@@ -201,7 +194,6 @@ function Room({ flat }: { flat: Flat }) {
 	function takeBack(messageId: string) {
 		const item = outbox.takeBack(messageId);
 		if (!item) return;
-		uncertain.current = item.pending;
 		if (subject?.kind === 'edit') endEdit();
 		setSubject(
 			item.input.replyToMessageId ? { kind: 'reply', id: item.input.replyToMessageId } : null,
@@ -330,14 +322,13 @@ function Room({ flat }: { flat: Flat }) {
 					<OwnFace />
 				</View>
 				{room.refreshError && room.loaded ? (
-					<Typography
+					<Spoken
 						variant="meta"
 						color="mutedForeground"
-						accessibilityRole="alert"
 						style={{ paddingHorizontal: GUTTER, paddingBottom: 8 }}
 					>
 						{t('chat.view.stale')}
-					</Typography>
+					</Spoken>
 				) : null}
 				{rows.length > 0 ? (
 					<ChatList

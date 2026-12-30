@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { CalendarEvent } from '@/features/events/calendar-page-model';
-import { dateAt, dateOf } from '~/lib/event-dates';
+import { dateAt, dateOf, datesBetween, datesByDay } from '~/lib/event-dates';
 
 const event = (fields: Partial<CalendarEvent>): CalendarEvent => ({
 	id: 'e',
@@ -49,4 +49,30 @@ test('a date that is gone does not turn into the one beside it', (t) => {
 test('what is over has no single date to delete', () => {
 	const over = dateOf(event({ recurrence: 'FREQ=DAILY;COUNT=2' }), undefined, now);
 	assert.deepEqual([over.startsAt, over.recurring], ['2026-12-01T18:00:00.000Z', false]);
+});
+
+// Past midnight in Berlin it is still the evening before in New York.
+test('what is still to come today stays, also where the flat is a day ahead', (t) => {
+	const { TZ } = process.env;
+	process.env.TZ = 'America/New_York';
+	t.after(() => {
+		if (TZ === undefined) delete process.env.TZ;
+		else process.env.TZ = TZ;
+	});
+	const tonight = event({ id: 'tonight', startsAt: '2026-12-30T01:00:00.000Z' });
+	const visit = event({
+		id: 'visit',
+		startsAt: '2026-12-28T17:00:00.000Z',
+		endsAt: '2027-01-02T17:00:00.000Z',
+	});
+	const from = new Date('2026-12-29T23:30:00.000Z');
+	const dates = datesBetween([tonight, visit], from, new Date('2027-01-05T00:00:00.000Z'));
+	const days = [...datesByDay(dates, '2026-12-30')];
+	assert.deepEqual(
+		days.map(([day, on]) => [day, on.map(({ eventId }) => eventId)]),
+		[
+			['2026-12-30', ['visit']],
+			['2026-12-29', ['tonight']],
+		],
+	);
 });
