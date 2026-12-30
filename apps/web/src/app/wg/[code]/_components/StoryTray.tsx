@@ -52,8 +52,8 @@ export function StoryTray({
 	const { seen, markSeen } = useSeenStories(wg.id, identity.memberId);
 	const [open, setOpen] = useState<OpenStory | null>(null);
 	const people = useMemo(
-		() => buildStories(activity, members, identity.memberId, Date.now()),
-		[activity, members, identity.memberId],
+		() => buildStories(activity, members, identity.memberId, wg.timeZone, Date.now()),
+		[activity, members, identity.memberId, wg.timeZone],
 	);
 	if (people.length === 0 && !invites) return null;
 

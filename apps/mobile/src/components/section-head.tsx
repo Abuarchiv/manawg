@@ -1,5 +1,5 @@
 import { type ReactNode, useState } from 'react';
-import { Keyboard, useWindowDimensions, View } from 'react-native';
+import { Keyboard, View } from 'react-native';
 import { Glyph } from '~/components/glyph';
 import { Tappable, Typography } from '~/components/ui';
 import { FONT, TOUCH, useColors } from '~/lib/theme';
@@ -42,9 +42,6 @@ export function SectionHead({
 	);
 }
 
-/** From this text size on, a field and its answer no longer share a line. */
-const STACKED_FROM = 1.4;
-
 /**
  * What is over or rarely needed, behind one row with its name and how much there is. The same rule
  * as `Fold` of the web app: it never hides what waits for somebody, nor just a few rows.
@@ -67,8 +64,6 @@ export function Fold({
 }) {
 	const colors = useColors();
 	const [open, setOpen] = useState(false);
-	const { fontScale } = useWindowDimensions();
-	const stacked = field && !open && !!aside && fontScale >= STACKED_FROM;
 	// One more entry must not hide the few that were in sight.
 	const [wasFolding, setWasFolding] = useState(folds);
 	if (folds !== wasFolding) {
@@ -99,45 +94,34 @@ export function Fold({
 					setOpen((value) => !value);
 				}}
 				scale={0.98}
-				style={{
-					flexDirection: 'row',
-					// With large text what belongs to the name moves below it instead of squeezing it.
-					flexWrap: field && !stacked ? 'nowrap' : 'wrap',
-					alignItems: 'center',
-					columnGap: 8,
-					minHeight: 48,
-					paddingVertical: stacked ? 6 : 0,
-				}}
+				style={{ flexDirection: 'row', alignItems: 'center', gap: 8, minHeight: 48 }}
 			>
+				{/* With large text the answer moves below the name instead of squeezing it. */}
 				<View
 					style={{
+						flex: 1,
 						flexDirection: 'row',
+						flexWrap: 'wrap',
 						alignItems: 'center',
-						gap: 8,
-						maxWidth: field && !stacked ? '60%' : '100%',
-						...(stacked && { width: '100%' }),
+						columnGap: 8,
 					}}
 				>
-					<Typography variant={field ? 'body' : 'heading'} style={{ flexShrink: 1 }}>
-						{title}
-					</Typography>
-					{field ? null : arrow}
+					<View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, maxWidth: '100%' }}>
+						<Typography variant={field ? 'body' : 'heading'} style={{ flexShrink: 1 }}>
+							{title}
+						</Typography>
+						{field ? null : arrow}
+					</View>
+					{aside && !open ? (
+						<Typography
+							variant={field ? 'strong' : 'meta'}
+							color={field ? 'foreground' : 'mutedForeground'}
+							style={{ flexGrow: 1, maxWidth: '100%', textAlign: 'right' }}
+						>
+							{aside}
+						</Typography>
+					) : null}
 				</View>
-				{field || (aside && !open) ? (
-					<Typography
-						variant={field ? 'strong' : 'meta'}
-						color={field ? 'foreground' : 'mutedForeground'}
-						style={{
-							flexGrow: 1,
-							flexShrink: field ? 1 : 0,
-							...(stacked && { flexBasis: 0 }),
-							maxWidth: '100%',
-							textAlign: stacked ? 'left' : 'right',
-						}}
-					>
-						{open ? null : aside}
-					</Typography>
-				) : null}
 				{field ? arrow : null}
 			</Tappable>
 			{open ? children : null}

@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, ScrollView, View } from 'react-native';
-import { berlinDayKey } from '@/core/utils/berlin-day';
+import { dayKeyOf } from '@/core/utils/flat-day';
 import { dueDayKey } from '@/features/chores/chore-due-date';
 import { getMonthBounds } from '@/features/events/events';
 import { QuietChoreRow } from '~/components/chore-row';
@@ -32,7 +32,7 @@ export default function Calendar() {
 	const colors = useColors();
 	const flat = useFlat();
 	const { find } = usePeople();
-	const today = berlinDayKey(new Date(useToday()));
+	const today = dayKeyOf(new Date(useToday()), flat.timeZone);
 	const [month, setMonth] = useState(today.slice(0, 7));
 	const [picked, setPicked] = useState<string | null>(null);
 	const { start, end } = getMonthBounds(new Date(`${month}-01T00:00`));
@@ -40,12 +40,18 @@ export default function Calendar() {
 	const { refreshing, onRefresh } = useRefresh([events]);
 	const plan = useChores().data?.chores ?? [];
 
-	const dates = datesBetween(events.data?.events ?? [], start, end);
-	const dueOn = (day: string) => plan.filter(({ nextDueAt }) => dueDayKey(nextDueAt) === day);
+	const dates = datesBetween(events.data?.events ?? [], start, end, flat.timeZone);
+	const dueOn = (day: string) =>
+		plan.filter(({ nextDueAt }) => dueDayKey(nextDueAt, flat.timeZone) === day);
 	const first = `${month}-01`;
 	const from = first > today || !today.startsWith(month) ? first : today;
 	const byDay = datesByDay(dates, from);
-	const days = [...new Set([...byDay.keys(), ...plan.map(({ nextDueAt }) => dueDayKey(nextDueAt))])]
+	const days = [
+		...new Set([
+			...byDay.keys(),
+			...plan.map(({ nextDueAt }) => dueDayKey(nextDueAt, flat.timeZone)),
+		]),
+	]
 		.filter((day) => day >= from && day.startsWith(month))
 		.sort();
 	// A month turned to shows what is known of it at once; only its answer can say that it is empty.

@@ -18,26 +18,24 @@
  * previous due date, keeping its time of day, and skips whole intervals until the result lies
  * after the completion. When the chore was done is otherwise ignored.
  *
- * Both branches step on the Europe/Berlin calendar, so the wall-clock time
+ * Both branches step on the calendar of the flat's time zone, so the wall-clock time
  * (and near midnight the weekday) does not shift across DST.
  */
 
 import type { ChoreRecurrenceType, ChoreScheduleMode } from '@/core/db/schema';
 import {
-	berlinDayKey,
-	berlinWallMinutes,
-	instantAtBerlinWallTimeOrAfterGap,
-} from '@/core/utils/berlin-day';
+	dayKeyOf,
+	instantAtWallTime,
+	instantAtWallTimeOrAfterGap,
+	wallMinutes,
+} from '@/core/utils/flat-day';
 
 const MS_PER_MINUTE = 60 * 1000;
 const MINUTES_PER_HOUR = 60;
-/** Berlin's spring-forward gap: wall times 02:00–02:59 do not exist that night. */
-const DST_GAP_START_MINUTES = 2 * MINUTES_PER_HOUR;
-const DST_GAP_END_MINUTES = 3 * MINUTES_PER_HOUR;
 /** Bounds the catch-up of a fixed chore that was left open for years (a daily one: ~27 years). */
 const MAX_FIXED_STEPS = 10_000;
 
-interface BerlinWallTime {
+interface WallTime {
 	year: number;
 	/** 0-based month, like `Date.getUTCMonth()`. */
 	month: number;
@@ -46,39 +44,43 @@ interface BerlinWallTime {
 	subMinuteMs: number;
 }
 
-function toBerlinWallTime(date: Date): BerlinWallTime {
-	const [year, month, day] = berlinDayKey(date).split('-').map(Number) as [number, number, number];
+function toWallTime(date: Date, zone: string): WallTime {
+	const [year, month, day] = dayKeyOf(date, zone).split('-').map(Number) as [
+		number,
+		number,
+		number,
+	];
 	return {
 		year,
 		month: month - 1,
 		day,
-		minutes: berlinWallMinutes(date),
+		minutes: wallMinutes(date, zone),
 		subMinuteMs: ((date.getTime() % MS_PER_MINUTE) + MS_PER_MINUTE) % MS_PER_MINUTE,
 	};
 }
 
-function fromBerlinWallTime(wall: BerlinWallTime): Date {
+function fromWallTime(wall: WallTime, zone: string): Date {
 	// Normalize overflowing day/month values (e.g. day 35) via UTC calendar math.
 	const normalized = new Date(Date.UTC(wall.year, wall.month, wall.day));
 	const dayKey = normalized.toISOString().slice(0, 10);
-	const instant = instantAtBerlinWallTimeOrAfterGap(dayKey, wall.minutes);
-	if (!instant) throw new Error(`Cannot resolve Berlin wall time on ${dayKey}`);
+	const instant = instantAtWallTimeOrAfterGap(dayKey, wall.minutes, zone);
+	if (!instant) throw new Error(`Cannot resolve the wall time on ${dayKey} in ${zone}`);
 	return new Date(instant.getTime() + wall.subMinuteMs);
 }
 
 /**
- * Undo the one-hour push `fromBerlinWallTime` applies inside the
- * spring-forward gap. Without this, a chore due at 02:30 lands on 03:30 that
- * night and then keeps 03:30 forever, because every later cycle copies the
- * previous due time. Only a due time exactly one hour after a gap-hour anchor
- * is corrected, so a time the user moved deliberately stays as it is.
+ * Undo the one-hour push `fromWallTime` applies inside the spring-forward
+ * gap. Without this, a chore due at 02:30 lands on 03:30 that night and then
+ * keeps 03:30 forever, because every later cycle copies the previous due
+ * time. Only a due time on a day whose clock skipped the anchor's time is
+ * corrected, so a time the user moved deliberately stays as it is.
  */
-function restoreGapShiftedTime(wall: BerlinWallTime, anchorAt?: Date): BerlinWallTime {
+function restoreGapShiftedTime(wall: WallTime, zone: string, anchorAt?: Date): WallTime {
 	if (!anchorAt) return wall;
-	const anchorMinutes = berlinWallMinutes(anchorAt);
-	const anchorInGapHour =
-		anchorMinutes >= DST_GAP_START_MINUTES && anchorMinutes < DST_GAP_END_MINUTES;
-	if (!anchorInGapHour || wall.minutes !== anchorMinutes + MINUTES_PER_HOUR) return wall;
+	const anchorMinutes = wallMinutes(anchorAt, zone);
+	if (wall.minutes !== anchorMinutes + MINUTES_PER_HOUR) return wall;
+	const dayKey = new Date(Date.UTC(wall.year, wall.month, wall.day)).toISOString().slice(0, 10);
+	if (instantAtWallTime(dayKey, anchorMinutes, zone)) return wall;
 	return { ...wall, minutes: anchorMinutes };
 }
 
@@ -87,27 +89,28 @@ function daysInMonth(year: number, month: number): number {
 }
 
 /**
- * A completion is late only once the Berlin due *day* has passed. Finishing a
+ * A completion is late only once the due *day* has passed. Finishing a
  * chore on its due day after the due time is the normal case and must not
  * re-anchor the cadence.
  */
-export function isLateCompletion(prevDueAt: Date, completedAt: Date): boolean {
-	return berlinDayKey(completedAt) > berlinDayKey(prevDueAt);
+export function isLateCompletion(prevDueAt: Date, completedAt: Date, zone: string): boolean {
+	return dayKeyOf(completedAt, zone) > dayKeyOf(prevDueAt, zone);
 }
 
 /**
  * Compute the next due date for a recurring chore after completion.
  *
- * All calendar math runs on the Europe/Berlin wall clock, so a daily cadence
+ * All calendar math runs on the wall clock of the flat, so a daily cadence
  * keeps its local time across DST switches and month-end clamping follows the
- * Berlin calendar day members see.
+ * calendar day members see.
  *
  * @param prevDueAt      the chore's current `nextDueAt` before completion
  * @param interval       cadence in days OR months (see `recurrenceType`);
  *                       `0` keeps the previous due (one-shot)
  * @param completedAt    timestamp at which the chore was completed
- * @param recurrenceType `'days'` (Berlin calendar days, legacy default) or
- *                       `'months'` (Berlin calendar months)
+ * @param zone           time zone of the flat
+ * @param recurrenceType `'days'` (calendar days, legacy default) or
+ *                       `'months'` (calendar months)
  * @param anchorAt       original cadence anchor; keeps the month-end
  *                       day-of-month stable across clamps (31.01 → 28.02 →
  *                       31.03). Omitted for a chore
@@ -119,6 +122,7 @@ export function computeNextDueAt(
 	prevDueAt: Date,
 	interval: number,
 	completedAt: Date,
+	zone: string,
 	recurrenceType: ChoreRecurrenceType = 'days',
 	anchorAt?: Date,
 	scheduleMode: ChoreScheduleMode = 'floating',
@@ -130,40 +134,37 @@ export function computeNextDueAt(
 		return new Date(prevDueAt.getTime());
 	}
 	if (scheduleMode === 'fixed') {
-		return computeFixedNextDueAt(prevDueAt, interval, completedAt, recurrenceType, anchorAt);
+		return computeFixedNextDueAt(prevDueAt, interval, completedAt, zone, recurrenceType, anchorAt);
 	}
-	// A LATE completion (a later Berlin day) re-anchors the cycle on
+	// A LATE completion (a later day) re-anchors the cycle on
 	// completedAt (documented behavior). Early and same-day completions keep
 	// the previous due so the cadence does not slide.
-	const late = isLateCompletion(prevDueAt, completedAt);
+	const late = isLateCompletion(prevDueAt, completedAt, zone);
 	const base = late
-		? toBerlinWallTime(completedAt)
-		: restoreGapShiftedTime(toBerlinWallTime(prevDueAt), anchorAt);
+		? toWallTime(completedAt, zone)
+		: restoreGapShiftedTime(toWallTime(prevDueAt, zone), zone, anchorAt);
 	// Keep the stored anchor so a month-end clamp (31.01 → 28.02) does not
 	// chain into a permanent day-of-month drift.
-	const anchorDay = toBerlinWallTime(late ? completedAt : (anchorAt ?? prevDueAt)).day;
-	return stepOnce(base, interval, recurrenceType, anchorDay);
+	const anchorDay = toWallTime(late ? completedAt : (anchorAt ?? prevDueAt), zone).day;
+	return stepOnce(base, interval, recurrenceType, anchorDay, zone);
 }
 
 /** One cadence step from `base`; months clamp to the month length but aim for `anchorDay`. */
 function stepOnce(
-	base: BerlinWallTime,
+	base: WallTime,
 	interval: number,
 	recurrenceType: ChoreRecurrenceType,
 	anchorDay: number,
+	zone: string,
 ): Date {
 	if (recurrenceType === 'months') {
 		const target = new Date(Date.UTC(base.year, base.month + interval, 1));
 		const year = target.getUTCFullYear();
 		const month = target.getUTCMonth();
-		return fromBerlinWallTime({
-			...base,
-			year,
-			month,
-			day: Math.min(anchorDay, daysInMonth(year, month)),
-		});
+		const day = Math.min(anchorDay, daysInMonth(year, month));
+		return fromWallTime({ ...base, year, month, day }, zone);
 	}
-	return fromBerlinWallTime({ ...base, day: base.day + interval });
+	return fromWallTime({ ...base, day: base.day + interval }, zone);
 }
 
 /** Steps from the previous due date until the result is after `completedAt`; at least once. */
@@ -171,17 +172,19 @@ function computeFixedNextDueAt(
 	prevDueAt: Date,
 	interval: number,
 	completedAt: Date,
+	zone: string,
 	recurrenceType: ChoreRecurrenceType,
 	anchorAt?: Date,
 ): Date {
-	const anchorDay = toBerlinWallTime(anchorAt ?? prevDueAt).day;
+	const anchorDay = toWallTime(anchorAt ?? prevDueAt, zone).day;
 	let due = prevDueAt;
 	for (let step = 0; step < MAX_FIXED_STEPS; step += 1) {
 		due = stepOnce(
-			restoreGapShiftedTime(toBerlinWallTime(due), anchorAt),
+			restoreGapShiftedTime(toWallTime(due, zone), zone, anchorAt),
 			interval,
 			recurrenceType,
 			anchorDay,
+			zone,
 		);
 		if (due.getTime() > completedAt.getTime()) break;
 	}

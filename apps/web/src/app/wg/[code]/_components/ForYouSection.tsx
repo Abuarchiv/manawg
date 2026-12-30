@@ -2,6 +2,7 @@
 
 import { useTranslations } from 'next-intl';
 import { type ReactNode, useEffect, useRef } from 'react';
+import { useWg } from '@/components/wg/WgContextProvider';
 import type { ChoreDue } from '@/composition/dashboard-data';
 import { isFreeDueChore, type TodayImportantItem } from '@/composition/dashboard-insights';
 import { calendarDayDistance } from '@/features/chores/chore-status';
@@ -12,10 +13,10 @@ import { TodayRows } from './TodayRows';
 const HEADING_ID = 'today-heading';
 
 /** Due today or before; an unreadable date counts as due. */
-const isDue = (item: TodayImportantItem) =>
+const isDue = (item: TodayImportantItem, zone: string) =>
 	item.kind === 'chore' &&
 	item.isPersonal &&
-	(calendarDayDistance(item.expectedNextDueAt ?? '', Date.now()) ?? 0) <= 0;
+	(calendarDayDistance(item.expectedNextDueAt ?? '', Date.now(), zone) ?? 0) <= 0;
 
 interface ForYouSectionProps {
 	items: TodayImportantItem[];
@@ -86,13 +87,16 @@ export function ForYouSection({
 	tray,
 	children,
 }: ForYouSectionProps) {
+	const { wg } = useWg();
 	const t = useTranslations('home.forYou');
 	useFocusAfterCompletion(completion.settled, items);
 	const first = items.find((item) => item.kind === 'chore' && item.isPersonal && item.entityId);
 	// While the stage still shows the chore just done, the next one keeps its place in the rows. A
 	// day that is done stays done: a chore of tomorrow does not take its place.
 	const chore =
-		stage || completion.done || (doneToday && first && !isDue(first)) ? undefined : first;
+		stage || completion.done || (doneToday && first && !isDue(first, wg.timeZone))
+			? undefined
+			: first;
 	// Posts stand in the stream below. The shopping list comes last, so no date folds away for it.
 	const rest = items
 		.filter((item) => item !== chore && item.kind !== 'announcement')
@@ -112,7 +116,7 @@ export function ForYouSection({
 						waiting={waitingChore}
 						doneToday={doneToday}
 						hasPlan={hasPlan}
-						freeDue={items.some((item) => isFreeDueChore(item))}
+						freeDue={items.some((item) => isFreeDueChore(item, wg.timeZone))}
 						choresHref={choresHref}
 						completion={completion}
 					/>

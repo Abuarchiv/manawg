@@ -212,8 +212,8 @@ test('an event without its sentence parameters is refused', () => {
 });
 
 test('the feed renders the same sentence per locale and the reader own verb forms', () => {
-	const de = serverRenderContext('de');
-	const en = serverRenderContext('en');
+	const de = serverRenderContext('de', 'Europe/Berlin');
+	const en = serverRenderContext('en', 'Europe/Berlin');
 	const feed = (ctx: typeof de, self: boolean) => {
 		const message = auditFeedMessage('chore.completed', { title: 'Bad' }, ctx.locale, self);
 		return message ? ctx.render(message) : null;
@@ -225,7 +225,7 @@ test('the feed renders the same sentence per locale and the reader own verb form
 });
 
 test('German keeps the reader-own wording of the earlier client rewrite', () => {
-	const de = serverRenderContext('de');
+	const de = serverRenderContext('de', 'Europe/Berlin');
 	const own = (eventType: string, metadata: Record<string, unknown>) => {
 		const message = auditFeedMessage(eventType, metadata, 'de', true);
 		return message ? de.render(message) : null;
@@ -241,7 +241,7 @@ test('German keeps the reader-own wording of the earlier client rewrite', () => 
 });
 
 test('English renders amounts, counts and units in the reader locale', () => {
-	const en = serverRenderContext('en');
+	const en = serverRenderContext('en', 'Europe/Berlin');
 	const say = (eventType: string, metadata: Record<string, unknown>) => {
 		const message = auditFeedMessage(eventType, metadata, 'en', false);
 		return message ? en.render(message) : null;

@@ -38,6 +38,8 @@ interface RecurringFormInput {
 	defaultPaidByMemberId: string;
 	/** What a new fixed cost is in; a saved one keeps its own. */
 	flatCurrency: string;
+	/** The flat's zone, which decides on the day a fixed cost is booked. */
+	zone: string;
 	onSubmit: (values: RecurringFormValues) => void;
 }
 
@@ -48,6 +50,7 @@ export function useRecurringForm({
 	suggestion,
 	defaultPaidByMemberId,
 	flatCurrency,
+	zone,
 	onSubmit,
 }: RecurringFormInput) {
 	const locale = useLocale() as Locale;
@@ -117,7 +120,7 @@ export function useRecurringForm({
 	const descriptionInvalid =
 		trimmedDescription.length === 0 || trimmedDescription.length > DESCRIPTION_MAX_LENGTH;
 	// A start in the past is booked retroactively by the daily run; say so before it happens.
-	const dueCheck = recurringDueCheck(nextDueAt, initial?.nextDueAt, today, intervalMonths);
+	const dueCheck = recurringDueCheck(nextDueAt, initial?.nextDueAt, today, intervalMonths, zone);
 	const dueMissing = nextDueAt.trim().length === 0;
 
 	const descriptionError = error && descriptionInvalid ? DESCRIPTION_ERROR : null;
@@ -203,7 +206,7 @@ export function useRecurringForm({
 		const nextDueAtIso =
 			initial && dueOn === isoToInputDate(initial.nextDueAt)
 				? initial.nextDueAt
-				: inputDateToIso(dueOn);
+				: inputDateToIso(dueOn, zone);
 		if (nextDueAtIso === null) {
 			setError(DUE_MISSING_ERROR);
 			return;

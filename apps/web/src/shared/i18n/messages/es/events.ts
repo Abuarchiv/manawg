@@ -14,7 +14,7 @@ export default {
 		loading: 'Cargando eventos',
 		add: 'Añadir evento',
 		timeZoneNotice:
-			'Este dispositivo usa la zona horaria {zone}. Las horas se muestran en esa zona, mientras que los eventos recurrentes y los recordatorios siguen la hora de Berlín.',
+			'Horas según este dispositivo ({zone}), repeticiones y recordatorios según el piso ({flat}).',
 	},
 	load: {
 		events: 'No se han podido cargar los eventos.',

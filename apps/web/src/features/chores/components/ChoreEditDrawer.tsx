@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Drawer, DrawerContent } from '@/components/ui/drawer';
 import { SheetBar } from '@/components/wg/SheetBar';
+import { useWg } from '@/components/wg/WgContextProvider';
 import { type AbsenceInput, getAbsentMemberIds } from '@/features/chores/absence';
 import { dueDayKey, formDueAt } from '@/features/chores/chore-due-date';
 import {
@@ -38,6 +39,7 @@ function EditFields({
 	onSave,
 	onClose,
 }: EditFieldsProps) {
+	const { wg } = useWg();
 	const t = useTranslations('chores.form');
 	// The version the form opened on: edits are diffed against it and saved on top of it, so a
 	// refresh that lands while the drawer is open cannot leak into the request. Only a version
@@ -47,21 +49,21 @@ function EditFields({
 	const [values, setValues] = useState<ChoreEditForm>({
 		title: base.title,
 		assigned: base.assignedMemberId ?? '',
-		dueDay: dueDayKey(base.nextDueAt),
+		dueDay: dueDayKey(base.nextDueAt, wg.timeZone),
 		interval: base.intervalDays,
 		recurrenceType: base.recurrenceType,
 		scheduleMode: choreScheduleMode(base),
 		notes: base.notes ?? '',
 		effort: choreEffort(base),
 	});
-	const changes = diffChoreEdit(base, values);
+	const changes = diffChoreEdit(base, values, wg.timeZone);
 
 	useEffect(() => {
 		if (!awaitingRebase || chore.updatedAt === base.updatedAt) return;
-		setValues(rebaseChoreEdit(base, chore, values));
+		setValues(rebaseChoreEdit(base, chore, values, wg.timeZone));
 		setBase(chore);
 		setAwaitingRebase(false);
-	}, [awaitingRebase, base, chore, values]);
+	}, [awaitingRebase, base, chore, values, wg.timeZone]);
 
 	return (
 		<SheetForm
@@ -83,7 +85,11 @@ function EditFields({
 				values={values}
 				onChange={(patch) => setValues((current) => ({ ...current, ...patch }))}
 				members={members}
-				awayIds={getAbsentMemberIds(absences, formDueAt(values).getTime())}
+				awayIds={getAbsentMemberIds(
+					absences,
+					wg.timeZone,
+					formDueAt(values, wg.timeZone).getTime(),
+				)}
 				due={{ label: t('due'), empty: t('noDate') }}
 				pending={pending}
 			/>

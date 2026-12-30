@@ -1,5 +1,6 @@
 import type { Catalog } from '../catalog';
 import type de from '../de/settings';
+import region from './settings-region';
 
 export default {
 	title: 'Instellingen',
@@ -58,15 +59,7 @@ export default {
 			subject: 'Het huis kon niet worden hernoemd',
 		},
 	},
-	currency: {
-		label: 'Valuta',
-		note: 'Bedragen en vaste lasten die al zijn ingevoerd houden hun valuta.',
-		saved: 'Valuta opgeslagen.',
-		adminOnly: 'Alleen de beheerder kan de valuta wijzigen.',
-		errors: {
-			subject: 'Valuta niet opgeslagen',
-		},
-	},
+	...region,
 	authFailure: {
 		credentials:
 			'Het e-mailadres of wachtwoord klopt niet. Controleer je invoer of stel je wachtwoord opnieuw in.',

@@ -6,7 +6,7 @@ import type { Chore } from '@/features/chores/components/chore-types';
 
 /** What the cleaning rota hooks share: who acts, where results go, and the loaded plan. */
 export interface ChorePageContext {
-	wg: Pick<WgSummary, 'id' | 'shareCode'>;
+	wg: Pick<WgSummary, 'id' | 'shareCode' | 'timeZone'>;
 	identity: SessionMember;
 	members: Member[];
 	activeMembers: Member[];

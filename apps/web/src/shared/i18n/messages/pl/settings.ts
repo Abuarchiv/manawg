@@ -1,5 +1,6 @@
 import type { Catalog } from '../catalog';
 import type de from '../de/settings';
+import region from './settings-region';
 
 export default {
 	title: 'Ustawienia',
@@ -58,15 +59,7 @@ export default {
 			subject: 'Nie udało się zmienić nazwy mieszkania',
 		},
 	},
-	currency: {
-		label: 'Waluta',
-		note: 'Wpisane już kwoty i stałe opłaty zachowują swoją walutę.',
-		saved: 'Zapisano walutę.',
-		adminOnly: 'Walutę może zmienić tylko admin.',
-		errors: {
-			subject: 'Nie udało się zapisać waluty',
-		},
-	},
+	...region,
 	authFailure: {
 		credentials: 'Nieprawidłowy e-mail lub hasło. Sprawdź wpisane dane albo zresetuj hasło.',
 		unconfirmed:

@@ -17,7 +17,7 @@ async function loadFirstDashboard(code: string) {
 	const access = (await loadWgViewer(code))?.access;
 	if (!access) return null;
 	// The page's own read reports the failure and offers to try again.
-	const data = await loadDashboardData(access.id, access.memberId, code).catch(() => null);
+	const data = await loadDashboardData(access, access.memberId, code).catch(() => null);
 	return data && { memberId: access.memberId, data };
 }
 

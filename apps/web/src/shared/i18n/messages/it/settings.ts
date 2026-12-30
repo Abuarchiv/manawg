@@ -1,5 +1,6 @@
 import type { Catalog } from '../catalog';
 import type de from '../de/settings';
+import region from './settings-region';
 
 export default {
 	title: 'Impostazioni',
@@ -58,15 +59,7 @@ export default {
 			subject: 'Impossibile rinominare la casa',
 		},
 	},
-	currency: {
-		label: 'Valuta',
-		note: 'Gli importi e le spese fisse già inseriti mantengono la loro valuta.',
-		saved: 'Valuta salvata.',
-		adminOnly: 'Solo l’admin può cambiare la valuta.',
-		errors: {
-			subject: 'Impossibile salvare la valuta',
-		},
-	},
+	...region,
 	authFailure: {
 		credentials:
 			'L’indirizzo e-mail o la password non sono corretti. Controlla i dati o reimposta la password.',

@@ -9,7 +9,7 @@ import {
 import { apiFetch } from '@/core/infra/api-client';
 import { discardQueuedEntry, enqueueOfflineAction } from '@/core/offline/offline-client';
 import { createQueuedAbsence, isQueuedCreateId } from '@/core/offline/offline-queue';
-import { endOfBerlinDay, instantAtBerlinWallTime } from '@/core/utils/berlin-day';
+import { endOfDay, instantAtWallTimeOrAfterGap } from '@/core/utils/flat-day';
 import { type AbsenceInput, isAbsencePeriodValid } from '@/features/chores/absence';
 import { absenceSaveErrorMessage } from '@/features/chores/chore-errors';
 import { pendingKeys } from '@/features/chores/pending-keys';
@@ -70,18 +70,18 @@ export function useAbsences(
 	async function addAbsence(): Promise<void> {
 		if (!absenceStart || !absenceEnd) return;
 		const startDay = /^\d{4}-\d{2}-\d{2}$/.test(absenceStart)
-			? instantAtBerlinWallTime(absenceStart, 0)
+			? instantAtWallTimeOrAfterGap(absenceStart, 0, wg.timeZone)
 			: null;
 		const endDay = /^\d{4}-\d{2}-\d{2}$/.test(absenceEnd)
-			? instantAtBerlinWallTime(absenceEnd, 0)
+			? instantAtWallTimeOrAfterGap(absenceEnd, 0, wg.timeZone)
 			: null;
-		if (!startDay || !endDay || !isAbsencePeriodValid(startDay, endDay)) {
+		if (!startDay || !endDay || !isAbsencePeriodValid(startDay, endDay, wg.timeZone)) {
 			setAbsenceError(t('absence.invalidRange'));
 			return;
 		}
 		// The list shows only current and future absences; a past one would seem
 		// saved and immediately vanish from view.
-		if (endOfBerlinDay(endDay) < new Date()) {
+		if (endOfDay(endDay, wg.timeZone) < new Date()) {
 			setAbsenceError(t('absence.endInPast'));
 			return;
 		}
@@ -101,7 +101,7 @@ export function useAbsences(
 		setAbsenceError(null);
 		setActionNotice(null);
 		const startDate = startDay.toISOString();
-		const endDate = endOfBerlinDay(endDay).toISOString();
+		const endDate = endOfDay(endDay, wg.timeZone).toISOString();
 		const fingerprint = JSON.stringify({
 			memberId: absenceMemberId,
 			startDate,

@@ -40,12 +40,12 @@ export function ChoreRow({ chore, done, onComplete, lead = false, dated = false 
 	const besideTakeOver = useBesideTakeOver();
 	const today = useToday();
 	const assignee = find(chore.assignedMemberId);
-	const overdue = getChoreStatus(chore.nextDueAt, today).state === 'overdue';
-	const when = choreWhen(chore, dated, t, today);
+	const overdue = getChoreStatus(chore.nextDueAt, flat.timeZone, today).state === 'overdue';
+	const when = choreWhen(chore, dated, t, flat.timeZone, today);
 	const detail = assignee
 		? `${assignee.id === flat.memberId ? t('native.you') : assignee.name}, ${when}`
 		: overdue
-			? t('chores.row.freeSince', rowDue(chore.nextDueAt, today))
+			? t('chores.row.freeSince', rowDue(chore.nextDueAt, flat.timeZone, today))
 			: `${t('chores.row.free')}, ${when}`;
 	const words = <RowWords title={chore.title} detail={detail} />;
 	if (lead) {
@@ -89,7 +89,7 @@ export function ChoreRow({ chore, done, onComplete, lead = false, dated = false 
 			</PersonPanel>
 		);
 	}
-	const open = !done && needsSomeone(chore, flat.memberId, today);
+	const open = !done && needsSomeone(chore, flat.memberId, flat.timeZone, today);
 	return (
 		<Row style={open && { flexWrap: 'wrap' }}>
 			<OpenChore id={chore.id} disabled={done} style={open && besideTakeOver}>
@@ -152,7 +152,7 @@ function OpenChore({
 		<Tappable
 			accessibilityRole="button"
 			disabled={disabled}
-			onPress={() => router.push({ pathname: '/chore/[id]', params: { id } })}
+			onPress={() => router.navigate({ pathname: '/chore/[id]', params: { id } })}
 			scale={0.98}
 			style={[
 				{
@@ -173,7 +173,8 @@ function OpenChore({
 
 function useCompleteLabel(chore: Chore) {
 	const t = useT();
-	const { action } = getChoreStatus(chore.nextDueAt, useToday());
+	const flat = useFlat();
+	const { action } = getChoreStatus(chore.nextDueAt, flat.timeZone, useToday());
 	return t(`chores.completeDialog.trigger.${action}`, { title: chore.title });
 }
 

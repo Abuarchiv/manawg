@@ -71,6 +71,7 @@ function Debt({
 	onDone: () => void;
 }) {
 	const t = useT();
+	const flat = useFlat();
 	const { find } = usePeople();
 	const { record, remind, busy, error } = useSettle({ onDone });
 	const reminder = useReminderCooldown(debt);
@@ -119,8 +120,8 @@ function Debt({
 				{canRemind && reminder.lastSentAt && reminder.nextAllowedAt ? (
 					<Typography variant="meta" color="mutedForeground" style={{ textAlign: 'center' }}>
 						{t('native.settleReminded', {
-							sent: shortDay(reminder.lastSentAt.toISOString()),
-							next: shortDay(reminder.nextAllowedAt.toISOString()),
+							sent: shortDay(reminder.lastSentAt.toISOString(), flat.timeZone),
+							next: shortDay(reminder.nextAllowedAt.toISOString(), flat.timeZone),
 						})}
 					</Typography>
 				) : null}

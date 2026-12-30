@@ -7,6 +7,7 @@ const {
 	recurringSplitError,
 	recurringDueCheck,
 	buildRecurringSplits,
+	initialEqualParticipants,
 	initialManualMap,
 } = await import('./recurring-form-model');
 const { todayInputValue } = await import('@/core/utils/local-date');
@@ -61,24 +62,55 @@ test('manual shares are read and written in the locale of the form', () => {
 	assert.deepEqual(initialManualMap(initial, 'en'), { a: '12.50' });
 });
 
+test('an equal split stays equal when somebody in it has moved out', () => {
+	const people = (...active: string[]) =>
+		['a', 'b', 'c', 'd'].map((id) => ({ id, name: id, color: null, active: active.includes(id) }));
+	const stored = (...cents: number[]) => ({
+		description: 'Rent',
+		category: 'housing' as const,
+		amountCents: cents.reduce((sum, share) => sum + share, 0),
+		currency: 'EUR',
+		paidByMemberId: 'a',
+		intervalMonths: 1,
+		nextDueAt: '2026-01-01T00:00:00.000Z',
+		splits: cents.map((amountCents, index) => ({
+			debtorMemberId: ['a', 'b', 'c'][index] ?? '',
+			amountCents,
+		})),
+	});
+	assert.equal(initialEqualParticipants(stored(334, 333, 333), people('a', 'b')), null);
+	assert.deepEqual(initialEqualParticipants(stored(334, 333, 333), people('a', 'b', 'd')), [
+		'a',
+		'b',
+	]);
+	assert.equal(initialEqualParticipants(stored(500, 300, 200), people('a', 'b')), 'manual');
+	assert.equal(initialEqualParticipants(stored(334, 333, 333), people('d')), 'manual');
+});
+
 function inputDateOffset(days: number): string {
 	return todayInputValue(new Date(Date.now() + days * 86_400_000));
 }
 
 test('a first due date outside the server bounds is out of range and promises no back-bookings', () => {
 	const today = todayInputValue();
-	assert.deepEqual(recurringDueCheck(inputDateOffset(-400), undefined, today, 1), {
+	assert.deepEqual(recurringDueCheck(inputDateOffset(-400), undefined, today, 1, 'Europe/Berlin'), {
 		outOfRange: true,
 		missedBookings: 0,
 	});
-	assert.deepEqual(recurringDueCheck(inputDateOffset(3651), undefined, today, 1), {
+	assert.deepEqual(recurringDueCheck(inputDateOffset(3651), undefined, today, 1, 'Europe/Berlin'), {
 		outOfRange: true,
 		missedBookings: 0,
 	});
 });
 
 test('a first due date in the past but within range announces its back-bookings', () => {
-	const check = recurringDueCheck(inputDateOffset(-30), undefined, todayInputValue(), 1);
+	const check = recurringDueCheck(
+		inputDateOffset(-30),
+		undefined,
+		todayInputValue(),
+		1,
+		'Europe/Berlin',
+	);
 	assert.equal(check.outOfRange, false);
 	assert.ok(check.missedBookings > 0);
 });
@@ -86,12 +118,16 @@ test('a first due date in the past but within range announces its back-bookings'
 test('an unchanged long-overdue date stays valid in edit mode', () => {
 	const initialIso = new Date(Date.now() - 400 * 86_400_000).toISOString();
 	const unchanged = todayInputValue(new Date(initialIso));
-	assert.deepEqual(recurringDueCheck(unchanged, initialIso, todayInputValue(), 1), {
-		outOfRange: false,
-		missedBookings: 0,
-	});
+	assert.deepEqual(
+		recurringDueCheck(unchanged, initialIso, todayInputValue(), 1, 'Europe/Berlin'),
+		{
+			outOfRange: false,
+			missedBookings: 0,
+		},
+	);
 	assert.equal(
-		recurringDueCheck(inputDateOffset(-500), initialIso, todayInputValue(), 1).outOfRange,
+		recurringDueCheck(inputDateOffset(-500), initialIso, todayInputValue(), 1, 'Europe/Berlin')
+			.outOfRange,
 		true,
 	);
 });

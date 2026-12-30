@@ -253,7 +253,7 @@ test('resuming a template auto-paused for a departed member books the occurrence
 	assert.ok(paused?.pausedAt, 'the cron paused the template');
 	assert.equal(paused.pausedReason, 'auto');
 	const response = await editRecurringTemplate(
-		{ wgId, member: { memberId: anna, name: 'Anna' } },
+		{ wgId, timeZone: 'Europe/Berlin', member: { memberId: anna, name: 'Anna' } },
 		paused,
 		{
 			id,
@@ -288,7 +288,7 @@ test('resuming a template auto-paused for a departed member books the occurrence
 test('a template stored at Berlin noon is booked by the 06:10 UTC run on its due day', {
 	skip,
 }, async () => {
-	const { berlinNoonOf } = await import('../src/features/expenses/recurring-expenses.ts');
+	const { noonOf } = await import('../src/features/expenses/recurring-expenses.ts');
 	// One winter and one summer day: Berlin noon is 11:00Z and 10:00Z, both after the 06:10Z run.
 	for (const [day = '', nextMonth = ''] of [
 		['2026-12-15', '2027-01-15'],
@@ -296,12 +296,17 @@ test('a template stored at Berlin noon is booked by the 06:10 UTC run on its due
 	]) {
 		const { wgId, member } = await newWg();
 		const anna = await member('Anna', false);
-		const dueToday = await newTemplate(wgId, anna, [anna], berlinNoonOf(`${day}T00:00:00.000Z`));
+		const dueToday = await newTemplate(
+			wgId,
+			anna,
+			[anna],
+			noonOf(`${day}T00:00:00.000Z`, 'Europe/Berlin'),
+		);
 		const dueTomorrow = await newTemplate(
 			wgId,
 			anna,
 			[anna],
-			berlinNoonOf(`${day.slice(0, 8)}16T00:00:00.000Z`),
+			noonOf(`${day.slice(0, 8)}16T00:00:00.000Z`, 'Europe/Berlin'),
 		);
 		mock.timers.enable({ apis: ['Date'], now: new Date(`${day}T06:10:00.000Z`) });
 		try {

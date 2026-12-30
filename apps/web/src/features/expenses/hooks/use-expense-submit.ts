@@ -192,7 +192,7 @@ export function useExpenseSubmit(
 						...(expectedRecurringUpdatedAt ? { expectedRecurringUpdatedAt } : {}),
 					}
 				: {};
-		const occurredAt = occurredOn !== shownDay ? inputDateToIso(occurredOn) : null;
+		const occurredAt = occurredOn !== shownDay ? inputDateToIso(occurredOn, wg.timeZone) : null;
 		const requestBody = {
 			...(occurredAt ? { occurredAt } : {}),
 			paidByMemberId,

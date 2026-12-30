@@ -1,4 +1,4 @@
-import { berlinDayKey } from '@/core/utils/berlin-day';
+import { dayKeyOf } from '@/core/utils/flat-day';
 import { MS_PER_DAY } from '@/core/utils/time';
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import { locale, type useT } from '~/lib/i18n';
@@ -34,26 +34,20 @@ export function plannedDay(day: string, now: number): string {
 /** A date that opens a line; most languages write months and weekdays small. */
 export const opening = (date: string) => date.slice(0, 1).toLocaleUpperCase(locale) + date.slice(1);
 
-/** One calendar day (`YYYY-MM-DD`) in words; `now` is a moment of today, see `useToday`. */
-export function dayLabel(day: string, t: ReturnType<typeof useT>, now: number): string {
-	const today = berlinDayKey(new Date(now));
+/** One calendar day (`YYYY-MM-DD`) in words; `today` is the flat's current one. */
+export function dayLabel(day: string, t: ReturnType<typeof useT>, today: string): string {
 	if (day === today) return t('activity.page.today');
 	// From noon, because the night the clocks change is not 24 hours before the next one.
 	const yesterday = new Date(Date.parse(`${today}T12:00:00Z`) - MS_PER_DAY);
-	if (day === berlinDayKey(yesterday)) return t('activity.page.yesterday');
+	if (day === dayKeyOf(yesterday, 'UTC')) return t('activity.page.yesterday');
 	const date = new Date(`${day}T12:00:00Z`);
 	if (Number.isNaN(date.getTime())) return t('expenses.history.unknownDate');
 	return (day.slice(0, 4) === today.slice(0, 4) ? sameYear : otherYear).format(date);
 }
 
-const shortDate = dateTimeFormat(locale, {
-	day: 'numeric',
-	month: 'short',
-	timeZone: 'Europe/Berlin',
-});
-
 /** „21. Jan.“, for a date inside a line of text. */
-export function shortDay(iso: string): string {
+export function shortDay(iso: string, timeZone: string): string {
 	const date = new Date(iso);
-	return Number.isNaN(date.getTime()) ? '' : shortDate.format(date);
+	if (Number.isNaN(date.getTime())) return '';
+	return dateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone }).format(date);
 }

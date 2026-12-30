@@ -96,7 +96,7 @@ mock.module('@/core/guards/require-wg-member', {
 		requireWgMember: async () => {
 			const result = {
 				ok: true,
-				wg: { id: wgId, name: 'WG', shareCode: 'ABCD2345' },
+				wg: { id: wgId, name: 'WG', shareCode: 'ABCD2345', timeZone: 'Europe/Berlin' },
 				member: { memberId: actorId, name: 'Alex' },
 				authUserId: 'auth-1',
 			};

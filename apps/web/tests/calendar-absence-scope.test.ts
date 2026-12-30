@@ -24,7 +24,7 @@ if (url) {
 }
 
 const code = 'ABS8PZAT';
-const wg = { id: '', name: 'WG A' };
+const wg = { id: '', name: 'WG A', timeZone: 'Europe/Berlin' };
 const caller = { memberId: '', name: 'Anna' };
 mock.module('@/core/guards/require-wg-member', {
 	namedExports: { requireWgMember: async () => ({ ok: true, wg, member: caller }) },

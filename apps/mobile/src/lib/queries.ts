@@ -1,5 +1,6 @@
 import { focusManager, QueryClient, useQuery, useQueryClient } from '@tanstack/react-query';
 import { useIsFocused } from 'expo-router';
+import { useEffect } from 'react';
 import { AppState, Platform } from 'react-native';
 import type { FeedActivityItem } from '@/composition/activity-types';
 import type { TodayImportantInput } from '@/composition/dashboard-today';
@@ -8,9 +9,16 @@ import type { ChatUnreadCountResponse } from '@/features/chat/chat-unread-count'
 import type { ChoreListResponse } from '@/features/chores/components/chore-types';
 import type { CalendarEvent } from '@/features/events/calendar-page-model';
 import type { ExpensesResponse } from '@/features/expenses/expense-list-response';
+import type { RecurringExpense } from '@/features/expenses/expense-types';
 import type { ShoppingItem } from '@/features/shopping/components/shopping-types';
 import { ApiError, api, errorCode } from '~/lib/api';
-import { useShownChore, useShownEvent, useShownExpense, useShownPost } from '~/lib/hidden-members';
+import {
+	useShownChore,
+	useShownEvent,
+	useShownExpense,
+	useShownPost,
+	useShownText,
+} from '~/lib/hidden-members';
 import { type Flat, useFlat } from '~/lib/session';
 
 export type Member = {
@@ -19,12 +27,13 @@ export type Member = {
 	color: string | null;
 	active: boolean;
 	isAdmin: boolean;
+	joinedAt?: string;
 };
 
 /** The part of the dashboard answer the start tab shows; the server type would pull in its database code. */
 export type Dashboard = Omit<
 	TodayImportantInput,
-	'shareCode' | 'currentMemberId' | 'now' | 'locale'
+	'shareCode' | 'currentMemberId' | 'now' | 'locale' | 'timeZone'
 > & {
 	activity: FeedActivityItem[];
 	/** What the flat has started with. */
@@ -49,7 +58,7 @@ if (Platform.OS !== 'web') {
 	AppState.addEventListener('change', (status) => focusManager.setFocused(status === 'active'));
 }
 
-export function flatKey(flat: Flat, resource: string) {
+export function flatKey(flat: Pick<Flat, 'code'>, resource: string) {
 	return ['flat', flat.code, resource] as const;
 }
 
@@ -62,10 +71,21 @@ function useFlatQuery<T>(
 	{ enabled = true, select }: { enabled?: boolean; select?: (data: T) => T } = {},
 ) {
 	const flat = useFlat();
+	const client = useQueryClient();
+	// All tabs are built at the start, and the expenses are the whole history of the flat.
+	const focused = useIsFocused();
+	const { code } = flat;
+	useEffect(() => {
+		if (!focused || !enabled) return;
+		const queryKey = flatKey({ code }, resource);
+		const loadedAt = client.getQueryState(queryKey)?.dataUpdatedAt ?? 0;
+		if (Date.now() - loadedAt < REFRESH_INTERVAL_MS) return;
+		void client.refetchQueries({ queryKey, exact: true }, { cancelRefetch: false });
+	}, [focused, enabled, client, code, resource]);
 	return useQuery({
 		queryKey: flatKey(flat, resource),
 		queryFn: () => api<T>(flatPath(flat, resource), { memberId: flat.memberId }),
-		refetchInterval: REFRESH_INTERVAL_MS,
+		refetchInterval: focused ? REFRESH_INTERVAL_MS : false,
 		enabled,
 		...(select ? { select } : {}),
 	});
@@ -153,6 +173,23 @@ export function useEvent(id: string) {
 		},
 	});
 }
+export type RecurringResponse = { recurringExpenses: RecurringExpense[] };
+
+/** What the flat pays again and again, the next booking first. */
+export function useRecurring() {
+	const shown = useShownText();
+	return useFlatQuery<RecurringResponse>('recurring-expenses', {
+		select: (data) => ({
+			recurringExpenses: data.recurringExpenses.map((item) => ({
+				...item,
+				description: shown(item.createdByMemberId, item.description),
+			})),
+		}),
+	});
+}
+
+/** The same with the texts of hidden members: to compare them with others, never to show them. */
+export const useRecurringAsEntered = () => useFlatQuery<RecurringResponse>('recurring-expenses');
 
 export const useMembers = () =>
 	useFlatQuery<{ members: Member[]; viewerIsAdmin: boolean }>('members');

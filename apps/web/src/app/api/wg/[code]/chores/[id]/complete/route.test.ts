@@ -230,7 +230,7 @@ mock.module('@/core/guards/require-wg-member', {
 	namedExports: {
 		requireWgMember: async () => ({
 			ok: true,
-			wg: { id: wgId },
+			wg: { id: wgId, timeZone: 'Europe/Berlin' },
 			member: { memberId: memberA, name: 'Alex' },
 		}),
 	},
@@ -249,12 +249,9 @@ mock.module('@/core/infra/observability', {
 mock.module('@/core/rate-limit', {
 	namedExports: { checkRateLimit: async () => ({ success: true }), wgWriteLimiter: {} },
 });
-mock.module('@/core/utils/berlin-day', {
-	namedExports: { startOfBerlinDay: (date: Date) => new Date(date) },
-});
 mock.module('@/features/chores/absence', {
 	namedExports: {
-		getAbsentMemberIds: (_absences: unknown, at: number) => {
+		getAbsentMemberIds: (_absences: unknown, _zone: string, at: number) => {
 			state.absenceCheckedAt = at;
 			return [];
 		},

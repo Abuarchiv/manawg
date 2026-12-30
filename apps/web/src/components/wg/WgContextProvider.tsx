@@ -23,6 +23,7 @@ import {
 	subscribeVisibility,
 	useOnlineStatus,
 } from '@/core/hooks/use-online-status';
+import { DEFAULT_TIME_ZONE, isTimeZone } from '@/core/validators/time-zone';
 import { memberColors } from './MemberAvatar';
 import { SkeletonRows } from './SkeletonRows';
 import { useMembersPolling, useMembersRefresh } from './use-members-refresh';
@@ -37,6 +38,8 @@ export interface WgSummary {
 	shareCode: string;
 	/** What new amounts are in; saved ones carry their own. */
 	currency: string;
+	/** Days, repeats and reminders of the flat follow it, wherever the device is. */
+	timeZone: string;
 }
 
 export interface Member {
@@ -81,7 +84,7 @@ interface Props {
 }
 
 export function WgContextProvider({
-	wg,
+	wg: received,
 	members: initialMembers,
 	changeVersions = null,
 	initialIdentity,
@@ -89,6 +92,11 @@ export function WgContextProvider({
 	children,
 }: Props) {
 	const t = useTranslations('shell.wgProvider');
+	// An older browser may not know a new zone, and every date on the page would throw.
+	const wg = useMemo(
+		() => (isTimeZone(received.timeZone) ? received : { ...received, timeZone: DEFAULT_TIME_ZONE }),
+		[received],
+	);
 	// The WG layout resolved the Supabase session and membership on the server
 	// (authUserId is only set there). Start ready instead of waiting for
 	// the /api/wg/[code] lookup; it still revalidates in the background and

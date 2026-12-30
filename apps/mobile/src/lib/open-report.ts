@@ -11,5 +11,5 @@ export type ReportKind =
 	| 'event';
 
 export function openReport(kind: ReportKind, id: string): void {
-	router.push({ pathname: '/report', params: { kind, id } });
+	router.navigate({ pathname: '/report', params: { kind, id } });
 }

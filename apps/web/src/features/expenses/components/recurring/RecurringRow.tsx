@@ -31,17 +31,17 @@ export function RecurringRow({
 }: RecurringRowProps) {
 	const t = useTranslations('expenses-recurring');
 	const locale = useLocale();
-	const { identity, isAdmin } = useWg();
+	const { wg, identity, isAdmin } = useWg();
 	const { description, currency, intervalMonths, nextDueAt, paidByMemberId } = recurringExpense;
 	const money = (cents: number) => formatMoney(cents, currency, { locale });
-	const status = recurringStatus(recurringExpense, members);
+	const status = recurringStatus(recurringExpense, members, wg.timeZone);
 	const paused = status === 'paused' || status === 'pausedMovedOut';
 	const wrong = status === 'overdue' || status === 'notBooked';
 	const payerName = members.find((member) => member.id === paidByMemberId)?.name;
 	const payer =
 		paidByMemberId === identity.memberId ? t('row.you') : (payerName ?? t('row.unknownPayer'));
 	const payerKey = paidByMemberId === identity.memberId ? 'you' : 'other';
-	const day = recurringDay(nextDueAt, intervalMonths, locale);
+	const day = recurringDay(nextDueAt, intervalMonths, wg.timeZone, locale);
 	const ownCents =
 		recurringExpense.splits.find((split) => split.debtorMemberId === identity.memberId)
 			?.amountCents ?? 0;

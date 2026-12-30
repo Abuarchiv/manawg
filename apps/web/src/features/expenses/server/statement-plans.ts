@@ -5,7 +5,7 @@ import { db, expensePayments, expenseSplits, expenses, wgMembers, wgs } from '@/
 import { MS_PER_DAY } from '@/core/utils/time';
 import { resolveLocale } from '@/shared/i18n/locale';
 import type { ExpensePaymentInput } from '../expense-payment-input';
-import type { StatementExpense } from '../monthly-statement';
+import { monthKeyOf, type StatementExpense } from '../monthly-statement';
 import {
 	planStatementMails,
 	type StatementPlan,
@@ -19,7 +19,7 @@ export interface WgStatementPlan {
 	plan: StatementPlan;
 }
 
-/** The month padded by a day on both sides, so Berlin-local month edges are never cut off. */
+/** The month padded by a day on both sides, so the month edges of every time zone are never cut off. */
 function monthWindow(monthKey: string): { from: Date; to: Date } {
 	const [year = 0, month = 1] = monthKey.split('-').map(Number);
 	return {
@@ -111,7 +111,13 @@ export async function loadStatementPlans(monthKey: string): Promise<WgStatementP
 		const chunk = wgIds.slice(start, start + WG_CHUNK);
 		const [wgRows, memberRows, expensesByWg, paymentsByWg] = await Promise.all([
 			db
-				.select({ id: wgs.id, name: wgs.name, shareCode: wgs.shareCode, currency: wgs.currency })
+				.select({
+					id: wgs.id,
+					name: wgs.name,
+					shareCode: wgs.shareCode,
+					currency: wgs.currency,
+					timeZone: wgs.timeZone,
+				})
 				.from(wgs)
 				.where(inArray(wgs.id, chunk)),
 			db.select().from(wgMembers).where(inArray(wgMembers.wgId, chunk)),
@@ -130,6 +136,8 @@ export async function loadStatementPlans(monthKey: string): Promise<WgStatementP
 			);
 		}
 		for (const wg of wgRows) {
+			// Where the month is not over yet, the run of the next day sends.
+			if (monthKeyOf(new Date(), wg.timeZone) <= monthKey) continue;
 			const members: StatementWgMember[] = memberRows
 				.filter((member) => member.wgId === wg.id)
 				.map((member) => ({
@@ -148,6 +156,7 @@ export async function loadStatementPlans(monthKey: string): Promise<WgStatementP
 					expensesByWg.get(wg.id) ?? [],
 					monthKey,
 					wg.currency,
+					wg.timeZone,
 					paymentsByWg.get(wg.id) ?? [],
 				),
 			});

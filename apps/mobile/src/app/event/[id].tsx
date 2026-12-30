@@ -71,8 +71,10 @@ function Details({
 	const [error, setError] = useState<string | null>(null);
 
 	// The sheet stays with the date it was opened on, so "only this date" never means another one.
-	const [opened] = useState(() => dateOf(event, start, now));
-	const left = opened.recurring ? dateAt(event, opened.startsAt) : dateOf(event, start, now);
+	const [opened] = useState(() => dateOf(event, start, now, flat.timeZone));
+	const left = opened.recurring
+		? dateAt(event, opened.startsAt, flat.timeZone)
+		: dateOf(event, start, now, flat.timeZone);
 	const date = left ?? opened;
 	const { title, location, description } = event;
 	const thing = eventThing(title, locale);

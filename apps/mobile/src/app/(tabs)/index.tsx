@@ -23,7 +23,12 @@ import { useShownDashboard } from '~/lib/use-shown-dashboard';
 import { useNow, useToday } from '~/lib/use-today';
 import { useUpcomingEvents } from '~/lib/use-upcoming-events';
 
+/** A notification can change the flat while this page stays; what it remembers belongs to one flat. */
 export default function Home() {
+	return <HomePage key={useFlat().code} />;
+}
+
+function HomePage() {
 	const flat = useFlat();
 	const dashboard = useDashboard();
 	const data = useShownDashboard(dashboard.data);
@@ -64,16 +69,17 @@ export default function Home() {
 						shareCode: flat.code,
 						currentMemberId: flat.memberId,
 						locale,
+						timeZone: flat.timeZone,
 						now,
 					}),
 					plan,
 				);
-				const told = tellActivity(data.activity);
+				const told = tellActivity(data.activity, flat.timeZone);
 				const doneToday = told.find(
 					({ kind, memberId, timestamp }) =>
 						kind === 'chore' &&
 						memberId === flat.memberId &&
-						calendarDayDistance(timestamp, now) === 0,
+						calendarDayDistance(timestamp, now, flat.timeZone) === 0,
 				)?.subjects[0];
 
 				const justDone =
@@ -86,7 +92,8 @@ export default function Home() {
 					(item) =>
 						item.kind === 'chore' && item.isPersonal && plan.some(({ id }) => id === item.entityId),
 				);
-				const isDue = (calendarDayDistance(first?.expectedNextDueAt ?? '', now) ?? 0) <= 0;
+				const isDue =
+					(calendarDayDistance(first?.expectedNextDueAt ?? '', now, flat.timeZone) ?? 0) <= 0;
 				const chore = justDone || (doneToday && !isDue) ? undefined : first;
 				const rows = items
 					.filter((item) => item !== chore && !(justDone && item.entityId === justDone.id))
@@ -94,7 +101,7 @@ export default function Home() {
 					.concat(getNextEvents({ shareCode: flat.code, events: dates, now: minute, locale }));
 				const next = plan
 					.filter(({ assignedMemberId }) => assignedMemberId === flat.memberId)
-					.filter(({ nextDueAt }) => (calendarDayDistance(nextDueAt, now) ?? 0) > 0)
+					.filter(({ nextDueAt }) => (calendarDayDistance(nextDueAt, now, flat.timeZone) ?? 0) > 0)
 					.sort((a, b) => a.nextDueAt.localeCompare(b.nextDueAt))[0];
 
 				const hasPlan = plan.length > 0;
@@ -117,7 +124,7 @@ export default function Home() {
 						authorMemberId ? [[id, authorMemberId]] : [],
 					),
 				);
-				const takeable = items.some((item) => isFreeDueChore(item));
+				const takeable = items.some((item) => isFreeDueChore(item, flat.timeZone, now));
 
 				return (
 					<>
@@ -133,7 +140,9 @@ export default function Home() {
 									const target = plan.find(({ id }) => id === chore.entityId);
 									if (!target) return;
 									setFinished(target);
-									void complete(target);
+									void complete(target).then((refused) => {
+										if (refused) setFinished((shown) => (shown?.id === target.id ? null : shown));
+									});
 								}}
 							/>
 						) : takeable && !doneToday && hasPlan ? null : (

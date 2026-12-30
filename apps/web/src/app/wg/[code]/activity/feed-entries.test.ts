@@ -5,7 +5,7 @@ import type { ActivityItem } from '@/composition/activity';
 const { serverRenderContext } = await import('@/core/i18n/render-context');
 const { buildFeed, groupChanges, isShared, recentAndWeeks } = await import('./feed-entries');
 
-const german = serverRenderContext('de');
+const german = serverRenderContext('de', 'Europe/Berlin');
 const jonas = { memberId: 'jonas', memberName: 'Jonas' };
 const mina = { memberId: 'mina', memberName: 'Mina' };
 

@@ -260,10 +260,11 @@ function choreCompletedMessage(
 	title: string,
 	next: ConfirmedChore | null,
 	nextAssignee: NextAssignee | undefined,
+	zone: string,
 	locale: Locale,
 ): Message {
 	if (!next) return { key: 'chores.completion.doneUnconfirmed', values: { title } };
-	const date = formatShortDate(next.nextDueAt, 'Europe/Berlin', locale);
+	const date = formatShortDate(next.nextDueAt, zone, locale);
 	if (!nextAssignee?.name) {
 		return { key: 'chores.completion.doneUnassigned', values: { title, date } };
 	}
@@ -283,6 +284,7 @@ export function choreCompletionFeedback(
 	outcome: ChoreCompletionOutcome,
 	chore: Pick<ChoreOccurrence, 'title'>,
 	lookupAssignee: (memberId: string | null) => NextAssignee | undefined,
+	zone: string,
 	locale: Locale = 'de',
 ): ChoreCompletionFeedback {
 	const copy = CHORE_COMPLETION_COPY;
@@ -296,6 +298,7 @@ export function choreCompletionFeedback(
 					chore.title,
 					outcome.next,
 					outcome.next ? lookupAssignee(outcome.next.assignedMemberId) : undefined,
+					zone,
 					locale,
 				),
 				toast: null,

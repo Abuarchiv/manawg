@@ -10,7 +10,7 @@ import {
 } from '@/core/offline/drafts';
 import { isOfflineActionQueued, removeQueuedAction } from '@/core/offline/offline-client';
 import type { OfflineActionType } from '@/core/offline/offline-queue';
-import { berlinDayKey } from '@/core/utils/berlin-day';
+import { dayKeyOf } from '@/core/utils/flat-day';
 import { getAbsentMemberIds } from '@/features/chores/absence';
 import { dueAtForDay, formDueAt } from '@/features/chores/chore-due-date';
 import { choreCreateErrorMessage } from '@/features/chores/chore-errors';
@@ -85,7 +85,7 @@ export function useChoreCreate(
 		resetFields,
 	} = fields;
 	// The stored field stays empty until someone picks a day, so the draft does not pin "today".
-	const firstDue = newFirstDue || (neverDone ? berlinDayKey(new Date()) : '');
+	const firstDue = newFirstDue || (neverDone ? dayKeyOf(new Date(), wg.timeZone) : '');
 	const values = { ...fields.values, dueDay: firstDue };
 	const [showForm, setShowForm] = useState(false);
 	const [pendingSuggestion, setPendingSuggestion] = useState<ChoreSuggestion | null>(null);
@@ -98,6 +98,7 @@ export function useChoreCreate(
 	const draftHydrated = useChoreDraftSync({
 		draftKey,
 		memberId: identity.memberId,
+		zone: wg.timeZone,
 		fields,
 		absenceForm,
 		queueEditId,
@@ -225,8 +226,8 @@ export function useChoreCreate(
 		}
 		let firstDueAt: string | undefined;
 		if (firstDue) {
-			const picked = dueAtForDay(firstDue);
-			if (!picked || firstDue < berlinDayKey(new Date())) {
+			const picked = dueAtForDay(firstDue, wg.timeZone);
+			if (!picked || firstDue < dayKeyOf(new Date(), wg.timeZone)) {
 				setActionError(t('create.firstDueInPast'));
 				return;
 			}
@@ -310,11 +311,16 @@ export function useChoreCreate(
 	}
 
 	/** Who is away on the day the new chore falls due, and who has the least to do of the others. */
-	const awayIds = getAbsentMemberIds(absences, formDueAt(values).getTime());
+	const awayIds = getAbsentMemberIds(
+		absences,
+		wg.timeZone,
+		formDueAt(values, wg.timeZone).getTime(),
+	);
 	const { suggestedAssignee } = buildChoreFairness({
 		members: activeMembers,
 		chores: items,
 		absentMemberIds: awayIds,
+		timeZone: wg.timeZone,
 	});
 	const suggestedId = suggestedAssignee?.id ?? '';
 	// The suggestion follows the day until the member picks someone (or nobody). A restored choice

@@ -8,8 +8,22 @@ settled.
 
 ## [Unreleased]
 
+### Added
+
+- A flat has its own time zone. It is taken from the device that creates the flat, and the admin can
+  change it in the settings. What is due today, when a month ends, quiet hours and reminders follow
+  it; reminders go out between 8:00 and 16:00 there. Existing flats stay on Europe/Berlin.
+  Native apps up to 1.2.0 still count days in Berlin time, so update them in other zones. On a
+  self-hosted instance the update migrates the database by itself.
+
+### Fixed
+
+- The currency suggested for a new flat is right on iPhones and in Safari in countries whose time
+  zone was renamed, such as India, Vietnam, Ukraine and Argentina. Before, it followed the language.
+
 ### Changed
 
+- The example amounts shown before signing in are in the visitor's currency where it is a common one.
 - In a browser tab the mark is larger and plain white, so it stays clear at 16 pixels.
 - Native app 1.2.0: the Android app from manawg.com records in the currency of the flat. It
   is chosen when the flat is created; the admin changes it in the settings of the web app.
@@ -32,6 +46,7 @@ settled.
   - A tap on the tab that is already open goes back to the top of the page, in the chat to the newest
     message.
 - Native app, with its next version:
+  - Days follow the time zone of the flat.
   - The plan shows one week at a time and moves to the next or last one. What is done stays in its
     week, later rounds of a chore are shown as well, and a free day offers to add a chore for it.
   - A chore nobody is on has "Take over" on the start page and in the plan, with a way to undo it.
@@ -49,6 +64,8 @@ settled.
     round button, and titles keep the hook of a ş or ç.
   - With large system text, names wrap in full instead of being cut off, and figures stay centred.
   - Currencies are listed by name, not only by code.
+  - The currency suggested for a new flat follows where the phone is, as on the web. Before, a phone
+    set to American English suggested the dollar everywhere.
   - An expense in the activity opens it. Its sheet says when a share is offset by a payment or by
     other expenses, and payments stay in sight when all expenses are deleted.
   - A chore ticked off on the start page leaves it at once. Before, a second tap could tick off the
@@ -62,7 +79,30 @@ settled.
   - Large amounts keep their comma clear of the digits: "7,70" looked like "77,0".
   - Android: the app follows when the language of the phone changes. A day picked in the calendar and
     a ticked shopping item are round again instead of square.
-  - Screen readers say errors and results out loud.
+  - Screen readers say errors and results out loud. They name the way to undo as well, and it stays
+    for half a minute.
+  - Whoever closes a form while it is being saved stays on the page below and is told when saving
+    failed. Before, the app went back twice, and what was entered was gone without a word.
+  - A chore that a flatmate has moved or deleted meanwhile is no longer shown as done on the start
+    page.
+  - An expense made from the shopping list no longer carries "Hidden" for items of somebody whose
+    texts are hidden on this phone.
+  - Closing a report with text in it asks first.
+  - Someone moved out and taken back in gets notifications again.
+  - Android: notifications also show while the app is open. Before, they were lost.
+  - Only the page in view asks the server for news, instead of all four every 30 seconds.
+  - Screen readers say that a reminder went out and why an invitation failed. They read the amount
+    and the time in the activity, and the date of a payment.
+  - With large text, who paid an expense wraps instead of running out of the screen.
+  - A quick double tap opens a sheet once. The shopping item with a name that is on the list already
+    marks the name, not the amount.
+- Native app, with the version after that: fixed costs such as rent and electricity. The money page
+  leads to them; they can be added, changed, paused and deleted, and split evenly, by weight or by
+  amount. One that is due on the start page opens from there.
+  Whoever moves in later is taken into them from one sheet, and an expense you enter every month is
+  offered as a fixed cost.
+- An evenly split fixed cost stays evenly split when somebody in it has moved out. The form used to
+  open with the amounts from before and the share of that person still to be given out.
 
 ### Fixed
 

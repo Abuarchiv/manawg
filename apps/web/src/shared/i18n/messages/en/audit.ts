@@ -133,5 +133,6 @@ export default {
 		nextDue: 'next due {date}',
 		renamed: '“{before}” is now called “{after}”',
 		currencyChanged: 'currency {before} → {after}',
+		timeZoneChanged: 'time zone {before} → {after}',
 	},
 } satisfies Catalog<typeof de>;

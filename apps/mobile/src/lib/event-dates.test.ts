@@ -20,13 +20,19 @@ const now = Date.parse('2026-12-29T12:00:00Z');
 test('a sheet is about the date that was tapped, otherwise about the next one', () => {
 	const weekly = event({ recurrence: 'FREQ=WEEKLY' });
 	const tapped = '2027-01-12T18:00:00.000Z';
-	assert.equal(dateOf(weekly, tapped, now).startsAt, tapped);
-	assert.equal(dateOf(weekly, undefined, now).startsAt, '2026-12-29T18:00:00.000Z');
+	assert.equal(dateOf(weekly, tapped, now, 'Europe/Berlin').startsAt, tapped);
+	assert.equal(
+		dateOf(weekly, undefined, now, 'Europe/Berlin').startsAt,
+		'2026-12-29T18:00:00.000Z',
+	);
 	const without = event({ recurrence: `FREQ=WEEKLY;EXDATE=${tapped}` });
-	assert.equal(dateOf(without, tapped, now).startsAt, '2026-12-29T18:00:00.000Z');
+	assert.equal(dateOf(without, tapped, now, 'Europe/Berlin').startsAt, '2026-12-29T18:00:00.000Z');
 	const later = event({ recurrence: 'FREQ=WEEKLY', startsAt: '2026-12-01T19:30:00.000Z' });
-	assert.equal(dateOf(later, tapped, now).startsAt, '2027-01-12T19:30:00.000Z');
-	assert.equal(dateOf(weekly, 'nonsense', now).startsAt, '2026-12-29T18:00:00.000Z');
+	assert.equal(dateOf(later, tapped, now, 'Europe/Berlin').startsAt, '2027-01-12T19:30:00.000Z');
+	assert.equal(
+		dateOf(weekly, 'nonsense', now, 'Europe/Berlin').startsAt,
+		'2026-12-29T18:00:00.000Z',
+	);
 });
 
 // On the night the clocks change, half past four in Berlin comes twice on one day in Tokyo.
@@ -42,11 +48,14 @@ test('a date that is gone does not turn into the one beside it', (t) => {
 		startsAt: '2027-03-01T15:30:00.000Z',
 		recurrence: `FREQ=DAILY;EXDATE=${gone}`,
 	});
-	assert.equal(dateAt(daily, gone), undefined);
-	assert.equal(dateAt(daily, '2027-03-28T14:30:00.000Z')?.startsAt, '2027-03-28T14:30:00.000Z');
+	assert.equal(dateAt(daily, gone, 'Europe/Berlin'), undefined);
+	assert.equal(
+		dateAt(daily, '2027-03-28T14:30:00.000Z', 'Europe/Berlin')?.startsAt,
+		'2027-03-28T14:30:00.000Z',
+	);
 });
 
 test('what is over has no single date to delete', () => {
-	const over = dateOf(event({ recurrence: 'FREQ=DAILY;COUNT=2' }), undefined, now);
+	const over = dateOf(event({ recurrence: 'FREQ=DAILY;COUNT=2' }), undefined, now, 'Europe/Berlin');
 	assert.deepEqual([over.startsAt, over.recurring], ['2026-12-01T18:00:00.000Z', false]);
 });

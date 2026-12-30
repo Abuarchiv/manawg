@@ -31,9 +31,8 @@ async function call(at: string, query = '') {
 	}
 }
 
-test('on the 1st (Berlin) it mails the finished previous month', async () => {
-	// 2026-10-31T23:30Z is already 1 November 00:30 in Berlin
-	const res = await call('2026-10-31T23:30:00.000Z');
+test('on the 1st it mails the finished previous month', async () => {
+	const res = await call('2026-11-01T07:00:00.000Z');
 	assert.equal(res.status, 200);
 	assert.deepEqual(runs, ['2026-10']);
 });
@@ -43,8 +42,8 @@ test('across the year boundary it mails December', async () => {
 	assert.deepEqual(runs, ['2026-12']);
 });
 
-test('the retry window ends after day 5 (Berlin), and day 5 still sends', async () => {
-	assert.equal((await call('2026-11-05T23:30:00.000Z')).body.skipped, 'outside_send_window'); // 6 Nov 00:30 Berlin
+test('the retry window ends after day 5, and day 5 still sends', async () => {
+	assert.equal((await call('2026-11-06T07:00:00.000Z')).body.skipped, 'outside_send_window');
 	assert.equal((await call('2026-11-05T12:00:00.000Z')).status, 200);
 	assert.deepEqual(runs, ['2026-10']);
 });

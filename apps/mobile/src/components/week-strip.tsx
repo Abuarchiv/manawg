@@ -1,5 +1,5 @@
 import { StyleSheet, View } from 'react-native';
-import { berlinDayKey } from '@/core/utils/berlin-day';
+import { dayKeyOf } from '@/core/utils/flat-day';
 import type { PlanDay } from '@/features/chores/chore-week';
 import type { Chore } from '@/features/chores/components/chore-types';
 import { dateTimeFormat } from '@/shared/i18n/intl';
@@ -10,6 +10,7 @@ import { opening } from '~/lib/day-label';
 import { tapFeedback } from '~/lib/haptics';
 import { locale, useT } from '~/lib/i18n';
 import { usePeople } from '~/lib/people';
+import { useFlat } from '~/lib/session';
 import { FACE, FONT, RADIUS, TOUCH, useColors } from '~/lib/theme';
 import { useToday } from '~/lib/use-today';
 
@@ -105,7 +106,7 @@ export function WeekStrip({
 }) {
 	const t = useT();
 	const colors = useColors();
-	const todayKey = berlinDayKey(new Date(useToday()));
+	const todayKey = dayKeyOf(new Date(useToday()), useFlat().timeZone);
 	// The month most days of the week belong to.
 	const middle = days[3];
 	return (

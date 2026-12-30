@@ -146,7 +146,7 @@ export function buildFeed(
 	visible: ActivityItem[],
 	loaded: readonly ActivityItem[],
 	currentMemberId: string,
-	{ locale, render }: RenderContext,
+	{ locale, render, timeZone }: RenderContext,
 	search = '',
 ): FeedDay[] {
 	const answersOf = countAnswers(loaded);
@@ -298,7 +298,7 @@ export function buildFeed(
 			.includes(query);
 	}
 
-	const days = groupActivityItemsByDay(visible).flatMap(({ date, items }) => {
+	const days = groupActivityItemsByDay(visible, timeZone).flatMap(({ date, items }) => {
 		// Answers go below the post of their day; several to an older post become one entry.
 		const placed = new Set(items.filter(isPost).map((item) => item.href));
 		const answersToday = countAnswers(items);

@@ -7,7 +7,7 @@ import { PgDialect } from 'drizzle-orm/pg-core';
 // re-anchor the cadence, or a clamped 28.02. would replace the 31st as the anchor day.
 
 const schema = await import('../src/core/db/schema.ts');
-const { berlinNoonOf } = await import('../src/features/expenses/recurring-expenses.ts');
+const { noonOf } = await import('../src/features/expenses/recurring-expenses.ts');
 const dialect = new PgDialect();
 
 const MEMBER = '11111111-1111-4111-8111-111111111111';
@@ -115,7 +115,11 @@ mock.module('@/core/infra/observability', {
 const { editRecurringTemplate } = await import(
 	'../src/features/expenses/server/recurring-template-writes.ts'
 );
-const caller = { wgId: 'wg-1', member: { memberId: MEMBER, name: 'Mina' } };
+const caller = {
+	wgId: 'wg-1',
+	timeZone: 'Europe/Berlin',
+	member: { memberId: MEMBER, name: 'Mina' },
+};
 
 test('a resent due date on the same day keeps the anchor and the due date', async () => {
 	state.sets = [];
@@ -144,7 +148,7 @@ test('a due date moved to another day re-anchors the cadence', async () => {
 	const [set] = state.sets;
 	assert.ok(set);
 	// Stored at Berlin noon of the moved day.
-	const noon = berlinNoonOf(moved);
+	const noon = noonOf(moved, 'Europe/Berlin');
 	assert.equal((set.anchorAt as Date).getTime(), noon.getTime());
 	assert.equal((set.nextDueAt as Date).getTime(), noon.getTime());
 });

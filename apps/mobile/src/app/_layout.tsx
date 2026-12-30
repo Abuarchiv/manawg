@@ -113,6 +113,10 @@ function Navigation() {
 				<Stack.Screen name="expense/[id]" options={shortSheet} />
 				<Stack.Screen name="item/[id]" options={shortSheet} />
 				<Stack.Screen name="settle/[memberId]" options={shortSheet} />
+				<Stack.Screen name="recurring/index" options={{ presentation: 'modal' }} />
+				<Stack.Screen name="recurring/shares" options={shortSheet} />
+				<Stack.Screen name="recurring/[id]" options={shortSheet} />
+				<Stack.Screen name="new-recurring" options={{ presentation: 'modal' }} />
 				<Stack.Screen name="account" options={{ presentation: 'modal' }} />
 				<Stack.Screen name="report" options={{ presentation: 'modal' }} />
 			</Stack.Protected>

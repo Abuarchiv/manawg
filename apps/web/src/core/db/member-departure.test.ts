@@ -9,6 +9,7 @@ test('releaseMemberChores drops the leaving member’s ongoing and future absenc
 	const deletes: Array<{ table: unknown; sql: string; params: unknown[] }> = [];
 	const tx = {
 		update: () => ({ set: () => ({ where: async () => {} }) }),
+		select: () => ({ from: () => ({ where: async () => [{ timeZone: 'Europe/Berlin' }] }) }),
 		delete: (table: unknown) => ({
 			where: async (condition: Parameters<PgDialect['sqlToQuery']>[0]) => {
 				const query = new PgDialect().sqlToQuery(condition);

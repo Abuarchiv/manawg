@@ -2,8 +2,8 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { LayoutAnimationConfig } from 'react-native-reanimated';
-import { berlinDayKey } from '@/core/utils/berlin-day';
-import { dueDayKey } from '@/features/chores/chore-due-date';
+import { dayKeyOf } from '@/core/utils/flat-day';
+import { dueAtForDay, dueDayKey } from '@/features/chores/chore-due-date';
 import {
 	calendarDayDistance,
 	getChoreStatus,
@@ -48,11 +48,12 @@ const FEW_LATER = 2;
 /** The most usual chores of an empty plan; the others are one tap away. */
 const FIRST_ROWS = 5;
 
-const monthName = dateTimeFormat(locale, { month: 'long', timeZone: 'Europe/Berlin' });
+const monthName = dateTimeFormat(locale, { month: 'long', timeZone: 'UTC' });
 
 export default function Chores() {
 	const t = useT();
 	const router = useRouter();
+	const flat = useFlat();
 	const chores = useChores();
 	const members = useMembers();
 	const completion = useCompleteChore();
@@ -63,10 +64,15 @@ export default function Chores() {
 	const [turned, setTurned] = useState(false);
 	const today = useToday();
 	const all = chores.data?.chores ?? [];
-	const [thisWeek = [], nextWeek = []] = planWeeks(all, chores.data?.weekCompletions, today);
+	const [thisWeek = [], nextWeek = []] = planWeeks(
+		all,
+		chores.data?.weekCompletions,
+		flat.timeZone,
+		today,
+	);
 	const week = turned ? nextWeek : thisWeek;
 	const picked = week.find(({ key }) => key === day);
-	const todayKey = berlinDayKey(new Date(today));
+	const todayKey = dayKeyOf(new Date(today), flat.timeZone);
 	const byDay = datesByDay(dates, todayKey);
 	/** The days on the strip with all that is on them: a visit is on every day it lasts. */
 	const onDay = new Map(
@@ -284,35 +290,38 @@ function Plan({
 	const t = useT();
 	const flat = useFlat();
 	const doneByMe = useDoneByMe();
-	const groups = groupChoresForPlan(chores, flat.memberId, today);
+	const groups = groupChoresForPlan(chores, flat.memberId, flat.timeZone, today);
 	const group = (key: 'today' | 'overdue' | 'next') =>
 		groups.find((entry) => entry.key === key)?.chores ?? [];
 	const mine = (chore: Chore) => chore.assignedMemberId === flat.memberId;
 	const first = groups.flatMap((entry) => entry.chores).find(mine);
 	const live =
-		first && !['planned', 'unknown'].includes(getChoreStatus(first.nextDueAt, today).state);
+		first &&
+		!['planned', 'unknown'].includes(getChoreStatus(first.nextDueAt, flat.timeZone, today).state);
 	const lead = live ? first : undefined;
 	// The own chore of another day leaves its group and stands right below today.
 	const next = first && !live ? first : undefined;
 	const dueToday = group('today');
 	const overdue = group('overdue');
 	const planned = group('next').filter((chore) => chore !== next);
-	const todayKey = berlinDayKey(new Date(today));
+	const todayKey = dayKeyOf(new Date(today), flat.timeZone);
 	const eventsToday = events.get(todayKey)?.length ?? 0;
 	const quiet = dueToday.length + done.length + eventsToday === 0;
 	const nothingForMe = (!first || next) && !done.some(doneByMe);
 	const days = [
 		...new Set([
-			...planned.map(({ nextDueAt }) => dueDayKey(nextDueAt)),
+			...planned.map(({ nextDueAt }) => dueDayKey(nextDueAt, flat.timeZone)),
 			...[...events.keys()].filter((key) => key !== todayKey),
 		]),
 	].sort((a, b) => (a || 'z').localeCompare(b || 'z'));
 	const isLater = (key: string) =>
-		key !== '' && (calendarDayDistance(`${key}T12:00:00Z`, today) ?? 0) > NEAR_DAYS;
+		key !== '' &&
+		(calendarDayDistance(dueAtForDay(key, flat.timeZone) ?? '', today, flat.timeZone) ?? 0) >
+			NEAR_DAYS;
 	const near = days.filter((key) => !isLater(key));
 	const later = days.filter(isLater);
 	const plannedOn = (key: string) =>
-		planned.filter(({ nextDueAt }) => dueDayKey(nextDueAt) === key);
+		planned.filter(({ nextDueAt }) => dueDayKey(nextDueAt, flat.timeZone) === key);
 	const laterCount = later.reduce(
 		(sum, key) => sum + plannedOn(key).length + (events.get(key)?.length ?? 0),
 		0,
@@ -398,6 +407,7 @@ function PickedDay({
 }) {
 	const t = useT();
 	const router = useRouter();
+	const flat = useFlat();
 	const today = useToday();
 	return (
 		<Moving>
@@ -409,11 +419,13 @@ function PickedDay({
 				{isFree(day, events) ? (
 					<>
 						<Typography color="mutedForeground">{t('chores.page.dayFree')}</Typography>
-						{day.key >= berlinDayKey(new Date(today)) ? (
+						{day.key >= dayKeyOf(new Date(today), flat.timeZone) ? (
 							<Button
 								variant="secondary"
 								label={t('chores.page.addForDay')}
-								onPress={() => router.push({ pathname: '/new-chore', params: { dueDay: day.key } })}
+								onPress={() =>
+									router.navigate({ pathname: '/new-chore', params: { dueDay: day.key } })
+								}
 								style={{ alignSelf: 'flex-start' }}
 							/>
 						) : null}
@@ -440,7 +452,7 @@ function PickedWeek({
 }) {
 	const t = useT();
 	const [from = '', to = ''] = [week[0]?.key, week.at(-1)?.key].map(
-		(key) => key && shortDay(`${key}T12:00:00Z`),
+		(key) => key && shortDay(`${key}T12:00:00Z`, 'UTC'),
 	);
 	const filled = week.filter((day) => !isFree(day, events));
 	return (
@@ -479,7 +491,7 @@ function EmptyPlan() {
 				key={title.key}
 				label={name}
 				onPress={() =>
-					router.push({
+					router.navigate({
 						pathname: '/new-chore',
 						params: { title: name, intervalDays, recurrenceType },
 					})
@@ -496,7 +508,7 @@ function EmptyPlan() {
 			<QuietCard thing="gloves" title={t('chores.empty.title')} detail={t('chores.empty.body')} />
 			<Section title={t('chores.empty.suggestions')}>
 				<View>
-					<Row onPress={() => router.push('/new-chore')}>
+					<Row onPress={() => router.navigate('/new-chore')}>
 						<View style={{ width: FACE.row, alignItems: 'center' }}>
 							<Glyph name="plus" size={24} color={colors.foreground} strokeWidth={2.2} />
 						</View>
@@ -523,14 +535,14 @@ function MonthDone({ counts }: { counts: Record<string, number> }) {
 	const t = useT();
 	const flat = useFlat();
 	const { people } = usePeople();
-	const today = useToday();
+	const month = dayKeyOf(new Date(useToday()), flat.timeZone);
 	const active = people.filter((person) => person.active);
 	const done = active.reduce((sum, person) => sum + (counts[person.id] ?? 0), 0);
 	if (done === 0) return null;
 	return (
 		<Fold
 			title={t('chores.fairness.title')}
-			aside={`${t('chores.fairness.doneIn', { month: monthName.format(new Date(today)) })} ${done}`}
+			aside={`${t('chores.fairness.doneIn', { month: monthName.format(new Date(`${month}T12:00:00Z`)) })} · ${done}`}
 		>
 			<View>
 				{active.map((person) => {

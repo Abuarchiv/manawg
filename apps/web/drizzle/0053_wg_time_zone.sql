@@ -1,0 +1,1 @@
+ALTER TABLE "wgs" ADD COLUMN "time_zone" text DEFAULT 'Europe/Berlin' NOT NULL;

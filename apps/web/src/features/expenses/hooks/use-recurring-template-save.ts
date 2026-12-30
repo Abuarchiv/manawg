@@ -106,7 +106,7 @@ export function useRecurringTemplateSave(
 				currency: form.currency ?? wg.currency,
 				paidByMemberId: form.paidByMemberId,
 				intervalMonths: repeatMonths,
-				...nextRepeat(day, repeatMonths),
+				...nextRepeat(day, repeatMonths, wg.timeZone),
 				splits: splitResult.splits,
 			},
 			key,
@@ -144,7 +144,7 @@ export function useRecurringTemplateSave(
 			editingNextDueAt: editingRecurringExpense?.nextDueAt ?? null,
 			queuedNextDueAt: form.recurringNextDueAt ? parseTimestamp(form.recurringNextDueAt) : null,
 			intervalMonths: recurringIntervalMonths,
-			today: todayAsPickedDate,
+			today: () => todayAsPickedDate(wg.timeZone),
 		});
 		const values: TemplateValues = {
 			description,

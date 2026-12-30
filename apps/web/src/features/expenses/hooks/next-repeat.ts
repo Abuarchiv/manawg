@@ -9,9 +9,10 @@ import { RECURRING_INTERVAL_MAX_MONTHS } from '@/features/expenses/expense-const
 export function nextRepeat(
 	day: string,
 	intervalMonths: number,
-	today = todayAsPickedDate(),
+	zone: string,
+	today = todayAsPickedDate(zone),
 ): { nextDueAt: string; anchorAt: string } {
-	const start = new Date(inputDateToIso(day) ?? today);
+	const start = new Date(inputDateToIso(day, zone) ?? today);
 	// From the start each time, so the 31st comes back after a shorter month.
 	const dueAfter = (months: number) => addMonths(start, months).toISOString();
 	let months = intervalMonths;

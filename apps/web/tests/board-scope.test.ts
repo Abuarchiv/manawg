@@ -19,7 +19,7 @@ if (url) {
 
 const DAY = 24 * 60 * 60 * 1000;
 const caller = { memberId: '', name: 'Caller' };
-const wg = { id: '' };
+const wg = { id: '', timeZone: 'Europe/Berlin' };
 mock.module('@/core/guards/require-wg-member', {
 	namedExports: { requireWgMember: async () => ({ ok: true, wg, member: caller }) },
 });

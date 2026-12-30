@@ -87,10 +87,11 @@ export default function EventForm() {
 
 function ChangeEvent({ id, start }: { id: string; start: string | undefined }) {
 	const t = useT();
+	const { timeZone } = useFlat();
 	const query = useEvent(id);
 	const event = query.data?.event;
 	const [date] = useState(() => {
-		const opened = event && start ? dateAt(event, start) : undefined;
+		const opened = event && start ? dateAt(event, start, timeZone) : undefined;
 		return opened?.recurring ? opened : null;
 	});
 	// Somebody can delete it meanwhile; what was entered stays on the form.
@@ -273,6 +274,7 @@ function Form({
 							stored.startsAt,
 							checked.startsAt,
 							allDay,
+							flat.timeZone,
 							stored.allDay,
 						),
 						...version,
@@ -281,7 +283,7 @@ function Form({
 			if (isOpen()) {
 				// The sheet it was opened from is about a date the series no longer has.
 				const saved = date && stored && cached(stored.id);
-				if (only || (saved && !dateAt(saved, date.startsAt))) router.dismiss(2);
+				if (only || (saved && !dateAt(saved, date.startsAt, flat.timeZone))) router.dismiss(2);
 				else router.back();
 			}
 			return show({ text: t(stored ? 'events.toast.changed' : 'events.toast.saved') });
@@ -290,7 +292,7 @@ function Form({
 		const latest = stored && refusal.code === 'event_changed' && cached(stored.id);
 		if (latest) {
 			// The date may start or end at another time now.
-			const current = date && (dateAt(latest, date.startsAt) ?? date);
+			const current = date && (dateAt(latest, date.startsAt, flat.timeZone) ?? date);
 			const fresh = eventEditValues(latest, only && current);
 			setDate(current);
 			// What was typed while it was saving counts as well.

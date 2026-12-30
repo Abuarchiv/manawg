@@ -87,6 +87,7 @@ function TodayRow({
 	const t = useT();
 	const router = useRouter();
 	const besideTakeOver = useBesideTakeOver();
+	const flat = useFlat();
 	const today = useToday();
 	const title = typeof item.title === 'string' ? item.title : t(item.title);
 	const detail = typeof item.detail === 'string' ? item.detail : t(item.detail);
@@ -99,7 +100,7 @@ function TodayRow({
 		item.kind === 'chore'
 			? () =>
 					chore
-						? router.push({ pathname: '/chore/[id]', params: { id: chore.id } })
+						? router.navigate({ pathname: '/chore/[id]', params: { id: chore.id } })
 						: router.navigate('/chores')
 			: item.kind === 'shopping'
 				? () => router.navigate('/shopping')
@@ -107,13 +108,15 @@ function TodayRow({
 					? () => router.navigate('/expenses')
 					: item.kind === 'announcement' && item.entityId
 						? () => router.navigate(`/post/${item.entityId}`)
-						: date
-							? () =>
-									router.navigate({
-										pathname: '/event/[id]',
-										params: { id: date.eventId, start: date.startsAt },
-									})
-							: undefined;
+						: item.kind === 'recurring' && item.entityId
+							? () => router.navigate(`/recurring/${item.entityId}`)
+							: date
+								? () =>
+										router.navigate({
+											pathname: '/event/[id]',
+											params: { id: date.eventId, start: date.startsAt },
+										})
+								: undefined;
 	const thing = thingOf(item, title);
 	const words = (
 		<>
@@ -153,7 +156,7 @@ function TodayRow({
 			</Row>
 		);
 	}
-	const free = isFreeDueChore(item);
+	const free = isFreeDueChore(item, flat.timeZone, today);
 	return (
 		<Row style={free && { flexWrap: 'wrap' }}>
 			<Tappable
@@ -173,7 +176,7 @@ function TodayRow({
 				<Tappable
 					accessibilityRole="button"
 					accessibilityLabel={t(
-						`chores.completeDialog.trigger.${getChoreStatus(chore.nextDueAt, today).action}`,
+						`chores.completeDialog.trigger.${getChoreStatus(chore.nextDueAt, flat.timeZone, today).action}`,
 						{ title: chore.title },
 					)}
 					accessibilityState={{ busy: done, disabled: done }}
@@ -308,22 +311,20 @@ export function FeedRows({ stories }: { stories: Story[] }) {
 					// Several things of a hidden person read the same.
 					const subjects = listFormat(locale).format([...new Set(story.subjects)]);
 					const did = t(`home.feed.did.${story.kind}` as MessageKey, { self: own ? 'yes' : 'no' });
+					const detail = `${who} ${did}, ${t(relativeTimeMessage(story.timestamp, now, locale))}`;
+					const amount =
+						story.amountCents === undefined
+							? null
+							: formatMoney(story.amountCents, normalizeCurrency(story.currency), { locale });
 					return (
 						<Row
 							key={`${story.memberId}:${story.timestamp}`}
 							onPress={() => router.navigate(entry ?? FEED_PLACE[story.kind])}
-							label={`${subjects}, ${who} ${did}`}
+							label={[subjects, detail, amount].filter(Boolean).join(', ')}
 						>
 							<PersonThing things={storyThings(story)} name={story.memberName} />
-							<RowWords
-								title={subjects}
-								detail={`${who} ${did}, ${t(relativeTimeMessage(story.timestamp, now, locale))}`}
-							/>
-							{story.amountCents === undefined ? null : (
-								<Typography variant="amount">
-									{formatMoney(story.amountCents, normalizeCurrency(story.currency), { locale })}
-								</Typography>
-							)}
+							<RowWords title={subjects} detail={detail} />
+							{amount === null ? null : <Typography variant="amount">{amount}</Typography>}
 						</Row>
 					);
 				})}

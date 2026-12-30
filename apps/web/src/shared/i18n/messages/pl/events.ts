@@ -15,7 +15,7 @@ export default {
 		loading: 'Wczytywanie wydarzeń',
 		add: 'Dodaj wydarzenie',
 		timeZoneNotice:
-			'To urządzenie używa strefy czasowej {zone}. Godziny są podawane w tej strefie, a wydarzenia cykliczne i przypomnienia działają według czasu berlińskiego.',
+			'Godziny według tego urządzenia ({zone}), powtórzenia i przypomnienia według mieszkania ({flat}).',
 	},
 	load: {
 		events: 'Nie udało się wczytać wydarzeń.',

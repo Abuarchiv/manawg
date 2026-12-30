@@ -3,7 +3,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useRef, useState } from 'react';
 import { ScrollView, type ScrollViewInstance, type TextInputInstance, View } from 'react-native';
 import { formatAmountInput, parseAmount } from '@/core/utils/amount';
-import { berlinDayKey } from '@/core/utils/berlin-day';
+import { dayKeyOf } from '@/core/utils/flat-day';
 import { formatMoney, normalizeCurrency } from '@/core/utils/money';
 import { MS_PER_DAY } from '@/core/utils/time';
 import { expensePicture } from '@/features/expenses/components/ledger/expense-picture';
@@ -50,6 +50,7 @@ import { flatKey, flatPath, useExpenses, useMembers } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
 import { GUTTER } from '~/lib/theme';
 import { useIdempotent } from '~/lib/use-idempotent';
+import { useIsOpen } from '~/lib/use-is-open';
 import { useToday } from '~/lib/use-today';
 
 /** Each message stands at the part of the form it is about; `form` is the server's answer. */
@@ -107,6 +108,7 @@ function ExpenseForm({ stored, prefill }: { stored: Expense | null; prefill: Ent
 	const show = useSnackbar();
 	const shown = useShownExpense();
 	const idempotent = useIdempotent();
+	const isOpen = useIsOpen();
 	const expenses = useExpenses().data?.expenses ?? [];
 	const members = usePeople().people.filter((person) => person.active);
 
@@ -114,7 +116,7 @@ function ExpenseForm({ stored, prefill }: { stored: Expense | null; prefill: Ent
 	// can tell that someone else saved meanwhile; then it follows, and what was entered stays.
 	const [before, setBefore] = useState(stored);
 	const [entered, setEntered] = useState(prefill);
-	const start = before && expenseValues(before);
+	const start = before && expenseValues(before, flat.timeZone);
 	// A stored expense keeps its currency. A new one takes the flat's as the form opens, so that a
 	// repeat after a lost answer stays the same request.
 	const [currency] = useState(() => normalizeCurrency(before?.currency ?? flat.currency));
@@ -131,7 +133,7 @@ function ExpenseForm({ stored, prefill }: { stored: Expense | null; prefill: Ent
 	const excluded = (lock ? undefined : entered.excluded) ?? startExcluded;
 	const chosenCategory = entered.category ?? start?.category ?? null;
 	const now = useToday();
-	const today = berlinDayKey(new Date(now));
+	const today = dayKeyOf(new Date(now), flat.timeZone);
 	const day = entered.day ?? start?.day ?? today;
 	const [errors, setErrors] = useState<Errors>({});
 	// Fixed while the form is open, so a reload does not move the leftover cent under the reader.
@@ -211,6 +213,7 @@ function ExpenseForm({ stored, prefill }: { stored: Expense | null; prefill: Ent
 
 	/** A refused text is a matter of its field; everything else the server says stands at the button. */
 	function refuse(code: string, text: string) {
+		if (!isOpen()) return show({ text });
 		if (code !== TEXT_BLOCKED_CODE) return setErrors({ form: text });
 		setErrors({ description: text });
 		scroll.current?.scrollTo({ y: 0 });
@@ -218,13 +221,14 @@ function ExpenseForm({ stored, prefill }: { stored: Expense | null; prefill: Ent
 	}
 
 	async function update(expense: Expense) {
-		const changes = expenseChanges(expense, {
+		const values = {
 			description: description.trim(),
 			category,
 			amountCents: lock ? expense.amountCents : amountCents,
 			day,
-			participantIds: lock ? expenseValues(expense).participantIds : participantIds,
-		});
+			participantIds: lock ? expenseValues(expense, flat.timeZone).participantIds : participantIds,
+		};
+		const changes = expenseChanges(expense, values, flat.timeZone);
 		if (Object.keys(changes).length === 0) return router.back();
 		const key = flatKey(flat, 'expenses');
 		setBusy(true);
@@ -246,7 +250,7 @@ function ExpenseForm({ stored, prefill }: { stored: Expense | null; prefill: Ent
 			);
 			void reload();
 			successFeedback();
-			router.back();
+			if (isOpen()) router.back();
 			show({ text: t('expenses-form.notices.updated') });
 		} catch (cause) {
 			const code = errorCode(cause);
@@ -297,7 +301,7 @@ function ExpenseForm({ stored, prefill }: { stored: Expense | null; prefill: Ent
 			);
 			void reload();
 			successFeedback();
-			router.back();
+			if (isOpen()) router.back();
 			show({ text: t('expenses-form.notices.saved') });
 		} catch (cause) {
 			const code = errorCode(cause);
@@ -405,10 +409,13 @@ function ExpenseForm({ stored, prefill }: { stored: Expense | null; prefill: Ent
 						<CategoryPicker value={category} onChange={(next) => enter({ category: next })} />
 					</Fold>
 					{before ? (
-						<Fold field title={t('expenses-form.fields.date')} aside={dayLabel(day, t, now)}>
+						<Fold field title={t('expenses-form.fields.date')} aside={dayLabel(day, t, today)}>
 							<MonthPicker
 								value={day}
-								min={berlinDayKey(new Date(now - (EXPENSE_MAX_AGE_DAYS - 1) * MS_PER_DAY))}
+								min={dayKeyOf(
+									new Date(now - (EXPENSE_MAX_AGE_DAYS - 1) * MS_PER_DAY),
+									flat.timeZone,
+								)}
 								max={today}
 								onChange={(next) => enter({ day: next })}
 							/>

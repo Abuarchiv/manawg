@@ -10,22 +10,27 @@ mock.module('@/core/db', {
 	namedExports: {
 		pushSubscriptions,
 		wgMembers,
+		wgs: { __table: 'wgs' },
 		db: {
 			select: () => ({
-				from: (table: unknown) => ({
-					where: async () =>
-						table === wgMembers
-							? [member('m-de', 'de'), member('m-en', 'en'), member('m-old', undefined)]
-							: [
-									{
-										id: 's',
-										endpoint: 'https://push.test',
-										p256dh: 'p',
-										authKey: 'a',
-										createdAt: new Date(0),
-									},
-								],
-				}),
+				from: (table: unknown) => {
+					const query = {
+						innerJoin: () => query,
+						where: async () =>
+							table === wgMembers
+								? [member('m-de', 'de'), member('m-en', 'en'), member('m-old', undefined)]
+								: [
+										{
+											id: 's',
+											endpoint: 'https://push.test',
+											p256dh: 'p',
+											authKey: 'a',
+											createdAt: new Date(0),
+										},
+									],
+					};
+					return query;
+				},
 			}),
 		},
 	},

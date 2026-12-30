@@ -23,7 +23,7 @@ import { dispatchNotificationSafely } from '@/core/notifications/notification-di
 import type { NotificationWarning } from '@/core/notifications/notification-warning';
 import { checkRateLimit, wgWriteLimiter } from '@/core/rate-limit';
 import { persistWarningOrDrop } from '@/core/replay-warning';
-import { berlinDayKey, startOfBerlinDay } from '@/core/utils/berlin-day';
+import { dayKeyOf, instantAtWallTimeOrAfterGap } from '@/core/utils/flat-day';
 import { MS_PER_DAY } from '@/core/utils/time';
 import { isRecurringAnchorAllowed } from '@/core/validators/recurring-due-date';
 import { computeOpenGapsByMember } from '@/features/chores/chore-fairness';
@@ -92,7 +92,7 @@ const createChoreSchema = z
 export const GET = withWgRoute('chores GET', async (req, { code }) => {
 	const auth = await requireWgMember(req, code);
 	if (!auth.ok) return auth.response;
-	const wgId = auth.wg.id;
+	const { id: wgId, timeZone } = auth.wg;
 	const items = await db
 		.select({ ...getTableColumns(chores), authorMemberId: textAuthor('chore') })
 		.from(chores)
@@ -104,11 +104,11 @@ export const GET = withWgRoute('chores GET', async (req, { code }) => {
 	}
 
 	const now = Date.now();
-	const today = berlinDayKey(new Date(now));
-	const monthStart = startOfBerlinDay(new Date(`${today.slice(0, 7)}-01`));
-	const weekStart = startOfBerlinDay(
-		new Date(Date.parse(`${today}T12:00:00Z`) - weekdayIndex(today) * MS_PER_DAY),
-	);
+	const today = dayKeyOf(new Date(now), timeZone);
+	const startOf = (day: string) => instantAtWallTimeOrAfterGap(day, 0, timeZone) ?? new Date(now);
+	const monthStart = startOf(`${today.slice(0, 7)}-01`);
+	const monday = new Date(Date.parse(`${today}T12:00:00Z`) - weekdayIndex(today) * MS_PER_DAY);
+	const weekStart = startOf(monday.toISOString().slice(0, 10));
 	// Only the latest completion per chore, this week's completions and this month's per-member
 	// counts are returned, so load exactly that instead of the full history. The
 	// (chore_id, completed_at) index serves the DISTINCT ON; counts keep the
@@ -177,6 +177,7 @@ export const GET = withWgRoute('chores GET', async (req, { code }) => {
 			assignedMemberId: item.assignedMemberId,
 			nextDueAt: item.nextDueAt.toISOString(),
 		})),
+		timeZone,
 		now,
 	);
 
@@ -232,18 +233,18 @@ export const POST = withWgRoute('chores POST', async (req, { code }) => {
 	) {
 		return badRequest('due_date_invalid');
 	}
+	const auth = await requireWgMember(req, code);
+	if (!auth.ok) return auth.response;
+	const wg = auth.wg;
 	const createdAt = new Date();
 	const nextDueAt = nextDueAtStr
 		? new Date(nextDueAtStr)
 		: // Months-based chores are first due today + N months (not today + 30N days), the
 			// cadence the completion handler uses later. See chore-recurrence.ts.
-			computeNextDueAt(createdAt, intervalDays, createdAt, recurrenceType);
+			computeNextDueAt(createdAt, intervalDays, createdAt, wg.timeZone, recurrenceType);
 	// Store the unclamped cadence anchor: a monthly chore created on 31.01 is
 	// first due 28.02 but must keep day 31 for 31.03, 30.04, …
 	const anchorAt = anchorAtStr ? new Date(anchorAtStr) : nextDueAtStr ? nextDueAt : createdAt;
-	const auth = await requireWgMember(req, code);
-	if (!auth.ok) return auth.response;
-	const wg = auth.wg;
 	const member = auth.member;
 	const key = readIdempotencyKey(req);
 	const scope = `chores-create:${wg.id}:${member.memberId}`;

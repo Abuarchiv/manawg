@@ -1,11 +1,11 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { type ReactNode, useState } from 'react';
+import { useState } from 'react';
 import { Alert, View } from 'react-native';
 import { formatMoney } from '@/core/utils/money';
 import { expensePicture } from '@/features/expenses/components/ledger/expense-picture';
 import { dayLabel } from '@/features/expenses/components/ledger/ledger-days';
 import type { Expense, ExpenseSplit } from '@/features/expenses/expense-types';
-import { ExpenseSheet, SheetFallback, useCloseSheet } from '~/components/expense-sheet';
+import { ExpenseSheet, Fact, SheetFallback, useCloseSheet } from '~/components/expense-sheet';
 import { LeadCard, LeadPhoto, LeadWords, PersonPanel } from '~/components/lead';
 import { Money } from '~/components/money';
 import { useSnackbar } from '~/components/snackbar';
@@ -149,7 +149,9 @@ function Details({ expense }: { expense: Expense }) {
 							size="large"
 							label={t('expenses.row.edit')}
 							disabled={busy}
-							onPress={() => router.push({ pathname: '/new-expense', params: { id: expense.id } })}
+							onPress={() =>
+								router.navigate({ pathname: '/new-expense', params: { id: expense.id } })
+							}
 						/>
 					) : null}
 					{canDelete(expense, flat.memberId) ? (
@@ -171,18 +173,5 @@ function Details({ expense }: { expense: Expense }) {
 				/>
 			)}
 		</>
-	);
-}
-
-function Fact({ label, children }: { label: string; children: ReactNode }) {
-	return (
-		<View accessible>
-			<Row style={{ justifyContent: 'space-between', minHeight: 48 }}>
-				<Typography>{label}</Typography>
-				<Typography variant="strong" style={{ flexShrink: 1, textAlign: 'right' }}>
-					{children}
-				</Typography>
-			</Row>
-		</View>
 	);
 }

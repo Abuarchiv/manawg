@@ -9,7 +9,9 @@ import { PlaceStrip } from '~/components/place-strip';
 import { Button, Typography, type TypographyVariant } from '~/components/ui';
 import { shortDay } from '~/lib/day-label';
 import { locale, useT } from '~/lib/i18n';
+import { useFlat } from '~/lib/session';
 import { useColors } from '~/lib/theme';
+import { useAnnounce } from '~/lib/use-announce';
 import { useInvite } from '~/lib/use-invite';
 import { useToday } from '~/lib/use-today';
 
@@ -20,8 +22,13 @@ function titleSize(title: string): TypographyVariant {
 	return title.length > 24 || longest > 10 ? 'card' : 'title';
 }
 
-function whenTurn(t: ReturnType<typeof useT>, dueAt: string | undefined, now: number): string {
-	const days = calendarDayDistance(dueAt ?? '', now);
+function whenTurn(
+	t: ReturnType<typeof useT>,
+	dueAt: string | undefined,
+	zone: string,
+	now: number,
+): string {
+	const days = calendarDayDistance(dueAt ?? '', now, zone);
 	if (days === null) return t('home.stage.yourTurn');
 	if (days < 0) return t('home.stage.overdue', { count: -days });
 	if (days === 0) return t('home.stage.today');
@@ -54,6 +61,7 @@ export function ChoreStage({
 	onComplete: () => void;
 }) {
 	const t = useT();
+	const flat = useFlat();
 	const today = useToday();
 	const title = typeof item.title === 'string' ? item.title : t(item.title);
 	return (
@@ -63,7 +71,7 @@ export function ChoreStage({
 				<LeadWords>
 					<View style={{ gap: 2 }}>
 						<Typography variant="meta" color="mutedForeground">
-							{whenTurn(t, item.expectedNextDueAt, today)}
+							{whenTurn(t, item.expectedNextDueAt, flat.timeZone, today)}
 						</Typography>
 						<Typography variant={titleSize(title)} accessibilityRole="header" numberOfLines={4}>
 							{title}
@@ -127,6 +135,7 @@ export function FreeStage({
 	next: { title: string; dueAt: string } | undefined;
 }) {
 	const t = useT();
+	const flat = useFlat();
 	const router = useRouter();
 	if (!hasPlan && !doneToday)
 		return (
@@ -134,7 +143,7 @@ export function FreeStage({
 				thing="spray"
 				title={t('home.stage.noPlan')}
 				action={
-					<Button label={t('home.stage.addChore')} onPress={() => router.push('/new-chore')} />
+					<Button label={t('home.stage.addChore')} onPress={() => router.navigate('/new-chore')} />
 				}
 			/>
 		);
@@ -144,7 +153,10 @@ export function FreeStage({
 			title={t(doneToday ? 'home.stage.doneToday' : 'home.stage.noChore')}
 			detail={
 				next
-					? t('home.stage.nextTurn', { day: shortDay(next.dueAt), title: next.title })
+					? t('home.stage.nextTurn', {
+							day: shortDay(next.dueAt, flat.timeZone),
+							title: next.title,
+						})
 					: (doneToday ?? '')
 			}
 			things={[thing]}
@@ -157,6 +169,7 @@ export function FreeStage({
 export function WelcomeStage() {
 	const t = useT();
 	const { invite, inviting, error } = useInvite();
+	useAnnounce(error ? t(error) : null);
 	return (
 		<QuietCard
 			thing="keys"

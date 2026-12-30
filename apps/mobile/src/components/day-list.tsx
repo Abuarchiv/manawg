@@ -4,7 +4,7 @@ import { dateTimeFormat, shortWeekday } from '@/shared/i18n/intl';
 import { Typography } from '~/components/ui';
 import { locale } from '~/lib/i18n';
 
-const weekday = dateTimeFormat(locale, { weekday: 'short', timeZone: 'Europe/Berlin' });
+const weekday = dateTimeFormat(locale, { weekday: 'short', timeZone: 'UTC' });
 
 /** The days below each other, each with its date on the left of what is on it. */
 export function DayList({ days }: { days: { key: string; rows: ReactNode }[] }) {
@@ -30,7 +30,7 @@ function DayLeaf({ dayKey }: { dayKey: string }) {
 			style={{ minWidth: 28, paddingTop: 10, alignItems: 'center' }}
 		>
 			<Typography variant="meta" color="mutedForeground" style={{ fontSize: 12, lineHeight: 16 }}>
-				{shortWeekday(date, locale, 'Europe/Berlin')}
+				{shortWeekday(date, locale, 'UTC')}
 			</Typography>
 			<Typography variant="strong">{Number(dayKey.slice(8))}</Typography>
 		</View>

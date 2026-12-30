@@ -1,5 +1,6 @@
 import { normalizeCurrency } from '@/core/utils/money';
 import { currencyDigits } from '@/core/validators/currencies';
+import { DEFAULT_TIME_ZONE } from '@/core/validators/time-zone';
 import { decimalSeparator } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
 
@@ -213,11 +214,17 @@ function neutralizeCsvFormula(text: string): string {
 interface CsvFormat {
 	separator: string;
 	decimalMark: string;
+	/** An instant as date and time in the flat's zone. */
+	minutes: (iso: string) => string;
 }
 
-function csvFormat(locale: Locale): CsvFormat {
+function csvFormat(locale: Locale, timeZone: string): CsvFormat {
 	const decimalMark = decimalSeparator(locale);
-	return { separator: decimalMark === ',' ? ';' : ',', decimalMark };
+	return {
+		separator: decimalMark === ',' ? ';' : ',',
+		decimalMark,
+		minutes: minutesFormat(timeZone),
+	};
 }
 
 function escapeCsv(value: unknown, { separator }: CsvFormat): string {
@@ -231,22 +238,18 @@ const CENTS_SUFFIX = /Cents$/;
 const TIMESTAMP_HEADER = /(At|Date)$/;
 const ISO_INSTANT = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(\.\d+)?Z$/;
 
-const berlinMinutes = new Intl.DateTimeFormat('en-CA', {
-	timeZone: 'Europe/Berlin',
-	year: 'numeric',
-	month: '2-digit',
-	day: '2-digit',
-	hour: '2-digit',
-	minute: '2-digit',
-	hourCycle: 'h23',
-});
-
-/** "2026-03-30 00:00" in Berlin time; UTC strings put Berlin midnight on the previous day. */
-function formatBerlinMinutes(iso: string): string {
-	const parts = Object.fromEntries(
-		berlinMinutes.formatToParts(new Date(iso)).map((part) => [part.type, part.value]),
-	);
-	return `${parts.year}-${parts.month}-${parts.day} ${parts.hour}:${parts.minute}`;
+/** "2026-03-30 00:00" by the flat's clock; UTC strings put its midnight on another day. */
+function minutesFormat(timeZone: string): (iso: string) => string {
+	const format = new Intl.DateTimeFormat('en-CA', {
+		timeZone,
+		year: 'numeric',
+		month: '2-digit',
+		day: '2-digit',
+		hour: '2-digit',
+		minute: '2-digit',
+		hourCycle: 'h23',
+	});
+	return (iso) => format.format(new Date(iso)).replace(', ', ' ');
 }
 
 /**
@@ -278,9 +281,9 @@ function csvCell(header: string, value: unknown, row: ExportRow, format: CsvForm
 		return escapeCsv(formatSplitsCell(value, row.currency, format), format);
 	}
 	if (TIMESTAMP_HEADER.test(header) && typeof value === 'string' && ISO_INSTANT.test(value)) {
-		// All-day events are stored as UTC midnight: show the date only, not a Berlin clock time.
+		// All-day events are stored as UTC midnight: show the date only, not a clock time.
 		const allDayDate = row.allDay === true && (header === 'startsAt' || header === 'endsAt');
-		return allDayDate ? value.slice(0, 10) : formatBerlinMinutes(value);
+		return allDayDate ? value.slice(0, 10) : format.minutes(value);
 	}
 	if (typeof value === 'number' && Number.isFinite(value) && !Number.isInteger(value)) {
 		return escapeCsv(String(value).replace('.', format.decimalMark), format);
@@ -291,17 +294,18 @@ function csvCell(header: string, value: unknown, row: ExportRow, format: CsvForm
 /**
  * The CSV follows the reader's spreadsheet conventions: `;` with a decimal comma (German,
  * Spanish), `,` with a decimal point (English). Both start with a UTF-8 BOM so umlauts survive;
- * `*Cents` columns are written as `*` amounts, timestamps as Berlin local time and splits as
+ * `*Cents` columns are written as `*` amounts, timestamps in the flat's time and splits as
  * readable text.
  */
 export function toCsv(
 	rows: ExportRow[],
 	fallbackHeaders: string[] = [],
 	locale: Locale = 'de',
+	timeZone: string = DEFAULT_TIME_ZONE,
 ): string {
 	const headers = fallbackHeaders.length > 0 ? fallbackHeaders : Object.keys(rows[0] ?? {});
 	if (headers.length === 0) return '';
-	const format = csvFormat(locale);
+	const format = csvFormat(locale, timeZone);
 	const lines = [headers.map((header) => header.replace(CENTS_SUFFIX, '')).join(format.separator)];
 	for (const row of rows) {
 		lines.push(

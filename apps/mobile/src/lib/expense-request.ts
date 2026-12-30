@@ -1,4 +1,4 @@
-import { toBerlinDayKey } from '@/core/utils/berlin-day';
+import { toDayKey } from '@/core/utils/flat-day';
 import { inputDateToIso } from '@/core/utils/local-date';
 import type { ExpenseCategory } from '@/features/expenses/expense-categories';
 import { hasSettledShares } from '@/features/expenses/expense-delete-guard';
@@ -70,12 +70,12 @@ type ExpenseValues = {
 };
 
 /** What the form of a stored expense starts with. */
-export function expenseValues(expense: Expense): ExpenseValues {
+export function expenseValues(expense: Expense, zone: string): ExpenseValues {
 	return {
 		description: expense.description,
 		category: expense.category,
 		amountCents: expense.amountCents,
-		day: toBerlinDayKey(expense.occurredAt),
+		day: toDayKey(expense.occurredAt, zone),
 		participantIds: expense.splits.map((split) => split.debtorMemberId),
 	};
 }
@@ -115,13 +115,13 @@ export function editedSplits(
  * The fields of an edit that differ from the stored expense. The server takes a new amount only
  * together with its shares; shares nobody touched are not sent, so uneven ones stay as they are.
  */
-export function expenseChanges(expense: Expense, values: ExpenseValues) {
-	const before = expenseValues(expense);
+export function expenseChanges(expense: Expense, values: ExpenseValues, zone: string) {
+	const before = expenseValues(expense, zone);
 	const newAmount = values.amountCents !== before.amountCents;
 	const newPeople =
 		values.participantIds.length !== before.participantIds.length ||
 		values.participantIds.some((id) => !before.participantIds.includes(id));
-	const occurredAt = values.day === before.day ? null : inputDateToIso(values.day);
+	const occurredAt = values.day === before.day ? null : inputDateToIso(values.day, zone);
 	return {
 		...(values.description === before.description ? {} : { description: values.description }),
 		...(values.category === before.category ? {} : { category: values.category }),

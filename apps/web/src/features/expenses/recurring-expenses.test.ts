@@ -36,12 +36,12 @@ test('the preview keeps month-end templates on their anchor day', () => {
 
 test('missed bookings are counted per interval up to the catch-up cap', () => {
 	const now = new Date('2026-10-15T12:00:00.000Z');
-	assert.equal(countMissedOccurrences('2026-10-20T12:00:00.000Z', 1, now), 0);
-	assert.equal(countMissedOccurrences('2026-10-15T09:00:00.000Z', 1, now), 1);
-	assert.equal(countMissedOccurrences('2026-08-01T12:00:00.000Z', 1, now), 3);
-	assert.equal(countMissedOccurrences('2026-01-01T12:00:00.000Z', 12, now), 1);
-	assert.equal(countMissedOccurrences('2020-01-01T12:00:00.000Z', 1, now), 13);
-	assert.equal(countMissedOccurrences('nonsense', 1, now), 0);
+	assert.equal(countMissedOccurrences('2026-10-20T12:00:00.000Z', 1, 'Europe/Berlin', now), 0);
+	assert.equal(countMissedOccurrences('2026-10-15T09:00:00.000Z', 1, 'Europe/Berlin', now), 1);
+	assert.equal(countMissedOccurrences('2026-08-01T12:00:00.000Z', 1, 'Europe/Berlin', now), 3);
+	assert.equal(countMissedOccurrences('2026-01-01T12:00:00.000Z', 12, 'Europe/Berlin', now), 1);
+	assert.equal(countMissedOccurrences('2020-01-01T12:00:00.000Z', 1, 'Europe/Berlin', now), 13);
+	assert.equal(countMissedOccurrences('nonsense', 1, 'Europe/Berlin', now), 0);
 });
 
 test('only the creator or an admin manages a template, and booking needs a share', () => {
@@ -102,12 +102,13 @@ test('a template due exactly now is due, and due templates come oldest first', (
 
 test('the catch-up count includes an occurrence due exactly now and follows the anchor day', () => {
 	const now = new Date('2026-03-31T12:00:00.000Z');
-	assert.equal(countMissedOccurrences('2026-01-31T12:00:00.000Z', 1, now), 3);
+	assert.equal(countMissedOccurrences('2026-01-31T12:00:00.000Z', 1, 'Europe/Berlin', now), 3);
 	// Due 28 Feb, anchored on the 31st: the next one is 31 Mar, which is still ahead on 30 Mar.
 	assert.equal(
 		countMissedOccurrences(
 			'2026-02-28T12:00:00.000Z',
 			1,
+			'Europe/Berlin',
 			new Date('2026-03-30T00:00:00.000Z'),
 			'2026-01-31T12:00:00.000Z',
 		),

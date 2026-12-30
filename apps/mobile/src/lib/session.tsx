@@ -12,6 +12,7 @@ import {
 } from 'react';
 import { AppState } from 'react-native';
 import { normalizeCurrency } from '@/core/utils/money';
+import { DEFAULT_TIME_ZONE, isTimeZone } from '@/core/validators/time-zone';
 import { ApiError, api, setAccessHandlers } from '~/lib/api';
 import { forgetLocale } from '~/lib/locale-sync';
 import { forgetPush, pushToken } from '~/lib/push';
@@ -24,6 +25,8 @@ export type Flat = {
 	code: string;
 	/** What new entries of this flat are in. */
 	currency: string;
+	/** Where the days of the flat begin and end (IANA name). */
+	timeZone: string;
 };
 
 type SessionState =
@@ -60,10 +63,15 @@ const SessionContext = createContext<Session | null>(null);
 
 /** A server without a currency per flat leaves it out; its flats are in euro. */
 async function readFlats(): Promise<Flat[]> {
-	const { wgs } = await api<{ wgs: (Omit<Flat, 'currency'> & { currency?: string })[] }>(
-		'/api/wg/mine',
-	);
-	return wgs.map((flat) => ({ ...flat, currency: normalizeCurrency(flat.currency) }));
+	const { wgs } = await api<{
+		wgs: (Omit<Flat, 'currency' | 'timeZone'> & { currency?: string; timeZone?: string })[];
+	}>('/api/wg/mine');
+	return wgs.map((flat) => ({
+		...flat,
+		currency: normalizeCurrency(flat.currency),
+		// A server from before the setting does not send it, and an engine may not know a new zone.
+		timeZone: isTimeZone(flat.timeZone) ? flat.timeZone : DEFAULT_TIME_ZONE,
+	}));
 }
 
 export function SessionProvider({ children }: { children: ReactNode }) {

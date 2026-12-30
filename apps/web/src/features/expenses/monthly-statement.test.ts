@@ -17,7 +17,15 @@ const build = (
 	payments: ExpensePaymentInput[] = [],
 	currency = 'EUR',
 ) => {
-	const statement = buildMonthlyStatement(expenses, people, monthKey, currency, payments, AS_OF);
+	const statement = buildMonthlyStatement(
+		expenses,
+		people,
+		monthKey,
+		currency,
+		payments,
+		AS_OF,
+		'Europe/Berlin',
+	);
 	// Most months have one currency, whose figures stand beside the open balances.
 	const [first] = statement.parts;
 	assert.ok(first);
@@ -382,6 +390,7 @@ test('a month with several currencies has one part each, the flat currency first
 		'JPY',
 		[],
 		AS_OF,
+		'Europe/Berlin',
 	);
 	assert.deepEqual(
 		statement.parts.map((part) => [part.currency, part.totalCents, part.items.length]),
@@ -397,7 +406,7 @@ test('a month with several currencies has one part each, the flat currency first
 		['JPY', 'CHF', 'EUR', 'KWD'],
 	);
 	// A month without expenses is shown in the flat's currency.
-	const empty = buildMonthlyStatement([], members, '2026-09', 'JPY', [], AS_OF);
+	const empty = buildMonthlyStatement([], members, '2026-09', 'JPY', [], AS_OF, 'Europe/Berlin');
 	assert.deepEqual(
 		empty.parts.map((part) => [part.currency, part.totalCents]),
 		[['JPY', 0]],

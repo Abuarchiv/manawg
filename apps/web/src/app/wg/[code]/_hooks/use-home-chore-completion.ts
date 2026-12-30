@@ -39,7 +39,7 @@ export interface DoneChore {
 export type ChorePlace = 'stage' | 'row';
 
 interface HomeChoreCompletionInput {
-	wg: { id: string; shareCode: string };
+	wg: { id: string; shareCode: string; timeZone: string };
 	identity: { memberId: string };
 	members: Member[];
 	/** When the plan on screen was read. */
@@ -164,6 +164,7 @@ export function useHomeChoreCompletion({
 				const name = members.find((member) => member.id === id)?.name;
 				return name === undefined ? undefined : { name, isSelf: id === identity.memberId };
 			},
+			wg.timeZone,
 			locale,
 		);
 		const next = outcome.kind === 'completed' && outcome.next;
@@ -171,7 +172,10 @@ export function useHomeChoreCompletion({
 			next
 				? {
 						...feedback.message,
-						values: { ...feedback.message.values, date: dayLabel(next.nextDueAt, locale) },
+						values: {
+							...feedback.message.values,
+							date: dayLabel(next.nextDueAt, locale, wg.timeZone),
+						},
 					}
 				: feedback.message,
 		);
@@ -226,7 +230,7 @@ export function useHomeChoreCompletion({
 		queuedUndo,
 		/** The tap on a chore: a late one opens the confirm dialog, any other completes at once. */
 		check(item: TodayImportantItem, place: ChorePlace) {
-			if (getChoreStatus(item.expectedNextDueAt ?? '').action === 'catchUp') {
+			if (getChoreStatus(item.expectedNextDueAt ?? '', wg.timeZone).action === 'catchUp') {
 				setCompleteError(null);
 				setConfirmItem(item);
 			} else {

@@ -133,5 +133,6 @@ export default {
 		nextDue: 'prochaine échéance\u00a0: {date}',
 		renamed: '«\u00a0{before}\u00a0» s’appelle maintenant «\u00a0{after}\u00a0»',
 		currencyChanged: 'devise {before} → {after}',
+		timeZoneChanged: 'fuseau horaire {before} → {after}',
 	},
 } satisfies Catalog<typeof de>;

@@ -44,7 +44,7 @@ export function EventEditForm({
 }) {
 	const t = useTranslations('events');
 	const locale = useLocale() as Locale;
-	const { members } = useWg();
+	const { wg, members } = useWg();
 	const stageRef = useRef<HTMLDivElement>(null);
 	const [scope, setScope] = useState<EventScope>(occurrence ? 'occurrence' : 'series');
 	const only = scope === 'occurrence' ? occurrence : null;
@@ -96,6 +96,7 @@ export function EventEditForm({
 							event.startsAt,
 							new Date(submission.startsAt),
 							submission.allDay,
+							wg.timeZone,
 							event.allDay,
 						),
 				...(event.updatedAt ? { expectedUpdatedAt: event.updatedAt } : {}),

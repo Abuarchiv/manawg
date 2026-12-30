@@ -86,7 +86,13 @@ expect(
 const event = await shown(/Heizung/);
 expect(!!event, 'pinboard post from Ben arrives as push', JSON.stringify(event));
 
-// The daily crons remind Anna of her chore due today and of tomorrow's meeting.
+// The crons remind Anna of her chore due today and of tomorrow's meeting. They do so by day only, so
+// the flat moves to where it is noon now (Etc/GMT-3 is three hours ahead).
+const hoursToNoon = 12 - new Date().getUTCHours();
+const moved = await call(A, 'PATCH', `/api/wg/${code}`, {
+	timeZone: `Etc/GMT${hoursToNoon > 0 ? '-' : '+'}${Math.abs(hoursToNoon)}`,
+});
+expect(moved.status === 200, 'flat moved to noon', JSON.stringify(moved.body).slice(0, 200));
 const chore = await call(A, 'POST', `/api/wg/${code}/chores`, {
 	title: 'Altglas wegbringen',
 	intervalDays: 7,
@@ -95,7 +101,6 @@ const chore = await call(A, 'POST', `/api/wg/${code}/chores`, {
 });
 expect(chore.status < 300, 'chore for Anna created', JSON.stringify(chore.body).slice(0, 200));
 const tomorrow = new Date(Date.now() + DAY);
-tomorrow.setUTCHours(17, 0, 0, 0);
 const meeting = await call(A, 'POST', `/api/wg/${code}/events`, {
 	title: 'Hausplenum',
 	startsAt: tomorrow.toISOString(),

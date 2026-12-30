@@ -67,7 +67,8 @@ export function buildEqualSplits(
 
 /**
  * The members of a saved equal split (null = everyone), 'shares' when the template keeps share
- * weights, or 'manual' when the amounts are custom.
+ * weights, or 'manual' when the amounts are custom. Whoever has moved out leaves an equal split,
+ * and it stays equal between the others.
  */
 export function initialEqualParticipants(
 	initial: RecurringFormValues | undefined,
@@ -75,8 +76,11 @@ export function initialEqualParticipants(
 ): string[] | null | 'manual' | 'shares' {
 	if (!initial) return null;
 	if (templateShareInputs(initial.splits)) return 'shares';
-	const participants = equalSplitParticipants(initial.amountCents, initial.splits, members);
-	return participants ? participantsOrAll(participants, members) : 'manual';
+	const debtors = initial.splits.map(({ debtorMemberId: id }) => ({ id, active: true }));
+	const staying = equalSplitParticipants(initial.amountCents, initial.splits, debtors)?.filter(
+		(id) => members.some((member) => member.id === id && member.active),
+	);
+	return staying?.length ? participantsOrAll(staying, members) : 'manual';
 }
 
 /** The per-member inputs of the form: share weights for a weighted template, else amounts. */
@@ -124,14 +128,15 @@ export function recurringDueCheck(
 	initialNextDueAt: string | undefined,
 	today: string,
 	intervalMonths: number,
+	zone: string,
 ): { outOfRange: boolean; missedBookings: number } {
 	const changed = initialNextDueAt === undefined || nextDueAt !== isoToInputDate(initialNextDueAt);
-	const iso = inputDateToIso(nextDueAt);
+	const iso = inputDateToIso(nextDueAt, zone);
 	if (!changed || iso === null) return { outOfRange: false, missedBookings: 0 };
 	if (!isRecurringDueAtInRange(iso)) return { outOfRange: true, missedBookings: 0 };
 	return {
 		outOfRange: false,
-		missedBookings: nextDueAt < today ? countMissedOccurrences(iso, intervalMonths) : 0,
+		missedBookings: nextDueAt < today ? countMissedOccurrences(iso, intervalMonths, zone) : 0,
 	};
 }
 

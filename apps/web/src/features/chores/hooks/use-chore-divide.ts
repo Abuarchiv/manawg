@@ -11,6 +11,7 @@ import type { ChorePageContext } from './chore-page-context';
 /** Hands out the chores that all lie with one member, one after the other through the edit route. */
 export function useChoreDivide(ctx: ChorePageContext) {
 	const {
+		wg,
 		identity,
 		activeMembers,
 		items,
@@ -33,6 +34,7 @@ export function useChoreDivide(ctx: ChorePageContext) {
 				items,
 				activeMembers.map((member) => member.id),
 				absences,
+				wg.timeZone,
 			);
 	const holder = activeMembers.find((member) => member.id === plan?.holderId);
 

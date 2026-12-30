@@ -9,6 +9,7 @@ import {
 	dispatchNotificationSafely,
 	type NotificationDispatchWarning,
 } from '@/core/notifications/notification-dispatch';
+import { dayKeyOf, instantOfDay } from '@/core/utils/flat-day';
 import { importCategory } from '@/features/expenses/expense-default-category';
 import { checkPaidByGuard } from '@/features/expenses/paid-by-guard';
 import { withExpensePaymentLock } from '@/features/expenses/server/expense-payments';
@@ -22,7 +23,7 @@ import type { Locale } from '@/shared/i18n/locale';
 import type { ImportSource, ParsedExpense } from '../import-parsers';
 
 export interface CommitInput {
-	wg: { id: string; name: string; shareCode: string };
+	wg: { id: string; name: string; shareCode: string; timeZone: string };
 	source: ImportSource;
 	importedByMemberId: string;
 	importedByName: string;
@@ -87,7 +88,13 @@ async function assertMembersInWg(
 type SplitRow = { debtorMemberId: string; amountCents: number };
 
 type PreparedRow =
-	| { ok: true; paidByMemberId: string; splitRows: SplitRow[]; duplicateKey: string }
+	| {
+			ok: true;
+			paidByMemberId: string;
+			splitRows: SplitRow[];
+			occurredAt: Date;
+			duplicateKey: string;
+	  }
 	| { ok: false; reason: string };
 
 /**
@@ -122,18 +129,33 @@ function prepareRow(input: CommitInput, parsed: ParsedExpense): PreparedRow {
 		if (!guard.ok) return { ok: false, reason: guard.reason };
 	}
 
+	const occurredAt = importedDay(parsed.date, input.wg.timeZone);
 	return {
 		ok: true,
 		paidByMemberId,
 		splitRows,
+		occurredAt,
 		duplicateKey: buildDuplicateKey(
-			parsed.date,
+			occurredAt.toISOString(),
 			parsed.description,
 			parsed.amountCents,
 			paidByMemberId,
 			parsed.currency,
+			input.wg.timeZone,
 		),
 	};
+}
+
+/**
+ * The parsers write a date as noon UTC, which is the next day already far east of Greenwich; there
+ * the row gets an instant of its own day. Any other time is a real instant (a receipt without a date
+ * counts as bought now).
+ */
+function importedDay(date: string, zone: string): Date {
+	const noon = new Date(date);
+	const [day = '', time] = noon.toISOString().split('T');
+	if (time !== '12:00:00.000Z') return noon;
+	return dayKeyOf(noon, zone) === day ? noon : (instantOfDay(day, zone) ?? noon);
 }
 
 interface ImportWriteResult {
@@ -198,7 +220,7 @@ export async function writeImport(tx: DbTransaction, input: CommitInput) {
 	const totals: Record<string, number> = {};
 
 	const existing = input.skipDuplicates
-		? await loadDuplicateState(tx, input.wg.id)
+		? await loadDuplicateState(tx, input.wg.id, input.wg.timeZone)
 		: { counts: new Map<string, number>(), usedKeys: new Set<string>() };
 	const seenInFile = new Map<string, number>();
 
@@ -235,7 +257,7 @@ export async function writeImport(tx: DbTransaction, input: CommitInput) {
 			category: importCategory(parsed.description, input.ui),
 			importId: imp.id,
 			importDuplicateKey: storedKey,
-			occurredAt: new Date(parsed.date),
+			occurredAt: prepared.occurredAt,
 		});
 		const [row] = input.skipDuplicates
 			? await expenseInsert

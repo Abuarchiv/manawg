@@ -5,6 +5,7 @@ import { Drawer, DrawerContent } from '@/components/ui/drawer';
 import { OpenRow } from '@/components/wg/Fold';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { SheetBar } from '@/components/wg/SheetBar';
+import { useWg } from '@/components/wg/WgContextProvider';
 import type { ChoreFairness } from '@/features/chores/chore-fairness';
 import { formatDay } from '@/features/chores/components/chore-dates';
 import type { Locale } from '@/shared/i18n/locale';
@@ -17,7 +18,9 @@ interface MonthProps {
 }
 
 const useMonth = () =>
-	formatDay(new Date().toISOString(), useLocale() as Locale, { month: 'long' });
+	formatDay(new Date().toISOString(), useLocale() as Locale, useWg().wg.timeZone, {
+		month: 'long',
+	});
 
 /** How many chores the flat did this month; a tap shows who, and how they are shared out. */
 export function FairnessRow({

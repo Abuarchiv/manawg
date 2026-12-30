@@ -1,5 +1,6 @@
 import type { Catalog } from '../catalog';
 import type de from '../de/settings';
+import region from './settings-region';
 
 export default {
 	title: 'Réglages',
@@ -56,13 +57,7 @@ export default {
 			subject: 'Impossible de renommer la coloc',
 		},
 	},
-	currency: {
-		label: 'Devise',
-		note: 'Les montants et frais fixes déjà saisis gardent leur devise.',
-		saved: 'Devise enregistrée.',
-		adminOnly: 'Seul l’admin peut changer la devise.',
-		errors: { subject: 'Impossible d’enregistrer la devise' },
-	},
+	...region,
 	authFailure: {
 		credentials:
 			'L’adresse e-mail ou le mot de passe est incorrect. Vérifie ta saisie ou réinitialise ton mot de passe.',

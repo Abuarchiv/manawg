@@ -139,5 +139,6 @@ export default {
 		nextDue: 'prossima scadenza {date}',
 		renamed: '«{before}» ora si chiama «{after}»',
 		currencyChanged: 'valuta {before} → {after}',
+		timeZoneChanged: 'fuso orario {before} → {after}',
 	},
 } satisfies Catalog<typeof de>;

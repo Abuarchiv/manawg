@@ -1,4 +1,4 @@
-import { berlinDayKey } from '@/core/utils/berlin-day';
+import { dayKeyOf } from '@/core/utils/flat-day';
 import { todayInputValue } from '@/core/utils/local-date';
 import { MS_PER_DAY } from '@/core/utils/time';
 import { type CalendarEvent, eventToInput } from '@/features/events/calendar-page-model';
@@ -18,9 +18,14 @@ const YEAR_MS = 367 * MS_PER_DAY;
 export type EventDate = EventOccurrence & { rule: string | null };
 
 /** The dates the events have in a stretch of time. */
-export const datesBetween = (events: readonly CalendarEvent[], from: Date, to: Date): EventDate[] =>
+export const datesBetween = (
+	events: readonly CalendarEvent[],
+	from: Date,
+	to: Date,
+	zone: string,
+): EventDate[] =>
 	events.flatMap((event) =>
-		expandAgendaRecurrence(eventToInput(event), from, to).map((date) => ({
+		expandAgendaRecurrence(eventToInput(event), from, to, zone).map((date) => ({
 			...date,
 			rule: event.recurrence,
 		})),
@@ -51,19 +56,24 @@ export function datesByDay(
 }
 
 /** The date that starts at `start`, or the one on that day after the time of the event was moved. */
-export function dateAt(event: CalendarEvent, start: string): EventOccurrence | undefined {
+export function dateAt(
+	event: CalendarEvent,
+	start: string,
+	zone: string,
+): EventOccurrence | undefined {
 	const at = Date.parse(start);
 	if (Number.isNaN(at)) return undefined;
 	const near = expandRecurrence(
 		eventToInput(event),
 		new Date(at - MS_PER_DAY),
 		new Date(at + MS_PER_DAY),
+		zone,
 	);
-	// A series has one date on each day in Berlin; on a day of the device there can be two.
-	const day = berlinDayKey(new Date(at));
+	// A series has one date on each day in the flat; on a day of the device there can be two.
+	const day = dayKeyOf(new Date(at), zone);
 	return (
 		near.find((date) => date.startsAt === start) ??
-		near.find((date) => berlinDayKey(new Date(date.startsAt)) === day)
+		near.find((date) => dayKeyOf(new Date(date.startsAt), zone) === day)
 	);
 }
 
@@ -75,11 +85,12 @@ export function dateOf(
 	event: CalendarEvent,
 	start: string | undefined,
 	now: number,
+	zone: string,
 ): EventOccurrence {
 	const input = eventToInput(event);
 	return (
-		(start && dateAt(event, start)) ||
-		expandAgendaRecurrence(input, new Date(now), new Date(now + YEAR_MS))[0] || {
+		(start && dateAt(event, start, zone)) ||
+		expandAgendaRecurrence(input, new Date(now), new Date(now + YEAR_MS), zone)[0] || {
 			...input,
 			eventId: event.id,
 			recurring: false,

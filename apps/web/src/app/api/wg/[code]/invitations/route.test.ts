@@ -43,7 +43,7 @@ mock.module('@/core/guards/require-wg-member', {
 	namedExports: {
 		requireWgMember: async () => ({
 			ok: true,
-			wg: { id: 'wg-1', name: 'Haus' },
+			wg: { id: 'wg-1', name: 'Haus', timeZone: 'Europe/Berlin' },
 			member: { memberId: 'member-1', name: 'Mina' },
 			authUserId: 'user-1',
 		}),
