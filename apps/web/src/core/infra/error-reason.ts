@@ -74,6 +74,7 @@ const RULES: Array<[string, (link: Link) => boolean]> = [
 		),
 	],
 	['push-send', says(/^(WebPushError|NativePushError):/)],
+	['mail-send', says(/^Error: Statement mails failed/)],
 	['timeout', says(/TimeoutError|timed? ?out|ETIMEDOUT/i)],
 	[
 		'network',

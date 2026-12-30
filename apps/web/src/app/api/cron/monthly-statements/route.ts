@@ -1,6 +1,6 @@
 import { type NextRequest, NextResponse } from 'next/server';
 import { requireCronSecret } from '@/core/infra/cron-auth';
-import { withCronLogging } from '@/core/infra/observability';
+import { captureException, withCronLogging } from '@/core/infra/observability';
 import { berlinDayKey } from '@/core/utils/berlin-day';
 import { berlinMonthKey, shiftMonthKey } from '@/features/expenses/monthly-statement';
 import { runMonthlyStatements } from '@/features/expenses/server/statement-run';
@@ -37,6 +37,10 @@ export const GET = withCronLogging(
 		}
 
 		const summary = await runMonthlyStatements(monthKey, createStatementTransport());
+		// The run itself succeeded, so nothing is thrown that would be reported.
+		if (summary.failed + summary.unconfirmed > 0) {
+			captureException(new Error('Statement mails failed'), { cronJob: 'monthly-statements' });
+		}
 		return NextResponse.json(summary);
 	},
 );
