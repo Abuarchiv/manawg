@@ -29,9 +29,9 @@ export const ackOf = ({ kind }: Pick<Announcement, 'kind'>): ReactionKey =>
 /**
  * What one does with a post of the noticeboard. It shows once the server has it, as on the web:
  * "you are on it" is a promise to the others. A refusal is said in a notice; each answers whether
- * it worked.
+ * it worked, and `onGone` hears of a post that somebody else has deleted meanwhile.
  */
-export function useBoardActions() {
+export function useBoardActions(onGone?: () => void) {
 	const flat = useFlat();
 	const client = useQueryClient();
 	const idempotent = useIdempotent();
@@ -73,6 +73,7 @@ export function useBoardActions() {
 			if (code === GONE) edit(id, () => []);
 			const message = code === GONE ? { key: 'pinboard.errors.vanished' as const } : refusal(code);
 			show({ text: t(writeError(code, message)) });
+			if (code === GONE) onGone?.();
 			return false;
 		} finally {
 			writing.current.delete(id);

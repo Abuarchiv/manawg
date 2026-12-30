@@ -13,6 +13,7 @@ import type { RecurringExpense } from '@/features/expenses/expense-types';
 import type { ShoppingItem } from '@/features/shopping/components/shopping-types';
 import { ApiError, api, errorCode } from '~/lib/api';
 import {
+	useHiddenMembers,
 	useShownChore,
 	useShownEvent,
 	useShownExpense,
@@ -114,11 +115,28 @@ export function useExpenses(enabled = true) {
 
 export type Board = { announcements: Announcement[] };
 
-/** The noticeboard, like `useChores`: pinned posts first, then the newest. */
+/**
+ * The noticeboard, like `useChores`: pinned posts first, then the newest. A request to swap a chore
+ * names it, so it stays covered with the chore, and until the plan tells who wrote that.
+ */
 export function useBoard() {
 	const shown = useShownPost();
+	const cover = useShownText();
+	const [anyHidden] = useHiddenMembers().hidden;
+	const plan = useChores().data?.chores;
+	const authorOfChore = (path: string | null | undefined) =>
+		plan ? plan.find(({ id }) => path?.endsWith(`=${id}`))?.authorMemberId : anyHidden;
 	return useFlatQuery<Board>('announcements', {
-		select: (data) => ({ ...data, announcements: data.announcements.map(shown) }),
+		select: (data) => ({
+			...data,
+			announcements: data.announcements
+				.map(shown)
+				.map((post) =>
+					post.source === 'chore_swap'
+						? { ...post, content: cover(authorOfChore(post.sourcePath), post.content) }
+						: post,
+				),
+		}),
 	});
 }
 

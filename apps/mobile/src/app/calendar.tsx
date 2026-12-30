@@ -2,6 +2,7 @@ import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, ScrollView, View } from 'react-native';
 import { dayKeyOf } from '@/core/utils/flat-day';
+import { todayInputValue } from '@/core/utils/local-date';
 import { dueDayKey } from '@/features/chores/chore-due-date';
 import { getMonthBounds } from '@/features/events/events';
 import { QuietChoreRow } from '~/components/chore-row';
@@ -11,6 +12,7 @@ import { Glyph } from '~/components/glyph';
 import { MonthPicker } from '~/components/month-picker';
 import { LoadError, Section } from '~/components/screen';
 import { SHEET_BODY, Sheet } from '~/components/sheet';
+import { TimeZoneNotice } from '~/components/time-zone-notice';
 import { Button, Row, RowWords, Typography } from '~/components/ui';
 import { dayTitle } from '~/components/week-strip';
 import { API_URL } from '~/lib/config';
@@ -23,7 +25,7 @@ import { useChores, useEvents } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
 import { useColors } from '~/lib/theme';
 import { useRefresh } from '~/lib/use-refresh';
-import { useToday } from '~/lib/use-today';
+import { useNow, useToday } from '~/lib/use-today';
 
 /** The month with its events and the chores that fall due: all that is still to come, or one day. */
 export default function Calendar() {
@@ -46,13 +48,18 @@ export default function Calendar() {
 	const first = `${month}-01`;
 	const from = first > today || !today.startsWith(month) ? first : today;
 	const byDay = datesByDay(dates, from);
+	// The flat can be a day ahead of the device, and what is on there today is still to come.
+	const device = todayInputValue(new Date(useNow()));
+	const since = from === today && device < today ? device : from;
 	const days = [
 		...new Set([
-			...byDay.keys(),
-			...plan.map(({ nextDueAt }) => dueDayKey(nextDueAt, flat.timeZone)),
+			...[...byDay.keys()].filter((day) => day >= since),
+			...plan
+				.map(({ nextDueAt }) => dueDayKey(nextDueAt, flat.timeZone))
+				.filter((day) => day >= from),
 		]),
 	]
-		.filter((day) => day >= from && day.startsWith(month))
+		.filter((day) => day.startsWith(month))
 		.sort();
 	// A month turned to shows what is known of it at once; only its answer can say that it is empty.
 	const known = events.data !== undefined && !events.isPlaceholderData;
@@ -139,6 +146,7 @@ export default function Calendar() {
 				) : (
 					list
 				)}
+				<TimeZoneNotice />
 				<Row onPress={() => openLink(`${API_URL}/wg/${encodeURIComponent(flat.code)}/calendar`)}>
 					<RowWords
 						title={t('events.subscription.summary')}

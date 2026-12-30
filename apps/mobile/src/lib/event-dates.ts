@@ -41,17 +41,22 @@ export const datesOn = (dates: readonly EventDate[], day: string): EventDate[] =
 		dates.filter((date) => eventOverlapsCalendarDay(date, new Date(`${day}T00:00`))),
 	);
 
-/** Every date once, on the day it begins; on the first day also what began earlier and still lasts. */
+/**
+ * Every date once, on the day it begins; on the first day also what began earlier and still lasts.
+ * What was over before that day keeps its own: where the flat is a day ahead of the device, that is
+ * still to come.
+ */
 export function datesByDay(
 	dates: readonly EventDate[],
 	from: string,
 ): ReadonlyMap<string, EventDate[]> {
-	const days = new Map([[from, datesOn(dates, from)]]);
+	const first = datesOn(dates, from);
+	const days = new Map([[from, first]]);
 	for (const date of sortByDisplayDate([...dates])) {
 		const day = dayOf(date);
-		if (day > from) days.set(day, [...(days.get(day) ?? []), date]);
+		if (day > from || !first.includes(date)) days.set(day, [...(days.get(day) ?? []), date]);
 	}
-	if (days.get(from)?.length === 0) days.delete(from);
+	if (first.length === 0) days.delete(from);
 	return days;
 }
 

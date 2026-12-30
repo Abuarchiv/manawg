@@ -18,6 +18,7 @@ import type {
 	AnnouncementComment,
 } from '@/features/announcements/components/announcement-types';
 import { COMMENT_MAX } from '@/features/announcements/constants';
+import { extractLinks } from '@/features/chat/chat-text';
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import { isTopic, useTakers } from '~/components/board';
 import { ChatMenu, type ChatMenuContent, type MenuAction } from '~/components/chat-menu';
@@ -34,6 +35,7 @@ import { confirm, useKeepEntries } from '~/lib/confirm';
 import { tapFeedback } from '~/lib/haptics';
 import { useHiddenMembers } from '~/lib/hidden-members';
 import { locale, useT } from '~/lib/i18n';
+import { openLink } from '~/lib/open-link';
 import { openReport } from '~/lib/open-report';
 import { usePeople } from '~/lib/people';
 import { pushTarget } from '~/lib/push-target';
@@ -81,7 +83,7 @@ function Post({ post }: { post: Announcement }) {
 	const { find } = usePeople();
 	const { hidden } = useHiddenMembers();
 	const isAdmin = useMembers().data?.viewerIsAdmin === true;
-	const { busy, resolve, togglePinned, remove, reply, removeReply } = useBoardActions();
+	const { busy, resolve, togglePinned, remove, reply, removeReply } = useBoardActions(close);
 	const [menu, setMenu] = useState<ChatMenuContent | null>(null);
 	const scroll = useRef<ScrollViewInstance>(null);
 	/** A reply was sent, and the list is about to grow by it. */
@@ -317,7 +319,7 @@ function Asks({
 	const colors = useColors();
 	const flat = useFlat();
 	const takers = useTakers()(post);
-	const { busy: writing, react, tickOff, resolve } = useBoardActions();
+	const { busy: writing, react, tickOff, resolve } = useBoardActions(onLeave);
 	const busy = writing.includes(post.id);
 	// A request to swap a chore is answered at the chore, where taking it on also moves it.
 	const source =
@@ -410,6 +412,7 @@ function Asks({
 						{...(acknowledged && !leaves
 							? { leading: <Glyph name="check" size={16} color={colors.foreground} /> }
 							: {})}
+						selected={acknowledged && !leaves}
 						busy={busy}
 						onPress={() =>
 							leaves ? void tickOff(post).then((done) => done && onLeave()) : void react(post, ack)
@@ -447,8 +450,12 @@ function Reply({
 					name: 'longpress',
 					label: t('pinboard.comment.actionsAria', { subject: comment.content.slice(0, 80) }),
 				},
+				// The reply is one element for a screen reader, which hides the links in its words.
+				...extractLinks(comment.content).map((link) => ({ name: link, label: link })),
 			]}
-			onAccessibilityAction={onMenu}
+			onAccessibilityAction={({ nativeEvent: { actionName } }) =>
+				actionName === 'longpress' ? onMenu() : openLink(actionName)
+			}
 			onLongPress={onMenu}
 			delayLongPress={LONG_PRESS_MS}
 			style={{ flexDirection: 'row', gap: 12 }}

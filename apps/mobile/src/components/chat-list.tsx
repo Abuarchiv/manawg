@@ -5,7 +5,7 @@ import Animated, { FadeIn, FadeOut } from 'react-native-reanimated';
 import { chatDayLabel } from '@/features/chat/chat-pure';
 import { Pill, useChatColors } from '~/components/chat-parts';
 import { Glyph } from '~/components/glyph';
-import { Button, Tappable, Typography } from '~/components/ui';
+import { Button, Spoken, Tappable, Typography } from '~/components/ui';
 import type { ChatRow } from '~/lib/chat-rows';
 import { tapFeedback } from '~/lib/haptics';
 import { locale, useT } from '~/lib/i18n';
@@ -237,9 +237,9 @@ function Older({ failed, onRetry }: { failed: boolean; onRetry: () => void }) {
 		<View style={{ alignItems: 'center', gap: 8, padding: 16 }}>
 			{failed ? (
 				<>
-					<Typography variant="meta" color="mutedForeground" accessibilityRole="alert">
+					<Spoken variant="meta" color="mutedForeground">
 						{t('chat.list.olderError')}
-					</Typography>
+					</Spoken>
 					<Button
 						variant="secondary"
 						label={t('chat.list.retry')}

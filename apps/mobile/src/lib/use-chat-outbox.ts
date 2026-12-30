@@ -9,6 +9,7 @@ import {
 	useState,
 } from 'react';
 import { NETWORK_ERROR_CODE } from '@/core/http/error-codes';
+import { parsePendingSend } from '@/features/chat/chat-draft';
 import {
 	type OutboxItem,
 	outboxKey,
@@ -102,6 +103,8 @@ export function useChatOutbox({
 	const latest = useRef(items);
 	const loaded = useRef(false);
 	const sending = useRef(false);
+	/** Of a message that came back to the field and may have reached the server after all. */
+	const uncertain = useRef<PendingChatSendRequest | null>(null);
 	/** False once another flat is open or nobody is signed in: the list belongs to the next room. */
 	const alive = useRef(true);
 	useEffect(() => {
@@ -128,6 +131,18 @@ export function useChatOutbox({
 		},
 		[key],
 	);
+	const keepUncertain = useCallback(
+		(pending: PendingChatSendRequest | null) => {
+			uncertain.current = pending;
+			// The words outlast the app as a draft, so their key does too.
+			void (
+				pending
+					? AsyncStorage.setItem(`${key}:taken-back`, JSON.stringify(pending))
+					: AsyncStorage.removeItem(`${key}:taken-back`)
+			).catch(() => {});
+		},
+		[key],
+	);
 	const patch = useCallback(
 		(id: string, change: Partial<Item>) =>
 			store(latest.current.map((item) => (item.id === id ? { ...item, ...change } : item))),
@@ -136,6 +151,11 @@ export function useChatOutbox({
 
 	useEffect(() => {
 		let active = true;
+		void AsyncStorage.getItem(`${key}:taken-back`)
+			.then((saved) => {
+				if (active) uncertain.current ??= parsePendingSend(JSON.parse(saved ?? 'null'));
+			})
+			.catch(() => {});
 		void AsyncStorage.getItem(key)
 			.then(restore)
 			.catch(() => [])
@@ -166,6 +186,8 @@ export function useChatOutbox({
 						status: 'failed',
 						error: result.error,
 						offline: result.code === NETWORK_ERROR_CODE,
+						// Too old to be sent under its key; the next try goes out as a new message.
+						...(result.code === 'replay_expired' && { pending: null }),
 					});
 				} else {
 					setFirstIds((ids) => new Map(ids).set(result.id, item.id));
@@ -211,8 +233,9 @@ export function useChatOutbox({
 		/** Goes out by itself, so nobody has to do anything about it. */
 		waits: (id: string) => items.some((item) => item.id === id && item.offline === true),
 		send: useCallback(
-			(input: ChatMessageInput, pending: PendingChatSendRequest | null) => {
+			(input: ChatMessageInput) => {
 				const now = Date.now();
+				const pending = uncertain.current;
 				const item: Item = {
 					id: `outgoing-${now}-${latest.current.length}`,
 					input,
@@ -223,9 +246,10 @@ export function useChatOutbox({
 					pending: pending?.fingerprint === JSON.stringify(input) ? pending : null,
 				};
 				store([...latest.current, item]);
+				if (pending) keepUncertain(null);
 				void drain();
 			},
-			[messages, store, drain],
+			[messages, store, drain, keepUncertain],
 		),
 		retry,
 		/** The server answers again: what failed for want of a connection goes out. */
@@ -237,10 +261,12 @@ export function useChatOutbox({
 		takeBack: useCallback(
 			(id: string): OutboxItem | undefined => {
 				const item = latest.current.find((entry) => entry.id === id);
-				if (item) store(latest.current.filter((entry) => entry.id !== id));
+				if (!item) return undefined;
+				store(latest.current.filter((entry) => entry.id !== id));
+				keepUncertain(item.pending);
 				return item;
 			},
-			[store],
+			[store, keepUncertain],
 		),
 		rowKey: useCallback((messageId: string) => firstIds.get(messageId) ?? messageId, [firstIds]),
 	};

@@ -308,6 +308,7 @@ export function Button({
 	busy = false,
 	disabled = false,
 	incomplete = false,
+	selected,
 	variant = 'primary',
 	size = 'default',
 	leading,
@@ -321,6 +322,8 @@ export function Button({
 	disabled?: boolean;
 	/** Looks grey while something is missing, and a press still leads to it. */
 	incomplete?: boolean;
+	/** Set where a press turns something on and off. */
+	selected?: boolean;
 	variant?: ButtonVariant;
 	size?: 'default' | 'large';
 	/** A sign in front of the label. */
@@ -353,7 +356,7 @@ export function Button({
 		<Tappable
 			accessibilityRole="button"
 			accessibilityLabel={accessibilityLabel}
-			accessibilityState={{ disabled: inactive, busy }}
+			accessibilityState={{ disabled: inactive, busy, selected }}
 			disabled={inactive}
 			hitSlop={{ top: 2, bottom: 2 }}
 			onPress={onPress}

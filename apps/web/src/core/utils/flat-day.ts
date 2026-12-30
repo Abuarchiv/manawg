@@ -45,6 +45,15 @@ export function wallMinutes(date: Date, zone: string): number {
 	return wallClock(date, zone).minutes;
 }
 
+/** Vienna and Berlin are two zones with one clock, in winter and in summer. */
+export function sameClock(a: string, b: string): boolean {
+	const year = new Date().getFullYear();
+	return [0, 6].every((month) => {
+		const date = new Date(Date.UTC(year, month, 15));
+		return wallMinutes(date, a) === wallMinutes(date, b);
+	});
+}
+
 /**
  * Calendar day of a stored value: a YYYY-MM-DD key passes through, an ISO instant is converted,
  * anything unreadable gives '' (an empty form field).

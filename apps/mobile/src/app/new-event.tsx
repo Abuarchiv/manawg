@@ -37,6 +37,7 @@ import { SHEET_BODY, Sheet } from '~/components/sheet';
 import { useSnackbar } from '~/components/snackbar';
 import { ThingTile } from '~/components/thing';
 import { clock, TimePicker } from '~/components/time-picker';
+import { TimeZoneNotice } from '~/components/time-zone-notice';
 import { Button, Chip, ErrorText, Field, Labelled, Row, Typography } from '~/components/ui';
 import { useKeepEntries } from '~/lib/confirm';
 import { opening, plannedDay } from '~/lib/day-label';
@@ -461,6 +462,7 @@ function Form({
 									/>
 								) : null}
 							</Fold>
+							<TimeZoneNotice />
 						</>
 					)}
 					<Fold

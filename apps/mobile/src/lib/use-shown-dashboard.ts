@@ -1,5 +1,5 @@
 import { useHiddenMembers, useShownText } from '~/lib/hidden-members';
-import { type Dashboard, useChores, useShopping } from '~/lib/queries';
+import { type Dashboard, useBoard, useChores, useShopping } from '~/lib/queries';
 
 /**
  * The dashboard without the texts of hidden members. Its shopping names and chores come without the
@@ -12,6 +12,7 @@ export function useShownDashboard(dashboard: Dashboard | undefined): Dashboard |
 	const hiding = hidden.size > 0;
 	const { data: shopping } = useShopping(hiding);
 	const { data: plan } = useChores();
+	const { data: board } = useBoard();
 	if (!dashboard || !hiding) return dashboard;
 
 	const authors = new Map<string, string>();
@@ -24,6 +25,7 @@ export function useShownDashboard(dashboard: Dashboard | undefined): Dashboard |
 	const [anyHidden] = hidden;
 	const item = (name: string) => shown(shopping ? authors.get(name) : anyHidden, name);
 	const titles = new Map(plan?.chores.map((chore) => [chore.id, chore.title]));
+	const posts = new Map(board?.announcements.map((post) => [post.id, post.content]));
 	const dueChores = dashboard.dueChores.map((chore) => ({
 		...chore,
 		title: titles.get(chore.id) ?? shown(plan ? null : anyHidden, chore.title),
@@ -40,7 +42,7 @@ export function useShownDashboard(dashboard: Dashboard | undefined): Dashboard |
 		openShoppingTop: dashboard.openShoppingTop.map(item),
 		myOpenAnnouncements: dashboard.myOpenAnnouncements.map((post) => ({
 			...post,
-			content: shown(post.authorMemberId, post.content),
+			content: posts.get(post.id) ?? shown(board ? post.authorMemberId : anyHidden, post.content),
 		})),
 		...(dashboard.dueRecurringExpenses && {
 			dueRecurringExpenses: dashboard.dueRecurringExpenses.map((bill) => ({

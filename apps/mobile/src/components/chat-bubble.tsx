@@ -18,7 +18,7 @@ import type { BubbleMessage, ReactionSummary } from '@/features/chat/chat-types'
 import { clockTime, MessageWords, useChatColors } from '~/components/chat-parts';
 import { Glyph, type GlyphName } from '~/components/glyph';
 import { ThingTile } from '~/components/thing';
-import { Button, LONG_PRESS_MS, MemberAvatar, Typography } from '~/components/ui';
+import { Button, LONG_PRESS_MS, MemberAvatar, Spoken, Typography } from '~/components/ui';
 import { API_URL } from '~/lib/config';
 import { tapFeedback } from '~/lib/haptics';
 import { locale, useT } from '~/lib/i18n';
@@ -470,14 +470,13 @@ function Unsent({ message, waits, onRetry, onTakeBack }: ChatBubbleProps) {
 	const { error } = message.outgoing ?? {};
 	return (
 		<View style={{ alignItems: 'flex-end', gap: 6, paddingTop: 6 }}>
-			<Typography
+			<Spoken
 				variant="meta"
 				color={waits ? 'mutedForeground' : 'destructiveText'}
-				accessibilityRole="alert"
 				style={{ textAlign: 'right' }}
 			>
 				{waits ? t('chat.bubble.waiting') : error ? t(error) : t('chat.bubble.failed')}
-			</Typography>
+			</Spoken>
 			<View style={{ flexDirection: 'row', flexWrap: 'wrap', justifyContent: 'flex-end', gap: 8 }}>
 				<Button
 					variant="secondary"
