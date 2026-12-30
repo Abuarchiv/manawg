@@ -63,6 +63,7 @@ export function recurringActionError(error: string): Message {
 		{
 			...commonTexts(prefix),
 			recurring_expense_changed: detail(prefix, 'expenses-recurring.errors.changedAction'),
+			member_not_in_wg: detail(prefix, 'expenses-recurring.errors.memberNotInWg'),
 		},
 		tryAgain(prefix),
 	);
