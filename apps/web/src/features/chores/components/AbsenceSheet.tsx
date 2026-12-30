@@ -153,6 +153,7 @@ function AbsenceForm({ absences, members }: Pick<AbsenceSheetProps, 'absences' |
 					label={t('from')}
 					value={absenceStart}
 					empty={t('pickDay')}
+					today={dayKeyOf(new Date(), wg.timeZone)}
 					required
 					disabled={absences.adding}
 					onChange={(day) => {
@@ -167,6 +168,7 @@ function AbsenceForm({ absences, members }: Pick<AbsenceSheetProps, 'absences' |
 					label={t('until')}
 					value={absenceEnd}
 					empty={t('pickDay')}
+					today={dayKeyOf(new Date(), wg.timeZone)}
 					required
 					min={absenceStart || undefined}
 					disabled={absences.adding}

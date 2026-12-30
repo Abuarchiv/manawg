@@ -41,7 +41,8 @@ export function ChoreForm({
 }) {
 	const { wg } = useWg();
 	const t = useTranslations('chores.form');
-	const dayText = useDayText();
+	const today = dayKeyOf(new Date(), wg.timeZone);
+	const dayText = useDayText(today);
 	return (
 		<Drawer
 			open={open}
@@ -70,8 +71,11 @@ export function ChoreForm({
 						awayIds={awayIds}
 						due={{
 							label: t('firstDue'),
-							empty: dayText(formDueAt(values, wg.timeZone), 'short'),
-							min: dayKeyOf(new Date(), wg.timeZone),
+							empty: dayText(
+								new Date(`${dayKeyOf(formDueAt(values, wg.timeZone), wg.timeZone)}T12:00`),
+								'short',
+							),
+							min: today,
 						}}
 						pending={pending}
 					/>

@@ -12,5 +12,32 @@ export function isTimeZone(value: unknown): value is string {
 	}
 }
 
-/** "America/New York" for people. */
-export const timeZoneLabel = (zone: string) => zone.replaceAll('_', ' ');
+/** Zones that were renamed. Every engine knows the old name, older devices only that one. */
+const RENAMED: Record<string, string> = {
+	'Africa/Asmera': 'Africa/Asmara',
+	'America/Buenos_Aires': 'America/Argentina/Buenos_Aires',
+	'America/Catamarca': 'America/Argentina/Catamarca',
+	'America/Coral_Harbour': 'America/Atikokan',
+	'America/Cordoba': 'America/Argentina/Cordoba',
+	'America/Godthab': 'America/Nuuk',
+	'America/Indianapolis': 'America/Indiana/Indianapolis',
+	'America/Jujuy': 'America/Argentina/Jujuy',
+	'America/Louisville': 'America/Kentucky/Louisville',
+	'America/Mendoza': 'America/Argentina/Mendoza',
+	'Asia/Calcutta': 'Asia/Kolkata',
+	'Asia/Katmandu': 'Asia/Kathmandu',
+	'Asia/Rangoon': 'Asia/Yangon',
+	'Asia/Saigon': 'Asia/Ho_Chi_Minh',
+	'Atlantic/Faeroe': 'Atlantic/Faroe',
+	'Europe/Kiev': 'Europe/Kyiv',
+	'Pacific/Enderbury': 'Pacific/Kanton',
+	'Pacific/Ponape': 'Pacific/Pohnpei',
+	'Pacific/Truk': 'Pacific/Chuuk',
+};
+
+/** One name for each zone, whichever a device reports: the one that is stored and compared. */
+export const storedTimeZone = (zone: string) =>
+	Object.keys(RENAMED).find((old) => RENAMED[old] === zone) ?? zone;
+
+/** "America/New York" for people, by today's name. */
+export const timeZoneLabel = (zone: string) => (RENAMED[zone] ?? zone).replaceAll('_', ' ');

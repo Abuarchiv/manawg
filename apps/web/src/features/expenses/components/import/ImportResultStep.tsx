@@ -151,7 +151,7 @@ export function ImportResultStep({
 									</span>
 									{row && (
 										<span className="text-meta text-muted-foreground">
-											{formatImportDate(row.date, locale)}
+											{formatImportDate(row.date, locale, 'UTC')}
 										</span>
 									)}
 									<span className="text-sm text-pretty text-destructive">

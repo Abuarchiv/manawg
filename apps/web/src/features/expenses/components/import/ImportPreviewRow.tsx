@@ -91,7 +91,7 @@ export const ImportPreviewRow = memo(function ImportPreviewRow({
 				</label>
 				<p className="text-meta text-muted-foreground">
 					{[
-						formatImportDate(expense.date, locale),
+						formatImportDate(expense.date, locale, 'UTC'),
 						t('paidBy', { name: payer }),
 						...(category === 'other' ? [] : [tCategories(category)]),
 					].join(', ')}

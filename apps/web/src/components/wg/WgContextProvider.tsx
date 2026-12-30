@@ -1,5 +1,6 @@
 'use client';
 
+import { useRouter } from 'next/navigation';
 import { useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import {
@@ -92,6 +93,7 @@ export function WgContextProvider({
 	children,
 }: Props) {
 	const t = useTranslations('shell.wgProvider');
+	const router = useRouter();
 	// An older browser may not know a new zone, and every date on the page would throw.
 	const wg = useMemo(
 		() => (isTimeZone(received.timeZone) ? received : { ...received, timeZone: DEFAULT_TIME_ZONE }),
@@ -165,6 +167,10 @@ export function WgContextProvider({
 		identity && accountReady ? identity.memberId : null,
 		changeVersions,
 		refreshMembers,
+		// Changed by the admin meanwhile: the data has moved along, so the page has to count in it too.
+		(timeZone) => {
+			if (timeZone !== received.timeZone) router.refresh();
+		},
 	);
 	useSyncOnFocusAndOnline(sync, identity, accountReady);
 
