@@ -111,14 +111,11 @@ test.describe('chore absence cache', () => {
 		await page.route(`**/api/wg/${shareCode}/chores`, (route) =>
 			route.fulfill({ json: { chores: [chore], monthCompletions: {} } }),
 		);
-		// On the context: after the reload the service worker sends the requests.
-		await page
-			.context()
-			.route(`**/api/wg/${shareCode}/absences`, (route) =>
-				route.request().method() === 'GET'
-					? route.fulfill({ json: { absences: [] } })
-					: route.abort(),
-			);
+		await page.route(`**/api/wg/${shareCode}/absences`, (route) =>
+			route.request().method() === 'GET'
+				? route.fulfill({ json: { absences: [] } })
+				: route.abort(),
+		);
 		await navigateToFeature(page, `/wg/${shareCode}/chores`);
 		await dismissOnboarding(page);
 		await openAbsences(page);
@@ -135,9 +132,12 @@ test.describe('chore absence cache', () => {
 		expect(await queuedActionCount(page, 'absence.create')).toBe(1);
 
 		// What "Edit" in the list of unsent entries leaves for the plan.
-		const [queued] = await page.evaluate(() =>
-			JSON.parse(localStorage.getItem('manawg:offline-actions') ?? '[]'),
-		);
+		const queue = await page.evaluate(() => localStorage.getItem('manawg:offline-actions') ?? '[]');
+		const [queued] = JSON.parse(queue);
+		// `setupMember` empties the queue on every load.
+		await page.addInitScript((saved) => {
+			localStorage.setItem('manawg:offline-actions', saved);
+		}, queue);
 		await page.evaluate(([key, draft]) => localStorage.setItem(key, draft), [
 			buildDraftKey(shareCode, memberId, 'chore'),
 			JSON.stringify(buildQueueEditDraft(queued)?.draft),
