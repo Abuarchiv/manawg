@@ -105,9 +105,10 @@ export function SheetFallback({
 export function Fact({ label, children }: { label: string; children: ReactNode }) {
 	return (
 		<View accessible>
-			<Row style={{ justifyContent: 'space-between', minHeight: 48 }}>
-				<Typography>{label}</Typography>
-				<Typography variant="strong" style={{ flexShrink: 1, textAlign: 'right' }}>
+			{/* With large text the answer moves below instead of breaking inside a word. */}
+			<Row style={{ flexWrap: 'wrap', alignContent: 'center', rowGap: 0, minHeight: 48 }}>
+				<Typography style={{ maxWidth: '100%' }}>{label}</Typography>
+				<Typography variant="strong" style={{ flexGrow: 1, maxWidth: '100%', textAlign: 'right' }}>
 					{children}
 				</Typography>
 			</Row>
