@@ -1,7 +1,7 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Drawer, DrawerContent, DrawerFooter } from '@/components/ui/drawer';
@@ -13,7 +13,6 @@ import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { QuietCard } from '@/components/wg/QuietCard';
 import { SheetBar } from '@/components/wg/SheetBar';
 import { useConfirmDelete } from '@/core/hooks/use-confirm-delete';
-import { berlinDayKey } from '@/core/utils/berlin-day';
 import { formatShortDateRange } from '@/core/utils/time';
 import { type AbsenceInput, canRemoveAbsence } from '@/features/chores/absence';
 import { ABSENCE_REASON_MAX } from '@/features/chores/chore-limits';
@@ -109,21 +108,14 @@ function AbsenceRow({
 function AbsenceForm({ absences, members }: Pick<AbsenceSheetProps, 'absences' | 'members'>) {
 	const t = useTranslations('chores.absence');
 	const tErrors = useTranslations('chores.errors');
-	const { absenceStart, absenceEnd, setAbsenceStart, setAbsenceEnd, ...form } = absences.form;
-	// An empty form starts with today, so the button works without touching a date.
-	useEffect(() => {
-		if (absenceStart || absenceEnd) return;
-		const today = berlinDayKey(new Date());
-		setAbsenceStart(today);
-		setAbsenceEnd(today);
-	}, [absenceStart, absenceEnd, setAbsenceStart, setAbsenceEnd]);
+	const { days, setAbsenceStart, setAbsenceEnd, ...form } = absences.form;
 	// Said, not corrected: a day typed on a keyboard passes through earlier ones.
-	const endsBeforeStart = absenceEnd !== '' && absenceEnd < absenceStart;
+	const endsBeforeStart = days.end !== '' && days.end < days.start;
 	return (
 		<SheetForm
 			id="absence-form"
 			saveLabel={t('save')}
-			missing={absenceStart && absenceEnd ? null : 'days'}
+			missing={days.start && days.end ? null : 'days'}
 			pending={absences.adding}
 			error={absences.error}
 			onSubmit={() => {
@@ -148,7 +140,7 @@ function AbsenceForm({ absences, members }: Pick<AbsenceSheetProps, 'absences' |
 				<DayRow
 					id="absence-start"
 					label={t('from')}
-					value={absenceStart}
+					value={days.start}
 					empty={t('pickDay')}
 					required
 					disabled={absences.adding}
@@ -156,19 +148,20 @@ function AbsenceForm({ absences, members }: Pick<AbsenceSheetProps, 'absences' |
 						absences.change();
 						setAbsenceStart(day);
 						// A single day is the most common case: "until" follows while it is empty or earlier.
-						if (day && (!absenceEnd || absenceEnd < day)) setAbsenceEnd(day);
+						setAbsenceEnd(day && days.end < day ? day : days.end);
 					}}
 				/>
 				<DayRow
 					id="absence-end"
 					label={t('until')}
-					value={absenceEnd}
+					value={days.end}
 					empty={t('pickDay')}
 					required
-					min={absenceStart || undefined}
+					min={days.start || undefined}
 					disabled={absences.adding}
 					onChange={(day) => {
 						absences.change();
+						setAbsenceStart(days.start);
 						setAbsenceEnd(day);
 					}}
 					errorId={endsBeforeStart ? 'absence-end-error' : undefined}
@@ -205,14 +198,10 @@ function AbsenceBody({
 	isAdmin,
 }: AbsenceSheetProps) {
 	const t = useTranslations('chores.absence');
-	const { absenceStart, absenceEnd, absenceReason, setAbsenceStart, setAbsenceEnd } = absences.form;
+	const { absenceStart, absenceEnd, absenceReason } = absences.form;
 	const missing = absences.items.length === 0 ? loadError : null;
 	const error = absences.listError ?? missing;
-	// The form fills in today by itself: only anything else is a draft to keep.
-	const today = berlinDayKey(new Date());
-	const started = Boolean(
-		absenceReason || [absenceStart, absenceEnd].some((day) => day && day !== today),
-	);
+	const started = Boolean(absenceReason || absenceStart || absenceEnd);
 	const [formOpen, setFormOpen] = useState(absences.startWithForm || started);
 	// Saving clears the fields: back to the list, which now shows the new entry.
 	const [wasAdding, setWasAdding] = useState(absences.adding);
@@ -222,12 +211,7 @@ function AbsenceBody({
 	}
 
 	function toggle(open: boolean) {
-		if (!open) {
-			absences.change();
-			setAbsenceStart('');
-			setAbsenceEnd('');
-			absences.form.setAbsenceReason('');
-		}
+		if (!open) absences.cancel();
 		setFormOpen(open);
 	}
 

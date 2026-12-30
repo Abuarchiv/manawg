@@ -37,6 +37,8 @@ export interface QueueEdit {
 	setQueueEditId: (id: string | null) => void;
 	clearEditedQueueItem: (expectedTypes?: OfflineActionType[]) => Promise<boolean>;
 	editedQueueItemWasSent: (type: OfflineActionType) => boolean;
+	/** Stops changing the entry of this type; it stays in the queue as it was. */
+	leaveQueueEdit: (type: OfflineActionType) => void;
 }
 
 /** Creating a chore: form, localStorage draft (with the absence fields), suggestions and saving. */
@@ -195,11 +197,17 @@ export function useChoreCreate(
 		return true;
 	}
 
+	function editsQueued(type: OfflineActionType): boolean {
+		return readDraft<{ queueEditType?: string }>(draftKey)?.queueEditType === type;
+	}
+
 	/** The edited queue entry may have been synced meanwhile; a new create would duplicate it. */
 	function editedQueueItemWasSent(type: OfflineActionType): boolean {
-		if (!queueEditId) return false;
-		const editType = readDraft<{ queueEditType?: string }>(draftKey)?.queueEditType;
-		return editType === type && !isOfflineActionQueued(queueEditId);
+		return queueEditId !== null && editsQueued(type) && !isOfflineActionQueued(queueEditId);
+	}
+
+	function leaveQueueEdit(type: OfflineActionType): void {
+		if (editsQueued(type)) setQueueEditId(null);
 	}
 
 	/** After a save (or a queue entry that was already sent): close the empty form, drop the draft. */
@@ -338,6 +346,11 @@ export function useChoreCreate(
 		suggestedAssignee,
 		applyChoreSuggestion,
 		add,
-		queueEdit: { setQueueEditId, clearEditedQueueItem, editedQueueItemWasSent } satisfies QueueEdit,
+		queueEdit: {
+			setQueueEditId,
+			clearEditedQueueItem,
+			editedQueueItemWasSent,
+			leaveQueueEdit,
+		} satisfies QueueEdit,
 	};
 }

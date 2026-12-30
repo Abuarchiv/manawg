@@ -10,7 +10,6 @@ import { shortDay } from '~/lib/day-label';
 import { locale, useT } from '~/lib/i18n';
 import { usePeople } from '~/lib/people';
 import { useExpenses, useMembers } from '~/lib/queries';
-import { useFlat } from '~/lib/session';
 import { FACE } from '~/lib/theme';
 import { useOwnBalances } from '~/lib/use-own-balances';
 import { type OwnDebt, useReminderCooldown, useSettle } from '~/lib/use-settle';
@@ -21,11 +20,10 @@ export default function Settle() {
 		currency?: string;
 	}>();
 	const t = useT();
-	const flat = useFlat();
 	const close = useCloseSheet();
 	const expenses = useExpenses();
 	const members = useMembers();
-	const { own, direct } = useOwnBalances();
+	const { own } = useOwnBalances();
 	// The recorded debt stays on the sheet while it slides away.
 	const [recorded, setRecorded] = useState<OwnDebt | null>(null);
 
@@ -34,14 +32,7 @@ export default function Settle() {
 	const open =
 		balance && part ? { ...part, memberId, currency: balance.currency, owed: balance.owed } : null;
 	const debt = recorded ?? open;
-	const remindable =
-		debt?.owed === true &&
-		direct.some(
-			(entry) =>
-				entry.fromId === memberId &&
-				entry.toId === flat.memberId &&
-				entry.currency === debt.currency,
-		);
+	const remindable = debt?.owed === true;
 
 	return (
 		<ExpenseSheet title={t('expenses-debts.review.title')}>

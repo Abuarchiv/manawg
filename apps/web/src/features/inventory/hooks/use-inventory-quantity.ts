@@ -74,7 +74,8 @@ export function useInventoryQuantity(options: UseInventoryQuantityOptions) {
 			body: JSON.stringify(consume ? { delta } : { quantityDelta: delta }),
 		});
 		if (res.ok) {
-			keysRef.current.delete(mapKey);
+			// The shown quantity is confirmed: a later tap is new, even with the delta of a failed one.
+			keysRef.current.clear();
 			if (consume) {
 				const warning = deliveryWarning(res.data.warning, {
 					failed: 'inventory.update.deliveryFailed',

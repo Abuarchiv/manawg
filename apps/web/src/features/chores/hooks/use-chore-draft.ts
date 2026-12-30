@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { isEmptyModuleDraft, readDraft, writeDraft } from '@/core/offline/drafts';
-import { toBerlinDayKey } from '@/core/utils/berlin-day';
+import { berlinDayKey, toBerlinDayKey } from '@/core/utils/berlin-day';
 import type { ChoreEditForm } from '@/features/chores/chore-edit';
 import type { RecurrenceType, ScheduleMode } from '@/features/chores/components/chore-types';
 import type { AbsenceFormState } from './use-absences';
@@ -185,8 +185,12 @@ export function useChoreDraftSync({
 		if (typeof draft.assignedMemberId === 'string') setNewAssigned(draft.assignedMemberId);
 		if (draft.firstDueDay) setNewFirstDue(draft.firstDueDay);
 		if (draft.absenceMemberId) setAbsenceMemberId(draft.absenceMemberId);
-		if (draft.absenceStartDate) setAbsenceStart(toBerlinDayKey(draft.absenceStartDate));
-		if (draft.absenceEndDate) setAbsenceEnd(toBerlinDayKey(draft.absenceEndDate));
+		const absenceEndDay = draft.absenceEndDate ? toBerlinDayKey(draft.absenceEndDate) : '';
+		// Days that are over cannot be saved any more; the form starts with today instead.
+		if (draft.queueEditId || !absenceEndDay || absenceEndDay >= berlinDayKey(new Date())) {
+			if (draft.absenceStartDate) setAbsenceStart(toBerlinDayKey(draft.absenceStartDate));
+			setAbsenceEnd(absenceEndDay);
+		}
 		if (draft.absenceReason !== undefined) setAbsenceReason(draft.absenceReason);
 		if (draft.queueEditId) setQueueEditId(draft.queueEditId);
 		setDraftHydrated(true);

@@ -22,10 +22,6 @@ export interface OutboxItem {
 	error?: Message;
 }
 
-export function outboxKey(draftKey: string): string {
-	return `${draftKey}:outbox`;
-}
-
 function parseItem(value: unknown): OutboxItem | null {
 	if (!isRecord(value) || !isRecord(value.input)) return null;
 	const { id, createdAt, afterId, input } = value;

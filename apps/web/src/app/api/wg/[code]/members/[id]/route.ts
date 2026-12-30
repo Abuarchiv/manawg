@@ -2,7 +2,7 @@ import { and, count, eq, isNull, ne } from 'drizzle-orm';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { recordAuditEvent } from '@/core/audit';
-import { db, mailLog, pushSubscriptions, wgMembers } from '@/core/db';
+import { db, mailLog, pushSubscriptions, wgInvites, wgMembers } from '@/core/db';
 import { lockActiveAccountMember } from '@/core/db/account-deletion';
 import { releaseMemberChores } from '@/core/db/member-departure';
 import { availableMemberName, releaseMemberName } from '@/core/db/member-names';
@@ -233,6 +233,20 @@ export const PATCH = withWgRoute<{ id: string }>(
 			if (active === false) {
 				await tx.delete(pushSubscriptions).where(eq(pushSubscriptions.memberId, id));
 				await releaseMemberChores(tx, wgId, id);
+				// Whoever was moved out could come back through their own link with a second account.
+				// Leaving by oneself keeps it: it may be with the person who takes the room.
+				if (!isOwner) {
+					await tx
+						.update(wgInvites)
+						.set({ revokedAt: new Date() })
+						.where(
+							and(
+								eq(wgInvites.wgId, wgId),
+								eq(wgInvites.createdByMemberId, id),
+								isNull(wgInvites.revokedAt),
+							),
+						);
+				}
 			}
 			return {
 				ok: true as const,

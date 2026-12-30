@@ -2,6 +2,8 @@
 // Why: Cache and retry paths must not resurrect removed state.
 
 import { expect, type Page, test } from '@playwright/test';
+import { buildDraftKey, buildQueueEditDraft } from '../src/core/offline/drafts';
+import { queuedActionCount } from './support/expense-idempotency';
 import {
 	dismissOnboarding,
 	FIXTURE_WG,
@@ -88,6 +90,59 @@ test.describe('chore absence cache', () => {
 		await expect(absencesRow(page)).toHaveAccessibleDescription('');
 		await absencesRow(page).click();
 		await expect(sheet.getByText('Niemand ist weg')).toBeVisible();
+	});
+
+	test('cancelling the change of an unsent absence keeps it beside the next one', async ({
+		page,
+	}) => {
+		const { shareCode, memberId } = FIXTURE_WG;
+		const chore = {
+			id: 'chore-bath',
+			title: 'Bad putzen',
+			intervalDays: 7,
+			recurrenceType: 'days',
+			nextDueAt: new Date().toISOString(),
+			assignedMemberId: null,
+			lastCompletedAt: null,
+			lastCompletedByName: null,
+			openGapCountForAssignee: 0,
+		};
+		await setupMember(page);
+		await page.route(`**/api/wg/${shareCode}/chores`, (route) =>
+			route.fulfill({ json: { chores: [chore], monthCompletions: {} } }),
+		);
+		await page.route(`**/api/wg/${shareCode}/absences`, (route) =>
+			route.request().method() === 'GET'
+				? route.fulfill({ json: { absences: [] } })
+				: route.abort(),
+		);
+		await navigateToFeature(page, `/wg/${shareCode}/chores`);
+		await dismissOnboarding(page);
+		const sheet = await openAbsences(page);
+		const add = sheet.getByRole('button', { name: 'Abwesenheit eintragen' });
+		const save = async (reason: string) => {
+			await sheet.getByPlaceholder(/^Grund/).fill(reason);
+			await sheet.getByRole('button', { name: 'Abwesenheit speichern' }).click();
+			await expect(add).toBeVisible();
+		};
+		await add.click();
+		await save('Urlaub');
+		expect(await queuedActionCount(page, 'absence.create')).toBe(1);
+
+		// What "Edit" in the list of unsent entries leaves for the plan.
+		const [queued] = await page.evaluate(() =>
+			JSON.parse(localStorage.getItem('manawg:offline-actions') ?? '[]'),
+		);
+		await page.evaluate(([key, draft]) => localStorage.setItem(key, draft), [
+			buildDraftKey(shareCode, memberId, 'chore'),
+			JSON.stringify(buildQueueEditDraft(queued)?.draft),
+		] as const);
+		await page.goto(`/wg/${shareCode}/chores?panel=absences`);
+		await expect(sheet.getByPlaceholder(/^Grund/)).toHaveValue('Urlaub');
+		await sheet.getByRole('button', { name: 'Abbrechen' }).click();
+		await add.click();
+		await save('Messe');
+		expect(await queuedActionCount(page, 'absence.create')).toBe(2);
 	});
 
 	test('an armed absence removal can be cancelled without deleting it', async ({ page }) => {

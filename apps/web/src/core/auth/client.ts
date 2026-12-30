@@ -324,7 +324,8 @@ async function flushOfflineQueueBeforeLogout(): Promise<number> {
 			clearTimeout(timeout);
 		}
 	}
-	return countOfflineActions();
+	const { countUnsentChatMessages } = await import('@/core/offline/chat-handoff');
+	return countOfflineActions() + countUnsentChatMessages();
 }
 
 /**

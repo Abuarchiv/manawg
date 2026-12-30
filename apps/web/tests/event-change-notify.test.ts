@@ -231,6 +231,25 @@ test('a change to an event more than a day away respects quiet hours', async () 
 	assert.equal(dispatched[0]?.urgent, false);
 });
 
+test('a series is urgent exactly when one of its dates is within a day', async () => {
+	const lastWeek = new Date(Date.now() - 7 * DAY + DAY / 2);
+	for (const [recurrence, urgent] of [
+		['FREQ=WEEKLY', true],
+		['FREQ=WEEKLY;INTERVAL=2', false],
+	] as const) {
+		reset();
+		selectRows = [eventRow(lastWeek, { recurrence })];
+		await call(itemRoute.DELETE, 'DELETE');
+		assert.equal(dispatched[0]?.urgent, urgent, recurrence);
+	}
+	// Moved away from tomorrow: the date that is off counts, too.
+	reset();
+	selectRows = [eventRow(lastWeek, { recurrence: 'FREQ=WEEKLY' })];
+	updateRows = [eventRow(futureStart, { recurrence: 'FREQ=WEEKLY' })];
+	await call(itemRoute.PATCH, 'PATCH', { startsAt: futureStart.toISOString() });
+	assert.equal(dispatched[0]?.urgent, true);
+});
+
 test('detaching an occurrence to all-day at the same start counts as moved', async () => {
 	reset();
 	const occurrenceStartsAt = futureStart.toISOString();

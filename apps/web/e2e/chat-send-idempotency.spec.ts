@@ -1,7 +1,6 @@
 import { expect, test } from '@playwright/test';
-import { chatDraftKey } from '../src/core/offline/chat-handoff';
+import { chatDraftKey, chatOutboxKey } from '../src/core/offline/chat-handoff';
 import { OFFLINE_REPLAY_MAX_AGE_MS } from '../src/core/offline/replay-retention';
-import { outboxKey } from '../src/features/chat/chat-outbox';
 import {
 	dismissOnboarding,
 	FIXTURE_WG,
@@ -13,6 +12,69 @@ import {
 
 test.describe('chat send after an unknown result', () => {
 	skipUnlessFixtures();
+
+	test('a chat reopened during a slow send does not send the next message twice', async ({
+		page,
+	}) => {
+		const { id: wgId, memberId, memberName, shareCode } = FIXTURE_WG;
+		const posted: string[] = [];
+		let answer: () => void = () => {};
+		const slow = new Promise<void>((resolve) => {
+			answer = resolve;
+		});
+		await setupMember(page);
+		await page.route(`**/api/wg/${shareCode}/members`, (route) =>
+			route.fulfill({ json: { members: [{ id: memberId, name: memberName }] } }),
+		);
+		await mockUnreadCount(page, `/api/wg/${shareCode}`);
+		await page.route(`**/api/wg/${shareCode}/chat/read`, (route) =>
+			route.fulfill({ json: { ok: true, applied: true } }),
+		);
+		await page.route(`**/api/wg/${shareCode}/chat/messages*`, async (route) => {
+			if (route.request().method() !== 'POST') {
+				return route.fulfill({
+					json: { messages: [], reactions: [], reads: [], readMarker: null },
+				});
+			}
+			const { body } = route.request().postDataJSON() as { body: string };
+			posted.push(body);
+			if (posted.length === 1) await slow;
+			const message = {
+				id: `sent-${posted.length}`,
+				wgId,
+				senderMemberId: memberId,
+				kind: 'user',
+				body,
+				imageUrl: null,
+				replyToMessageId: null,
+				systemKind: null,
+				systemPayload: null,
+				createdAt: new Date().toISOString(),
+				editedAt: null,
+				deletedAt: null,
+			};
+			return route.fulfill({ json: { message, warning: null } });
+		});
+		await navigateToFeature(page, `/wg/${shareCode}/chat`);
+		await dismissOnboarding(page);
+		for (const text of ['Erste', 'Zweite']) {
+			await page.getByRole('textbox', { name: 'Chat-Nachricht' }).fill(text);
+			await page.getByRole('button', { name: 'Nachricht senden' }).click();
+		}
+		const second = page.locator('[data-slot="bubble-content"]').filter({ hasText: 'Zweite' });
+		await expect(second).toBeVisible();
+
+		const nav = page.getByRole('navigation');
+		await nav.getByRole('link', { name: /^Start/ }).click();
+		await expect(page.getByRole('textbox', { name: 'Chat-Nachricht' })).toHaveCount(0);
+		await page.goBack();
+		await expect(second).toBeVisible();
+		await expect(page.getByRole('button', { name: 'Erneut senden' })).toHaveCount(0);
+		answer();
+		await expect.poll(() => posted).toEqual(['Erste', 'Zweite']);
+		await expect(second).toHaveCount(0);
+		expect(posted).toEqual(['Erste', 'Zweite']);
+	});
 
 	test('retries a send the server accepted after a reload with the same idempotency key', async ({
 		page,
@@ -89,7 +151,7 @@ test.describe('chat send after an unknown result', () => {
 		const storedKey = () =>
 			page.evaluate(
 				(key) => JSON.parse(localStorage.getItem(key) ?? '{}').items?.[0]?.pending?.key,
-				outboxKey(draftKey),
+				chatOutboxKey(draftKey),
 			);
 		await expect(composer).toBeVisible();
 		await composer.fill(body);

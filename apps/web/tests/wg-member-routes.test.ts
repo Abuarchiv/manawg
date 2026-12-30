@@ -6,6 +6,7 @@ import { drizzle } from 'drizzle-orm/node-postgres';
 import { NextRequest } from 'next/server';
 import pg from 'pg';
 import * as schema from '../src/core/db/schema.ts';
+import { wgInvites } from '../src/core/db/schema-invites.ts';
 import { generateShareCode } from '../src/core/utils/share-code.ts';
 
 // Roster, move-out, rename and admin hand-over against a real PostgreSQL, so the WG scope of every
@@ -191,6 +192,26 @@ test('a plain member moves themselves out, but nobody else', { skip }, async () 
 		const again = await f.list(f.a.member.userId, f.a.code);
 		assert.equal(again.status, 401);
 	});
+});
+
+test('moving somebody out ends the invitations they made, leaving does not', { skip }, async () => {
+	for (const byAdmin of [true, false]) {
+		await withFixture(async (f) => {
+			const invite = (createdByMemberId: string) => ({
+				wgId: f.a.id,
+				token: randomUUID(),
+				createdByMemberId,
+				expiresAt: new Date(Date.now() + 86_400_000),
+			});
+			await f.database.insert(wgInvites).values([invite(f.a.member.id), invite(f.a.admin.id)]);
+			const actor = byAdmin ? f.a.admin : f.a.member;
+			const moved = await f.patch(actor.userId, f.a.code, f.a.member.id, { active: false });
+			assert.equal(moved.status, 200);
+			const invites = await f.database.select().from(wgInvites).where(eq(wgInvites.wgId, f.a.id));
+			const revoked = invites.filter((row) => row.revokedAt).map((row) => row.createdByMemberId);
+			assert.deepEqual(revoked, byAdmin ? [f.a.member.id] : []);
+		});
+	}
 });
 
 test('an admin cannot rename a moved-out member, and a rename cannot take an active name', {

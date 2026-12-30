@@ -96,6 +96,12 @@ test('an expense draft that only kept an older date counts as empty', () => {
 	assert.equal(isEmptyModuleDraft('expense', { ...remembered, category: 'leisure' }, 'me'), false);
 });
 
+test('what an edit from the queue leaves behind is no chore draft', () => {
+	const left = { title: '', queueEditId: null, queueEditType: 'absence.create' };
+	assert.equal(isEmptyModuleDraft('chore', { ...left, openAbsencesPanel: true }, 'me'), true);
+	assert.equal(isEmptyModuleDraft('chore', { ...left, queueEditId: 'q1' }, 'me'), false);
+});
+
 test('a queued chore keeps the first due day the member picked', () => {
 	const draft = buildQueueEditDraft(
 		action('chore.create', {

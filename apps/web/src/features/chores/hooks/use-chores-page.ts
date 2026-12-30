@@ -223,6 +223,7 @@ export function useChoresPage() {
 			form: absenceForm,
 			// Editing the form dismisses the previous save error.
 			change: absenceActions.clearAbsenceError,
+			cancel: absenceActions.cancelAbsence,
 			add: absenceActions.addAbsence,
 			adding: isPending(pendingKeys.ABSENCE_ADD),
 			remove: absenceActions.removeAbsence,

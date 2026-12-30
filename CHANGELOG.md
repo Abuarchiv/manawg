@@ -129,6 +129,26 @@ settled.
   debt.
 - "Add another flat" opens the choice right after joining by invitation, instead of going back to
   the flat.
+- Switching the calendar link off or renewing it right after a failed try really does so. It could
+  say "done" while an old link still worked.
+- A supply counted up or down after a failed try is counted every time.
+- An expense edit kept for later stays kept when it is opened and closed again without a change.
+- Cancelling the change of an absence that was not sent yet leaves it as it was. The next absence
+  used to replace it.
+- The absence form always starts with today, not with the day it was last opened.
+- A suggested chore is taken over at once again after an unsent entry was changed.
+- Turkish: the account can be deleted. The word to confirm it could not be typed in small letters.
+- The chat export contains the text of the app's own notices. Those rows were empty.
+- Moving somebody out ends the invitation links they made. With one of them they could come back with
+  a second account. Links of somebody who leaves by themselves stay valid.
+- Signing out asks first when a chat message was not sent yet. It used to delete it without a word.
+- Leaving the chat during a slow send and coming back no longer offers to send the same message
+  again.
+- A chat message that waited longer than a week can be sent again after taking it back.
+- Cancelling or moving a whole series reaches people during their quiet hours when one of its dates
+  is within a day, as it does for a single event.
+- Native app: every debt somebody owes you can be reminded of, not only those from a shared expense
+  between the two of you.
 
 ## [0.7.0] - 2026-12-28
 

@@ -2,6 +2,7 @@ import 'server-only';
 import { afterResponse } from '@/core/infra/after-response';
 import { dispatchNotificationSafely } from '@/core/notifications/notification-dispatch';
 import { MS_PER_DAY } from '@/core/utils/time';
+import { expandRecurrence } from '../event-recurrence';
 
 /**
  * When an event stops mattering: its end, or its start when it has none. An all-day event
@@ -9,6 +10,31 @@ import { MS_PER_DAY } from '@/core/utils/time';
  */
 export function eventRelevantUntil(startsAt: number, endsAt: number | null, allDay: boolean) {
 	return (endsAt ?? startsAt) + (allDay ? MS_PER_DAY : 0);
+}
+
+/** The starts a change to this event touches; of a series only those within the next day. */
+export function affectedStarts(event: {
+	startsAt: Date;
+	endsAt: Date | null;
+	allDay: boolean;
+	recurrence: string | null;
+}): number[] {
+	if (event.recurrence === null) return [event.startsAt.getTime()];
+	const now = Date.now();
+	return expandRecurrence(
+		{
+			id: '',
+			title: '',
+			description: null,
+			location: null,
+			startsAt: event.startsAt.toISOString(),
+			endsAt: event.endsAt?.toISOString() ?? null,
+			allDay: event.allDay,
+			recurrence: event.recurrence,
+		},
+		new Date(now),
+		new Date(now + MS_PER_DAY),
+	).map(({ startsAt }) => Date.parse(startsAt));
 }
 
 interface EventChange {
@@ -20,7 +46,7 @@ interface EventChange {
 	startsAt: string;
 	allDay: boolean;
 	recurring?: boolean;
-	/** Old and new start of a single event; a start within a day makes the push urgent. */
+	/** Old and new starts; one within a day makes the push urgent. */
 	affectedStarts?: readonly number[];
 }
 

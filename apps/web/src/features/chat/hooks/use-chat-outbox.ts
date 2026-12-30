@@ -1,24 +1,52 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import { subscribeOnline } from '@/core/hooks/use-online-status';
 import { useStableCallback } from '@/core/hooks/use-stable-callback';
+import { chatOutboxKey } from '@/core/offline/chat-handoff';
 import type { Message } from '@/shared/i18n/message';
 import { haptic } from '@/shared/lib/haptics';
 import {
 	arrivedCopies,
 	type OutboxItem,
-	outboxKey,
 	outgoingMessage,
 	readOutbox,
 	withoutDelivered,
 	writeOutbox,
 } from '../chat-outbox';
-import type {
-	ChatMessageInput,
-	PendingChatSend,
-	PendingChatSendRequest,
-	PersistPendingChatSend,
+import {
+	type ChatMessageInput,
+	type PendingChatSend,
+	type PendingChatSendRequest,
+	type PersistPendingChatSend,
+	pendingChatSendIsReplaySafe,
 } from '../chat-send';
 import type { BubbleMessage } from '../chat-types';
+
+/**
+ * One per flat and member, outside the component: a send goes on after the chat is left, and the
+ * chat that opens meanwhile must see it instead of sending the same message again.
+ */
+interface LiveOutbox {
+	items: readonly OutboxItem[];
+	sending: boolean;
+	listeners: Set<() => void>;
+}
+const EMPTY: readonly OutboxItem[] = [];
+const outboxes = new Map<string, LiveOutbox>();
+
+/** Only in the browser, never while rendering on the server. */
+function liveOutbox(key: string): LiveOutbox {
+	let outbox = outboxes.get(key);
+	if (!outbox) {
+		outbox = { items: EMPTY, sending: false, listeners: new Set() };
+		outboxes.set(key, outbox);
+	}
+	return outbox;
+}
+
+function show(outbox: LiveOutbox, items: readonly OutboxItem[]): void {
+	outbox.items = items;
+	for (const listener of outbox.listeners) listener();
+}
 
 interface ChatOutboxOptions {
 	draftKey: string;
@@ -38,38 +66,46 @@ interface ChatOutboxOptions {
  * the other and stay as failed bubbles, also across a reload, until they are sent or taken back.
  */
 export function useChatOutbox({ draftKey, memberId, messages, deliver }: ChatOutboxOptions) {
-	const key = outboxKey(draftKey);
-	const [items, setItems] = useState<readonly OutboxItem[]>([]);
-	const itemsRef = useRef(items);
-	const sendingRef = useRef(false);
+	const key = chatOutboxKey(draftKey);
+	const items = useSyncExternalStore(
+		useCallback(
+			(listener) => {
+				const { listeners } = liveOutbox(key);
+				listeners.add(listener);
+				return () => listeners.delete(listener);
+			},
+			[key],
+		),
+		() => outboxes.get(key)?.items ?? EMPTY,
+		() => EMPTY,
+	);
 	// A confirmed message keeps the list key of its bubble, so it does not slide in a second time.
 	const bubbleKeys = useRef(new Map<string, string>());
 
 	const store = useCallback(
 		(next: readonly OutboxItem[]) => {
-			itemsRef.current = next;
-			setItems(next);
+			show(liveOutbox(key), next);
 			return writeOutbox(key, next);
 		},
 		[key],
 	);
 	const patch = useCallback(
 		(id: string, change: Partial<OutboxItem>) =>
-			store(itemsRef.current.map((item) => (item.id === id ? { ...item, ...change } : item))),
-		[store],
+			store(liveOutbox(key).items.map((item) => (item.id === id ? { ...item, ...change } : item))),
+		[key, store],
 	);
 	useEffect(() => {
-		const saved = readOutbox(key);
-		itemsRef.current = saved;
-		setItems(saved);
+		const outbox = liveOutbox(key);
+		if (!outbox.sending) show(outbox, readOutbox(key));
 	}, [key]);
 
 	const drain = useStableCallback(async () => {
-		if (sendingRef.current) return;
-		sendingRef.current = true;
+		const outbox = liveOutbox(key);
+		if (outbox.sending) return;
+		outbox.sending = true;
 		try {
 			for (;;) {
-				const item = itemsRef.current.find((entry) => entry.status === 'sending');
+				const item = outbox.items.find((entry) => entry.status === 'sending');
 				if (!item) return;
 				const result = await deliver(item.input, { current: item.pending }, (pending) =>
 					patch(item.id, { pending }),
@@ -78,11 +114,11 @@ export function useChatOutbox({ draftKey, memberId, messages, deliver }: ChatOut
 				else {
 					haptic('medium');
 					bubbleKeys.current.set(result.id, item.id);
-					store(withoutDelivered(itemsRef.current, item.id, result.id));
+					store(withoutDelivered(outbox.items, item.id, result.id));
 				}
 			}
 		} finally {
-			sendingRef.current = false;
+			outbox.sending = false;
 		}
 	});
 
@@ -104,7 +140,7 @@ export function useChatOutbox({ draftKey, memberId, messages, deliver }: ChatOut
 	const retry = useCallback(
 		(id: string) => {
 			store(
-				itemsRef.current.map((item) => {
+				liveOutbox(key).items.map((item) => {
 					if (item.id !== id) return item;
 					const { error: _error, ...rest } = item;
 					return { ...rest, status: 'sending' };
@@ -112,15 +148,15 @@ export function useChatOutbox({ draftKey, memberId, messages, deliver }: ChatOut
 			);
 			void drain();
 		},
-		[store, drain],
+		[key, store, drain],
 	);
 	useEffect(
 		() =>
 			subscribeOnline(() => {
-				const failed = itemsRef.current.filter((item) => item.status === 'failed');
+				const failed = liveOutbox(key).items.filter((item) => item.status === 'failed');
 				for (const item of failed) retry(item.id);
 			}),
-		[retry],
+		[key, retry],
 	);
 
 	return {
@@ -130,8 +166,9 @@ export function useChatOutbox({ draftKey, memberId, messages, deliver }: ChatOut
 		),
 		send: useCallback(
 			(input: ChatMessageInput, pending: PendingChatSendRequest | null) => {
+				const waitingItems = liveOutbox(key).items;
 				const item: OutboxItem = {
-					id: `outgoing-${Date.now()}-${itemsRef.current.length}`,
+					id: `outgoing-${Date.now()}-${waitingItems.length}`,
 					input,
 					createdAt: new Date().toISOString(),
 					afterId: messages.at(-1)?.id ?? null,
@@ -139,20 +176,25 @@ export function useChatOutbox({ draftKey, memberId, messages, deliver }: ChatOut
 					// Only the very same message may reuse the key of an earlier, uncertain send.
 					pending: pending?.fingerprint === JSON.stringify(input) ? pending : null,
 				};
-				store([...itemsRef.current, item]);
+				store([...waitingItems, item]);
 				void drain();
 			},
-			[messages, store, drain],
+			[key, messages, store, drain],
 		),
 		retry,
 		/** Removes a failed message and hands it back to the composer. */
 		takeBack: useCallback(
 			(id: string): OutboxItem | null => {
-				const item = itemsRef.current.find((entry) => entry.id === id) ?? null;
-				if (item) store(itemsRef.current.filter((entry) => entry.id !== id));
-				return item;
+				const { items: current } = liveOutbox(key);
+				const item = current.find((entry) => entry.id === id);
+				if (!item) return null;
+				store(current.filter((entry) => entry.id !== id));
+				// Past the safe window the old key is refused for good; sending it again is a choice now.
+				return item.pending && !pendingChatSendIsReplaySafe(item.pending)
+					? { ...item, pending: null }
+					: item;
 			},
-			[store],
+			[key, store],
 		),
 		bubbleKey: useCallback(
 			(messageId: string) => bubbleKeys.current.get(messageId) ?? messageId,

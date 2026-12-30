@@ -235,6 +235,8 @@ function ExpenseForm({
 	function requestClose() {
 		if (saving) return;
 		if (isDirty) setConfirmClose(true);
+		// Opened again without a change, a kept edit still differs from the saved entry.
+		else if (form.draftKept && (isEditingExpense || editingRecurringExpense)) handlers.onKeep();
 		else handlers.onDiscard();
 	}
 
