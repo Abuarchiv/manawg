@@ -125,7 +125,7 @@ export default {
 		duplicate: '„{name}” już jest na liście.',
 		duplicateWithQuantity: '„{name}” już jest na liście. Stuknij pozycję, aby zmienić ilość.',
 		onList:
-			'Już na liście: {names}.{amounts, select, yes { Stuknij pozycję, aby zmienić ilość.} other {}}',
+			'Już na liście: {names}.{amounts, select, yes { Nowe ilości nie zostały zapisane. Stuknij pozycję, aby je zmienić.} other {}}',
 		clearNotAdmin: 'Tylko admini mogą usuwać kupione rzeczy dla całego mieszkania.',
 		clearSubject: 'Nie udało się usunąć kupionych rzeczy',
 	},

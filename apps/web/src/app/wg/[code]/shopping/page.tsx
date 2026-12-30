@@ -156,7 +156,7 @@ export default function ShoppingPage() {
 				offering && <ShelfSkeleton />
 			)}
 			<output className="sr-only">
-				{add.addedSuggestion && tSuggestions('added', { name: add.addedSuggestion })}
+				{add.addedName && tSuggestions('added', { name: add.addedName })}
 			</output>
 		</>
 	);

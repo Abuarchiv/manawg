@@ -181,11 +181,17 @@ export function CalendarMonth({
 
 	const move = useCallback(
 		(next: number): void => {
-			if (next < 0 || next >= days.length) return;
 			shouldFocusRef.current = true;
-			setFocusedIndex(next);
+			const from = days[focusedIndex]?.date;
+			if (days[next] || !from) setFocusedIndex(next);
+			// Past the first or last week the arrows turn the page, as a tap on such a day does.
+			else {
+				onSelectDay(
+					new Date(from.getFullYear(), from.getMonth(), from.getDate() + next - focusedIndex),
+				);
+			}
 		},
-		[days.length],
+		[days, focusedIndex, onSelectDay],
 	);
 
 	const handleKeyDown = useCallback(

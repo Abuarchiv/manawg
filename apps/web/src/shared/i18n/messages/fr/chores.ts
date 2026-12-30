@@ -279,7 +279,7 @@ export default {
 	divide: {
 		all: '{who, select, self {Les {count, number} tâches sont toutes pour toi} other {Les {count, number} tâches sont toutes pour {name}}}',
 		action: 'Distribuer',
-		done: 'Tâches distribuées.',
+		done: 'Tâches distribuées. {changes}',
 	},
 	remind: {
 		idle: 'Relancer',

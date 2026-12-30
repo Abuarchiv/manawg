@@ -277,7 +277,7 @@ export default {
 	divide: {
 		all: '{who, select, self {Las {count, number} tareas son tuyas} other {Las {count, number} tareas las tiene {name}}}',
 		action: 'Repartir',
-		done: 'Tareas repartidas.',
+		done: 'Tareas repartidas. {changes}',
 	},
 	remind: {
 		idle: 'Recordar',

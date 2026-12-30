@@ -80,7 +80,7 @@ export function useShoppingAdd({
 	const [addError, setAddError] = useState<Message | null>(null);
 	const [adding, setAdding] = useState(false);
 	/** Name of the suggestion that was saved last, for screen readers: the row itself says it all. */
-	const [addedSuggestion, setAddedSuggestion] = useState<string | null>(null);
+	const [addedName, setAddedName] = useState<string | null>(null);
 	const [queueEditId, setQueueEditId] = useState<string | null>(null);
 	const [draftHydrated, setDraftHydrated] = useState(false);
 	const addingRef = useRef(false);
@@ -292,7 +292,7 @@ export function useShoppingAdd({
 			}
 			saved = true;
 			if (res.data.item) onAdded(res.data.item.id);
-			if (!fromInput) setAddedSuggestion(name);
+			setAddedName(name);
 			if (fromInput && nameValueRef.current === '') removeDraft(draftKey);
 			const warning = res.data.warning;
 			if (warning) {
@@ -374,6 +374,6 @@ export function useShoppingAdd({
 		addError,
 		clearDuplicate,
 		add,
-		addedSuggestion,
+		addedName,
 	};
 }

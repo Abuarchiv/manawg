@@ -112,7 +112,10 @@ export function LanguageSwitch({ variant }: { variant: 'row' | 'footer' }) {
 	}
 	return (
 		<span
-			className={cn(ROW_FOCUS, 'inline-flex min-h-11 items-center px-2.5 has-disabled:opacity-60')}
+			className={cn(
+				ROW_FOCUS,
+				'mx-0 inline-flex min-h-11 items-center px-2.5 has-disabled:opacity-60',
+			)}
 		>
 			<FieldValue>
 				<span lang={current}>{LANGUAGES[current].name}</span>

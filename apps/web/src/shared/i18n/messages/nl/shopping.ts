@@ -126,7 +126,7 @@ export default {
 		duplicateWithQuantity:
 			'“{name}” staat al open op de lijst. Tik op het artikel om het aantal te wijzigen.',
 		onList:
-			'Al op de lijst: {names}.{amounts, select, yes { Tik op een artikel om het aantal te wijzigen.} other {}}',
+			'Al op de lijst: {names}.{amounts, select, yes { Nieuwe aantallen zijn niet overgenomen. Tik op een artikel om ze te wijzigen.} other {}}',
 		clearNotAdmin: 'Alleen beheerders kunnen gekochte artikelen voor het hele huis verwijderen.',
 		clearSubject: 'De gekochte artikelen konden niet worden verwijderd',
 	},

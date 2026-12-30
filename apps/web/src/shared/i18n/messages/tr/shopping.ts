@@ -125,7 +125,7 @@ export default {
 		duplicate: '“{name}” zaten listede açık.',
 		duplicateWithQuantity: '“{name}” zaten listede açık. Miktarı değiştirmek için ürüne dokun.',
 		onList:
-			'Zaten listede: {names}.{amounts, select, yes { Miktarı değiştirmek için ürüne dokun.} other {}}',
+			'Zaten listede: {names}.{amounts, select, yes { Yeni miktarlar uygulanmadı. Değiştirmek için ürüne dokun.} other {}}',
 		clearNotAdmin: 'Alınan ürünleri tüm ev için yalnızca yöneticiler kaldırabilir.',
 		clearSubject: 'Alınan ürünler kaldırılamadı',
 	},

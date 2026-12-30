@@ -87,7 +87,6 @@ function PublicAppContent({ module }: { module: PublicModuleSlug | null }) {
 	const discoveryHref = (slug: string) => publicHref(`/discover/${slug}`);
 	const singleWg =
 		membershipState === 'member-list' && memberships.length === 1 ? memberships[0] : null;
-	const multi = membershipState === 'member-list' && memberships.length > 1 && !inviteToken;
 	const accountAction =
 		membershipState === 'member-list'
 			? {
@@ -100,8 +99,13 @@ function PublicAppContent({ module }: { module: PublicModuleSlug | null }) {
 					: { href: '/login?action=create', label: t('welcome.createFlat') }
 				: { href: publicHref('/login'), label: t('public.signIn') };
 
-	// After leaving or deleting a WG the notice stays readable instead of jumping into the other WG.
+	// After leaving or deleting a flat the notice stays readable instead of jumping into the other one,
+	// which is listed below it.
 	const showsExitNotice = searchParams.get('left') === '1' || searchParams.get('deleted') === '1';
+	const multi =
+		membershipState === 'member-list' &&
+		(memberships.length > 1 || showsExitNotice) &&
+		!inviteToken;
 	const enterHref =
 		singleWg && !module && !inviteToken && !showsExitNotice
 			? `/wg/${encodeURIComponent(singleWg.code)}`
@@ -205,13 +209,14 @@ function PublicAppContent({ module }: { module: PublicModuleSlug | null }) {
 	}
 
 	if (multi) {
+		const flatsTitle = t(singleWg ? 'start.titleChoose' : 'membership.title');
 		return (
 			<PublicFrame>
 				<div className={cn(STAGE_COLUMN, 'flex-1')}>
 					<EntryStage {...stageProps} photo="house">
 						<EntryNotices search={searchParams} />
-						<Headline id="flats-heading" size={t('membership.title')}>
-							{t('membership.title')}
+						<Headline id="flats-heading" size={flatsTitle}>
+							{flatsTitle}
 						</Headline>
 					</EntryStage>
 				</div>

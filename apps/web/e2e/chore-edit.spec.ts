@@ -20,6 +20,9 @@ async function openEditForm(page: Page, chore: { id: string; title: string }) {
 	await page.getByRole('menuitem', { name: 'Bearbeiten' }).click();
 	const form = page.getByRole('dialog', { name: 'Aufgabe bearbeiten' });
 	await expect(form).toBeVisible();
+	// The sheet that made way takes its time to go and must not pull the focus back to the page.
+	await expect(page.locator('[data-slot="drawer-popup"]')).toHaveCount(1);
+	await expect(form.and(page.locator(':focus, :has(:focus)'))).toBeVisible();
 	return form;
 }
 

@@ -281,7 +281,7 @@ export default {
 	divide: {
 		all: '{who, select, self {Alle {count, number} taken liggen bij jou} other {Alle {count, number} taken liggen bij {name}}}',
 		action: 'Verdelen',
-		done: 'Taken verdeeld.',
+		done: 'Taken verdeeld. {changes}',
 	},
 	remind: {
 		idle: 'Herinneren',
