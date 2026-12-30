@@ -227,6 +227,18 @@ number higher than the last one. The file it leaves carries the public debug sig
 app with the same signature. The key stays off GitHub. For push, store the content of your
 `google-services.json` as the repository secret `GOOGLE_SERVICES_JSON`.
 
+The repository variables `EXPO_PUBLIC_POSTHOG_KEY` and `EXPO_PUBLIC_SENTRY_DSN` turn on analytics and
+error reports in that build. An error then arrives with a position in the bundle, not in the source. For
+readable stacks, download the artifact `manawg-source-map` and send it to Sentry with the bundle from the
+APK, under the version and build number of the app:
+
+```bash
+unzip -j manawg.apk assets/index.android.bundle
+sentry-cli react-native gradle --org <org> --project <project> \
+  --release manawg-mobile@<version> --dist <build number> \
+  --bundle index.android.bundle --sourcemap index.android.bundle.map
+```
+
 `api()` refuses to send insults to a flat (`src/lib/text-filter.ts`) with the code `text_blocked`, and
 whom somebody hides is kept on the phone only (`src/lib/hidden-members.ts`). `useChores()` and
 `useExpenses()` answer with those texts replaced already; any other text of a member goes through
