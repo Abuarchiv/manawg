@@ -1,9 +1,8 @@
 import { useLocale } from 'next-intl';
 import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react';
-import { useTodayInputValue } from '@/core/hooks/use-today-input-value';
 import { formatAmountInput, parseAmount } from '@/core/utils/amount';
-import { toDayKey } from '@/core/utils/flat-day';
-import { inputDateOrToday, inputDateToIso } from '@/core/utils/local-date';
+import { dayKeyOf, toDayKey } from '@/core/utils/flat-day';
+import { inputDateToIso } from '@/core/utils/local-date';
 import type { ExpenseCategory } from '@/features/expenses/expense-categories';
 import { DESCRIPTION_MAX_LENGTH, isValidAmount } from '@/features/expenses/expense-constants';
 import { resolveDefaultCategory } from '@/features/expenses/expense-default-category';
@@ -91,7 +90,7 @@ export function useRecurringForm({
 	const [pickedNextDueAt, setNextDueAt] = useState<string | null>(
 		seed ? toDayKey(seed.nextDueAt, zone) : null,
 	);
-	const today = useTodayInputValue();
+	const today = dayKeyOf(new Date(), zone);
 	const nextDueAt = pickedNextDueAt ?? today;
 	const initialParticipants = initialEqualParticipants(seed, activeMembers);
 	const customSplit = initialParticipants === 'manual' || initialParticipants === 'shares';
@@ -193,7 +192,7 @@ export function useRecurringForm({
 		setError(null);
 		setSplitError(null);
 		setValidationAttempt((attempt) => attempt + 1);
-		const dueOn = inputDateOrToday(pickedNextDueAt);
+		const dueOn = pickedNextDueAt ?? dayKeyOf(new Date(), zone);
 		if (descriptionInvalid) {
 			setError(DESCRIPTION_ERROR);
 			return;
