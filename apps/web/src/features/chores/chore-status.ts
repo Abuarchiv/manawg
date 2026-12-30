@@ -107,13 +107,24 @@ function getChoreGroup(nextDueAt: string, now: number): ChoreGroupKey {
 	return days !== null && days < 0 ? 'overdue' : 'next';
 }
 
-/** Sorted by due date, what is due now with the own chores first; empty groups are dropped. */
+/**
+ * Sorted by due date, what is due now with the own chores first; empty groups are dropped. Chores
+ * of one day keep the order of the server, wherever they stand in the list handed in.
+ */
 export function groupChoresForPlan<
-	T extends { assignedMemberId: string | null; nextDueAt: string },
+	T extends {
+		id?: string;
+		createdAt?: string | undefined;
+		assignedMemberId: string | null;
+		nextDueAt: string;
+	},
 >(chores: T[], currentMemberId: string, now = Date.now()): { key: ChoreGroupKey; chores: T[] }[] {
 	const dueAt = (chore: T) => parseTimestamp(chore.nextDueAt) ?? Number.POSITIVE_INFINITY;
 	const others = (chore: T) => (chore.assignedMemberId === currentMemberId ? 0 : 1);
-	const sorted = [...chores].sort((a, b) => dueAt(a) - dueAt(b));
+	const age = ({ createdAt = '', id = '' }: T) => `${createdAt} ${id}`;
+	const sorted = [...chores].sort(
+		(a, b) => dueAt(a) - dueAt(b) || (age(a) < age(b) ? -1 : Number(age(a) > age(b))),
+	);
 	return GROUP_KEYS.map((key) => {
 		const group = sorted.filter((chore) => getChoreGroup(chore.nextDueAt, now) === key);
 		return {

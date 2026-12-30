@@ -79,6 +79,25 @@ test('only the same person and the same entry belong together', () => {
 	);
 });
 
+test('the same words without an entry count up, other words stay apart', () => {
+	const row = (id: string, text: string, fields: Partial<ActivityItem> = {}) =>
+		item(id, 10, { kind: 'audit', text, ...fields });
+	const entries = feed([
+		row('d', 'hat eine Einladung erstellt.'),
+		row('c', 'hat eine Einladung erstellt.'),
+		row('b', 'hat einen Beitrag entfernt.', { detail: 'Suche Leiter' }),
+		row('a', 'hat einen Beitrag entfernt.', { detail: 'Suche Bohrer' }),
+	]);
+	assert.deepEqual(
+		entries.map(({ text, steps }) => [text, steps?.map(({ count }) => count)]),
+		[
+			['hat eine Einladung erstellt.', [2]],
+			['hat einen Beitrag entfernt.', undefined],
+			['hat einen Beitrag entfernt.', undefined],
+		],
+	);
+});
+
 test('every new price stays a step of its own, and the entry costs the newest one', () => {
 	const price = (id: string, amountCents: number, fields: Partial<ActivityItem> = {}) =>
 		edit(id, { change: 'repriced', amountCents, href: '/expenses?highlight=pizza', ...fields });

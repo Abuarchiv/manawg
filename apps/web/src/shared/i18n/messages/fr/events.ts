@@ -57,7 +57,7 @@ export default {
 		allDay: 'toute la journée',
 		allDayUntil: 'toute la journée, jusqu’au {weekday} {date}',
 		allDayDate: '{weekday} {date}, toute la journée',
-		until: 'jusqu’à {when}',
+		until: 'Fin\u00a0: {when}',
 		clock: '{time}',
 		plain: '{text}',
 		range: 'de {from} à {to}',

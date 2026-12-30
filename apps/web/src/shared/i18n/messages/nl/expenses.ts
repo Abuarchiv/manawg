@@ -78,7 +78,7 @@ export default {
 		statusOwn: 'Eigen deel',
 		statusNone: 'Geen deel',
 		statusPaid: 'Betaald',
-		statusOffset: 'Verrekend met andere uitgaven',
+		statusOffset: 'Telt mee in de saldo’s',
 		payerEdits: 'Alleen {name} kan dit wijzigen.',
 		statusOpen: 'Nog open',
 		edit: 'Bewerken',

@@ -9,6 +9,7 @@ import { choreActionErrorMessage } from '@/features/chores/chore-errors';
 import { chooseNextAvailableMember, predictNextDueAt } from '@/features/chores/chore-fairness';
 import { getChoreStatus } from '@/features/chores/chore-status';
 import { keptReceipt } from '@/features/chores/chore-undo-receipt';
+import { longDay } from '@/features/chores/components/chore-dates';
 import type { Chore } from '@/features/chores/components/chore-types';
 import { pendingKeys } from '@/features/chores/pending-keys';
 import type { Locale } from '@/shared/i18n/locale';
@@ -220,12 +221,25 @@ export function useChoreActions(ctx: ChorePageContext) {
 	/** Takes the last completion back, long after its row stopped offering that. */
 	function handleUndo(chore: Chore): void {
 		const receipt = keptReceipt({ shareCode: wg.shareCode, memberId: identity.memberId }, chore);
-		if (!receipt) return;
-		undoAction({ kind: 'completed', next: null, receipt }, chore, () => {
-			reopen(chore.id);
-			put({ ...chore, ...receipt.previous });
-			void load(false);
-		})?.onAction();
+		const pendingKey = pendingKeys.undo(chore.id);
+		if (!receipt || isPending(pendingKey)) return;
+		startPending(pendingKey);
+		const onKeyboard = document.activeElement?.matches(':focus-visible');
+		undoAction(
+			{ kind: 'completed', next: null, receipt },
+			chore,
+			() => {
+				reopen(chore.id);
+				put({ ...chore, ...receipt.previous });
+				void load(false);
+				if (!onKeyboard) return;
+				// The button that had the focus is gone; the chore stands in its row again.
+				requestAnimationFrame(() =>
+					document.querySelector<HTMLElement>(`#chore-${CSS.escape(chore.id)} button`)?.focus(),
+				);
+			},
+			() => endPending(pendingKey),
+		)?.onAction();
 	}
 
 	/** Cancel also clears the error, which would otherwise linger as a page banner after the dialog closes. */
@@ -251,7 +265,11 @@ export function useChoreActions(ctx: ChorePageContext) {
 					kind: 'request',
 					source: 'chore_swap',
 					choreId: chore.id,
-					content: t('actions.swapPost', { name: identity.name, title: chore.title }),
+					content: t('actions.swapPost', {
+						name: identity.name,
+						title: chore.title,
+						date: longDay(chore.nextDueAt, locale),
+					}),
 				}),
 			},
 		);

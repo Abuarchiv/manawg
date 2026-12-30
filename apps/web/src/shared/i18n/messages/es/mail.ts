@@ -91,7 +91,7 @@ export default {
 		settled: 'No tienes saldos abiertos. Todo está saldado.',
 		row: '{direction, select, owes {A {name}} other {De {name}}}',
 		settleUp:
-			'Arregla las cuentas directamente con tus compañeros. Un administrador del piso puede reactivar tu acceso si hace falta.',
+			'Arregla las cuentas directamente con tus compañeros. Un admin del piso puede reactivar tu acceso si hace falta.',
 		footer: 'Este correo llega solo una vez, cuando te mudas de un piso.',
 	},
 	statement: {

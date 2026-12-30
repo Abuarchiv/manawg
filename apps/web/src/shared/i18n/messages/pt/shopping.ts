@@ -42,7 +42,7 @@ export default {
 		showMore: 'Ver mais ({count, number})',
 		bought: '{count, plural, =0 {# comprados} one {# comprado} other {# comprados}}',
 		clearBought: 'Remover todos',
-		clearBoughtAria: 'Remover todos ({count, number} comprados)',
+		clearBoughtAria: 'Remover todos (comprados: {count, number})',
 	},
 	stage: {
 		count: '{count, number}',

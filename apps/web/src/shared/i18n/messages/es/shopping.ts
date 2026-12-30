@@ -41,7 +41,7 @@ export default {
 		showMore: 'Mostrar más ({count, number})',
 		bought: '{count, plural, one {# comprado} other {# comprados}}',
 		clearBought: 'Quitar todos',
-		clearBoughtAria: 'Quitar todos ({count, number} comprados)',
+		clearBoughtAria: 'Quitar todos (comprados: {count, number})',
 	},
 	stage: {
 		count: '{count, number}',
@@ -77,7 +77,7 @@ export default {
 		removeConfirm: 'Eliminar definitivamente',
 		removing: 'Eliminando…',
 		cannotRemove:
-			'{known, select, yes {Solo {name} o un administrador puede quitarlo.} other {Solo un administrador puede quitarlo.}}',
+			'{known, select, yes {Solo {name} o un admin puede quitarlo.} other {Solo un admin puede quitarlo.}}',
 	},
 	paste: {
 		title: 'Pegar lista',
@@ -128,7 +128,7 @@ export default {
 		onList:
 			'Ya en la lista: {names}.{amounts, select, yes { Toca un artículo para cambiar la cantidad.} other {}}',
 		clearNotAdmin:
-			'Solo los administradores pueden quitar los artículos comprados para todo el piso compartido.',
+			'Solo los admins pueden quitar los artículos comprados para todo el piso compartido.',
 		clearSubject: 'No se han podido quitar los artículos comprados',
 	},
 	toggle: {
@@ -144,7 +144,7 @@ export default {
 	removal: {
 		storageBlocked:
 			'El navegador bloquea el almacenamiento de esta página. No se ha podido quitar el artículo.',
-		notAllowed: 'Solo quien añadió el artículo o un administrador del piso puede quitarlo.',
+		notAllowed: 'Solo quien añadió el artículo o un admin del piso puede quitarlo.',
 		cleared: 'Artículos comprados quitados.',
 	},
 	edit: {

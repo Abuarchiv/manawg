@@ -78,7 +78,7 @@ export default {
 		statusOwn: 'Quota propria',
 		statusNone: 'Nessuna quota',
 		statusPaid: 'Pagata',
-		statusOffset: 'Compensato con altre spese',
+		statusOffset: 'Conta nei saldi',
 		payerEdits: 'Solo {name} può modificarla.',
 		statusOpen: 'Ancora da saldare',
 		edit: 'Modifica',

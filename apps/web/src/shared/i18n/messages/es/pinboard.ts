@@ -262,7 +262,7 @@ export default {
 		published: 'Publicación publicada.',
 		publishedWithDate: 'Publicación enviada y fecha añadida al calendario.',
 		resolved: 'Asunto resuelto',
-		archived: 'Marcada como leída',
+		archived: 'Marcada como hecha',
 		archivedLink: 'Esta publicación está resuelta o marcada como hecha y ya no está en el tablón.',
 		deliveryFailed: 'Guardado. No se pudieron enviar todas las notificaciones push.',
 		deliveryUnknown: 'Guardado. No se pudo confirmar el envío de las notificaciones push.',

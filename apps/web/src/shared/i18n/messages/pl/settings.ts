@@ -154,7 +154,7 @@ export default {
 		createdBy: '{creator, select, former {Od byłego członka} other {Od: {name}}}',
 		usage: 'Ważne do {date}, wykorzystano {used} z {max}',
 		renew: 'Utwórz nowy link',
-		renewed: 'Utworzono nowy link.',
+		renewed: 'Utworzono nowy link. Poprzedni nadal działa.',
 	},
 	members: {
 		admin: 'Admin',

@@ -30,6 +30,7 @@ export function useChoreCompletion(
 		outcome: ChoreCompletionOutcome,
 		chore: ChoreOccurrence,
 		onUndone: () => void,
+		onAnswer?: () => void,
 	) => ToastAction | undefined;
 } {
 	const keysRef = useRef(new Map<string, string>());
@@ -53,6 +54,7 @@ export function useChoreCompletion(
 			outcome: ChoreCompletionOutcome,
 			chore: ChoreOccurrence,
 			onUndone: () => void,
+			onAnswer?: () => void,
 		): ToastAction | undefined => {
 			let revert: (() => Promise<ChoreUndoResult>) | null = null;
 			if (outcome.kind === 'completed' && outcome.receipt) {
@@ -71,6 +73,7 @@ export function useChoreCompletion(
 					if (attempted) return;
 					attempted = true;
 					void run().then((result) => {
+						onAnswer?.();
 						if (result === 'undone') {
 							onUndone();
 							toast.info(t('undone', { title: chore.title }));

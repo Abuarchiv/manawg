@@ -112,12 +112,15 @@ export function groupChanges(
 	const runs: ActivityItem[][] = [];
 	let before: string | undefined;
 	for (const item of items) {
-		const { memberId, href = '', change } = item;
-		// Without a person or an entry nothing says that two rows belong together. A booked fixed
-		// cost carries the name of who pays, but the app did it.
+		const { memberId, href = '', change, kind, text, subject, detail, amountCents } = item;
+		// Without an entry only the same words belong together, such as three invitations.
+		const about = ENTRY_LINK.test(href)
+			? change && href
+			: kind === 'audit' && text && [text, subject, detail, amountCents].join();
+		// A booked fixed cost carries the name of who pays, but the app did it.
 		const key =
-			memberId && change && change !== 'charged' && !apart?.has(item) && ENTRY_LINK.test(href)
-				? `${memberId} ${href}`
+			memberId && about && change !== 'charged' && !apart?.has(item)
+				? `${memberId} ${about}`
 				: undefined;
 		if (key && key === before) runs.at(-1)?.push(item);
 		else runs.push([item]);
@@ -242,6 +245,8 @@ export function buildFeed(
 		const entry: FeedEntry = { item, href, area, text, name: subject, deed, thing };
 		if (run.length > 1) {
 			entry.steps = stepsOf(run);
+			if (entry.steps.length === 0)
+				entry.steps.push({ change: 'created', text, at: item.timestamp, count: run.length });
 			entry.since = run.at(-1)?.timestamp ?? item.timestamp;
 		} else if (subject && deed && deed !== 'done' && deed !== 'paid')
 			entry.bundle = [

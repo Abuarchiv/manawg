@@ -17,7 +17,7 @@ export default {
 	},
 	debtLine:
 		'{debtorSelf, select, yes {Du schuldest} other {{debtor} schuldet}} {creditorSelf, select, yes {dir} other {{creditor}}}',
-	age: { since: 'seit {day}', today: 'seit heute' },
+	age: { since: 'seit {day}', today: 'seit heute', yesterday: 'seit gestern' },
 	reason: {
 		title: '„{title}“',
 		direct: 'Für {names}',

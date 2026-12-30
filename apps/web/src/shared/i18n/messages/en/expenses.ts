@@ -78,7 +78,7 @@ export default {
 		statusOwn: 'Own part',
 		statusNone: 'No share',
 		statusPaid: 'Paid',
-		statusOffset: 'Balanced by other expenses',
+		statusOffset: 'Counts in the balances',
 		payerEdits: 'Only {name} can change this.',
 		statusOpen: 'Still open',
 		edit: 'Edit',

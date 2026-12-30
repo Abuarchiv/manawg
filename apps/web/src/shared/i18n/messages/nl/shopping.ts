@@ -3,7 +3,7 @@ import type de from '../de/shopping';
 
 export default {
 	errorPage: {
-		title: 'Boodschappen laadt nu niet',
+		title: 'De boodschappen laden nu niet',
 	},
 	page: {
 		supplies: {

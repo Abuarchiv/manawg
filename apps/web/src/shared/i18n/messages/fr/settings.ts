@@ -152,7 +152,7 @@ export default {
 		createdBy: '{creator, select, former {Créée par un ancien membre} other {Créée par {name}}}',
 		usage: 'Valable jusqu’au {date}, utilisations\u00a0: {used} sur {max}',
 		renew: 'Créer un nouveau lien',
-		renewed: 'Nouveau lien créé.',
+		renewed: 'Nouveau lien créé. L’ancien reste valable.',
 	},
 	members: {
 		admin: 'Admin',

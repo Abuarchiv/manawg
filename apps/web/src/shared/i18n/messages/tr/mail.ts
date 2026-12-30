@@ -89,7 +89,7 @@ export default {
 		settled: 'Açık bakiyen yok. Her şey ödendi.',
 		row: '{direction, select, owes {Alacaklı: {name}} other {Borçlu: {name}}}',
 		settleUp:
-			'Ev arkadaşlarınla doğrudan ödeşin. Gerekirse evin bir yöneticisi erişimini yeniden açabilir.',
+			'Ev arkadaşlarınla doğrudan ödeş. Gerekirse evin bir yöneticisi erişimini yeniden açabilir.',
 		footer: 'Bu e-posta yalnızca bir kez, bir evden ayrıldığında gelir.',
 	},
 	statement: {

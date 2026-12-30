@@ -57,7 +57,7 @@ export default {
 		several: '{count, number} vaste lasten',
 		rowDetail: 'Ieders deel bekijken',
 		title: 'Toevoegen',
-		hint: 'Geldt vanaf de volgende boeking. Geboekte uitgaven blijven zoals ze zijn.',
+		hint: 'Geldt vanaf de volgende keer. Ingevoerde uitgaven blijven zoals ze zijn.',
 		each: 'Per persoon {after} in plaats van\u00a0{before}',
 		person: '{name}: {after} in plaats van\u00a0{before}',
 		newPerson: '{name}: {after}',

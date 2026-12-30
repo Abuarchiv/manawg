@@ -17,7 +17,7 @@ import { expectedDays } from '@/features/chores/chore-week';
 import { ChoreCompleteDialog } from '@/features/chores/components/ChoreCompleteDialog';
 import type { Chore } from '@/features/chores/components/chore-types';
 import type { ChoreOccurrence } from '@/features/events/calendar-grid';
-import type { CreateEventPayload } from '@/features/events/calendar-page-model';
+import type { CreateEventPayload, UpdateEventPayload } from '@/features/events/calendar-page-model';
 import { CalendarDay } from '@/features/events/components/CalendarDay';
 import { CalendarRowsSkeleton } from '@/features/events/components/CalendarEntryRow';
 import { CalendarHeader } from '@/features/events/components/CalendarHeader';
@@ -27,6 +27,7 @@ import { calendarEntries, entriesOfDay } from '@/features/events/components/cale
 import { EventCreateModal } from '@/features/events/components/EventCreateModal';
 import { EventSheet } from '@/features/events/components/EventSheet';
 import { TimeZoneNotice } from '@/features/events/components/TimeZoneNotice';
+import { isSameDay } from '@/features/events/event-display';
 import { type EventOccurrence, eventDateForDisplay } from '@/features/events/events';
 import { useCalendarPage } from '@/features/events/hooks/use-calendar-page';
 import { haptic } from '@/shared/lib/haptics';
@@ -113,6 +114,12 @@ export default function CalendarPage() {
 		requestAnimationFrame(() => {
 			document.getElementById('calendar-month-heading')?.scrollIntoView({ block: 'nearest' });
 		});
+	}
+
+	/** An event moved to another day takes the calendar along; any other change leaves it alone. */
+	function followMove(from: Date, { startsAt, allDay }: UpdateEventPayload): void {
+		const start = eventDateForDisplay(startsAt, allDay);
+		if (!isSameDay(from, start)) showDay(start);
 	}
 
 	const isThisMonth = month.getTime() === firstOfMonth(today).getTime();
@@ -242,9 +249,17 @@ export default function CalendarPage() {
 				// A deleted or moved event leaves no row to return to.
 				finalFocus={() => rowRef.current?.isConnected || (headingRef.current ?? true)}
 				onClose={() => calendar.setEditing(null)}
-				onUpdate={calendar.updateEvent}
+				onUpdate={async (id, payload) => {
+					await calendar.updateEvent(id, payload);
+					// A series carries its first date, which may be years back.
+					if (!editing || editing.recurrence) return;
+					followMove(eventDateForDisplay(editing.startsAt, editing.allDay), payload);
+				}}
 				onDelete={calendar.deleteEvent}
-				onUpdateOccurrence={calendar.updateOccurrence}
+				onUpdateOccurrence={async (id, startsAt, payload) => {
+					await calendar.updateOccurrence(id, startsAt, payload);
+					followMove(eventDateForDisplay(startsAt, Boolean(editing?.allDay)), payload);
+				}}
 				onDeleteOccurrence={calendar.deleteOccurrence}
 			/>
 			<ChoreCompleteDialog

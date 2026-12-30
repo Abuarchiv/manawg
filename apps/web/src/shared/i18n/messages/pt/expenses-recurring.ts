@@ -4,7 +4,7 @@ import type de from '../de/expenses-recurring';
 export default {
 	page: {
 		title: 'Despesas fixas',
-		counter: '{active, number} ativas, {total, number} no total',
+		counter: 'Ativas: {active, number}, no total: {total, number}',
 		perMonth: 'Por mês',
 		add: 'Adicionar despesa fixa',
 		skeletonLabel: 'A carregar despesas fixas',

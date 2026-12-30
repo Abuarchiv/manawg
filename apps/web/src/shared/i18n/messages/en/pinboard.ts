@@ -3,7 +3,7 @@ import type de from '../de/pinboard';
 
 export default {
 	errorPage: {
-		title: 'The pinboard is not loading right now',
+		title: 'The noticeboard is not loading right now',
 	},
 	page: {
 		feedTitle: 'New in your flat',

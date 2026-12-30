@@ -190,9 +190,9 @@ export default function RemindersPage() {
 	const since = (row: ReminderRow) => {
 		if (!row.since) return null;
 		if (row.oldestAge < 1) return tDebts('age.today');
-		return tDebts('age.since', {
-			day: message(dayLabel(new Date(row.since), new Date(), locale, true)),
-		});
+		const day = dayLabel(new Date(row.since), new Date(), locale, true);
+		if (day.key === 'expenses.history.yesterday') return tDebts('age.yesterday');
+		return tDebts('age.since', { day: message(day) });
 	};
 	// A row that says when it can be reminded again already tells of the last reminder.
 	const told = new Set(remindable.filter(reminded).map(reminderKey));

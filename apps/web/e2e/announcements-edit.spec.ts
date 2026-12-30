@@ -47,6 +47,7 @@ test.describe('pinboard edit', () => {
 		const added: Announcement = {
 			...post,
 			id: 'added-after-snapshot',
+			authorMemberId: 'member-other',
 			content: 'Frischer Beitrag',
 			kind: 'info',
 		};

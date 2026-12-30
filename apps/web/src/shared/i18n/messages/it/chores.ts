@@ -27,7 +27,6 @@ export default {
 		daily: 'ogni giorno',
 		weekly: 'ogni settimana',
 		monthly: 'ogni mese',
-		quarterly: 'ogni tre mesi',
 		halfYearly: 'ogni sei mesi',
 		yearly: 'ogni anno',
 		everyDays: 'ogni {count} giorni',
@@ -168,7 +167,7 @@ export default {
 		tomorrow: 'Domani, {date}',
 		rhythm: 'Si ripete',
 		fixedSchedule: '{cadence}, giorno fisso',
-		after: 'Poi tocca a',
+		after: 'Prossimo turno',
 		nobodyAvailable: 'Nessuno disponibile',
 		last: 'Ultima volta',
 		lastValue: '{name}, {date}',
@@ -194,6 +193,7 @@ export default {
 		due: 'Scade il',
 		noDate: 'Scegli un giorno',
 		assigned: 'Assegnato a',
+		firstAssigned: 'Inizia',
 		nobody: 'Nessuno',
 		saveAria: 'Salva compito',
 		saveChanges: 'Salva modifiche',
@@ -341,7 +341,7 @@ export default {
 		stillQueued:
 			'Questo compito è ancora in coda offline e si potrà modificare solo dopo la sincronizzazione.',
 		swapPost:
-			'{name} vorrebbe fare cambio: «{title}». Qualcuno può pensarci o ne parliamo un attimo?',
+			'{name} vorrebbe fare cambio: «{title}» ({date}). Qualcuno può pensarci o ne parliamo un attimo?',
 		swapDuplicate: 'In bacheca c’è già una richiesta di cambio aperta per questo compito.',
 		swapPosted: 'La richiesta di cambio è stata pubblicata in bacheca.',
 		takenOver: '«{title}» ora è un tuo compito.',

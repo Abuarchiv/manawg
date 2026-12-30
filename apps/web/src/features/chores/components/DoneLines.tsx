@@ -3,8 +3,11 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { Button } from '@/components/ui/button';
 import { CheckIcon, ClockIcon } from '@/components/ui/icons';
+import { Spinner } from '@/components/ui/spinner';
 import { ThingTile } from '@/components/ui/thing';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
+import { useWg } from '@/components/wg/WgContextProvider';
+import { keptReceipt } from '@/features/chores/chore-undo-receipt';
 import { LineFace, type OpenChore, PRESS } from '@/features/chores/components/ChoreFace';
 import { formatChoreCadence } from '@/features/chores/components/chore-cadence';
 import { rowDay } from '@/features/chores/components/chore-dates';
@@ -108,21 +111,38 @@ export function JustDone({
 	);
 }
 
-/** A chore as it was done on a day: who did it, and a check. */
+/** A chore as it was done on a day: who did it, and a check that takes it back while that works. */
 export function DoneChore({
 	chore,
 	isMine,
 	appear,
+	undoing,
+	onUndo,
 	onOpen,
 }: {
 	chore: PlanChore;
 	isMine: boolean;
 	appear?: boolean;
+	undoing: boolean;
+	onUndo: (chore: PlanChore) => void;
 	onOpen: OpenChore;
 }) {
 	const t = useTranslations('chores.row');
+	const tFinished = useTranslations('chores.finished');
+	const { wg, identity } = useWg();
 	const ref = useSmoothHeight<HTMLLIElement>('done', appear);
 	const Mark = chore.unsent ? ClockIcon : CheckIcon;
+	const check = (
+		<span
+			aria-hidden
+			className="flex size-7 items-center justify-center rounded-full bg-brand text-on-brand"
+		>
+			{undoing ? <Spinner className="size-4" /> : <Mark className="size-4" strokeWidth={3} />}
+		</span>
+	);
+	// An earlier round of the week has its own line, but only the last one can be taken back.
+	const undoable =
+		!chore.earlier && keptReceipt({ shareCode: wg.shareCode, memberId: identity.memberId }, chore);
 	return (
 		<li ref={ref} className="-mx-5">
 			<div className="relative flex min-w-0 items-center gap-x-3 px-5 py-1">
@@ -131,12 +151,23 @@ export function DoneChore({
 					person={chore.lastCompletedByName}
 					onOpen={onOpen}
 					action={
-						<span
-							aria-hidden
-							className="mr-1 flex size-7 items-center justify-center rounded-full bg-brand text-on-brand"
-						>
-							<Mark className="size-4" strokeWidth={3} />
-						</span>
+						undoable ? (
+							<button
+								type="button"
+								tabIndex={0}
+								aria-label={tFinished('undoAria', { title: chore.title })}
+								aria-disabled={undoing}
+								onClick={() => onUndo(chore)}
+								className={cn(
+									'-my-1 -mr-1 flex size-11 items-center justify-center rounded-full',
+									PRESS,
+								)}
+							>
+								{check}
+							</button>
+						) : (
+							<span className="mr-1">{check}</span>
+						)
 					}
 				>
 					{isMine

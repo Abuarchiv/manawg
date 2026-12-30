@@ -64,7 +64,7 @@ export default {
 		replyClose: 'Antwort schließen',
 		replySend: 'Senden',
 		replySent: 'Im WG-Chat gesendet',
-		replyPosted: 'An der Pinnwand gesendet',
+		replyPosted: 'An die Pinnwand gesendet',
 		replyFailed: 'Die Antwort wurde nicht gesendet. Versuch es noch einmal.',
 	},
 	stage: {
