@@ -2,7 +2,7 @@ import { and, asc, eq, inArray, isNull, lt } from 'drizzle-orm';
 import { type NextRequest, NextResponse } from 'next/server';
 import { recordAuditEvent } from '@/core/audit';
 import { db, expenseSplits, expenses, recurringExpenses, wgMembers, wgs } from '@/core/db';
-import { flatTimeZones } from '@/core/db/flat-time-zones';
+import { flatTimeZones, isReminderTime } from '@/core/db/flat-time-zones';
 import { isUniqueViolation } from '@/core/db/pg-errors';
 import { TransactionAbort } from '@/core/db/transaction';
 import { requireCronSecret } from '@/core/infra/cron-auth';
@@ -276,8 +276,8 @@ async function settleInBatches<T, R>(
 	return settled;
 }
 
-/** Must match the `crons` entry in vercel.json (a test compares them). */
-const RECURRING_ADVANCE_SCHEDULE = '10 6 * * *';
+/** Must match the `crons` entries in vercel.json (a test compares them). */
+const RECURRING_ADVANCE_SCHEDULE = '10 0,8,16 * * *';
 
 export const GET = withCronLogging(
 	'recurring-advance',
@@ -322,9 +322,12 @@ async function advanceDueTemplates(): Promise<NextResponse> {
 	const now = new Date();
 	const settled: PromiseSettledResult<TemplateAdvance>[] = [];
 	for (const zone of await flatTimeZones()) {
+		// The push about a charge must not fall into the quiet hours of the night, so the flats take
+		// turns: each is met once a day.
+		if (!isReminderTime(zone, now)) continue;
 		const limit = TEMPLATE_LIMIT - settled.length;
 		if (limit <= 0) break;
-		// Due dates sit at noon, mostly after this run's 06:10 UTC start: a template is due on its
+		// Due dates sit at noon, in part after this run: a template is due on its
 		// day in the flat, not from its noon instant on.
 		const bound = recurringBookingBound(now, zone);
 		const due = await dueTemplates(zone, bound, limit);

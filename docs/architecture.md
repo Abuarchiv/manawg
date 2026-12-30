@@ -493,10 +493,11 @@ These behaviors are deliberate.
 - **Time zones.** A flat has one zone (`wgs.time_zone`), taken from the device that creates it; the
   admin can change it. It decides what is due today, when a month ends, when repeats and reminders
   fall, and what the calendar feed says. Flats from before the setting stay on Europe/Berlin. When
-  the zone changes, chores, absences and recurring expenses keep their day and time, while timed
-  events start at the moment they did, because they were entered in the device's zone. A series
+  the zone changes, chores, absences and recurring expenses keep their day and time, and booked
+  expenses their day. Open pages learn of it from the change poll. Timed events start at the moment they did, because they were entered in the device's zone. A series
   repeats from there by the new clock, and its removed dates stay removed
-  (`composition/move-time-zone.ts`). Event times are
+  (`composition/move-time-zone.ts`). A renamed zone is stored by its old name, which every device
+  knows, and shown by the new one (`core/validators/time-zone.ts`). Event times are
   entered and shown in the device's zone; a device whose clock differs from the flat's gets a notice
   on the calendar page (`TimeZoneNotice`).
 - **One date of a series.** A repeating event keeps its removed dates as `EXDATE=` in the rule

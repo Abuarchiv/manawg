@@ -39,6 +39,14 @@ mock.module('@/core/notifications/notification-dispatch', {
 	},
 });
 
+mock.module('@/core/db/flat-time-zones', {
+	namedExports: {
+		flatTimeZones: async () => ['Europe/Berlin'],
+		// The run goes by the clock of the flat; here it books at any hour.
+		isReminderTime: () => true,
+	},
+});
+
 const pool = new pg.Pool({ connectionString: url || undefined, max: 3 });
 const q = async <T>(sql: string, params: unknown[] = []): Promise<T[]> =>
 	(await pool.query(sql, params)).rows as T[];

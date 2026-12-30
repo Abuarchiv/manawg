@@ -7,6 +7,7 @@ import {
 } from '@/core/audit-messages';
 import { formatShortDateRange } from '@/core/utils/time';
 import { DEFAULT_CURRENCY } from '@/core/validators/currencies';
+import { timeZoneLabel } from '@/core/validators/time-zone';
 import { ANNOUNCEMENT_KINDS } from '@/features/announcements/announcement-workflow';
 import type { Message, MessageKey } from '@/shared/i18n/message';
 import { MEMBER_NAME_MAX_LENGTH } from '@/shared/lib/limits';
@@ -158,7 +159,10 @@ export function auditDetail(
 		const { timeZoneBefore, timeZoneAfter } = metadata;
 		if (typeof timeZoneBefore === 'string' && typeof timeZoneAfter === 'string') {
 			parts.push(
-				say('audit.detail.timeZoneChanged', { before: timeZoneBefore, after: timeZoneAfter }),
+				say('audit.detail.timeZoneChanged', {
+					before: timeZoneLabel(timeZoneBefore),
+					after: timeZoneLabel(timeZoneAfter),
+				}),
 			);
 		}
 		if (typeof metadata.intervalDays === 'number') {

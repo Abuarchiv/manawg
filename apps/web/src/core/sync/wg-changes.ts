@@ -53,7 +53,7 @@ export function useWgChange(
  * The one poll of an open WG tab, every 30 s while visible and in use (paused like every
  * `useVisibilityPausedInterval`). It compares against `baseline`, the versions the WG layout read
  * on the server before any client read of the page; later answers notify the scopes whose
- * version moved. Without a baseline (the server read failed, another member signed in) the
+ * version moved. `onTimeZone` gets the zone of the flat with every answer. Without a baseline (the server read failed, another member signed in) the
  * first answer cannot tell what the page missed, so it notifies every scope once. A removed
  * member's 401 raises the membership-lost event in `apiFetch`, as the members poll did. The
  * service worker's push message triggers an extra poll.
@@ -62,6 +62,7 @@ export function useWgChangesPoll(
 	encodedShareCode: string,
 	memberId: string | null,
 	baseline: WgChangeVersions | null,
+	onTimeZone: (timeZone: string) => void,
 ): void {
 	const lastRef = useRef<WgChangeVersions | null>(baseline);
 	const runningRef = useRef(false);
@@ -70,9 +71,12 @@ export function useWgChangesPoll(
 		if (!memberId || runningRef.current) return;
 		runningRef.current = true;
 		try {
-			const res = await apiFetch<WgChangeVersions>(`/api/wg/${encodedShareCode}/changes`, {
-				memberId,
-			});
+			const res = await apiFetch<WgChangeVersions & { timeZone?: string }>(
+				`/api/wg/${encodedShareCode}/changes`,
+				{
+					memberId,
+				},
+			);
 			if (!res.ok) {
 				// Another tab switched accounts: the layout resolves the new member.
 				if (res.error === 'member_context_changed') window.location.reload();
@@ -80,6 +84,7 @@ export function useWgChangesPoll(
 			}
 			const previous = lastRef.current;
 			lastRef.current = res.data;
+			if (res.data.timeZone) onTimeZone(res.data.timeZone);
 			for (const scope of ['members', 'data', 'chat'] as const) {
 				const moved = !previous || res.data[scope] !== previous[scope];
 				for (const listener of listeners[scope]) {

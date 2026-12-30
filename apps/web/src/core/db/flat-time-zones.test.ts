@@ -11,7 +11,7 @@ const { crons } = JSON.parse(
 	readFileSync(new URL('../../../vercel.json', import.meta.url), 'utf8'),
 ) as { crons: { path: string; schedule: string }[] };
 
-for (const job of ['chore-reminders', 'event-reminders']) {
+for (const job of ['chore-reminders', 'event-reminders', 'recurring-advance']) {
 	test(`${job} meets every zone of the world once a day`, () => {
 		const hours = crons
 			.filter(({ path }) => path === `/api/cron/${job}`)

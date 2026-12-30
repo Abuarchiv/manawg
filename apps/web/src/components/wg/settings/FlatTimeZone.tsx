@@ -11,7 +11,7 @@ import { subjectError } from '@/components/wg/settings/settings-errors';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { apiFetch } from '@/core/infra/api-client';
 import { deviceTimeZone } from '@/core/utils/device-time-zone';
-import { timeZoneLabel } from '@/core/validators/time-zone';
+import { storedTimeZone, timeZoneLabel } from '@/core/validators/time-zone';
 import { useMessage } from '@/shared/i18n/message';
 
 /** Whose clock decides what is due today; found out when the flat is created, the admin can change it. */
@@ -30,7 +30,8 @@ export function FlatTimeZone() {
 	useEffect(() => {
 		const device = deviceTimeZone();
 		const known = Intl.supportedValuesOf?.('timeZone') ?? [];
-		setZones([...new Set(device ? [device, ...known] : known)]);
+		const names = new Set((device ? [device, ...known] : known).map(storedTimeZone));
+		setZones([...names].sort((a, b) => timeZoneLabel(a).localeCompare(timeZoneLabel(b), 'en')));
 	}, []);
 
 	async function save(timeZone: string): Promise<void> {
