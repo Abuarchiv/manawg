@@ -121,13 +121,16 @@ function DrawerSwipeHandle({ className, ...props }: React.ComponentProps<'div'>)
 
 type FinalFocus = DrawerPrimitive.Popup.Props['finalFocus'];
 
-/** A sheet that made way for the next one is gone last and must not take the focus out of that. */
-function focusAfter(finalFocus: FinalFocus = true): Exclude<FinalFocus, undefined> {
-	return (closeType) => {
-		if (document.querySelector('[data-slot="drawer-popup"][data-open]')) return false;
-		if (typeof finalFocus === 'function') return finalFocus(closeType);
-		return typeof finalFocus === 'boolean' ? finalFocus : finalFocus.current;
-	};
+/**
+ * A sheet that says itself where the focus goes would take it out of the sheet it made way for: it
+ * is gone only after that one has opened.
+ */
+function unlessMovedOn(finalFocus: FinalFocus): FinalFocus {
+	if (typeof finalFocus !== 'function') return finalFocus;
+	return (closeType) =>
+		document.activeElement?.closest('[data-slot="drawer-popup"][data-open]')
+			? false
+			: finalFocus(closeType);
 }
 
 function DrawerContent({ className, children, finalFocus, ...props }: DrawerPrimitive.Popup.Props) {
@@ -176,7 +179,7 @@ function DrawerContent({ className, children, finalFocus, ...props }: DrawerPrim
 							'data-[swipe-axis=y]:mx-0 data-[swipe-axis=y]:w-auto data-[swipe-axis=y]:max-w-none',
 							className,
 						)}
-						finalFocus={focusAfter(finalFocus)}
+						finalFocus={unlessMovedOn(finalFocus)}
 						{...props}
 					>
 						{showSwipeHandle && <DrawerSwipeHandle />}
