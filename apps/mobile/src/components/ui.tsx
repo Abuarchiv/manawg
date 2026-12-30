@@ -374,6 +374,7 @@ export function Button({
 							textAlign: 'center',
 							flexShrink: 1,
 						},
+						setsOwnLine() && { lineHeight: undefined },
 					]}
 				>
 					{label}

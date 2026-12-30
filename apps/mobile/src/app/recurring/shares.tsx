@@ -40,14 +40,17 @@ export default function RecurringShares() {
 	) {
 		setEntries(current);
 	}
+	const [skipped, setSkipped] = useState<readonly string[]>([]);
+	const [error, setError] = useState<string | null>(null);
 	// Nothing left to decide: put away, changed by hand in the form above, or by someone else.
 	const focused = useIsFocused();
 	const settled = busy === null && current.length === 0;
 	useEffect(() => {
-		if (focused && settled) close();
-	}, [focused, settled, close]);
-	const [skipped, setSkipped] = useState<readonly string[]>([]);
-	const [error, setError] = useState<string | null>(null);
+		if (!focused || !settled || !isOpen()) return;
+		// What could not be saved because it is gone is said on the page below.
+		if (error) show({ text: error });
+		close();
+	}, [focused, settled, error, show, close, isOpen]);
 	const nameOf = (id: string) => find(id)?.name ?? '';
 	const chosen = entries.filter(({ template, splits }) => splits && !skipped.includes(template.id));
 	const missing = [...new Set(entries.flatMap((entry) => entry.missing))];
