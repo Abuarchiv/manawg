@@ -4,11 +4,11 @@ import { useStableCallback } from '@/core/hooks/use-stable-callback';
 import type { Message } from '@/shared/i18n/message';
 import { haptic } from '@/shared/lib/haptics';
 import {
+	arrivedCopies,
 	type OutboxItem,
 	outboxKey,
 	outgoingMessage,
 	readOutbox,
-	unsentItems,
 	withoutDelivered,
 	writeOutbox,
 } from '../chat-outbox';
@@ -86,15 +86,20 @@ export function useChatOutbox({ draftKey, memberId, messages, deliver }: ChatOut
 		}
 	});
 
-	const waiting = useMemo(
-		() => unsentItems(items, messages, memberId),
+	const copies = useMemo(
+		() => arrivedCopies(items, messages, memberId),
 		[items, messages, memberId],
 	);
+	const waiting = useMemo(() => items.filter((item) => !copies.has(item.id)), [items, copies]);
 	// Settled by a copy in the history: the send had arrived although its answer did not.
 	useEffect(() => {
-		const settled = items.filter((item) => item.status === 'failed' && !waiting.includes(item));
-		if (settled.length > 0) store(items.filter((item) => !settled.includes(item)));
-	}, [items, waiting, store]);
+		let next = items;
+		for (const { id, status } of items) {
+			const copyId = copies.get(id);
+			if (copyId && status === 'failed') next = withoutDelivered(next, id, copyId);
+		}
+		if (next !== items) store(next);
+	}, [items, copies, store]);
 
 	const retry = useCallback(
 		(id: string) => {

@@ -25,6 +25,7 @@ import {
 	updateOfflineQueue,
 } from '@/core/offline/offline-client';
 import { holdsImageReview } from '@/core/offline/offline-failure-copy';
+import { isPendingImageToken } from '@/core/offline/offline-images';
 import { getOfflineActionSummary, type OfflineAction } from '@/core/offline/offline-queue';
 import { relativeTimeMessage } from '@/core/utils/time';
 import type { Locale } from '@/shared/i18n/locale';
@@ -47,6 +48,12 @@ function entryPage(shareCode: string, type: OfflineAction['type']): string {
  */
 function wasRefused(entry: OfflineAction): boolean {
 	return entry.lastErrorMessage?.key === 'offline.state.serverCheck';
+}
+
+/** A photo still waiting for its upload means the entry itself never went out. */
+function neverSent({ lastAttemptAt, payload }: OfflineAction): boolean {
+	const { imageUrl } = payload;
+	return !lastAttemptAt || (typeof imageUrl === 'string' && isPendingImageToken(imageUrl));
 }
 
 /** Entries that are only on this device, newest first, each with what can be done about it. */
@@ -134,10 +141,7 @@ export function UnsentList({
 		}
 		if (!online) return null;
 		const held = needsManualOfflineResolution(entry);
-		if (
-			(wasRefused(entry) || (!held && !entry.lastAttemptAt)) &&
-			buildQueueEditDraft(entry, locale)
-		) {
+		if ((wasRefused(entry) || (!held && neverSent(entry))) && buildQueueEditDraft(entry, locale)) {
 			return (
 				<Button
 					type="button"

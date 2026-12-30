@@ -139,3 +139,33 @@ test('old audit rows that still carry comment text render without a quote', asyn
 	const metadata = JSON.stringify({ announcementId: 'a1', contentPreview: 'geheimer Text' });
 	assert.equal(auditDetail(metadata), undefined);
 });
+
+test('a big shopping trip does not push a finished chore out of the news', () => {
+	const at = (minute: number) => new Date(Date.UTC(2026, 8, 2, 10, minute));
+	const activity = buildDashboardActivity(
+		{
+			recentExpenses: [],
+			recentShopping: Array.from({ length: 24 }, (_, index) => ({
+				id: `s${index}`,
+				name: 'Milch',
+				addedByMemberId: 'anna',
+				boughtByMemberId: 'ben',
+				createdAt: at(0),
+				boughtAt: at(index + 1),
+			})),
+			announcementRows: [],
+			choreAudits: [
+				{
+					entityId: 'c1',
+					memberId: 'anna',
+					eventType: 'chore.completed',
+					metadataJson: JSON.stringify({ title: 'Bad putzen' }),
+					createdAt: at(0),
+				},
+			],
+		},
+		members,
+		'CODE',
+	);
+	assert.equal(activity.at(-1)?.text, 'Bad putzen');
+});

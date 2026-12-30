@@ -48,6 +48,7 @@ export default function RemindersPage() {
 		load,
 		reminders,
 		expenses,
+		payments,
 		setPickedKey,
 		memberName,
 		rows,
@@ -150,7 +151,7 @@ export default function RemindersPage() {
 
 	/** What most of the debt is for. */
 	const picture = (row: ReminderRow) => {
-		const [item] = reminderReason(row, expenses).items;
+		const [item] = reminderReason(row, expenses, payments).items;
 		return item && expensePicture(item.description, item.category, locale);
 	};
 
@@ -164,7 +165,7 @@ export default function RemindersPage() {
 				line={line(row)}
 				amountCents={row.amountCents}
 				currency={row.currency}
-				reason={reminderReason(row, expenses)}
+				reason={reminderReason(row, expenses, payments)}
 				thing={picture(row)}
 				reminded={reminded(row)}
 				caption={

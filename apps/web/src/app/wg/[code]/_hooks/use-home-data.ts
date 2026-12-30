@@ -12,13 +12,17 @@ import { berlinDayKey } from '@/core/utils/berlin-day';
 import { expandRecurrence, type SerializedWgEvent } from '@/features/events/events';
 import { useMessage } from '@/shared/i18n/message';
 
+/** How often an event may turn to "ongoing" or leave the page while nobody touches it. */
+const AGENDA_TICK_MS = 30_000;
+
 interface HomeDataIdentity {
 	memberId: string;
 }
 
 /**
- * Reads for the start page: the dashboard and the events of today and tomorrow. Both refresh every
- * 30 s while visible, on focus, after an offline sync, and the days move at Berlin midnight.
+ * Reads for the start page: the dashboard and the events of today and tomorrow. Both refresh when
+ * the flat changes, on focus and after an offline sync. The clock of the events runs on without a
+ * read, and the days move at Berlin midnight.
  */
 export function useHomeData(shareCode: string, identity: HomeDataIdentity) {
 	const online = useOnlineStatus();
@@ -62,6 +66,15 @@ export function useHomeData(shareCode: string, identity: HomeDataIdentity) {
 		else void eventRead.refresh();
 		void dashboardRead.refresh();
 	}, [berlinTodayKey, dashboardRead.refresh, eventRead.refresh]);
+
+	useEffect(() => {
+		const timer = window.setInterval(() => {
+			if (document.hidden) return;
+			if (berlinDayKey(new Date()) === berlinTodayKey) setAgendaNow(Date.now());
+			else load();
+		}, AGENDA_TICK_MS);
+		return () => window.clearInterval(timer);
+	}, [berlinTodayKey, load]);
 
 	useWgChange('data', load, {
 		isStale: () => dashboardRead.error !== undefined || eventRead.error !== undefined,

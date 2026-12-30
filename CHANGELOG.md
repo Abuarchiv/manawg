@@ -121,6 +121,14 @@ settled.
 - A notification setting is saved when it is chosen again after a lost connection.
 - Whoever signs up with Google from an invitation no longer gets the mail about setting up a flat.
 - The @ button in the chat opens the list of names after a word, too.
+- Reversing a cash payment right after another reversal had failed said it was reversed, although it
+  still counted.
+- A big shopping trip no longer pushes finished chores, expenses and posts off the start page.
+- An open start page notices by itself that an event has begun or is over.
+- The reminders page no longer names an expense that was already paid in cash as the reason for a
+  debt.
+- "Add another flat" opens the choice right after joining by invitation, instead of going back to
+  the flat.
 
 ## [0.7.0] - 2026-12-28
 

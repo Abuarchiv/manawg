@@ -32,7 +32,7 @@ export const DELETE = withWgRoute<{ id: string }>(
 
 		const result = await withIdempotentWrite(
 			{
-				scope: `manual-payment-void:${auth.wg.id}:${caller}`,
+				scope: `manual-payment-void:${auth.wg.id}:${caller}:${id}`,
 				key: readIdempotencyKey(req),
 				codec: voidCashPaymentCodec,
 				inTransaction: (work) => withExpensePaymentLock(auth.wg.id, work),
