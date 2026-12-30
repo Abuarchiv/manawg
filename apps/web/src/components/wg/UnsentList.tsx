@@ -42,8 +42,8 @@ function entryPage(shareCode: string, type: OfflineAction['type']): string {
 }
 
 /**
- * True when the server clearly turned the entry down. Any other hold means it may be stored
- * already, and changing it then would store it twice.
+ * True when the server clearly turned the entry down. Any other entry that went out once may be
+ * stored already, and changing it then would store it twice.
  */
 function wasRefused(entry: OfflineAction): boolean {
 	return entry.lastErrorMessage?.key === 'offline.state.serverCheck';
@@ -134,7 +134,10 @@ export function UnsentList({
 		}
 		if (!online) return null;
 		const held = needsManualOfflineResolution(entry);
-		if ((!held || wasRefused(entry)) && buildQueueEditDraft(entry, locale)) {
+		if (
+			(wasRefused(entry) || (!held && !entry.lastAttemptAt)) &&
+			buildQueueEditDraft(entry, locale)
+		) {
 			return (
 				<Button
 					type="button"

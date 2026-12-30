@@ -284,7 +284,7 @@ describe('daily overview model', () => {
 			key: 'home.agenda.on',
 			values: { time: { key: 'home.agenda.ongoing' } },
 		});
-		assert.equal(rows[1]?.href, '/wg/WG%2F1/chores?event=tomorrow');
+		assert.equal(rows[1]?.href, '/wg/WG%2F1/chores?event=tomorrow&at=2026-09-07T08%3A00%3A00.000Z');
 	});
 
 	test('the window of the next events follows Berlin days over DST changes', () => {

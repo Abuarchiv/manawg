@@ -10,23 +10,29 @@ const DAYS_PER_MONTH = 30;
 
 type RestartableChore = Pick<
 	Chore,
-	'id' | 'nextDueAt' | 'intervalDays' | 'recurrenceType' | 'unsent'
+	'id' | 'nextDueAt' | 'intervalDays' | 'recurrenceType' | 'scheduleMode' | 'unsent'
 >;
 
 const cycleDays = (chore: RestartableChore) =>
 	chore.intervalDays * (chore.recurrenceType === 'months' ? DAYS_PER_MONTH : 1);
 
+/** Daily and floating chores can go to any day; the others keep theirs, so a new date would move it. */
+const keepsDay = (chore: RestartableChore) =>
+	chore.scheduleMode === 'fixed' &&
+	!(chore.recurrenceType !== 'months' && chore.intervalDays === 1);
+
 /**
  * New dates for everything overdue once enough has been lying for a week: from today, one per day
- * and round the week again, the most frequent chores first. Each keeps its time of day. Null while
- * there is nothing to offer.
+ * and round the week again, the most frequent chores first. Each keeps its time of day. Chores
+ * on a fixed day stay out: a new date would move that day for good. Null while there is nothing to
+ * offer.
  */
 export function planRestart<T extends RestartableChore>(
 	chores: T[],
 	now = new Date(),
 ): { chore: T; nextDueAt: string }[] | null {
 	const late = (chore: T) => -(calendarDayDistance(chore.nextDueAt, now.getTime()) ?? 0);
-	const overdue = chores.filter((chore) => !chore.unsent && late(chore) > 0);
+	const overdue = chores.filter((chore) => !chore.unsent && !keepsDay(chore) && late(chore) > 0);
 	if (overdue.filter((chore) => late(chore) >= STALE_DAYS).length < STALE_CHORES) return null;
 	return overdue
 		.sort((a, b) => cycleDays(a) - cycleDays(b) || a.nextDueAt.localeCompare(b.nextDueAt))

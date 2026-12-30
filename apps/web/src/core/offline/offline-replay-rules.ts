@@ -1,5 +1,7 @@
 import { isSessionExpired } from '@/core/http/error-codes';
 import { createIdempotencyKey, isIdempotencyKey } from '@/core/http/idempotency-key';
+import { isRecord } from '@/core/utils/is-record';
+import { createQueuedShoppingUpdate } from './offline-action-builders';
 import {
 	type FailureState,
 	holdsImageReview,
@@ -101,6 +103,32 @@ export function createRecurringAdvanceRetry(
 		lastAttemptAt: new Date(now).toISOString(),
 		...noteState('recurringAdvance'),
 	};
+}
+
+/**
+ * The tick for an item that was added, then ticked off while its add waited in the queue. If the
+ * server had stored the add already, it answers with the item as it was, still open: the tick then
+ * goes out on its own.
+ */
+export function boughtTickAfterReplay(action: OfflineAction, data: unknown): OfflineAction | null {
+	if (action.type !== 'shopping.create' || action.payload.bought !== true) return null;
+	const item = isRecord(data) && isRecord(data.item) ? data.item : null;
+	if (!item || item.boughtAt !== null) return null;
+	if (typeof item.id !== 'string' || typeof item.updatedAt !== 'string') return null;
+	const idempotencyKey = createIdempotencyKey();
+	if (!idempotencyKey || !action.wgId) return null;
+	return createQueuedShoppingUpdate({
+		wgId: action.wgId,
+		shareCode: action.shareCode,
+		memberId: action.memberId,
+		idempotencyKey,
+		itemId: item.id,
+		name: String(action.payload.name ?? ''),
+		bought: true,
+		expectedUpdatedAt: item.updatedAt,
+		expectedBoughtAt: null,
+		now: Date.parse(action.createdAt),
+	});
 }
 
 export function backfillIdempotencyKey(action: OfflineAction): OfflineAction {

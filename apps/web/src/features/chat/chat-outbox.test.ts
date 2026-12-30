@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { type OutboxItem, unsentItems } from './chat-outbox';
+import { type OutboxItem, unsentItems, withoutDelivered } from './chat-outbox';
 import type { BubbleMessage } from './chat-types';
 
 const item = (id: string, body: string, afterId: string | null = 'm1'): OutboxItem => ({
@@ -44,4 +44,16 @@ test('the same text from earlier or from someone else settles nothing', () => {
 test('one copy settles one of two equal messages', () => {
 	const history = [message('m1', 'Hallo'), message('m2', 'ok')];
 	assert.deepEqual(ids(unsentItems([item('a', 'ok'), item('b', 'ok')], history, 'me')), ['b']);
+});
+
+test('a message written twice in a row does not take the delivered first one for its own', () => {
+	const left = withoutDelivered([item('a', 'ok'), item('b', 'ok')], 'a', 'm2');
+	const history = [message('m1', 'Hallo'), message('m2', 'ok')];
+	assert.deepEqual(ids(unsentItems(left, history, 'me')), ['b']);
+	// One whose outcome is unknown may be the copy that arrived earlier.
+	const unknown = {
+		...item('c', 'ok'),
+		pending: { fingerprint: 'c', key: 'k', createdAtMs: null },
+	};
+	assert.equal(withoutDelivered([item('a', 'ok'), unknown], 'a', 'm2')[0]?.afterId, 'm1');
 });

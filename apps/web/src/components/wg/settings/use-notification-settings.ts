@@ -281,24 +281,19 @@ export function useNotificationSettings({ code, memberId }: NotificationSettings
 				);
 				return { ...current, ...Object.fromEntries(keys.map((key) => [key, confirmed[key]])) };
 			});
-		const requestKeyId = `patch:${JSON.stringify(change)}`;
-		const idempotencyKey =
-			notificationRequestKeysRef.current.get(requestKeyId) ?? createIdempotencyKey();
+		// Always a new key: a kept one would answer with the old result after another change in between.
+		const idempotencyKey = createIdempotencyKey();
 		if (!idempotencyKey) {
 			undo();
 			toast.error(keyUnavailableError);
 			return;
 		}
-		notificationRequestKeysRef.current.set(requestKeyId, idempotencyKey);
 		const res = await apiFetch<{ ok: true }>(`/api/wg/${encodedCode}/notifications`, {
 			method: 'PATCH',
 			memberId,
 			headers: { 'Idempotency-Key': idempotencyKey },
 			body: JSON.stringify(change),
 		});
-		if (res.ok || shouldReleaseIdempotencyKey(res.status, res.error)) {
-			notificationRequestKeysRef.current.delete(requestKeyId);
-		}
 		if (res.ok) {
 			if (confirmedRef.current) confirmedRef.current = { ...confirmedRef.current, ...change };
 			return;

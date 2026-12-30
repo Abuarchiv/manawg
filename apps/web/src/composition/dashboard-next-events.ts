@@ -63,7 +63,7 @@ export function getNextEvents(input: {
 				detail: event.location
 					? { key: 'home.agenda.withLocation', values: { when, location: event.location } }
 					: when,
-				href: `${base}?event=${encodeURIComponent(event.eventId)}`,
+				href: `${base}?event=${encodeURIComponent(event.eventId)}&at=${encodeURIComponent(event.startsAt)}`,
 				tone: 'neutral',
 				isPersonal: false,
 			};

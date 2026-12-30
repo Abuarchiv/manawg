@@ -85,6 +85,20 @@ export function unsentItems(
 	});
 }
 
+/**
+ * The items after one was delivered as `messageId`. Those that never went out can only arrive after
+ * it, so the same text written twice does not take the delivered copy for its own.
+ */
+export function withoutDelivered(
+	items: readonly OutboxItem[],
+	id: string,
+	messageId: string,
+): OutboxItem[] {
+	return items
+		.filter((item) => item.id !== id)
+		.map((item) => (item.pending ? item : { ...item, afterId: messageId }));
+}
+
 export function outgoingMessage(item: OutboxItem, memberId: string): BubbleMessage {
 	return {
 		id: item.id,

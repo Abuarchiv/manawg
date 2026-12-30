@@ -51,3 +51,13 @@ test('everything overdue starts from today, frequent first, keeping its time of 
 	);
 	assert.equal(plan[1]?.nextDueAt, '2027-01-31T17:00:00.000Z');
 });
+
+test('a chore on a fixed day stays out, a daily one may move', () => {
+	const fixed = { ...chore('bins', '2027-01-19T11:00:00Z'), scheduleMode: 'fixed' as const };
+	const daily = { ...chore('dishes', '2027-01-19T11:00:00Z', 1), scheduleMode: 'fixed' as const };
+	assert.deepEqual(
+		planRestart([...stale, fixed, daily], now)?.map((entry) => entry.chore.id),
+		['dishes', 'c', 'b', 'a'],
+	);
+	assert.equal(planRestart([...stale.slice(1), fixed], now), null);
+});

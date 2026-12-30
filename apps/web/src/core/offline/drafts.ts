@@ -286,6 +286,9 @@ export function buildQueueEditDraft(
 							: undefined,
 					recurringNextDueAt:
 						typeof action.payload.nextDueAt === 'string' ? action.payload.nextDueAt : undefined,
+					...(action.type === 'recurring.create' && typeof action.payload.anchorAt === 'string'
+						? { recurringAnchorAt: action.payload.anchorAt }
+						: {}),
 					// A queued "Fixkosten nachholen" booking must keep its template link,
 					// otherwise the edited booking never advances the template. Its
 					// recurringNextDueAt is the template due date the booking expects.

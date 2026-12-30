@@ -23,13 +23,12 @@ import {
 	timePart,
 } from '@/features/events/components/TimeFields';
 import type { EventFormError } from '@/features/events/components/use-event-form';
-import type { EventFormValues } from '@/features/events/event-form-values';
+import { type EventFormValues, endOnMovedDay } from '@/features/events/event-form-values';
 import {
 	EVENT_DESCRIPTION_MAX,
 	EVENT_LOCATION_MAX,
 	EVENT_TITLE_MAX,
 } from '@/features/events/event-limits';
-import { toDatetimeLocalValue } from '@/features/events/events';
 import { cn } from '@/shared/lib/cn';
 
 /** Free text; the placeholder names it and it grows with what is written. */
@@ -145,12 +144,9 @@ export function EventForm({
 
 	function changeDay(day: string): void {
 		// The time that shows stays.
-		const next = day && `${day}T${timePart(startsAt) || EVENING}`;
-		// The end keeps its distance to the start.
-		const end = Date.parse(endsAt) + Date.parse(next) - Date.parse(startsAt);
 		onChange({
-			startsAt: next,
-			...(end ? { endsAt: toDatetimeLocalValue(new Date(end)) } : {}),
+			startsAt: day && `${day}T${timePart(startsAt) || EVENING}`,
+			endsAt: endOnMovedDay(startsAt, endsAt, day),
 		});
 	}
 

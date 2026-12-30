@@ -48,6 +48,18 @@ test('edits and queued edits keep their due date', () => {
 		}),
 		{ startsAt: null, nextDueAt: new Date(queued) },
 	);
+	// Rent from the 31st: without its start day it would stay on the 28th for good.
+	const due = Date.parse('2026-02-28T11:00:00.000Z');
+	assert.deepEqual(
+		planTemplateSchedule({
+			editingNextDueAt: null,
+			queuedNextDueAt: due,
+			queuedAnchorAt: '2026-01-31T11:00:00.000Z',
+			intervalMonths: 1,
+			today,
+		}),
+		{ startsAt: '2026-01-31T11:00:00.000Z', nextDueAt: new Date(due) },
+	);
 });
 
 test('a booking counts as queued only for the same template due date and member', () => {

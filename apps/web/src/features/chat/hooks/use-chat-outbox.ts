@@ -9,6 +9,7 @@ import {
 	outgoingMessage,
 	readOutbox,
 	unsentItems,
+	withoutDelivered,
 	writeOutbox,
 } from '../chat-outbox';
 import type {
@@ -77,7 +78,7 @@ export function useChatOutbox({ draftKey, memberId, messages, deliver }: ChatOut
 				else {
 					haptic('medium');
 					bubbleKeys.current.set(result.id, item.id);
-					store(itemsRef.current.filter((entry) => entry.id !== item.id));
+					store(withoutDelivered(itemsRef.current, item.id, result.id));
 				}
 			}
 		} finally {

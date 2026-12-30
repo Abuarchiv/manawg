@@ -1,5 +1,5 @@
 import 'server-only';
-import { and, eq } from 'drizzle-orm';
+import { and, desc, eq, inArray } from 'drizzle-orm';
 import { announcements, db } from '@/core/db';
 import type { DbTransaction } from '@/core/db/transaction';
 import { logApiError } from '@/core/infra/observability';
@@ -33,6 +33,38 @@ export async function closeChoreSwapRequest(
 				choreSwapSourcePath(choreId),
 			),
 		);
+}
+
+/**
+ * Opens the chore's latest swap request again when `resolvedByMemberId` gives the chore back to the
+ * one who asked, inside the caller's transaction.
+ */
+export async function reopenChoreSwapRequest(
+	tx: DbTransaction,
+	wgId: string,
+	choreId: string,
+	authorMemberId: string,
+	resolvedByMemberId: string,
+): Promise<void> {
+	const latest = tx
+		.select({ id: announcements.id })
+		.from(announcements)
+		.where(
+			and(
+				eq(announcements.wgId, wgId),
+				eq(announcements.status, 'resolved'),
+				eq(announcements.source, 'chore_swap'),
+				eq(announcements.authorMemberId, authorMemberId),
+				eq(announcements.resolvedByMemberId, resolvedByMemberId),
+				choreSwapSourcePath(choreId),
+			),
+		)
+		.orderBy(desc(announcements.resolvedAt))
+		.limit(1);
+	await tx
+		.update(announcements)
+		.set({ status: 'open', resolvedAt: null, resolvedByMemberId: null, updatedAt: new Date() })
+		.where(inArray(announcements.id, latest));
 }
 
 /**

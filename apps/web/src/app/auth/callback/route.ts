@@ -70,7 +70,11 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
 			}
 			return callbackError(request, response);
 		}
-		queueWelcomeMail(data.session.user, requestLocale(request), extractInviteToken(next) !== '');
+		queueWelcomeMail(
+			data.session.user,
+			requestLocale(request),
+			extractInviteToken(unwrapSignInNext(next)) !== '',
+		);
 		const funnelMarker = funnelMarkerForSession({
 			user: data.session.user,
 			next,

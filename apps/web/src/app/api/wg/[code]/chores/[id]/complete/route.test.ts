@@ -283,6 +283,7 @@ mock.module('@/features/chores/chore-recurrence', {
 mock.module('drizzle-orm', {
 	namedExports: {
 		and: (...values: unknown[]) => values,
+		desc: (value: unknown) => value,
 		eq: (...values: unknown[]) => values,
 		gt: (...values: unknown[]) => values,
 		gte: (...values: unknown[]) => values,

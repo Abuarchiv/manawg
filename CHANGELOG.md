@@ -108,6 +108,19 @@ settled.
   you). It used to sound as if the other person had no debts left at all.
 - A notification about a reply to a pinned post no longer shows its text on the lock screen. The
   reply may hold the new Wi-Fi password.
+- An item ticked off in the shop stays ticked off when its add had reached the server without an
+  answer.
+- A chat message is no longer dropped without a word when the same text was sent just before it.
+- An entry that may have been sent already can no longer be edited in the list of unsent entries,
+  which could book an expense twice. It can still be sent or discarded.
+- "Plan again" leaves chores alone that keep their day. It used to move the day for good.
+- Undoing a take-over opens the swap request of the other person again.
+- Moving an all-day event over a clock change keeps its last day.
+- Tapping tomorrow's row of a daily event on the start page opens tomorrow, not today.
+- A fixed cost saved offline on the 31st stays on month ends when it is edited before it is sent.
+- A notification setting is saved when it is chosen again after a lost connection.
+- Whoever signs up with Google from an invitation no longer gets the mail about setting up a flat.
+- The @ button in the chat opens the list of names after a word, too.
 
 ## [0.7.0] - 2026-12-28
 

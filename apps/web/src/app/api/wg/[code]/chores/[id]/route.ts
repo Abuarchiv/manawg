@@ -37,6 +37,7 @@ import { buildChorePatchUpdate } from '@/features/chores/chore-patch';
 import { choreDueAtSchema } from '@/features/chores/server/chore-due-at-schema';
 import {
 	closeChoreSwapRequest,
+	reopenChoreSwapRequest,
 	resolveChoreSwapRequest,
 } from '@/features/chores/server/resolve-swap-request';
 
@@ -56,6 +57,8 @@ const patchSchema = z
 		expectedUpdatedAt: z.string().datetime({ offset: true }).optional(),
 		// `false` for all but one of several chores handed to the same person in one go.
 		notify: z.boolean().optional(),
+		// Undoing a take-over: whoever asked for a swap is asking again.
+		reopenSwapRequest: z.boolean().optional(),
 	})
 	.superRefine((data, ctx) => {
 		// Only validate the interval cap when intervalDays is being changed;
@@ -216,6 +219,9 @@ export const PATCH = withWgRoute<{ id: string }>('chores PATCH', async (req, { c
 			previousAssigneeId !== row.assignedMemberId
 		) {
 			await closeChoreSwapRequest(tx, wgId, row.id, auth.member.memberId);
+			if (parsed.data.reopenSwapRequest && previousAssigneeId === auth.member.memberId) {
+				await reopenChoreSwapRequest(tx, wgId, row.id, row.assignedMemberId, auth.member.memberId);
+			}
 		}
 		return { rejected: false as const, updated: row, previousAssigneeId };
 	});
