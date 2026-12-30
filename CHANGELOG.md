@@ -84,7 +84,8 @@ settled.
   leads to them; they can be added, changed, paused and deleted, and split evenly, by weight or by
   amount. One that is due on the start page opens from there.
   Whoever moves in later is taken into them from one sheet, and an expense you enter every month is
-  offered as a fixed cost.
+  offered as a fixed cost. On Android, marked text in a field stays readable, and buttons keep the
+  hook of a ş or ç in very large text.
 - An evenly split fixed cost stays evenly split when somebody in it has moved out. The form used to
   open with the amounts from before and the share of that person still to be given out.
 
