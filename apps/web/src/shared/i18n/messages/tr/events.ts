@@ -14,7 +14,7 @@ export default {
 		loading: 'Etkinlikler yükleniyor',
 		add: 'Etkinlik ekle',
 		timeZoneNotice:
-			'Bu cihazın saat dilimi: {zone}. Saatler bu dilime göre gösterilir, tekrarlanan etkinlikler ve hatırlatmalar ise evin saatine göre işler ({flat}).',
+			'Saatler bu cihaza göre ({zone}), tekrarlar ve hatırlatmalar eve göre ({flat}).',
 	},
 	load: {
 		events: 'Etkinlikler yüklenemedi.',

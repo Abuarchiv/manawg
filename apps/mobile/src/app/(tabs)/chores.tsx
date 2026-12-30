@@ -490,7 +490,7 @@ function MonthDone({ counts }: { counts: Record<string, number> }) {
 	return (
 		<Fold
 			title={t('chores.fairness.title')}
-			aside={`${t('chores.fairness.doneIn', { month: monthName.format(new Date(`${month}T12:00:00Z`)) })} ${done}`}
+			aside={`${t('chores.fairness.doneIn', { month: monthName.format(new Date(`${month}T12:00:00Z`)) })} · ${done}`}
 		>
 			<View>
 				{active.map((person) => {

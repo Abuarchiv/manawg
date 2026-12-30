@@ -180,14 +180,14 @@ export function useCalendarPage(month: Date) {
 		const from = new Date();
 		const to = new Date(from.getTime() + UPCOMING_DAYS * MS_PER_DAY);
 		from.setHours(0, 0, 0, 0);
-		return buildChoreOccurrences(chores, from, to);
-	}, [chores, today]);
+		return buildChoreOccurrences(chores, from, to, wg.timeZone);
+	}, [chores, today, wg.timeZone]);
 
 	// The month grid is not limited to the agenda's 30 days.
 	const monthChoreOccurrences = useMemo(() => {
 		const bounds = getMonthBounds(month);
-		return buildChoreOccurrences(chores, bounds.start, bounds.end);
-	}, [chores, month]);
+		return buildChoreOccurrences(chores, bounds.start, bounds.end, wg.timeZone);
+	}, [chores, month, wg.timeZone]);
 
 	function selectOccurrence(occurrence: EventOccurrence): void {
 		const event = events.find((e) => e.id === occurrence.eventId);

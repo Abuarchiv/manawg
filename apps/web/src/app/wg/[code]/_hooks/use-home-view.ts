@@ -60,8 +60,8 @@ export function useHomeView({
 		[data, dueChores, locale, memberId, shareCode, timeZone],
 	);
 	const nextEvents = useMemo(
-		() => getNextEvents({ shareCode, events: eventOccurrences, now: agendaNow, locale, timeZone }),
-		[eventOccurrences, agendaNow, locale, shareCode, timeZone],
+		() => getNextEvents({ shareCode, events: eventOccurrences, now: agendaNow, locale }),
+		[eventOccurrences, agendaNow, locale, shareCode],
 	);
 	/** The member's own next chore, also when it is days away; the read delivers them by date. */
 	const nextOwnChore = dueChores.find((chore) => chore.assignedMemberId === memberId);
