@@ -126,7 +126,7 @@ export default {
 		duplicateWithQuantity:
 			'“{name}” is already open on the list. Tap the item to change the quantity.',
 		onList:
-			'Already on the list: {names}.{amounts, select, yes { Tap an item to change its quantity.} other {}}',
+			'Already on the list: {names}.{amounts, select, yes { New quantities were not applied. Tap an item to change its quantity.} other {}}',
 		clearNotAdmin: 'Only admins can remove bought items for the whole flat.',
 		clearSubject: 'The bought items could not be removed',
 	},

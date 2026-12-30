@@ -67,7 +67,15 @@ export function EventStage({
 			name={title.trim() ? person : null}
 			className={cn('mx-5 shrink-0', !title.trim() && 'bg-transparent px-0 py-0')}
 		>
-			<div ref={ref} tabIndex={-1} className={cn(LEAD_CARD, 'outline-none')}>
+			{/* biome-ignore lint/a11y/useSemanticElements: a fieldset would bring its own border and minimum width */}
+			<div
+				ref={ref}
+				role="group"
+				// Takes the focus when a template or a suggestion makes way for the title.
+				aria-label={title.trim() || undefined}
+				tabIndex={-1}
+				className={cn(LEAD_CARD, 'outline-none')}
+			>
 				{title.trim() && (
 					<LeadPhoto>
 						<span

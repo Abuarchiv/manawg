@@ -276,7 +276,7 @@ export default {
 	divide: {
 		all: '{who, select, self {Wszystkie zadania ({count, number}) są u ciebie} other {Wszystkie zadania ({count, number}) są u: {name}}}',
 		action: 'Podziel',
-		done: 'Zadania podzielone.',
+		done: 'Zadania podzielone. {changes}',
 	},
 	remind: {
 		idle: 'Przypomnij',

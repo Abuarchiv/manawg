@@ -65,6 +65,9 @@ settled.
     through them.
   - Settling up says which part of a debt comes from setting off debts within the flat, also when all
     of it is paid.
+  - "Divide up" in the plan says who got which chore, and has "Undo".
+  - Whoever lives in several flats finds the others higher up in the settings, and sees them right
+    after leaving one.
   - About 35 wordings in the nine languages are corrected.
 - Native app, with its next version:
   - The plan shows one week at a time and moves to the next or last one. What is done stays in its
@@ -110,7 +113,13 @@ settled.
 - "Saved" no longer covers the amount of the next expense.
 - The time of a new event stays as it was when you pick another day.
 - After saving an event the calendar shows its day once, not again in front of earlier events.
-- Items typed at once that are already on the list are named together in one note.
+- Items typed at once that are already on the list are named together in one note, which says that an
+  amount typed with them was not applied.
+- With the keyboard: editing a chore puts the focus into the form instead of leaving it on the page
+  behind. Arrow down in the last week of the calendar goes on to the next month. The focus stays in
+  place after sending a message, removing an absence and adding a suggested item, and rows of the
+  settings no longer hide behind the tab bar.
+- Screen readers say when a typed shopping item is on the list and read a new answer to a post.
 - The green check of a chore you ticked off takes it back while that is possible, and shows that it is
   working on it. A chore ticked off keeps its place among the others of the day.
 - Your own new post is there at once. On a slow connection it could wait as "1 new post".

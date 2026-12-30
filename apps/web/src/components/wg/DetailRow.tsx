@@ -4,7 +4,7 @@ import { cn } from '@/shared/lib/cn';
 
 /** Focus ring of a form row whose own control is invisible or has no border. */
 export const ROW_FOCUS =
-	'relative has-[:is(select,input,button):focus-visible]:rounded-lg has-[:is(select,input,button):focus-visible]:ring-3 has-[:is(select,input,button):focus-visible]:ring-ring';
+	'relative -mx-2 px-2 has-[:is(select,input,button):focus-visible]:rounded-lg has-[:is(select,input,button):focus-visible]:ring-3 has-[:is(select,input,button):focus-visible]:ring-ring';
 
 /** Value of a row that can be changed: the arrow says so, a value that can only be read has none. */
 export function FieldValue({ className, children }: { className?: string; children: ReactNode }) {

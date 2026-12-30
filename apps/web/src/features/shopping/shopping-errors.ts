@@ -43,12 +43,18 @@ export function shoppingDuplicateError(name: string, withQuantityHint = false): 
 	};
 }
 
-/** Several items typed at once: the ones that were on the list before, as they were typed. */
+/**
+ * Several items typed at once: the ones that were on the list before. Without the amounts typed
+ * with them, which would read as if the list said them.
+ */
 export function shoppingOnListNote(items: string[], locale: Locale): Message {
-	const amounts = items.some((item) => parseShoppingInput(item, locale).quantity) ? 'yes' : 'no';
+	const typed = items.map((item) => parseShoppingInput(item, locale));
 	return {
 		key: 'shopping.errors.onList',
-		values: { names: listFormat(locale).format(items), amounts },
+		values: {
+			names: listFormat(locale).format(typed.map(({ name }) => name)),
+			amounts: typed.some(({ quantity }) => quantity) ? 'yes' : 'no',
+		},
 	};
 }
 

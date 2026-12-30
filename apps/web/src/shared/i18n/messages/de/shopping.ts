@@ -123,7 +123,7 @@ export default {
 		duplicateWithQuantity:
 			'„{name}“ steht schon offen auf der Liste. Tippe auf den Artikel, um die Menge zu ändern.',
 		onList:
-			'Schon auf der Liste: {names}.{amounts, select, yes { Mengen änderst du am Artikel.} other {}}',
+			'Schon auf der Liste: {names}.{amounts, select, yes { Neue Mengen wurden nicht übernommen. Du änderst sie am Artikel.} other {}}',
 		clearNotAdmin: 'Nur Admins dürfen gekaufte Artikel für die ganze WG entfernen.',
 		clearSubject: 'Gekaufte Artikel konnten nicht entfernt werden',
 	},

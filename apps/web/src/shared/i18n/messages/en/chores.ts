@@ -272,7 +272,7 @@ export default {
 	divide: {
 		all: '{who, select, self {All {count, number} chores are yours} other {All {count, number} chores are with {name}}}',
 		action: 'Divide up',
-		done: 'Chores divided up.',
+		done: 'Chores divided up. {changes}',
 	},
 	remind: {
 		idle: 'Remind',

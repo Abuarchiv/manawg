@@ -275,7 +275,7 @@ export default {
 	divide: {
 		all: '{who, select, self {{count, number} görevin tamamı sende} other {{count, number} görevin tamamı tek kişide: {name}}}',
 		action: 'Bölüştür',
-		done: 'Görevler bölüştürüldü.',
+		done: 'Görevler bölüştürüldü. {changes}',
 	},
 	remind: {
 		idle: 'Hatırlat',

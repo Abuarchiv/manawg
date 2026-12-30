@@ -91,6 +91,8 @@ test.describe('settings notifications responsive', () => {
 						throw new Error('Expected the quiet-time controls to have layout boxes');
 					}
 					const cardRight = cardBox.x + cardBox.width;
+					// A row reaches half a rem into the gutter, so its focus ring keeps clear of the words.
+					const gutter = Number.parseFloat(fontSize) / 2 + 1;
 					for (const [name, box] of [
 						['Von', startBox],
 						['Bis', selectBox],
@@ -98,7 +100,7 @@ test.describe('settings notifications responsive', () => {
 						['Chat-Stufe', chatBox],
 						['Putzplan-Erinnerung', leadBox],
 					] as const) {
-						if (box.x < cardBox.x - 1 || box.x + box.width > cardRight + 1) {
+						if (box.x < cardBox.x - gutter || box.x + box.width > cardRight + gutter) {
 							overflows.push(
 								`${width}px / ${fontSize} / ${dark ? 'dark' : 'light'}: ${name} ${box.x.toFixed(1)}..${(box.x + box.width).toFixed(1)} outside ${cardBox.x.toFixed(1)}..${cardRight.toFixed(1)}`,
 							);

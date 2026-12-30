@@ -1,7 +1,7 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Drawer, DrawerContent, DrawerFooter } from '@/components/ui/drawer';
@@ -208,6 +208,7 @@ function AbsenceBody({
 	const [formOpen, setFormOpen] = useState(absences.startWithForm || started);
 	// One row at a time: two buttons that remove something never stand below each other.
 	const [armedId, setArmedId] = useState<string | null>(null);
+	const listRef = useRef<HTMLDivElement>(null);
 	// Saving clears the fields: back to the list, which now shows the new entry.
 	const [wasAdding, setWasAdding] = useState(absences.adding);
 	if (wasAdding !== absences.adding) {
@@ -242,7 +243,11 @@ function AbsenceBody({
 	return (
 		<>
 			<SheetBar title={t('title')} />
-			<div className="flex min-h-0 flex-col gap-3 overflow-y-auto overscroll-contain px-5 pb-4">
+			<div
+				ref={listRef}
+				tabIndex={-1}
+				className="flex min-h-0 flex-col gap-3 overflow-y-auto overscroll-contain px-5 pb-4 outline-none"
+			>
 				{error && (
 					<Alert variant="destructive">
 						<AlertDescription>{error}</AlertDescription>
@@ -256,7 +261,11 @@ function AbsenceBody({
 								absence={absence}
 								removable={canRemoveAbsence(absence, currentMemberId, isAdmin)}
 								armed={armedId === absence.id}
-								onArm={(armed) => setArmedId(armed ? absence.id : null)}
+								onArm={(armed) => {
+									setArmedId(armed ? absence.id : null);
+									// The pressed button goes away; the focus must not fall out of the sheet.
+									if (!armed) listRef.current?.focus({ preventScroll: true });
+								}}
 								absences={absences}
 							/>
 						))}

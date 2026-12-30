@@ -278,7 +278,7 @@ export default {
 	divide: {
 		all: '{who, select, self {Hai tutti i compiti ({count, number})} other {{name} ha tutti i compiti ({count, number})}}',
 		action: 'Dividi',
-		done: 'Compiti divisi.',
+		done: 'Compiti divisi. {changes}',
 	},
 	remind: {
 		idle: 'Ricorda',
