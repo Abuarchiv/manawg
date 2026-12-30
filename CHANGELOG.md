@@ -82,7 +82,7 @@ settled.
     marks the name, not the amount.
 - Native app, with the version after that: fixed costs such as rent and electricity. The money page
   leads to them; they can be added, changed, paused and deleted, and split evenly, by weight or by
-  amount. One that is due on the start page opens there, and so does its notification.
+  amount. One that is due on the start page opens from there.
 
 ## [0.7.0] - 2026-12-28
 

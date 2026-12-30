@@ -11,10 +11,6 @@ test('a notification leads to the entry it is about', () => {
 		code: 'ABC',
 		route: '/chore/c-1',
 	});
-	assert.deepEqual(pushTarget('/wg/ABC/recurring?highlight=r-1'), {
-		code: 'ABC',
-		route: '/recurring/r-1',
-	});
 });
 
 test('without an entry it leads to the tab, and to the start for a page the app lacks', () => {

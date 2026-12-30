@@ -18,7 +18,6 @@ export function useRecurringActions() {
 	const idempotent = useIdempotent();
 	const [busy, setBusy] = useState<'save' | 'pause' | 'remove' | null>(null);
 	const key = flatKey(flat, 'recurring-expenses');
-	const pathOf = (id: string) => flatPath(flat, `recurring-expenses/${encodeURIComponent(id)}`);
 
 	const edit = (change: (items: RecurringExpense[]) => RecurringExpense[]) =>
 		client.setQueryData<RecurringResponse>(
@@ -54,11 +53,14 @@ export function useRecurringActions() {
 	}
 
 	async function patch(id: string, body: object) {
-		const { recurringExpense } = await api<Answer>(pathOf(id), {
-			method: 'PATCH',
-			body,
-			memberId: flat.memberId,
-		});
+		const { recurringExpense } = await api<Answer>(
+			flatPath(flat, `recurring-expenses/${encodeURIComponent(id)}`),
+			{
+				method: 'PATCH',
+				body,
+				memberId: flat.memberId,
+			},
+		);
 		edit((items) => items.map((item) => (item.id === id ? recurringExpense : item)));
 	}
 
@@ -92,7 +94,10 @@ export function useRecurringActions() {
 	const remove = ({ id }: RecurringExpense) =>
 		run('remove', async () => {
 			try {
-				await api(pathOf(id), { method: 'DELETE', memberId: flat.memberId });
+				await api(flatPath(flat, `recurring-expenses/${encodeURIComponent(id)}`), {
+					method: 'DELETE',
+					memberId: flat.memberId,
+				});
 			} catch (cause) {
 				// An earlier attempt without an answer, or someone else, has already deleted it.
 				if (errorCode(cause) !== 'recurring_expense_not_found') throw cause;
