@@ -182,6 +182,8 @@ export function ChorePlan({
 			chore={chore}
 			isMine={byMe(chore)}
 			appear={chore.id === settledId}
+			undoing={plan.isPending(pendingKeys.undo(chore.id))}
+			onUndo={actions.handleUndo}
 			onOpen={onOpen}
 		/>
 	);

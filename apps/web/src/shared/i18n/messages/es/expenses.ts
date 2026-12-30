@@ -78,7 +78,7 @@ export default {
 		statusOwn: 'Parte propia',
 		statusNone: 'Sin parte',
 		statusPaid: 'Pagado',
-		statusOffset: 'Compensado con otros gastos',
+		statusOffset: 'Cuenta en los saldos',
 		payerEdits: 'Solo {name} puede modificarlo.',
 		statusOpen: 'Aún pendiente',
 		edit: 'Editar',

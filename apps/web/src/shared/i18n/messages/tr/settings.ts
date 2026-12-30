@@ -154,7 +154,7 @@ export default {
 		createdBy: '{creator, select, former {Oluşturan: eski üye} other {Oluşturan: {name}}}',
 		usage: 'Son geçerlilik: {date}, {used}/{max} kullanıldı',
 		renew: 'Yeni bağlantı oluştur',
-		renewed: 'Yeni bağlantı oluşturuldu.',
+		renewed: 'Yeni bağlantı oluşturuldu. Eskisi hâlâ geçerli.',
 	},
 	members: {
 		admin: 'Yönetici',

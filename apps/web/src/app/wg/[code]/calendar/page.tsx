@@ -17,7 +17,7 @@ import { expectedDays } from '@/features/chores/chore-week';
 import { ChoreCompleteDialog } from '@/features/chores/components/ChoreCompleteDialog';
 import type { Chore } from '@/features/chores/components/chore-types';
 import type { ChoreOccurrence } from '@/features/events/calendar-grid';
-import type { CreateEventPayload } from '@/features/events/calendar-page-model';
+import type { CreateEventPayload, UpdateEventPayload } from '@/features/events/calendar-page-model';
 import { CalendarDay } from '@/features/events/components/CalendarDay';
 import { CalendarRowsSkeleton } from '@/features/events/components/CalendarEntryRow';
 import { CalendarHeader } from '@/features/events/components/CalendarHeader';
@@ -112,6 +112,11 @@ export default function CalendarPage() {
 		requestAnimationFrame(() => {
 			document.getElementById('calendar-month-heading')?.scrollIntoView({ block: 'nearest' });
 		});
+	}
+
+	/** A moved event takes the calendar along; any other change leaves the shown day alone. */
+	function followMove(from: string, { startsAt, allDay }: UpdateEventPayload): void {
+		if (Date.parse(from) !== Date.parse(startsAt)) showDay(eventDateForDisplay(startsAt, allDay));
 	}
 
 	const isThisMonth = month.getTime() === firstOfMonth(today).getTime();
@@ -239,9 +244,16 @@ export default function CalendarPage() {
 				// A deleted or moved event leaves no row to return to.
 				finalFocus={() => rowRef.current?.isConnected || (headingRef.current ?? true)}
 				onClose={() => calendar.setEditing(null)}
-				onUpdate={calendar.updateEvent}
+				onUpdate={async (id, payload) => {
+					await calendar.updateEvent(id, payload);
+					// A series carries its first date, which may be years back.
+					if (editing && !editing.recurrence) followMove(editing.startsAt, payload);
+				}}
 				onDelete={calendar.deleteEvent}
-				onUpdateOccurrence={calendar.updateOccurrence}
+				onUpdateOccurrence={async (id, startsAt, payload) => {
+					await calendar.updateOccurrence(id, startsAt, payload);
+					followMove(startsAt, payload);
+				}}
 				onDeleteOccurrence={calendar.deleteOccurrence}
 			/>
 			<ChoreCompleteDialog

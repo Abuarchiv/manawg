@@ -20,7 +20,7 @@ export default {
 	},
 	debtLine:
 		'Borçlu: {debtorSelf, select, yes {sen} other {{debtor}}}, alacaklı: {creditorSelf, select, yes {sen} other {{creditor}}}',
-	age: { since: '{day} tarihinden beri', today: 'bugünden beri' },
+	age: { since: '{day} tarihinden beri', today: 'bugünden beri', yesterday: 'dünden beri' },
 	reason: {
 		title: '“{title}”',
 		direct: '{names} için',

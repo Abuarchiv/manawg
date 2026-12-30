@@ -99,7 +99,7 @@ export function planWeeks<T extends WeekChore>(
 					const done = doneOn.get(`${key} ${chore.id}`);
 					if (!done) return [];
 					const latest = done.lastCompletedAt === chore.lastCompletedAt;
-					return [{ ...chore, ...done, unsent: latest && Boolean(chore.unsent) }];
+					return [{ ...chore, ...done, unsent: latest && Boolean(chore.unsent), earlier: !latest }];
 				}),
 				expected: rhythm.filter(({ days }) => days.has(key)).map(({ chore }) => chore),
 			};

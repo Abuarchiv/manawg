@@ -30,7 +30,7 @@ type LoadMode = 'replace' | 'background';
 
 /**
  * Noticeboard posts, synced. Background refreshes update visible posts in place; new posts wait
- * behind the "N new posts" banner so the board never jumps under the reader.
+ * behind the "N new posts" banner so the board never jumps under the reader. Own posts do not wait.
  */
 export function useAnnouncementsData({
 	wg,
@@ -38,6 +38,7 @@ export function useAnnouncementsData({
 	encodedShareCode,
 	onQueueSynced,
 }: AnnouncementsDataParams) {
+	const { memberId } = identity;
 	const render = useMessage();
 	const commentOverridesRef = useRef<CommentOverrides>(new Map());
 	const applyCommentOverrides = (item: Announcement): Announcement =>
@@ -57,7 +58,9 @@ export function useAnnouncementsData({
 		reconcile: (shown, incoming) => {
 			shownBeforeMergeRef.current = shown;
 			const withOverrides = incoming.map(applyCommentOverrides);
-			return shown.length > 0 ? mergeBackgroundAnnouncements(shown, withOverrides) : withOverrides;
+			return shown.length > 0
+				? mergeBackgroundAnnouncements(shown, withOverrides, memberId)
+				: withOverrides;
 		},
 		describeError: (error) =>
 			render(wgLoadError({ key: 'pinboard.load.board' }, error.status, error.error)),
@@ -84,6 +87,7 @@ export function useAnnouncementsData({
 			serverData.announcements,
 			serverRevision,
 			processedRevisionRef.current,
+			memberId,
 		);
 		if (!pending) return;
 		processedRevisionRef.current = pending.serverRevision;
@@ -94,7 +98,7 @@ export function useAnnouncementsData({
 			setPendingRemoteItems(null);
 			setNewCount(0);
 		}
-	}, [serverData, serverRevision]);
+	}, [serverData, serverRevision, memberId]);
 
 	const load = useCallback(
 		async (mode: LoadMode = 'replace'): Promise<void> => {
@@ -103,7 +107,7 @@ export function useAnnouncementsData({
 			const currentItems = itemsRef.current;
 			if (mode === 'background' && currentItems.length > 0) {
 				commitItems(
-					mergeBackgroundAnnouncements(currentItems, res.data.announcements).map((item) =>
+					mergeBackgroundAnnouncements(currentItems, res.data.announcements, memberId).map((item) =>
 						applyOverrides(commentOverridesRef.current, item),
 					),
 				);
@@ -112,6 +116,7 @@ export function useAnnouncementsData({
 					res.serverData?.announcements ?? res.data.announcements,
 					res.serverRevision,
 					processedRevisionRef.current,
+					memberId,
 				);
 				if (pending) {
 					processedRevisionRef.current = pending.serverRevision;
@@ -127,7 +132,7 @@ export function useAnnouncementsData({
 			setPendingRemoteItems(null);
 			setNewCount(0);
 		},
-		[commitItems, itemsRef, loadBoard],
+		[commitItems, itemsRef, loadBoard, memberId],
 	);
 
 	function applyPendingItems(): void {

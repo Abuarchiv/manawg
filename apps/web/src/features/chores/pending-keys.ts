@@ -4,6 +4,7 @@ export const pendingKeys = {
 	take: (choreId: string): string => `${choreId}:take`,
 	edit: (choreId: string): string => `${choreId}:edit`,
 	skip: (choreId: string): string => `${choreId}:skip`,
+	undo: (choreId: string): string => `${choreId}:undo`,
 	/** Confirmed by the server; the row still shows its check before the plan moves on. */
 	completed: (choreId: string): string => `${choreId}:completed`,
 	absenceRemove: (absenceId: string): string => `absence:${absenceId}:remove`,

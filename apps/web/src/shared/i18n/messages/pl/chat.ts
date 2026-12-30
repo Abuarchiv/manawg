@@ -35,7 +35,7 @@ export default {
 		replyToYou: 'Odpowiedź do ciebie',
 		cancelReply: 'Anuluj odpowiedź',
 		draftFailed:
-			'Nie można zapisać szkicu na tym urządzeniu. Nie zamykaj czatu, dopóki go nie wyślesz.',
+			'Nie można zapisać szkicu na tym urządzeniu. Nie zamykaj czatu przed wysłaniem wiadomości.',
 		placeholder: 'Napisz wiadomość',
 		inputAria: 'Wiadomość na czacie',
 		send: 'Wyślij',

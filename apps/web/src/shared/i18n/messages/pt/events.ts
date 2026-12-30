@@ -171,7 +171,7 @@ export default {
 	subscription: {
 		summary: 'Subscrever calendário',
 		intro:
-			'Os novos eventos da casa aparecem sozinhos no Calendário da Apple ou no Google Calendar.',
+			'Os novos eventos da casa aparecem sozinhos no Calendário da Apple ou no Calendário Google.',
 		loading: 'A carregar link…',
 		linkLabel: 'O teu link pessoal',
 		copied: 'Copiado',
@@ -185,9 +185,9 @@ export default {
 		appleTitle: 'iPhone e iPad',
 		appleSteps:
 			'Abre a app Calendário e toca em “Calendários” em baixo. Escolhe “Adicionar calendário”, depois “Adicionar calendário subscrito” e cola o link.',
-		androidTitle: 'Google Calendar',
+		androidTitle: 'Calendário Google',
 		androidSteps:
-			'Abre o Google Calendar no browser de um computador. Clica no sinal de mais junto a “Outros calendários”, escolhe “De URL” e cola o link. Depois, o calendário aparece também no teu telemóvel.',
+			'Abre o Calendário Google no browser de um computador. Clica no sinal de mais junto a “Outros calendários”, escolhe “De URL” e cola o link. Depois, o calendário aparece também no teu telemóvel.',
 		scopeNote: 'As tarefas de limpeza não estão incluídas.',
 		create: 'Criar link',
 		rotateTitle: 'Renovar o link?',

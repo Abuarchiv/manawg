@@ -12,7 +12,6 @@ import { DayRow } from '@/components/wg/DayRow';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { QuietCard } from '@/components/wg/QuietCard';
 import { SheetBar } from '@/components/wg/SheetBar';
-import { useConfirmDelete } from '@/core/hooks/use-confirm-delete';
 import { berlinDayKey } from '@/core/utils/berlin-day';
 import { formatShortDateRange } from '@/core/utils/time';
 import { type AbsenceInput, canRemoveAbsence } from '@/features/chores/absence';
@@ -40,16 +39,19 @@ interface AbsenceSheetProps {
 function AbsenceRow({
 	absence,
 	removable,
+	armed,
+	onArm,
 	absences,
 }: {
 	absence: AbsenceInput;
 	removable: boolean;
+	/** Its button asks once more. */
+	armed: boolean;
+	onArm: (armed: boolean) => void;
 	absences: Absences;
 }) {
 	const t = useTranslations('chores.absence');
 	const locale = useLocale() as Locale;
-	const { confirmId, request, cancel } = useConfirmDelete();
-	const armed = confirmId === absence.id;
 	const removing = absences.removing(absence.id);
 	const range = formatShortDateRange(absence.startDate, absence.endDate, locale);
 	return (
@@ -79,7 +81,7 @@ function AbsenceRow({
 							variant="ghost"
 							size="sm"
 							disabled={removing}
-							onClick={() => cancel()}
+							onClick={() => onArm(false)}
 							aria-label={t('cancelRemoveAria', { name: absence.memberName })}
 						>
 							{t('cancel')}
@@ -90,7 +92,8 @@ function AbsenceRow({
 						size="sm"
 						disabled={removing}
 						onClick={() => {
-							if (request(absence.id)) void absences.remove(absence.id);
+							onArm(!armed);
+							if (armed) void absences.remove(absence.id);
 						}}
 						aria-label={t(armed ? 'removeConfirmAria' : 'removeAria', {
 							name: absence.memberName,
@@ -214,6 +217,8 @@ function AbsenceBody({
 		absenceReason || [absenceStart, absenceEnd].some((day) => day && day !== today),
 	);
 	const [formOpen, setFormOpen] = useState(absences.startWithForm || started);
+	// One row at a time: two buttons that remove something never stand below each other.
+	const [armedId, setArmedId] = useState<string | null>(null);
 	// Saving clears the fields: back to the list, which now shows the new entry.
 	const [wasAdding, setWasAdding] = useState(absences.adding);
 	if (wasAdding !== absences.adding) {
@@ -266,6 +271,8 @@ function AbsenceBody({
 								key={absence.id}
 								absence={absence}
 								removable={canRemoveAbsence(absence, currentMemberId, isAdmin)}
+								armed={armedId === absence.id}
+								onArm={(armed) => setArmedId(armed ? absence.id : null)}
 								absences={absences}
 							/>
 						))}

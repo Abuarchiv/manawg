@@ -27,7 +27,6 @@ export default {
 		daily: 'diariamente',
 		weekly: 'semanalmente',
 		monthly: 'mensalmente',
-		quarterly: 'de três em três meses',
 		halfYearly: 'de seis em seis meses',
 		yearly: 'anualmente',
 		everyDays: 'a cada {count} dias',
@@ -191,6 +190,7 @@ export default {
 		due: 'Data limite',
 		noDate: 'Escolhe um dia',
 		assigned: 'Responsável',
+		firstAssigned: 'Começa',
 		nobody: 'Ninguém',
 		saveAria: 'Guardar tarefa',
 		saveChanges: 'Guardar alterações',
@@ -339,7 +339,8 @@ export default {
 	actions: {
 		stillQueued:
 			'Esta tarefa ainda está em fila offline e só pode ser editada depois da sincronização.',
-		swapPost: '{name} quer trocar: “{title}”. Alguém pode ficar com ela ou combinamos rapidamente?',
+		swapPost:
+			'{name} quer trocar: “{title}” ({date}). Alguém pode ficar com ela ou combinamos rapidamente?',
 		swapDuplicate: 'Já há um pedido de troca em aberto para esta tarefa no quadro.',
 		swapPosted: 'O pedido de troca foi publicado no quadro.',
 		takenOver: '“{title}” é agora uma tarefa tua.',

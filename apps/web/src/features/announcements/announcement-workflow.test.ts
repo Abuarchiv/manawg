@@ -3,27 +3,44 @@ import test from 'node:test';
 import {
 	getMyOpenAnnouncements,
 	isAnnouncementArchived,
+	mergeBackgroundAnnouncements,
 	reconcilePendingAnnouncements,
 	sortBoardAnnouncements,
 	summarizeAnnouncementReactions,
 } from './announcement-workflow';
 
 test('keeps only unseen posts pending across focus and background revisions', () => {
-	const postA = { id: 'post-a' };
-	const postB = { id: 'post-b' };
+	const postA = { id: 'post-a', authorMemberId: 'mina' };
+	const postB = { id: 'post-b', authorMemberId: 'leo' };
 
-	const firstFocus = reconcilePendingAnnouncements([postA], [postA, postB], 2, 1);
+	const firstFocus = reconcilePendingAnnouncements([postA], [postA, postB], 2, 1, 'me');
 	assert.deepEqual(firstFocus, { items: [postB], count: 1, serverRevision: 2 });
 
-	const duplicateBackgroundResult = reconcilePendingAnnouncements([postA], [postA, postB], 2, 2);
+	const duplicateBackgroundResult = reconcilePendingAnnouncements(
+		[postA],
+		[postA, postB],
+		2,
+		2,
+		'me',
+	);
 	assert.equal(duplicateBackgroundResult, null);
 
-	const secondBackground = reconcilePendingAnnouncements([postA], [postA], 3, 2);
+	const secondBackground = reconcilePendingAnnouncements([postA], [postA], 3, 2, 'me');
 	assert.deepEqual(secondBackground, { items: [], count: 0, serverRevision: 3 });
 });
 
+test('a post of my own shows up by itself instead of waiting as a new one', () => {
+	const shown = { id: 'shown', authorMemberId: 'mina' };
+	const mine = { id: 'mine', authorMemberId: 'me' };
+	const other = { id: 'other', authorMemberId: 'leo' };
+	const remote = [mine, other, shown];
+	assert.deepEqual(mergeBackgroundAnnouncements([shown], remote, 'me'), [mine, shown]);
+	assert.deepEqual(reconcilePendingAnnouncements([shown], remote, 2, 1, 'me')?.items, [other]);
+});
+
 test('the first server snapshot has no hidden posts to reveal', () => {
-	assert.deepEqual(reconcilePendingAnnouncements([], [{ id: 'first' }], 1, 0), {
+	const first = { id: 'first', authorMemberId: 'mina' };
+	assert.deepEqual(reconcilePendingAnnouncements([], [first], 1, 0, 'me'), {
 		items: [],
 		count: 0,
 		serverRevision: 1,

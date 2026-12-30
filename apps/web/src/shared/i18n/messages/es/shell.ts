@@ -86,7 +86,7 @@ export default {
 	},
 	create: {
 		label: 'Nuevo',
-		post: 'Nota',
+		post: 'Publicación',
 		chore: 'Tarea',
 		event: 'Evento',
 		expense: 'Gasto',

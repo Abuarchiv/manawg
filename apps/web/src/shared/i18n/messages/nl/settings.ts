@@ -155,7 +155,7 @@ export default {
 		createdBy: '{creator, select, former {Van een voormalig lid} other {Van {name}}}',
 		usage: 'Geldig tot {date}, {used} van {max} gebruikt',
 		renew: 'Nieuwe link maken',
-		renewed: 'Nieuwe link gemaakt.',
+		renewed: 'Nieuwe link gemaakt. De oude blijft geldig.',
 	},
 	members: {
 		admin: 'Beheerder',

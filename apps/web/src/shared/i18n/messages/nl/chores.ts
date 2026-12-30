@@ -27,7 +27,6 @@ export default {
 		daily: 'dagelijks',
 		weekly: 'wekelijks',
 		monthly: 'maandelijks',
-		quarterly: 'elke drie maanden',
 		halfYearly: 'elk half jaar',
 		yearly: 'jaarlijks',
 		everyDays: 'elke {count} dagen',
@@ -194,6 +193,7 @@ export default {
 		due: 'Uiterlijk op',
 		noDate: 'Kies een dag',
 		assigned: 'Toegewezen aan',
+		firstAssigned: 'Eerst aan de beurt',
 		nobody: 'Niemand',
 		saveAria: 'Taak opslaan',
 		saveChanges: 'Wijzigingen opslaan',
@@ -344,7 +344,7 @@ export default {
 		stillQueued:
 			'Deze taak staat nog offline in de wachtrij en kan pas na het synchroniseren worden bewerkt.',
 		swapPost:
-			'{name} wil graag ruilen: “{title}”. Kan iemand het overnemen, of overleggen we even?',
+			'{name} wil graag ruilen: “{title}” ({date}). Kan iemand het overnemen, of overleggen we even?',
 		swapDuplicate: 'Voor deze taak staat er al een open ruilverzoek op het prikbord.',
 		swapPosted: 'Het ruilverzoek staat op het prikbord.',
 		takenOver: '“{title}” is nu jouw taak.',

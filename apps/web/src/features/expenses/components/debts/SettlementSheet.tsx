@@ -229,22 +229,20 @@ export function SettlementSheet({
 									/>
 								)}
 								{hasChoice && wantsAll ? null : preview && partCents > 0 ? (
-									<>
-										<SettlementShares
-											splits={preview.splits}
-											currency={debt.currency}
-											expenses={expenses}
-											shareCode={shareCode}
-											onLeave={close}
-										/>
-										{partCents < allCents && (
-											<p className="text-meta text-pretty text-muted-foreground">
-												{t('partRest', { amount: money(allCents - partCents) })}
-											</p>
-										)}
-									</>
+									<SettlementShares
+										splits={preview.splits}
+										currency={debt.currency}
+										expenses={expenses}
+										shareCode={shareCode}
+										onLeave={close}
+									/>
 								) : (
 									<p className="text-body text-pretty">{t('noShares')}</p>
+								)}
+								{hasChoice && (
+									<p className="text-meta text-pretty text-muted-foreground">
+										{t('partRest', { amount: money(allCents - partCents) })}
+									</p>
 								)}
 							</CollapsiblePanel>
 						</Collapsible>

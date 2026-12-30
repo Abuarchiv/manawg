@@ -20,6 +20,7 @@ settled.
   lactose-free" stays one.
 - "I am going shopping" can ask the others in the chat what they still need. The words are already
   written, you only send them.
+- A chore can come round every 2, 10 or 21 days and every 2 months.
 
 ### Changed
 
@@ -48,9 +49,20 @@ settled.
   - "I am going shopping" says why somebody should pay: they owe the most.
   - A free day in the calendar names the chores that are expected then, as the plan does.
   - The sheet of an expense says who can change it, and a share that was never paid in cash is
-    "balanced by other expenses" instead of settled.
+    "counts in the balances" instead of settled.
   - A new amount for a fixed cost says from when it counts.
   - Flatmates who join one after the other are one line in the chat.
+  - The same thing done several times in a row is one line in the activity, with how often.
+  - The form for a new chore says who starts ("First turn"), since everybody takes turns after that.
+  - A request to swap a chore names its day, and a new invitation link says that the old one still
+    works.
+  - A visit starts out as whole days, so its last day is in sight, and a house meeting repeats only if
+    you choose so.
+  - In the month calendar the line of a visit over several days runs below the pictures instead of
+    through them.
+  - Settling up says which part of a debt comes from setting off debts within the flat, also when all
+    of it is paid.
+  - About 35 wordings in the nine languages are corrected.
 - Native app, with its next version:
   - The plan shows one week at a time and moves to the next or last one. What is done stays in its
     week, later rounds of a chore are shown as well, and a free day offers to add a chore for it.
@@ -96,6 +108,15 @@ settled.
 - The time of a new event stays as it was when you pick another day.
 - After saving an event the calendar shows its day once, not again in front of earlier events.
 - Items typed at once that are already on the list are named together in one note.
+- The green check of a chore you ticked off takes it back while that is possible, and shows that it is
+  working on it. A chore ticked off keeps its place among the others of the day.
+- Your own new post is there at once. On a slow connection it could wait as "1 new post".
+- The question before removing a time away waits for an answer instead of going away after four
+  seconds.
+- After moving an event the calendar shows its new day.
+- "More" in a form scrolls to the fields it opens.
+- A long post that becomes an event is named by its first sentences, and its note says the rest
+  instead of everything once more.
 - Photos at the top of a sheet are not cut off, and on a narrow phone the shares of an expense stay
   readable while you type them in.
 - The plan keeps your late chore on top after a reload.

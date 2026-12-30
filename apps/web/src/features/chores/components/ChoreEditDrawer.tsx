@@ -84,6 +84,7 @@ function EditFields({
 				onChange={(patch) => setValues((current) => ({ ...current, ...patch }))}
 				members={members}
 				awayIds={getAbsentMemberIds(absences, formDueAt(values).getTime())}
+				who={t('assigned')}
 				due={{ label: t('due'), empty: t('noDate') }}
 				pending={pending}
 			/>

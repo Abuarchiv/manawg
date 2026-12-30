@@ -256,8 +256,8 @@ reads the dashboard and `CachedFetchSeed` (`core/hooks/cached-fetch-seed.tsx`) p
 cache. Tab changes render from the cache and skip the read. What the server renders there must not
 depend on the device's time zone; events, which do, still load in the browser.
 
-Other client hooks that several features share live in `core/hooks/` (`use-confirm-delete.ts`,
-`use-pending-set.ts`, `use-stable-callback.ts`); the offline queue sync hook is
+Other client hooks that several features share live in `core/hooks/`
+(`use-pending-set.ts`, `use-stable-callback.ts`); the offline queue sync hook is
 `core/offline/use-offline-queue-sync.ts`. Hook files are kebab-case (`use-*.ts`), enforced by
 `scripts/check-architecture.mjs`.
 

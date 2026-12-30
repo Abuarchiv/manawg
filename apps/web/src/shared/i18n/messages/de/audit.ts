@@ -61,7 +61,7 @@ export default {
 		feed: '{self, select, yes {hast} other {hat}} {title} erledigt.',
 	},
 	choreCompletionUndone: {
-		feed: '{self, select, yes {hast} other {hat}} {title} als erledigt zurückgenommen.',
+		feed: '{self, select, yes {hast} other {hat}} {title} wieder als offen markiert.',
 	},
 	choreSkipped: {
 		feed: '{self, select, yes {hast} other {hat}} {title} diese Runde übersprungen.',

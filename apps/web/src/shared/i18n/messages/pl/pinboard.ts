@@ -60,7 +60,7 @@ export default {
 		ok: 'Pasuje mi',
 	},
 	/** Short enough for the ground beside a row being swiped. */
-	swipe: { reply: 'Odpisz', seen: 'Widzę', take: 'Biorę', join: 'Pomogę', ok: 'OK' },
+	swipe: { reply: 'Odpowiedz', seen: 'Widziane', take: 'Biorę', join: 'Pomogę', ok: 'OK' },
 	reuse: {
 		title: 'Dodaj gdzie indziej',
 		calendar: 'Dodaj do kalendarza',

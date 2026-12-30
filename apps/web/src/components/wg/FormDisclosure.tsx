@@ -1,5 +1,6 @@
-import { type ReactNode, useId } from 'react';
+import { type ReactNode, useId, useRef } from 'react';
 import { ChevronDownIcon } from '@/components/ui/icons';
+import { bringIntoView } from '@/shared/lib/bring-into-view';
 
 /** A heading in the form that opens rarely needed detail in place, like `Fold` on a page. */
 export function FormDisclosure({
@@ -21,15 +22,19 @@ export function FormDisclosure({
 	children: ReactNode;
 }) {
 	const bodyId = useId();
+	const rootRef = useRef<HTMLDivElement>(null);
 	return (
-		<div>
+		<div ref={rootRef}>
 			<button
 				type="button"
 				tabIndex={0}
 				disabled={disabled}
 				aria-expanded={open}
 				aria-controls={open || keepMounted ? bodyId : undefined}
-				onClick={() => onOpenChange(!open)}
+				onClick={() => {
+					onOpenChange(!open);
+					if (!open) requestAnimationFrame(() => bringIntoView(rootRef.current));
+				}}
 				className="group/row -mx-3 flex min-h-13 w-[calc(100%+1.5rem)] flex-wrap items-center gap-x-3 gap-y-1 rounded-2xl px-3 py-2 text-left text-body outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:active:scale-[0.98]"
 			>
 				<span className="text-lg font-bold">{label}</span>

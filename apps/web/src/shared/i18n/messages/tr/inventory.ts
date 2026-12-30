@@ -39,7 +39,7 @@ export default {
 		add: 'Listeye ekle',
 		addAria: 'Listeye ekle: {name}',
 		listed: 'Listede',
-		bought: 'Satın alındı',
+		bought: 'Alındı',
 		listedBy: '{who, select, self {sen ekledin} other {{name} ekledi}}',
 	},
 	empty: {

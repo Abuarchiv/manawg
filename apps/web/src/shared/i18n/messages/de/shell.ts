@@ -251,7 +251,7 @@ export default {
 	wgNotFound: {
 		title: 'WG nicht gefunden',
 		description: 'Der 8-stellige Code ist falsch oder die WG wurde gelöscht.',
-		create: 'Neue WG erstellen oder beitreten',
+		create: 'WG erstellen oder beitreten',
 	},
 	loading: { wgPage: 'WG-Seite wird geladen' },
 } as const;

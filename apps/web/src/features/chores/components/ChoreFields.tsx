@@ -46,6 +46,8 @@ interface ChoreFieldsProps {
 	members: ChoreMember[];
 	/** Members who are away on the due day. */
 	awayIds: string[];
+	/** Names the choice of a person: whoever starts in a new chore, whose turn it is in an old one. */
+	who: string;
 	due: { label: string; empty: string; min?: string };
 	pending: boolean;
 }
@@ -59,6 +61,7 @@ export function ChoreFields({
 	onChange,
 	members,
 	awayIds,
+	who,
 	due,
 	pending,
 }: ChoreFieldsProps) {
@@ -127,7 +130,7 @@ export function ChoreFields({
 			</PersonPanel>
 			<MemberPicker
 				name={`${idPrefix}-assigned`}
-				label={t('assigned')}
+				label={who}
 				members={members}
 				value={values.assigned}
 				nobody={t('nobody')}

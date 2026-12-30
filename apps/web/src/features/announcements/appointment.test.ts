@@ -29,7 +29,7 @@ test('only a last line that is a real date counts as an appointment', () => {
 	}
 });
 
-test('the calendar entry takes the first line as title and keeps a longer text', () => {
+test('the calendar entry takes the first line as title and what follows as note', () => {
 	const evening = { day: '2026-12-27', time: '19:00' };
 	assert.deepEqual(appointmentEvent('Filmabend', evening), {
 		title: 'Filmabend',
@@ -38,19 +38,36 @@ test('the calendar entry takes the first line as title and keeps a longer text',
 	});
 	assert.deepEqual(appointmentEvent('Filmabend\nBringt Decken mit', { ...evening, time: '' }), {
 		title: 'Filmabend',
-		description: 'Filmabend\nBringt Decken mit',
+		description: 'Bringt Decken mit',
 		allDay: true,
 		startsAt: '2026-12-27T00:00:00.000Z',
 	});
 });
 
+test('a long line is named by its whole sentences and never says the same twice', () => {
+	const whole = { day: '2026-12-31', time: '' };
+	const name = 'Ich bin bis Donnerstag im Skiurlaub.';
+	const rest = 'Meine Pakete bitte einfach in mein Zimmer stellen, die Tür ist offen.';
+	assert.deepEqual(appointmentEvent(`${name} ${rest}`, whole), {
+		title: name,
+		description: rest,
+		allDay: true,
+		startsAt: '2026-12-31T00:00:00.000Z',
+	});
+	// No whole sentence to name it: cut, and in full in the note.
+	const long = `Besuch von Prof. Müller, ${'der lange bleibt, '.repeat(5)}und Dr. Meier`;
+	const cut = appointmentEvent(long, whole);
+	assert.ok(cut.title.endsWith('…'));
+	assert.equal(cut.description, long);
+});
+
 test('a long message is cut to what a calendar entry holds', () => {
 	const whole = { day: '2026-12-27', time: '' };
 	// The emoji sits on the cut and must not be halved.
-	const text = `Plan\n${'x'.repeat(EVENT_DESCRIPTION_MAX - 7)}🎉${'y'.repeat(2000)}`;
+	const text = `Plan\n${'x'.repeat(EVENT_DESCRIPTION_MAX - 2)}🎉${'y'.repeat(2000)}`;
 	const { description = '' } = appointmentEvent(text, whole);
 	assert.ok(description.length <= EVENT_DESCRIPTION_MAX);
-	assert.ok(description.startsWith('Plan\nxxx'));
+	assert.ok(description.startsWith('xxx'));
 	assert.ok(description.endsWith('x…'));
 	assert.equal(description.isWellFormed(), true);
 });

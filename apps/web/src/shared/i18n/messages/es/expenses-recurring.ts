@@ -4,7 +4,7 @@ import type de from '../de/expenses-recurring';
 export default {
 	page: {
 		title: 'Gastos fijos',
-		counter: '{active, number} activos, {total, number} en total',
+		counter: 'Activos: {active, number}, en total: {total, number}',
 		perMonth: 'Al mes',
 		add: 'Añadir gasto fijo',
 		skeletonLabel: 'Cargando gastos fijos',
@@ -168,7 +168,7 @@ export default {
 		action: 'No se ha podido guardar el cambio',
 		delete: 'No se ha podido eliminar el gasto fijo',
 		actionFallback: '{subject}. Inténtalo de nuevo en un momento.',
-		notOwner: 'Solo quien creó este gasto fijo o un administrador del piso puede hacerlo.',
+		notOwner: 'Solo quien creó este gasto fijo o un admin del piso puede hacerlo.',
 		gone: 'Este gasto fijo ya no existe. Recarga la lista.',
 		currencyFixed: 'La moneda de un gasto fijo no se puede cambiar. Elimínalo y crea uno nuevo.',
 		invalidRequest: 'La solicitud no era válida.',

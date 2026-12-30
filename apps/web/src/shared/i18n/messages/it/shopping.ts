@@ -41,7 +41,7 @@ export default {
 		showMore: 'Mostra altro ({count, number})',
 		bought: '{count, plural, one {# comprato} other {# comprati}}',
 		clearBought: 'Rimuovi tutti',
-		clearBoughtAria: 'Rimuovi tutti ({count, number} comprati)',
+		clearBoughtAria: 'Rimuovi tutti (comprati: {count, number})',
 	},
 	stage: {
 		count: '{count, number}',
