@@ -144,6 +144,15 @@ test.describe('chore absence cache', () => {
 		] as const);
 		await page.goto(`/wg/${shareCode}/chores?panel=absences`);
 		await expect(sheet.getByPlaceholder(/^Grund/)).toHaveValue('Urlaub');
+		// Opening the page tried to send it. It may be stored now, so the change stays in the form.
+		await expect
+			.poll(() => page.evaluate(() => localStorage.getItem('manawg:offline-actions')))
+			.toContain('lastAttemptAt');
+		await sheet.getByPlaceholder(/^Grund/).fill('Urlaub am Meer');
+		await sheet.getByRole('button', { name: 'Abwesenheit speichern' }).click();
+		await expect(sheet.getByText(/vielleicht schon gespeichert/)).toBeVisible();
+		await expect(sheet.getByPlaceholder(/^Grund/)).toHaveValue('Urlaub am Meer');
+		expect(await queuedActionCount(page, 'absence.create')).toBe(1);
 		await sheet.getByRole('button', { name: 'Abbrechen' }).click();
 		await add.click();
 		await save('Messe');

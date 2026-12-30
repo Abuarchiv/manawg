@@ -502,9 +502,9 @@ test('an account switch also deletes the dropped actions pending image blobs', a
 test('a synced queue entry no longer counts as queued for an open queue edit', async () => {
 	const { module } = await makeQueueModule({ apiFetch: async () => ({ ok: true, data: {} }) });
 	await setQueue(module, [createAction()]);
-	assert.equal(module.isOfflineActionUnsent('action-1'), true);
+	assert.equal(module.queueEditBlock('action-1'), null);
 	await module.syncOfflineActions('TEST1234', { force: true, memberId: 'member-a' });
-	assert.equal(module.isOfflineActionUnsent('action-1'), false);
+	assert.equal(module.queueEditBlock('action-1'), 'sent');
 });
 
 test('an entry whose answer got lost may be stored already and is no longer editable', async () => {
@@ -514,5 +514,5 @@ test('an entry whose answer got lost may be stored already and is no longer edit
 	await setQueue(module, [createAction()]);
 	await module.syncOfflineActions('TEST1234', { force: true, memberId: 'member-a' });
 	assert.equal(module.readOfflineQueue().length, 1);
-	assert.equal(module.isOfflineActionUnsent('action-1'), false);
+	assert.equal(module.queueEditBlock('action-1'), 'unclear');
 });

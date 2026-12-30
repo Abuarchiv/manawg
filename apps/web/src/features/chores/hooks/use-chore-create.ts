@@ -8,7 +8,7 @@ import {
 	removeDraft,
 	writeDraft,
 } from '@/core/offline/drafts';
-import { isOfflineActionUnsent, removeQueuedAction } from '@/core/offline/offline-client';
+import { queueEditBlock, removeQueuedAction } from '@/core/offline/offline-client';
 import type { OfflineActionType } from '@/core/offline/offline-queue';
 import { berlinDayKey } from '@/core/utils/berlin-day';
 import { getAbsentMemberIds } from '@/features/chores/absence';
@@ -36,7 +36,7 @@ export type ChoreSuggestion = {
 export interface QueueEdit {
 	setQueueEditId: (id: string | null) => void;
 	clearEditedQueueItem: (expectedTypes?: OfflineActionType[]) => Promise<boolean>;
-	editedQueueItemWasSent: (type: OfflineActionType) => boolean;
+	editedQueueItemBlock: (type: OfflineActionType) => ReturnType<typeof queueEditBlock>;
 	/** Stops changing the entry of this type; it stays in the queue as it was. */
 	leaveQueueEdit: (type: OfflineActionType) => void;
 }
@@ -202,8 +202,8 @@ export function useChoreCreate(
 	}
 
 	/** The edited queue entry may have been synced meanwhile; a new create would duplicate it. */
-	function editedQueueItemWasSent(type: OfflineActionType): boolean {
-		return queueEditId !== null && editsQueued(type) && !isOfflineActionUnsent(queueEditId);
+	function editedQueueItemBlock(type: OfflineActionType): ReturnType<typeof queueEditBlock> {
+		return queueEditId !== null && editsQueued(type) ? queueEditBlock(queueEditId) : null;
 	}
 
 	function leaveQueueEdit(type: OfflineActionType): void {
@@ -222,7 +222,12 @@ export function useChoreCreate(
 		if (title.length === 0) return;
 		const pendingKey = pendingKeys.CHORE_ADD;
 		if (isPending(pendingKey)) return;
-		if (editedQueueItemWasSent('chore.create')) {
+		const block = editedQueueItemBlock('chore.create');
+		if (block === 'unclear') {
+			setActionError(render({ key: 'offline.state.reviewRequired' }));
+			return;
+		}
+		if (block) {
 			setQueueEditId(null);
 			resetFields();
 			closeSavedForm();
@@ -349,7 +354,7 @@ export function useChoreCreate(
 		queueEdit: {
 			setQueueEditId,
 			clearEditedQueueItem,
-			editedQueueItemWasSent,
+			editedQueueItemBlock,
 			leaveQueueEdit,
 		} satisfies QueueEdit,
 	};

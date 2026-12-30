@@ -11,7 +11,7 @@ import { apiFetch } from '@/core/infra/api-client';
 import { buildDraftKey, readDraft, removeDraft, writeDraft } from '@/core/offline/drafts';
 import {
 	enqueueOfflineAction,
-	isOfflineActionUnsent,
+	queueEditBlock,
 	removeQueuedAction,
 } from '@/core/offline/offline-client';
 import { createQueuedAnnouncement } from '@/core/offline/offline-queue';
@@ -225,7 +225,12 @@ export function useAnnouncementComposer(
 		}
 		if (submittingRef.current) return;
 		// The edited queue entry may have been synced meanwhile; a new create would duplicate it.
-		if (queueEditId && !isOfflineActionUnsent(queueEditId)) {
+		const block = queueEditId ? queueEditBlock(queueEditId) : null;
+		if (block === 'unclear') {
+			setError({ key: 'offline.state.reviewRequired' });
+			return;
+		}
+		if (block) {
 			setQueueEditId(null);
 			reset();
 			setComposerOpen(false);

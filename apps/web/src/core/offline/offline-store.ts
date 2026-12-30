@@ -245,7 +245,6 @@ export function readOfflineQueue(): OfflineAction[] {
 	return readOfflineQueueFromStorage(storage) ?? readCachedOfflineQueue();
 }
 
-/** False once the action left the queue, e.g. because a background sync already sent it. */
 export function countOfflineActions(shareCode?: string, options?: { memberId?: string }): number {
 	const queue = readOfflineQueue();
 	return queue.filter(

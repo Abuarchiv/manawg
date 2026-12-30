@@ -70,8 +70,7 @@ export function useAbsences(
 		load,
 	} = ctx;
 	const { absenceMemberId, absenceReason, days } = form;
-	const { setQueueEditId, clearEditedQueueItem, editedQueueItemWasSent, leaveQueueEdit } =
-		queueEdit;
+	const { setQueueEditId, clearEditedQueueItem, editedQueueItemBlock, leaveQueueEdit } = queueEdit;
 	const t = useTranslations('chores');
 	const tCommon = useTranslations('common');
 	const render = useMessage();
@@ -99,7 +98,12 @@ export function useAbsences(
 		}
 		const pendingKey = pendingKeys.ABSENCE_ADD;
 		if (isPending(pendingKey)) return;
-		if (editedQueueItemWasSent('absence.create')) {
+		const block = editedQueueItemBlock('absence.create');
+		if (block === 'unclear') {
+			setAbsenceError(render({ key: 'offline.state.reviewRequired' }));
+			return;
+		}
+		if (block) {
 			setQueueEditId(null);
 			form.clear();
 			setAbsenceError(null);

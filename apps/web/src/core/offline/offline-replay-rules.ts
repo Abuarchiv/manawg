@@ -210,11 +210,12 @@ export function neverSent({ lastAttemptAt, payload }: OfflineAction): boolean {
 }
 
 /**
- * Whether the entry a form is changing still waits and has not reached the server. The queue goes
- * out when a page opens, so an entry may be on its way by the time its changes are saved.
+ * Why the changes to a waiting entry cannot replace it, or null when they can. The queue goes out
+ * when a page opens, so by the time a form is saved its entry may be `sent`, or `unclear`: tried,
+ * still waiting and perhaps stored.
  */
-export function isOfflineActionUnsent(id: string): boolean {
-	return readOfflineQueue().some(
-		(entry) => entry.id === id && (wasRefused(entry) || neverSent(entry)),
-	);
+export function queueEditBlock(id: string): 'sent' | 'unclear' | null {
+	const entry = readOfflineQueue().find((item) => item.id === id);
+	if (!entry) return 'sent';
+	return wasRefused(entry) || neverSent(entry) ? null : 'unclear';
 }

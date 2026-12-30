@@ -133,8 +133,8 @@ settled.
   answer.
 - A chat message is no longer dropped without a word when the same text was sent just before it.
 - An entry that may have been sent already can no longer be edited in the list of unsent entries,
-  which could book an expense twice. It can still be sent or discarded. The same goes for an entry
-  that goes out while its form is open.
+  which could book an expense twice. It can still be sent or discarded. When the first try to send
+  it fails while its form is open, the form says so and keeps what you typed.
 - "Plan again" leaves chores alone that keep their day. It used to move the day for good.
 - Undoing a take-over opens the swap request of the other person again, on the web and in the native
   app.

@@ -8,8 +8,8 @@
 export {
 	createRecurringAdvanceRetry,
 	editQueuedPayload,
-	isOfflineActionUnsent,
 	needsManualOfflineResolution,
+	queueEditBlock,
 } from './offline-replay-rules';
 export {
 	adoptLocalAccount,
