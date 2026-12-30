@@ -1,4 +1,4 @@
-import { StyleSheet, TextInput, View } from 'react-native';
+import { Platform, StyleSheet, TextInput, View } from 'react-native';
 import { formatAmountInput, parseAmount } from '@/core/utils/amount';
 import { currencySign, formatMoney } from '@/core/utils/money';
 import { currencyDigits } from '@/core/validators/currencies';
@@ -10,7 +10,7 @@ import { MemberAvatar, Row, Typography } from '~/components/ui';
 import { locale, useT } from '~/lib/i18n';
 import type { Person } from '~/lib/people';
 import { useFlat } from '~/lib/session';
-import { FACE, FONT, RADIUS, TOUCH, useColors } from '~/lib/theme';
+import { caret, FACE, FONT, RADIUS, TOUCH, useColors } from '~/lib/theme';
 
 const MODES = ['equal', 'shares', 'manual'] as const;
 
@@ -112,7 +112,7 @@ export function RecurringSplitFields({
 									onChangeText={(text) => onInput(id, text)}
 									placeholder={mode === 'shares' ? '0' : formatAmountInput(0, currency, locale)}
 									placeholderTextColor={colors.mutedForeground}
-									selectionColor={colors.foreground}
+									{...caret(colors.foreground)}
 									keyboardType={
 										mode === 'shares' || currencyDigits(currency) === 0
 											? 'number-pad'
@@ -122,7 +122,8 @@ export function RecurringSplitFields({
 									returnKeyType="done"
 									maxLength={mode === 'shares' ? 1 : 16}
 									maxFontSizeMultiplier={1.5}
-									selectTextOnFocus
+									// Android marks the text once more after the first digit, and the next one replaces it.
+									selectTextOnFocus={mode === 'shares' || Platform.OS === 'ios'}
 									style={[
 										styles.input,
 										mode === 'shares' ? styles.weight : styles.amount,

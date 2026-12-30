@@ -1,5 +1,5 @@
 import { createContext, useContext } from 'react';
-import { useColorScheme } from 'react-native';
+import { Platform, useColorScheme } from 'react-native';
 
 /** The ink of the light theme; also on the colour of a person in both themes. */
 export const INK = '#17181a';
@@ -127,3 +127,9 @@ export const FACE = { picture: 20, reply: 32, row: 40, strip: 56, portrait: 72 }
 /** Height of the main action and of fields; buttons inside content are 40. */
 export const FIELD = 48;
 export const BUTTON = 40;
+
+/** The cursor and marked words of a field. Android covers the words with this colour, iOS thins it out. */
+export const caret = (color: string) =>
+	Platform.OS === 'android'
+		? { cursorColor: color, selectionHandleColor: color, selectionColor: `${color}33` }
+		: { selectionColor: color };
