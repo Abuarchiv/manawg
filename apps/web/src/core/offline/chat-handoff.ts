@@ -1,4 +1,3 @@
-import { safeLocalStorage } from '@/core/utils/browser';
 import { readDraft, removeDraft, writeDraft } from './drafts';
 
 /** Storage key of the chat composer draft. */
@@ -17,19 +16,4 @@ export function takeLineForChat(draftKey: string): string | null {
 	const saved = readDraft<{ line?: unknown }>(key);
 	removeDraft(key);
 	return typeof saved?.line === 'string' ? saved.line : null;
-}
-
-/** Storage key of the messages that wait to be sent. */
-export function chatOutboxKey(draftKey: string): string {
-	return `${draftKey}:outbox`;
-}
-
-/** Messages of all flats on this device that wait outside the offline queue. */
-export function countUnsentChatMessages(): number {
-	return Object.keys(safeLocalStorage() ?? {})
-		.filter((key) => key.startsWith('manawg:draft:') && key.endsWith(chatOutboxKey(':chat')))
-		.reduce((sum, key) => {
-			const items = readDraft<{ items?: unknown }>(key)?.items;
-			return sum + (Array.isArray(items) ? items.length : 0);
-		}, 0);
 }

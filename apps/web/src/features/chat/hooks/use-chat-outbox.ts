@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useSyncExternalStore } from 'react';
 import { subscribeOnline } from '@/core/hooks/use-online-status';
 import { useStableCallback } from '@/core/hooks/use-stable-callback';
-import { chatOutboxKey } from '@/core/offline/chat-handoff';
+import { chatOutboxKey } from '@/core/offline/chat-outbox-count';
 import type { Message } from '@/shared/i18n/message';
 import { haptic } from '@/shared/lib/haptics';
 import {
