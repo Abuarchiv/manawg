@@ -6,7 +6,6 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { FieldSet } from '@/components/ui/field';
 import { Spinner } from '@/components/ui/spinner';
-import { useNewParam } from '@/shared/lib/use-new-param';
 
 export type SocialProvider = 'google';
 
@@ -56,12 +55,6 @@ export function SocialLoginButtons({
 	const t = useTranslations('auth.social');
 	const [pendingProvider, setPendingProvider] = useState<SocialProvider | null>(null);
 	const [error, setError] = useState<string | null>(null);
-	// What the callback reports after a try to link.
-	useNewParam(
-		(value) => value === 'link_taken' && setError(t('linkTaken')),
-		'error',
-		variant === 'link',
-	);
 	const pendingLabel = providers.find(({ provider }) => provider === pendingProvider)?.name;
 
 	// Coming back from the provider via the bfcache restores this page with the spinner still on.
