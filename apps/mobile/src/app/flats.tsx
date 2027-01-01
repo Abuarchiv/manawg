@@ -1,8 +1,8 @@
-import { getLocales } from 'expo-localization';
+import { getCalendars, getLocales } from 'expo-localization';
 import { useState } from 'react';
 import { View } from 'react-native';
 import { extractInviteToken } from '@/core/utils/invite-token';
-import { DEFAULT_CURRENCY, isSupportedCurrency } from '@/core/validators/currencies';
+import { suggestCurrency } from '@/core/utils/suggest-currency';
 import type { Message } from '@/shared/i18n/message';
 import { MEMBER_NAME_MAX_LENGTH, WG_NAME_MAX_LENGTH } from '@/shared/lib/limits';
 import { AccountRows } from '~/components/account-rows';
@@ -103,10 +103,12 @@ function createErrorMessage(error: unknown): Message {
 	return { key: error.status >= 500 ? 'entry.errors.createRetry' : 'entry.errors.createFailed' };
 }
 
-/** The currency of the device's region, which is most likely the flat's. */
+/** Suggested by the same rules as on the web: where the device is, then the region it is set to. */
 function deviceCurrency(): string {
-	const code = getLocales()[0]?.currencyCode;
-	return isSupportedCurrency(code) ? code : DEFAULT_CURRENCY;
+	const regions = getLocales().map(({ regionCode, languageTag }) =>
+		regionCode ? `und-${regionCode}` : languageTag,
+	);
+	return suggestCurrency(regions, getCalendars()[0]?.timeZone ?? '');
 }
 
 function CreateFlat({ onBack }: { onBack: () => void }) {
