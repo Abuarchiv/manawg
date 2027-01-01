@@ -23,6 +23,7 @@ import { Fold } from '@/components/wg/Fold';
 import { SoloInviteRow } from '@/components/wg/SoloInviteRow';
 import { EXPENSE_CATEGORIES, type ExpenseCategory } from '@/features/expenses/expense-categories';
 import type { ExpenseScope } from '@/features/expenses/expense-filter';
+import type { ExpensePaymentInput } from '@/features/expenses/expense-payment-input';
 import type { Expense, ExpenseSplit } from '@/features/expenses/expense-types';
 import { isUnsent } from '@/features/expenses/hooks/unsent-expense';
 import type { Locale } from '@/shared/i18n/locale';
@@ -74,6 +75,7 @@ interface ExpenseHistoryProps {
 	waitingEditIds: ReadonlySet<string>;
 	/** Open shares that other expenses and payments already balance out. */
 	offsetShares: ReadonlySet<string>;
+	payments: readonly ExpensePaymentInput[];
 	/** An expense begun earlier, above the first one. */
 	draft: ReactNode;
 	memberIds: readonly string[];
@@ -113,6 +115,7 @@ export function ExpenseHistory({
 	pendingIds,
 	waitingEditIds,
 	offsetShares,
+	payments,
 	draft,
 	memberIds,
 	memberName,
@@ -356,6 +359,7 @@ export function ExpenseHistory({
 			)}
 			<ExpenseConfirmDialog
 				question={followShare(question, expenses)}
+				payments={payments}
 				memberName={memberName}
 				currentMemberId={currentMemberId}
 				finalFocus={finalFocus}

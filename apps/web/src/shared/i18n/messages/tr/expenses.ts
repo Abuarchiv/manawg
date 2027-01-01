@@ -96,6 +96,9 @@ export default {
 		deleteBody: '{amount} tutarındaki “{description}” gideri ve payları silinecek.',
 		markPaidTitle: 'Ödendi olarak işaretlensin mi?',
 		markOpenTitle: 'Yeniden açık olarak işaretlensin mi?',
+		// Below the question whether a share is paid; a recorded payment leaves the share open.
+		paidSince:
+			'{debtor, select, you {Bu giderden sonraki ödemelerin ({payerName}): {amount}.} other {Bu giderden sonra {debtorName} sana {amount} ödedi.}}',
 		markPaidBody:
 			'“{description}” için {amount}. Ödeyen: {debtor, select, you {sen} other {{debtorName}}}, alan: {payer, select, you {sen} other {{payerName}}}. ManaWG para aktarmaz.',
 		markOpenBody:
@@ -140,7 +143,7 @@ export default {
 		deleteForbidden: 'Bu gideri yalnızca ödeyen veya payı olan biri silebilir.',
 		expenseGone: 'Bu gider artık yok ve listeden kaldırıldı.',
 		deleted: 'Gider silindi.',
-		paymentGone: 'Bu ödeme artık yok. Gider listesi yenileniyor.',
+		shareChanged: 'Gider bu arada değişti. Tutarı kontrol edip yeniden dene.',
 		settled: 'Ödendi olarak işaretlendi.',
 		reopened: 'Yeniden açık olarak işaretlendi.',
 		templateDeleted: 'Sabit gider silindi.',

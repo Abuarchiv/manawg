@@ -106,7 +106,12 @@ export const AnnouncementCard = memo(function AnnouncementCard({
 	const source =
 		announcement.source !== 'manual' && announcement.sourcePath
 			? {
-					href: `/wg/${encodeURIComponent(shareCode)}${announcement.sourcePath}`,
+					// Somebody asking for a swap waits for a yes: straight to the sheet with that button.
+					href: `/wg/${encodeURIComponent(shareCode)}${
+						announcement.source === 'chore_swap'
+							? announcement.sourcePath.replace('?highlight=', '?chore=')
+							: announcement.sourcePath
+					}`,
 					label: t(`source.${announcement.source}`),
 				}
 			: null;

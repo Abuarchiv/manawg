@@ -7,6 +7,7 @@ import {
 	mockUnreadCount,
 	navigateToFeature,
 	pickCalendarDay,
+	reportDataChangedOnEveryPoll,
 	setupMember,
 	skipUnlessFixtures,
 } from './support/helpers';
@@ -96,6 +97,7 @@ test.describe('calendar edit conflict', () => {
 		await page.route(`**${BASE}/events*`, (route) =>
 			route.request().method() === 'GET' ? route.fulfill({ json: { events } }) : route.fallback(),
 		);
+		await reportDataChangedOnEveryPoll(page, BASE);
 		await page.route(`**${BASE}/chores*`, (route) => route.fulfill({ json: { chores: [] } }));
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/calendar`);
 		await dismissOnboarding(page);

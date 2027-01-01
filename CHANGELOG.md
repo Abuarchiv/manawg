@@ -123,6 +123,9 @@ settled.
   expense entered on the Money page puts it away as well, so nobody pays twice.
 - While an expense is being marked as paid, the question follows a change of its amount instead of
   ending without a word. An open event says so once somebody else has deleted it.
+- Marking an expense as paid names what has been paid to the same person since, because a recorded
+  payment leaves the single expense open and the money could be counted twice.
+- The link of a request to swap a chore opens the chore with its button to take it over.
 - Moving somebody out says which fixed costs pause because of it. A due fixed cost with somebody who
   moved out opens its own page, which says what to do, instead of an expense that cannot be saved.
 - The first visit to the chat starts at the first message since you moved in, with the line above

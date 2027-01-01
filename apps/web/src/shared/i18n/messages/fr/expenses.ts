@@ -96,6 +96,9 @@ export default {
 		deleteBody: '«\u00a0{description}\u00a0» ({amount}) et ses parts seront supprimées.',
 		markPaidTitle: 'Marquer comme payé\u00a0?',
 		markOpenTitle: 'Remettre à régler\u00a0?',
+		// Below the question whether a share is paid; a recorded payment leaves the share open.
+		paidSince:
+			'{debtor, select, you {Depuis cette dépense, tu as déjà payé {amount} à {payerName}.} other {Depuis cette dépense, {debtorName} t’a déjà payé {amount}.}}',
 		markPaidBody:
 			'{amount} pour «\u00a0{description}\u00a0» (de\u00a0: {debtor, select, you {toi} other {{debtorName}}}, à\u00a0: {payer, select, you {toi} other {{payerName}}}). ManaWG ne transfère pas d’argent.',
 		markOpenBody:
@@ -142,7 +145,7 @@ export default {
 			'Seule la personne qui a payé ou une personne concernée peut supprimer cette dépense.',
 		expenseGone: 'Cette dépense n’existe plus et a été retirée de la liste.',
 		deleted: 'Dépense supprimée.',
-		paymentGone: 'Ce paiement n’existe plus. La liste des dépenses est en cours d’actualisation.',
+		shareChanged: 'La dépense a été modifiée entre-temps. Vérifie le montant et réessaie.',
 		settled: 'Marqué comme payé.',
 		reopened: 'De nouveau à régler.',
 		templateDeleted: 'Frais fixes supprimés.',
