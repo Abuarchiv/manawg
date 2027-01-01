@@ -8,6 +8,8 @@ settled.
 
 ## [Unreleased]
 
+## [0.8.0] - 2027-01-01
+
 ### Added
 
 - A payment can cover any part of a debt. "Other amount" in the sheet takes what was handed over
@@ -269,6 +271,16 @@ settled.
   quota is used up. It counts in its own memory until the service answers again, instead of answering
   every request and every scheduled job with 503.
 - `/api/health` counts in memory, so a monitor that asks every minute no longer uses up that quota.
+- Error reports (only with a Sentry DSN) no longer carry the city that Sentry looked up from the
+  address of the sender.
+
+### Self-hosting
+
+- No manual step. The update applies one database migration by itself: every flat gets a time zone,
+  existing ones Europe/Berlin.
+- The jobs for chore reminders, event reminders and fixed costs run three times a day now. The `cron`
+  service takes the new times with the update; whoever calls these addresses from a scheduler of their
+  own has to call them every eight hours, as in `apps/web/vercel.json`.
 
 ## [0.7.0] - 2026-12-28
 
@@ -1000,6 +1012,7 @@ image is listed in this file.
 
 - No manual step. The `setup` service applies all database migrations on start.
 
+[0.8.0]: https://github.com/Abuarchiv/manawg/releases/tag/v0.8.0
 [0.7.0]: https://github.com/Abuarchiv/manawg/releases/tag/v0.7.0
 [0.6.0]: https://github.com/Abuarchiv/manawg/releases/tag/v0.6.0
 [0.5.1]: https://github.com/Abuarchiv/manawg/releases/tag/v0.5.1
