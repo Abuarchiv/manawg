@@ -43,6 +43,7 @@ const it: NativeMessages = {
 	choreWeeks: 'Settimane',
 	choreLess: 'Riduci l’intervallo',
 	choreMore: 'Aumenta l’intervallo',
+	away: '{self, select, yes {Sei via} other {{name} è via}}',
 	choreTitleMissing: 'Dai un nome al compito.',
 	choreEditsLost: 'Le modifiche non salvate di questo compito andranno perse.',
 	choreAdded: '«{title}» è nel piano pulizie.',

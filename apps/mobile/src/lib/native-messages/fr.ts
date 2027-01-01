@@ -45,6 +45,7 @@ const fr: NativeMessages = {
 	choreWeeks: 'Semaines',
 	choreLess: 'Réduire l’intervalle',
 	choreMore: 'Augmenter l’intervalle',
+	away: '{self, select, yes {Tu n’es pas là} other {{name} n’est pas là}}',
 	choreTitleMissing: 'Donne un nom à la tâche.',
 	choreEditsLost: 'Tes modifications non enregistrées de cette tâche seront perdues.',
 	choreAdded: '«\u00a0{title}\u00a0» est dans le planning ménage.',

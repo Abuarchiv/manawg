@@ -42,6 +42,7 @@ const es: NativeMessages = {
 	choreWeeks: 'Semanas',
 	choreLess: 'Intervalo más corto',
 	choreMore: 'Intervalo más largo',
+	away: '{self, select, yes {Estás fuera} other {{name} está fuera}}',
 	choreTitleMissing: 'Ponle un nombre a la tarea.',
 	choreEditsLost: 'Los cambios sin guardar de esta tarea se perderán.',
 	choreAdded: '«{title}» está en el plan de limpieza.',

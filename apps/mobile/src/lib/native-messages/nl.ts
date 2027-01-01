@@ -46,6 +46,7 @@ const nl: NativeMessages = {
 	choreWeeks: 'Weken',
 	choreLess: 'Interval korter maken',
 	choreMore: 'Interval langer maken',
+	away: '{self, select, yes {Je bent weg} other {{name} is weg}}',
 	choreTitleMissing: 'Geef de taak een naam.',
 	choreEditsLost: 'Je niet-opgeslagen wijzigingen aan deze taak gaan verloren.',
 	choreAdded: '“{title}” staat in het schoonmaakrooster.',

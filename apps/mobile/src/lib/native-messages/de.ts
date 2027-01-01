@@ -42,6 +42,7 @@ const de = {
 	choreWeeks: 'Wochen',
 	choreLess: 'Abstand verkürzen',
 	choreMore: 'Abstand verlängern',
+	away: '{self, select, yes {Du bist weg} other {{name} ist weg}}',
 	choreTitleMissing: 'Gib der Aufgabe einen Namen.',
 	choreEditsLost: 'Deine ungespeicherten Änderungen an dieser Aufgabe gehen dabei verloren.',
 	choreAdded: '„{title}“ steht im Putzplan.',

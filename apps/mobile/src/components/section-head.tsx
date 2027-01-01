@@ -144,3 +144,47 @@ export function Fold({
 		</View>
 	);
 }
+
+/** A section that opens as a sheet: its name and, on the right, what there is to know of it. */
+export function OpenRow({
+	title,
+	aside,
+	onPress,
+}: {
+	title: string;
+	aside?: string | undefined;
+	onPress: () => void;
+}) {
+	const colors = useColors();
+	return (
+		<Tappable
+			accessibilityRole="button"
+			accessibilityLabel={aside ? `${title}, ${aside}` : title}
+			onPress={onPress}
+			scale={0.98}
+			style={{
+				flexDirection: 'row',
+				flexWrap: 'wrap',
+				alignItems: 'center',
+				columnGap: 8,
+				minHeight: 48,
+			}}
+		>
+			<View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, maxWidth: '100%' }}>
+				<Typography variant="heading" style={{ flexShrink: 1 }}>
+					{title}
+				</Typography>
+				<Glyph name="chevronRight" size={20} color={colors.mutedForeground} />
+			</View>
+			{aside ? (
+				<Typography
+					variant="meta"
+					color="mutedForeground"
+					style={{ flexGrow: 1, maxWidth: '100%', textAlign: 'right' }}
+				>
+					{aside}
+				</Typography>
+			) : null}
+		</Tappable>
+	);
+}

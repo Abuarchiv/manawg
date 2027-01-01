@@ -2,7 +2,7 @@ import { useRouter } from 'expo-router';
 import type { ReactNode } from 'react';
 import { type StyleProp, useWindowDimensions, View, type ViewStyle } from 'react-native';
 import { getChoreStatus, needsSomeone } from '@/features/chores/chore-status';
-import type { Chore } from '@/features/chores/components/chore-types';
+import type { Chore, PlanChore } from '@/features/chores/components/chore-types';
 import { choreThing } from '@/shared/things';
 import { CheckCircle } from '~/components/check-circle';
 import { Glyph } from '~/components/glyph';
@@ -13,13 +13,13 @@ import { Thing } from '~/components/thing';
 import { Button, Row, RowWords, Tappable } from '~/components/ui';
 import { choreWhen, rowDue } from '~/lib/chore-text';
 import { locale, useT } from '~/lib/i18n';
-import { usePeople } from '~/lib/people';
+import { type Person, usePeople } from '~/lib/people';
 import { useFlat } from '~/lib/session';
 import { FACE, TOUCH, useColors } from '~/lib/theme';
 import { useToday } from '~/lib/use-today';
 
 type ChoreRowProps = {
-	chore: Chore;
+	chore: PlanChore;
 	done: boolean;
 	onComplete: () => void;
 	/** The chore that counts now: a strip in the colour of its person, turning green when done. */
@@ -27,6 +27,17 @@ type ChoreRowProps = {
 	/** The day already stands beside the row, so it says the rhythm instead. */
 	dated?: boolean;
 };
+
+/** Whose turn it is, and whether they are away then. */
+export function nameOnChore(
+	{ assigneeAbsent }: PlanChore,
+	{ id, name }: Person,
+	you: string,
+	t: ReturnType<typeof useT>,
+): string {
+	if (id === you) return t('native.you');
+	return assigneeAbsent ? t('chores.row.assigneeAwayShort', { name }) : name;
+}
 
 /**
  * What is due and whose turn it is, a tap opens it; the ring on the right completes it. A chore
@@ -43,7 +54,7 @@ export function ChoreRow({ chore, done, onComplete, lead = false, dated = false 
 	const overdue = getChoreStatus(chore.nextDueAt, today).state === 'overdue';
 	const when = choreWhen(chore, dated, t, today);
 	const detail = assignee
-		? `${assignee.id === flat.memberId ? t('native.you') : assignee.name}, ${when}`
+		? `${nameOnChore(chore, assignee, flat.memberId, t)}, ${when}`
 		: overdue
 			? t('chores.row.freeSince', rowDue(chore.nextDueAt, today))
 			: `${t('chores.row.free')}, ${when}`;
