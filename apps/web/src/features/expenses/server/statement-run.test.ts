@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test, { mock } from 'node:test';
 import type { StatementRecipient } from '../statement-recipients';
-import { dispatchStatementBatch } from './statement-run';
+import { dispatchStatementBatch, refusedTestAddress } from './statement-run';
 import type { MailOutcome, MailTransport, OutgoingMail } from './statement-transport';
 
 process.env.MEMBER_SESSION_SECRET = 'test-secret';
@@ -139,4 +139,15 @@ test('a statement that cannot be rendered as PDF is still mailed, without the at
 	assert.ok(!sent[0]?.text.includes('PDF'));
 	assert.equal(message, '[statement-mail] pdf_render_failed wg=wg');
 	assert.ok(cause instanceof Error, 'the render error is logged with the warning');
+});
+
+test('only the refusal of a test address is not a failure', () => {
+	const failed = (error: string) => refusedTestAddress({ id: 'row', status: 'failed', error });
+	assert.ok(
+		failed(
+			'http_422 Invalid `to` field. Please use our testing email address instead of domains like `example.com`. See our documentation for more information.',
+		),
+	);
+	assert.ok(!failed('http_422 Invalid `to` field.'));
+	assert.ok(!failed('http_500 Internal server error'));
 });
