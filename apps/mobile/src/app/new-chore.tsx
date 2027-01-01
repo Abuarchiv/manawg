@@ -3,6 +3,7 @@ import { useLocalSearchParams, useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { dayKeyOf } from '@/core/utils/flat-day';
+import { weekStartOf } from '@/core/utils/week-start';
 import { dueAtForDay } from '@/features/chores/chore-due-date';
 import { choreCreateErrorMessage } from '@/features/chores/chore-errors';
 import { CHORE_TITLE_MAX } from '@/features/chores/chore-limits';
@@ -27,9 +28,11 @@ import { useToday } from '~/lib/use-today';
 const WEEKLY: Cadence = { count: 1, unit: 'weeks' };
 
 /** Seven days from today on, for the first due date; with a later day the last week that has it. */
-function firstDays(zone: string, now: number, preset: string) {
-	const first = weekdayIndex(dayKeyOf(new Date(now), zone));
-	const days = planWeeks<Chore>([], undefined, zone, now).flat();
+function firstDays(flat: { currency: string; timeZone: string }, now: number, preset: string) {
+	const { timeZone } = flat;
+	const weekStart = weekStartOf(flat);
+	const first = weekdayIndex(dayKeyOf(new Date(now), timeZone), weekStart);
+	const days = planWeeks<Chore>([], undefined, timeZone, now, weekStart).flat();
 	const from = days.findIndex(({ key }) => key === preset) - 6;
 	return days.slice(Math.max(first, from)).slice(0, 7);
 }
@@ -147,7 +150,7 @@ export default function NewChore() {
 					dayPicker={
 						<WeekStrip
 							plain
-							days={firstDays(flat.timeZone, now, preset)}
+							days={firstDays(flat, now, preset)}
 							selected={dueDay}
 							onSelect={(day) => {
 								setPicked(day);

@@ -14,10 +14,25 @@ const NAMED_CURRENCIES = [
 	...['CZK', 'SEK', 'NOK', 'DKK', 'HUF', 'TRY'],
 ];
 
+/** How shops write the dollar of their own country beside the bare "$". */
+const LOCAL_DOLLARS: Record<string, readonly string[]> = {
+	AUD: ['a$', 'au$'],
+	BRL: ['r$'],
+	CAD: ['c$', 'ca$'],
+	HKD: ['hk$'],
+	MXN: ['mx$'],
+	NZD: ['nz$'],
+	SGD: ['s$', 'sg$'],
+	TWD: ['nt$'],
+	USD: ['us$'],
+};
+
 /** How amounts of one currency are printed, and what marks an amount as another one's. */
 export function amountFormat(currency: string, locale: Locale) {
 	const digits = currencyDigits(currency);
-	const marks = currencyMarks(currency, locale);
+	const marks = [
+		...new Set([...currencyMarks(currency, locale), ...(LOCAL_DOLLARS[currency] ?? [])]),
+	];
 	const own = markPattern(marks);
 	const others = [...NAMED_CURRENCIES, 'TL'].flatMap((code) =>
 		code === 'TL' ? [code] : [code, currencySign(code, 'en').sign],
@@ -25,7 +40,9 @@ export function amountFormat(currency: string, locale: Locale) {
 	const foreign = markPattern(
 		others.map((mark) => mark.toLowerCase()).filter((mark) => !marks.includes(mark)),
 	);
-	const foreignSign = String.raw`(?!${own})\p{Sc}`;
+	// "US$" in a flat with another dollar; the sign inside the own "R$" is none of its own.
+	const foreignDollar = String.raw`(?<!\p{L})(?!${own})\p{L}+\$`;
+	const foreignSign = String.raw`(?!${own})(?!(?<=\p{L})\$)\p{Sc}`;
 	// Without decimals "18:30" would read as two amounts.
 	const clock = digits === 0 ? String.raw`|\d:` : '';
 	const clockBehind = digits === 0 ? String.raw`|:\d` : '';
@@ -33,7 +50,7 @@ export function amountFormat(currency: string, locale: Locale) {
 	const decimals = digits === 0 ? '(?:[.,]00)?' : `[.,]\\d{${digits}}`;
 	const number = String.raw`[1-9]\d{0,2}(?:[ \u00A0\u202F]\d{3})+${decimals}|\d+(?:[.,]\d+)*`;
 	const pattern = new RegExp(
-		String.raw`(?:(?<=(?<!\p{L})${own})|(?<![\p{L}\d.,/+−-]|${foreignSign}|\p{L}\$\s*${clock}))` +
+		String.raw`(?:(?<=(?<!\p{L})${own})|(?<![\p{L}\d.,/+−-]|${foreignSign}|${foreignDollar}\s*${clock}))` +
 			String.raw`(?<!\d[\u00A0\u202F'’])(${number})(?:\s*${own}(?!\p{L}))?` +
 			String.raw`(?![\p{L}\d.,/+−%\u00A0\u202F'’-]|\s*${foreign}(?!\p{L})|\s*(?:${foreignSign}|%)${clockBehind})`,
 		'giu',
@@ -43,7 +60,10 @@ export function amountFormat(currency: string, locale: Locale) {
 		digits,
 		marks,
 		pattern,
-		foreignBefore: new RegExp(String.raw`(?:(?<!\p{L})${foreign}|${foreignSign})\s*$`, 'iu'),
+		foreignBefore: new RegExp(
+			String.raw`(?:(?<!\p{L})${foreign}|${foreignDollar}|${foreignSign})\s*$`,
+			'iu',
+		),
 		ownBefore: new RegExp(String.raw`${own}\s*$`, 'iu'),
 		ownMarked: new RegExp(`${own}$`, 'iu'),
 		danglingMark: new RegExp(String.raw`(?<!\p{L})${own}$`, 'iu'),

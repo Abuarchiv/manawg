@@ -18,30 +18,10 @@ const DAY_MS = 86_400_000;
 // A shop type that holds a payment word, in folded text.
 const SHOP_TYPE = /(?<!\p{L})cash ?(?:&|\+|and|e) ?carry(?!\p{L})/gu;
 
-/** How shops write the dollar of their own country, without the "$". */
-const OWN_DOLLAR: Record<string, string> = {
-	AUD: 'AU?',
-	BRL: 'R',
-	CAD: 'CA?',
-	HKD: 'HK',
-	MXN: 'MX',
-	NZD: 'NZ',
-	SGD: 'SG?',
-	TWD: 'NT',
-	USD: 'US',
-};
-
-/** The line with "R$ 12,50" as "BRL 12,50": a letter before "$" otherwise marks a foreign amount. */
-function withOwnCode(line: string, currency: string): string {
-	const country = OWN_DOLLAR[currency];
-	if (!country) return line;
-	return line.replace(new RegExp(`(?<!\\p{L})${country}\\$\\s*(?=\\d)`, 'giu'), `${currency} `);
-}
-
 /**
  * The date written in a line. A day-month-year token also reads version numbers and best-before
  * dates, so it must lie within the past year; ISO dates are unambiguous and always count. Shops in
- * the United States put the month first.
+ * the United States put the month first, and write it with slashes.
  */
 function readDate(line: string, now: Date, currency: string): string | null {
 	const iso = line.match(ISO_DATE_PATTERN);
@@ -49,11 +29,11 @@ function readDate(line: string, now: Date, currency: string): string | null {
 		const [, year = '', month = '', day = ''] = iso;
 		return parseDayMonthYear(day, month, year);
 	}
-	const [, first = '', second = '', year = ''] = line.match(DATE_PATTERN) ?? [];
+	const [token = '', first = '', second = '', year = ''] = line.match(DATE_PATTERN) ?? [];
 	if (!year) return null;
 	const dayFirst = parseDayMonthYear(first, second, year);
-	const dates =
-		currency === 'USD' ? [parseDayMonthYear(second, first, year), dayFirst] : [dayFirst];
+	const american = currency === 'USD' && token.includes('/');
+	const dates = american ? [parseDayMonthYear(second, first, year), dayFirst] : [dayFirst];
 	const recent = (date: string | null) => {
 		if (!date) return false;
 		const age = Math.floor(now.getTime() / DAY_MS) - Math.floor(Date.parse(date) / DAY_MS);
@@ -205,7 +185,7 @@ export function parseReceipt(text: string, now: Date, locale: Locale, currency: 
 	const patterns = receiptPatterns(locale, foldText(text), amountFormat(currency, locale));
 	const lines = text
 		.split(/\r?\n/)
-		.map((l) => withOwnCode(l.trim().replaceAll('￥', '¥'), currency))
+		.map((l) => l.trim().replaceAll('￥', '¥'))
 		.filter((l) => l.length > 0 && l.length <= MAX_OCR_LINE_LENGTH);
 	const rows: AmountRow[] = [];
 	let merchant: string | null = null;

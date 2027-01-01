@@ -5,6 +5,7 @@ import type { Locale } from '@/shared/i18n/locale';
 
 /** From here on a day and month may mean two dates: a yearly chore done today is due on the same one. */
 const FAR_MS = 300 * MS_PER_DAY;
+export const isFar = (date: Date): boolean => Math.abs(date.getTime() - Date.now()) > FAR_MS;
 
 /**
  * A day of the flat in the wanted format, with the year where it is far away; empty for an unreadable date. Safari writes "Do. 31. Dez." and
@@ -19,7 +20,7 @@ export function formatDay(
 ) {
 	const date = parseValidDate(iso);
 	if (!date) return '';
-	const year = Math.abs(date.getTime() - Date.now()) > FAR_MS ? ({ year: 'numeric' } as const) : {};
+	const year = isFar(date) ? ({ year: 'numeric' } as const) : {};
 	return dateTimeFormat(locale, { ...year, ...options, timeZone: zone })
 		.format(date)
 		.replace(/^([A-Z][a-z]\.) /, '$1, ')

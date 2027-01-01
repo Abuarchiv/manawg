@@ -99,22 +99,23 @@ export function formatDayMonthYear(iso: string, timeZone: string, locale: Locale
 
 /**
  * Absence range in words ("28. bis 30. Dez."): the flat's days, see `formatShortDate`. A month both ends
- * share prints once, a single day too; the years only where the range crosses into the next one.
+ * share prints once, a single day too; the years where the range crosses into the next one or on demand.
  */
 export function formatShortDateRange(
 	startIso: string,
 	endIso: string,
 	timeZone: string,
 	locale: Locale = 'de',
+	withYear = false,
 ): string {
 	const start = parseValidDate(startIso);
 	const end = parseValidDate(endIso);
 	if (!start || !end) return STANDALONE[locale].time.unknownDate;
 	const day = { day: 'numeric', month: 'short', timeZone } as const;
 	const year = dateTimeFormat(locale, { year: 'numeric', timeZone });
-	const crossesYears = year.format(start) !== year.format(end);
+	const years = withYear || year.format(start) !== year.format(end);
 	return (
-		dateTimeFormat(locale, crossesYears ? { ...day, year: 'numeric' } : day)
+		dateTimeFormat(locale, years ? { ...day, year: 'numeric' } : day)
 			.formatRange(start, end)
 			// A narrow line breaks at the word between the days, never inside one of them.
 			.replace(/\s/g, '\u00a0')

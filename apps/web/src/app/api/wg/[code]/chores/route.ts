@@ -108,7 +108,8 @@ export const GET = withWgRoute('chores GET', async (req, { code }) => {
 	const today = dayKeyOf(new Date(now), timeZone);
 	const startOf = (day: string) => instantAtWallTimeOrAfterGap(day, 0, timeZone) ?? new Date(now);
 	const monthStart = startOf(`${today.slice(0, 7)}-01`);
-	const daysBefore = weekdayIndex(today, weekStartOf(auth.wg));
+	// From Monday at the latest: native apps up to 1.2.0 show that week in every flat.
+	const daysBefore = Math.max(weekdayIndex(today, weekStartOf(auth.wg)), weekdayIndex(today));
 	const firstDay = new Date(Date.parse(`${today}T12:00:00Z`) - daysBefore * MS_PER_DAY);
 	const weekStart = startOf(firstDay.toISOString().slice(0, 10));
 	// Only the latest completion per chore, this week's completions and this month's per-member

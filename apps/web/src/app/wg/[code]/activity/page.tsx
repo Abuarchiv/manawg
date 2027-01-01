@@ -193,6 +193,7 @@ export default function ActivityPage() {
 										`${week.to}T12:00:00Z`,
 										'UTC',
 										locale,
+										Boolean(yearUnlessThis(week.to, wg.timeZone)),
 									)}
 									// The last week may go on in what is not loaded, so it has no number.
 									aside={

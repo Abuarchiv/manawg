@@ -29,7 +29,6 @@ settled.
 - The search in the expenses finds Turkish words with ı and names with ł, however they are typed.
 - Dates far away show their year: a yearly chore done today no longer seems due today again, and
   neither does an entry of last year in the activity feed seem to be from this one.
-- The shortcuts of the installed web app are in the language chosen in the app.
 - The currency suggested for a new flat is right on iPhones and in Safari in countries whose time
   zone was renamed, such as India, Vietnam, Ukraine and Argentina. Before, it followed the language.
 

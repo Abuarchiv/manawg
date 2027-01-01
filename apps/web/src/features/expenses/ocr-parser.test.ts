@@ -464,6 +464,10 @@ test('a receipt with the dollar sign of its own country gives its total', () => 
 	assert.equal(total('ARROZ R$5,00\nTOTAL R$12,50', 'BRL'), 1250);
 	assert.equal(total('Rice 20.00\nTOTAL HK$ 120.00', 'HKD'), 12_000);
 	assert.equal(total('Tea 2.00\nTOTAL US$ 12.00', 'HKD'), 200);
+	assert.equal(total('Tea 2.00\nTOTAL US$ 12.00', 'USD'), 1200);
+	assert.equal(total('Tea 2.00\nTOTAL $ 12.00', 'HKD'), 1200);
+	const shop = parseReceipt('TUDO R$1 E MAIS\nArroz R$ 20,00', receiptNow, 'pt', 'BRL');
+	assert.equal(shop.merchant, 'TUDO R$1 E MAIS');
 });
 
 test('the month comes first on receipts from the United States only', () => {
@@ -476,6 +480,7 @@ test('the month comes first on receipts from the United States only', () => {
 		).date?.slice(0, 10);
 	assert.equal(date('11/12/2026', 'USD'), '2026-11-12');
 	assert.equal(date('12/25/26', 'USD'), '2026-12-25');
+	assert.equal(date('05.11.2026', 'USD'), '2026-11-05');
 	assert.equal(date('11/12/2026', 'GBP'), '2026-12-11');
 	assert.equal(date('12/25/2026', 'GBP'), undefined);
 });
