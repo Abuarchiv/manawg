@@ -5,7 +5,7 @@ import { type ReactNode, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, ClockIcon } from '@/components/ui/icons';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
-import { type PlanDay, weekdayIndex } from '@/features/chores/chore-week';
+import type { PlanDay } from '@/features/chores/chore-week';
 import { capitalised } from '@/features/chores/components/chore-cadence';
 import { formatDay, longDay } from '@/features/chores/components/chore-dates';
 import type { PlanChore } from '@/features/chores/components/chore-types';
@@ -110,7 +110,9 @@ function WeekDays({
 				<li
 					aria-hidden
 					className="absolute top-0 left-0 h-full w-[calc((100%-12px)/7)] motion-safe:transition-[translate] motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.3,1.25,0.5,1)]"
-					style={{ translate: `calc(${weekdayIndex(current)} * (100% + 2px)) 0` }}
+					style={{
+						translate: `calc(${week.findIndex((day) => day.key === current)} * (100% + 2px)) 0`,
+					}}
 				>
 					<span className="block size-full rounded-2xl bg-secondary forced-colors:outline-2 forced-colors:-outline-offset-2" />
 				</li>

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { StyleSheet, View } from 'react-native';
 import { dayKeyOf } from '@/core/utils/flat-day';
 import { MS_PER_DAY } from '@/core/utils/time';
+import { type WeekStart, weekStartOf } from '@/core/utils/week-start';
 import { weekdayIndex } from '@/features/chores/chore-week';
 import { dateTimeFormat, shortWeekday } from '@/shared/i18n/intl';
 import { Glyph } from '~/components/glyph';
@@ -35,10 +36,13 @@ function shiftMonth(month: string, by: number): string {
 	return date.toISOString().slice(0, 7);
 }
 
-/** The days of a month in rows from Monday to Sunday; null fills up the first and the last one. */
-function weeksOf(month: string): (string | null)[][] {
+/** The days of a month in rows of one week; null fills up the first and the last one. */
+function weeksOf(month: string, weekStart: WeekStart): (string | null)[][] {
 	const last = noon(`${shiftMonth(month, 1)}-01`).getTime() - MS_PER_DAY;
-	const cells: (string | null)[] = Array.from({ length: weekdayIndex(`${month}-01`) }, () => null);
+	const cells: (string | null)[] = Array.from(
+		{ length: weekdayIndex(`${month}-01`, weekStart) },
+		() => null,
+	);
 	for (let day = 1; day <= new Date(last).getUTCDate(); day++) {
 		cells.push(`${month}-${String(day).padStart(2, '0')}`);
 	}
@@ -63,7 +67,9 @@ export function MonthPicker({
 }) {
 	const t = useT();
 	const colors = useColors();
-	const today = dayKeyOf(new Date(useToday()), useFlat().timeZone);
+	const flat = useFlat();
+	const weekStart = weekStartOf(flat);
+	const today = dayKeyOf(new Date(useToday()), flat.timeZone);
 	const [month, setMonth] = useState((value || today).slice(0, 7));
 	const turn = (by: -1 | 1) => {
 		const target = shiftMonth(month, by);
@@ -86,7 +92,7 @@ export function MonthPicker({
 			</Tappable>
 		);
 	};
-	const weeks = weeksOf(month);
+	const weeks = weeksOf(month, weekStart);
 	const shown = opening(monthName.format(noon(`${month}-01`)));
 	useAnnounce(shown);
 	return (
@@ -101,8 +107,11 @@ export function MonthPicker({
 				importantForAccessibility="no-hide-descendants"
 				style={styles.week}
 			>
-				{/* The first of January 2024 was a Monday. */}
-				{Array.from({ length: DAYS }, (_, index) => noon(`2024-01-0${index + 1}`)).map((date) => (
+				{/* The seventh of January 2024 was a Sunday. */}
+				{Array.from(
+					{ length: DAYS },
+					(_, index) => new Date(Date.UTC(2024, 0, 7 + weekStart + index, 12)),
+				).map((date) => (
 					<View key={date.getTime()} style={styles.name}>
 						<Typography
 							variant="meta"

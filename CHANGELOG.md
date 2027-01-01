@@ -32,6 +32,9 @@ settled.
   it; reminders go out and fixed costs are booked between 8:00 and 16:00 there. Existing flats stay on Europe/Berlin.
   Native apps up to 1.2.0 still count days in Berlin time, so update them in other zones. On a
   self-hosted instance the update migrates the database by itself.
+- The week begins on the day usual in the country of the flat: on Sunday in the United States, Canada,
+  Brazil, India or Japan, on Saturday in Egypt or Kuwait, on Monday in Europe. This holds for the
+  calendar, the plan and the activity feed.
 
 ### Changed
 
@@ -130,6 +133,13 @@ settled.
 
 ### Fixed
 
+- In currencies without decimals, such as yen, rupiah or Chilean pesos, an amount typed as 150.000
+  was saved as 150 in English, and 150,000 in German. Both marks now group thousands.
+- A receipt scan reads totals written as R$ 12,50, HK$ 120.00 or US$ 12.00 instead of offering the
+  price of an item, and takes the month first on receipts in US dollars.
+- The search in the expenses finds Turkish words with ı and names with ł, however they are typed.
+- Dates far away show their year: a yearly chore done today no longer seems due today again, and
+  neither does an entry of last year in the activity feed seem to be from this one.
 - Whoever has quiet hours in the morning gets the reminder of a chore in the afternoon or evening
   instead of never.
 - The currency suggested for a new flat is right on iPhones and in Safari in countries whose time

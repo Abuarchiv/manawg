@@ -1,10 +1,14 @@
-import { parseValidDate } from '@/core/utils/time';
+import { MS_PER_DAY, parseValidDate } from '@/core/utils/time';
 import { calendarDayDistance } from '@/features/chores/chore-status';
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
 
+/** From here on a day and month may mean two dates: a yearly chore done today is due on the same one. */
+const FAR_MS = 300 * MS_PER_DAY;
+export const isFar = (date: Date): boolean => Math.abs(date.getTime() - Date.now()) > FAR_MS;
+
 /**
- * A day of the flat in the wanted format; empty for an unreadable date. Safari writes "Do. 31. Dez." and
+ * A day of the flat in the wanted format, with the year where it is far away; empty for an unreadable date. Safari writes "Do. 31. Dez." and
  * "15 Sep" where the server has "Do., 31. Dez." and "15 Sept", and React then throws the server's
  * page away, so both get the same marks here.
  */
@@ -16,7 +20,8 @@ export function formatDay(
 ) {
 	const date = parseValidDate(iso);
 	if (!date) return '';
-	return dateTimeFormat(locale, { ...options, timeZone: zone })
+	const year = isFar(date) ? ({ year: 'numeric' } as const) : {};
+	return dateTimeFormat(locale, { ...year, ...options, timeZone: zone })
 		.format(date)
 		.replace(/^([A-Z][a-z]\.) /, '$1, ')
 		.replace(/\bSept\b(?!\.)/, 'Sep');

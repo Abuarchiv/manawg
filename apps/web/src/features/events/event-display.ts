@@ -1,3 +1,4 @@
+import { daysIntoWeek, type WeekStart } from '@/core/utils/week-start';
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import { dayMonthOptions, type Locale } from '@/shared/i18n/locale';
 import type { Message } from '@/shared/i18n/message';
@@ -105,16 +106,15 @@ export function formatEventTimeOfDay(occurrence: EventOccurrence, locale: Locale
 }
 
 /**
- * Range of the visible month grid: the Monday on or before the 1st through the
- * Sunday on or after the last day. The leading/trailing days of the adjacent
+ * Range of the visible month grid: whole weeks, from the one with the 1st to the one with the last day. The leading/trailing days of the adjacent
  * months are clickable too, so their events must be loaded and expanded.
  * Includes local timed events and UTC calendar dates at either boundary.
  */
-export function getMonthBounds(reference: Date): { start: Date; end: Date } {
+export function getMonthBounds(reference: Date, weekStart?: WeekStart): { start: Date; end: Date } {
 	const year = reference.getFullYear();
 	const month = reference.getMonth();
-	const lead = (new Date(year, month, 1).getDay() + 6) % 7;
-	const trail = (7 - new Date(year, month + 1, 0).getDay()) % 7;
+	const lead = daysIntoWeek(new Date(year, month, 1).getDay(), weekStart);
+	const trail = 6 - daysIntoWeek(new Date(year, month + 1, 0).getDay(), weekStart);
 	const first = new Date(year, month, 1 - lead);
 	const next = new Date(year, month + 1, trail + 1);
 	const start = new Date(

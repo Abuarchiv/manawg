@@ -456,3 +456,31 @@ test('an amount in another currency than the receipt is read in is left out', ()
 	assert.equal(inFrancs('Total CHF 12.50').lines[0]?.currency, 'CHF');
 	assert.equal(receipt('Total 12,50 zł').amountCents, null);
 });
+
+test('a receipt with the dollar sign of its own country gives its total', () => {
+	const total = (text: string, currency: string) =>
+		parseReceipt(text, receiptNow, 'en', currency).amountCents;
+	assert.equal(total('ARROZ 5,00\nTOTAL R$ 12,50', 'BRL'), 1250);
+	assert.equal(total('ARROZ R$5,00\nTOTAL R$12,50', 'BRL'), 1250);
+	assert.equal(total('Rice 20.00\nTOTAL HK$ 120.00', 'HKD'), 12_000);
+	assert.equal(total('Tea 2.00\nTOTAL US$ 12.00', 'HKD'), 200);
+	assert.equal(total('Tea 2.00\nTOTAL US$ 12.00', 'USD'), 1200);
+	assert.equal(total('Tea 2.00\nTOTAL $ 12.00', 'HKD'), 1200);
+	const shop = parseReceipt('TUDO R$1 E MAIS\nArroz R$ 20,00', receiptNow, 'pt', 'BRL');
+	assert.equal(shop.merchant, 'TUDO R$1 E MAIS');
+});
+
+test('the month comes first on receipts from the United States only', () => {
+	const date = (text: string, currency: string) =>
+		parseReceipt(
+			`Milk 2.00\n${text}`,
+			new Date('2026-12-28T12:00:00Z'),
+			'en',
+			currency,
+		).date?.slice(0, 10);
+	assert.equal(date('11/12/2026', 'USD'), '2026-11-12');
+	assert.equal(date('12/25/26', 'USD'), '2026-12-25');
+	assert.equal(date('05.11.2026', 'USD'), '2026-11-05');
+	assert.equal(date('11/12/2026', 'GBP'), '2026-12-11');
+	assert.equal(date('12/25/2026', 'GBP'), undefined);
+});

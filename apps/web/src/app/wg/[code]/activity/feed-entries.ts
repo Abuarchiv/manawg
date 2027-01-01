@@ -6,6 +6,7 @@ import {
 import type { RenderContext } from '@/core/audit-messages';
 import { formatDecimal } from '@/core/utils/amount';
 import { formatMoney, normalizeCurrency } from '@/core/utils/money';
+import { daysIntoWeek, type WeekStart } from '@/core/utils/week-start';
 import type { Message, MessageKey } from '@/shared/i18n/message';
 import type { Thing } from '@/shared/things';
 import { type Area, areaOf, type Bundled, type Deed, deedOf, thingOf } from './feed-areas';
@@ -366,20 +367,24 @@ const shiftDay = (date: string, days: number) => {
 	return day.toISOString().slice(0, 10);
 };
 
-/** The newest days, and the ones before them week by week from Monday; the first of those weeks ends where the newest days begin. */
-export function recentAndWeeks(days: readonly FeedDay[]): { recent: FeedDay[]; weeks: FeedWeek[] } {
+/** The newest days, and the ones before them week by week; the first of those weeks ends where the newest days begin. */
+export function recentAndWeeks(
+	days: readonly FeedDay[],
+	weekStart?: WeekStart,
+): { recent: FeedDay[]; weeks: FeedWeek[] } {
 	const recent = days.slice(0, RECENT_DAYS);
 	const before = recent.at(-1);
 	const weeks: FeedWeek[] = [];
 	for (const day of days.slice(RECENT_DAYS)) {
-		const from = shiftDay(day.date, -((new Date(`${day.date}T12:00:00Z`).getUTCDay() + 6) % 7));
+		const weekday = new Date(`${day.date}T12:00:00Z`).getUTCDay();
+		const from = shiftDay(day.date, -daysIntoWeek(weekday, weekStart));
 		const current = weeks.at(-1);
 		if (current?.from === from) {
 			current.days.push(day);
 			continue;
 		}
-		const sunday = shiftDay(from, 6);
-		const to = before && sunday >= before.date ? shiftDay(before.date, -1) : sunday;
+		const lastDay = shiftDay(from, 6);
+		const to = before && lastDay >= before.date ? shiftDay(before.date, -1) : lastDay;
 		weeks.push({ from, to, days: [day] });
 	}
 	return { recent, weeks };
