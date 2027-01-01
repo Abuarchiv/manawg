@@ -2,6 +2,7 @@
 # again whenever the title or body is edited. pull_request_target runs this workflow and the script
 # from the base branch with the repository variables; nothing from the pull request is checked out
 # or run, its title, body and branch name reach the script only as environment variables.
+# The event needs an Actions policy in the repository settings, see docs/development.md.
 name: Commit policy
 
 on:

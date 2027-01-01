@@ -343,7 +343,7 @@ CI (`.github/workflows/ci.yml`, job `validate`) runs, in this order:
 11. `pnpm build`
 12. `pnpm --filter @manawg/web bundle:check`
 
-Workflow `commit-policy.yml` runs the same script on `pull_request_target`, from `main` and without checking out the pull request: for pull requests from forks, which get no repository variables in `validate`, and again whenever a title or body is edited.
+Workflow `commit-policy.yml` runs the same script on `pull_request_target`, from `main` and without checking out the pull request: for pull requests from forks, which get no repository variables in `validate`, and again whenever a title or body is edited. GitHub blocks `pull_request_target` in public repositories by default and ends such runs as a startup failure, so the repository has an Actions policy (Settings, Actions, Policies) that allows this event for `commit-policy.yml` only. Without that policy the workflow never starts.
 
 `validate` runs on every PR (drafts and docs-only PRs included) and every push to `main`. Job
 `e2e-fixtures` (`test:e2e:fixtures`, Chromium) runs on every non-draft PR and every push to
