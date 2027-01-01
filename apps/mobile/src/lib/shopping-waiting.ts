@@ -7,6 +7,8 @@ export type Waiting = {
 	/** Idempotency key: a repeat after a lost answer is not stored twice. */
 	key: string;
 	memberId: string;
+	/** It did not get through at least once, so it is told that it waits. */
+	tried?: boolean;
 } & (
 	| {
 			kind: 'add';
@@ -35,6 +37,10 @@ export const isWaitingId = (id: string) => id.startsWith(PREFIX);
 export const targetOf = (entry: Waiting) =>
 	entry.kind === 'add' ? waitingId(entry.key) : entry.item.id;
 
+/** The item of this name that is still to be bought; the list has each only once. */
+export const openItem = (items: readonly ShoppingItem[], name: string) =>
+	items.find((item) => !item.boughtAt && item.name.toLowerCase() === name.toLowerCase());
+
 /** The list as it is once everything that waits has been sent. */
 export function withWaiting(items: ShoppingItem[], waiting: readonly Waiting[]): ShoppingItem[] {
 	if (waiting.length === 0) return items;
@@ -51,7 +57,8 @@ export function withWaiting(items: ShoppingItem[], waiting: readonly Waiting[]):
 			return { ...item, ...buyer(entry) };
 		}),
 		...waiting.flatMap((entry) =>
-			entry.kind === 'add'
+			// The server may have it already, with its answer still on the way.
+			entry.kind === 'add' && (entry.boughtAt || !openItem(items, entry.name))
 				? [
 						{
 							id: waitingId(entry.key),
@@ -68,8 +75,8 @@ export function withWaiting(items: ShoppingItem[], waiting: readonly Waiting[]):
 }
 
 /**
- * Ticks an item or puts it back. A second tap on a change that still waits takes it back; should its
- * lost answer have been a yes, the next look at the list shows that.
+ * Ticks an item or puts it back, by what the server has of it. A second tap on a change that still
+ * waits takes it back; should its lost answer have been a yes, the next look at the list shows that.
  */
 export function toggleWaiting(
 	waiting: readonly Waiting[],
@@ -77,13 +84,15 @@ export function toggleWaiting(
 	{ key, memberId, now }: { key: string; memberId: string; now: string },
 ): Waiting[] {
 	const entry = waiting.find((other) => targetOf(other) === item.id);
-	if (entry?.kind === 'tick') return waiting.filter((other) => other !== entry);
-	if (entry) {
+	if (entry?.kind === 'add') {
 		return waiting.map((other) =>
 			other === entry ? { ...entry, boughtAt: entry.boughtAt ? null : now } : other,
 		);
 	}
-	return [...waiting, { kind: 'tick', key, memberId, item, boughtAt: item.boughtAt ? null : now }];
+	const rest = waiting.filter((other) => other !== entry);
+	// Unless the server has got there by itself, and the tap is about that.
+	if (entry && Boolean(entry.boughtAt) !== Boolean(item.boughtAt)) return rest;
+	return [...rest, { kind: 'tick', key, memberId, item, boughtAt: item.boughtAt ? null : now }];
 }
 
 /** An item that was ticked while it waited is on the list now, and its tick still has to follow. */

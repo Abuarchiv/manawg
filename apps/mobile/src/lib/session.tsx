@@ -36,6 +36,8 @@ type SessionState =
 			status: 'signedIn';
 			flats: Flat[];
 			flat: Flat | null;
+			/** From the phone; the server has not answered yet. */
+			kept?: boolean;
 			/** Name of the flat that closed because the person is no longer part of it. */
 			lostFlat?: string;
 			/** The flat that was open before the person asked for the list; back leads to it. */
@@ -236,12 +238,13 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 				AsyncStorage.getItem(LAST_FLAT_KEY).catch(() => null),
 				loadWaiting(),
 			]);
-			const flat = kept.find((item) => item.code === code);
-			if (flat) {
+			if (kept.length > 0) {
+				const flat =
+					kept.find((item) => item.code === code) ?? (kept.length === 1 ? kept[0] : undefined);
 				// At once, so that the answer below finds the flat open.
-				open.current = flat;
+				open.current = flat ?? null;
 				signedIn.current = true;
-				setState({ status: 'signedIn', flats: kept, flat });
+				setState({ status: 'signedIn', flats: kept, flat: flat ?? null, kept: true });
 			}
 			await refresh();
 		};

@@ -45,6 +45,18 @@ test('an item somebody else has bought meanwhile stays theirs', () => {
 	assert.deepEqual(withWaiting([theirs], toggleWaiting([], milk, me)), [theirs]);
 });
 
+test('a tap on an item the server has ticked by now puts it back', () => {
+	const waiting = toggleWaiting([], milk, me);
+	const stored = { ...milk, boughtAt: now, boughtByMemberId: 'ben' };
+	const [back] = toggleWaiting(waiting, stored, { ...me, key: 'k4' });
+	assert.deepEqual([back?.key, back?.boughtAt], ['k4', null]);
+});
+
+test('an item whose answer is still on the way is not listed twice', () => {
+	const stored = { ...milk, id: 'bread', name: 'bread' };
+	assert.deepEqual(withWaiting([stored], [bread]), [stored]);
+});
+
 test('an item added and ticked without a connection is ticked after it was added', () => {
 	const item = withWaiting([], [bread])[0];
 	assert.ok(item);

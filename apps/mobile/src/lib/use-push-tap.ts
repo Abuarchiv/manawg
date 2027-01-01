@@ -32,7 +32,11 @@ export function usePushTap(): void {
 		if (!target || state.status !== 'signedIn') return;
 		if (state.flat?.code !== target.code) {
 			const flat = state.flats.find((item) => item.code === target.code);
-			if (!flat) return setTarget(null);
+			if (!flat) {
+				// The flats on the phone may be older than the notification.
+				if (!state.kept) setTarget(null);
+				return;
+			}
 			changedFlat.current = true;
 			// Comes back here with that flat open.
 			return openFlat(flat);

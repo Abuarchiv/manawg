@@ -52,6 +52,8 @@ export function useShoppingActions() {
 			.getQueryData<ShoppingData>(key)
 			?.items.find((item) => item.id === id || readOutbox().firstIds.get(item.id) === id);
 	const waitingFor = (id: string) => readOutbox().waiting.find((entry) => targetOf(entry) === id);
+	const tellBusy = (item: ShoppingItem) =>
+		t('shopping.toggle.pendingChange', { name: nameOf(item) });
 	const isBusy = (item: ShoppingItem) => sending !== null && sending === waitingFor(item.id)?.key;
 
 	const edit = (change: (items: ShoppingItem[]) => ShoppingItem[]) =>
@@ -123,8 +125,7 @@ export function useShoppingActions() {
 	function toggle(item: ShoppingItem) {
 		const entry = waitingFor(item.id);
 		if (entry && readOutbox().sending === entry.key) return;
-		// A tick that still waits is about the list as the server has it.
-		const target = entry ? item : (saved(item.id) ?? item);
+		const target = saved(item.id) ?? item;
 		tapFeedback();
 		if (item.boughtAt === null) settle(target.id);
 		setWaiting((waiting) =>
@@ -138,7 +139,7 @@ export function useShoppingActions() {
 
 	async function remove(item: ShoppingItem) {
 		const entry = waitingFor(item.id);
-		if (entry && readOutbox().sending === entry.key) return;
+		if (entry && readOutbox().sending === entry.key) return show({ text: tellBusy(item) });
 		// Sent meanwhile, its tick would only find the item gone.
 		if (entry) setWaiting((waiting) => waiting.filter((other) => other !== entry));
 		const target = saved(item.id);
@@ -181,17 +182,16 @@ export function useShoppingActions() {
 	async function change(item: ShoppingItem, fields: Pick<ShoppingItem, 'name' | 'quantity'>) {
 		const entry = waitingFor(item.id);
 		if (entry?.kind !== 'add') {
-			return write(() =>
-				sendChange(isWaitingId(item.id) ? (saved(item.id) ?? item) : item, fields),
-			);
+			// What the server compares with is what it has, not what waits for it.
+			const base = entry?.item ?? (isWaitingId(item.id) ? saved(item.id) : null) ?? item;
+			return write(() => sendChange(base, fields));
 		}
 		if (hasBlockedText(fields)) return { field: 'form' as const, text: t('native.textBlocked') };
 		if (readOutbox().sending === entry.key) {
-			const name = nameOf(item);
-			return { field: 'form' as const, text: t('shopping.toggle.pendingChange', { name }) };
+			return { field: 'form' as const, text: tellBusy(item) };
 		}
 		// Under a key of its own, or the server would take it for the first one.
-		const changed = { ...entry, ...fields, key: randomUUID() };
+		const changed = { ...entry, ...fields, key: randomUUID(), tried: false };
 		setWaiting((waiting) => waiting.map((other) => (other === entry ? changed : other)));
 		return null;
 	}
@@ -215,6 +215,11 @@ export function useShoppingActions() {
 				}),
 			);
 			replace(item.id, changed);
+			setWaiting((waiting) =>
+				waiting.map((entry) =>
+					entry.kind === 'tick' && entry.item.id === item.id ? { ...entry, item: changed } : entry,
+				),
+			);
 			return null;
 		} catch (error) {
 			const code = errorCode(error);

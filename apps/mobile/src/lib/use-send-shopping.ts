@@ -13,26 +13,34 @@ import { api, errorCode } from '~/lib/api';
 import { useShownText } from '~/lib/hidden-members';
 import { useT } from '~/lib/i18n';
 import { flatKey, flatPath } from '~/lib/queries';
-import { useFlat } from '~/lib/session';
-import { readOutbox, setOutbox, setWaiting, useShoppingOutbox } from '~/lib/shopping-outbox';
-import { outcomeOf, tickAfterAdd, type Waiting, waitingId } from '~/lib/shopping-waiting';
+import { type Flat, useSession } from '~/lib/session';
+import { readOutbox, setOutbox, setWaiting, useWaiting } from '~/lib/shopping-outbox';
+import { openItem, outcomeOf, tickAfterAdd, type Waiting, waitingId } from '~/lib/shopping-waiting';
 
 type ShoppingData = { items: ShoppingItem[] };
 
 /** How long what could not be sent waits for the next attempt while the app is open. */
 const RETRY_MS = 15_000;
 
-/** Sends the changes to the shopping list one after the other. Once per open flat. */
+/** One at a time, also while the pages of another flat take over. */
+let running = false;
+
+/** Sends the changes to the shopping lists of all flats of the account, one after the other. */
 export function useSendShopping(): void {
-	const flat = useFlat();
+	const { state } = useSession();
+	const flats = state.status === 'signedIn' ? state.flats : [];
 	const client = useQueryClient();
 	const show = useSnackbar();
 	const t = useT();
 	const shown = useShownText();
-	const { waiting } = useShoppingOutbox(flat.memberId);
-	const running = useRef(false);
+	const flatOf = (entry: Waiting) => flats.find((flat) => flat.memberId === entry.memberId);
+	/** Changes when there is something new to send. */
+	const keys = useWaiting()
+		.filter(flatOf)
+		.map(({ key }) => key)
+		.join();
 
-	async function save(items: (items: ShoppingItem[]) => ShoppingItem[]) {
+	async function save(flat: Flat, items: (items: ShoppingItem[]) => ShoppingItem[]) {
 		const queryKey = flatKey(flat, 'shopping');
 		// A list read before this change would take it back.
 		await client.cancelQueries({ queryKey });
@@ -46,7 +54,7 @@ export function useSendShopping(): void {
 	const settle = (entry: Waiting, next: Waiting[] = []) =>
 		setWaiting((all) => all.flatMap((other) => (other.key === entry.key ? next : [other])));
 
-	async function sendAdd(entry: Waiting & { kind: 'add' }) {
+	async function sendAdd(flat: Flat, entry: Waiting & { kind: 'add' }) {
 		const { name, quantity } = entry;
 		try {
 			const { item } = await api<{ item: ShoppingItem }>(flatPath(flat, 'shopping'), {
@@ -55,7 +63,7 @@ export function useSendShopping(): void {
 				memberId: flat.memberId,
 				idempotencyKey: entry.key,
 			});
-			await save((items) => [...items.filter(({ id }) => id !== item.id), item]);
+			await save(flat, (items) => [...items.filter(({ id }) => id !== item.id), item]);
 			setOutbox({ firstIds: new Map(readOutbox().firstIds).set(item.id, waitingId(entry.key)) });
 			settle(entry, tickAfterAdd(entry, item, randomUUID()));
 		} catch (error) {
@@ -68,15 +76,13 @@ export function useSendShopping(): void {
 			const { items } = await api<ShoppingData>(flatPath(flat, 'shopping'), {
 				memberId: flat.memberId,
 			});
-			const same = items.find(
-				(item) => !item.boughtAt && item.name.toLowerCase() === name.toLowerCase(),
-			);
-			await save(() => items);
+			const same = openItem(items, name);
+			await save(flat, () => items);
 			settle(entry, same ? tickAfterAdd(entry, same, randomUUID()) : []);
 		}
 	}
 
-	async function sendTick(entry: Waiting & { kind: 'tick' }) {
+	async function sendTick(flat: Flat, entry: Waiting & { kind: 'tick' }) {
 		const { item, boughtAt } = entry;
 		const { item: saved } = await api<{ item: ShoppingItem }>(
 			flatPath(flat, `shopping/${item.id}`),
@@ -92,7 +98,7 @@ export function useSendShopping(): void {
 				idempotencyKey: entry.key,
 			},
 		);
-		await save((items) => items.map((other) => (other.id === saved.id ? saved : other)));
+		await save(flat, (items) => items.map((other) => (other.id === saved.id ? saved : other)));
 		settle(entry);
 	}
 
@@ -118,32 +124,37 @@ export function useSendShopping(): void {
 	}
 
 	async function send() {
-		if (running.current) return;
-		running.current = true;
+		if (running) return;
+		running = true;
 		const tried = new Set<string>();
+		const sent = new Set<Flat>();
 		try {
 			for (;;) {
-				const entry = readOutbox().waiting.find(
-					({ key, memberId }) => memberId === flat.memberId && !tried.has(key),
-				);
-				if (!entry) break;
+				const entry = readOutbox().waiting.find((other) => !tried.has(other.key) && flatOf(other));
+				const flat = entry && flatOf(entry);
+				if (!entry || !flat) break;
 				tried.add(entry.key);
 				setOutbox({ sending: entry.key });
 				try {
-					await (entry.kind === 'add' ? sendAdd(entry) : sendTick(entry));
+					await (entry.kind === 'add' ? sendAdd(flat, entry) : sendTick(flat, entry));
+					sent.add(flat);
 				} catch (error) {
 					const outcome = outcomeOf(error);
-					if (outcome === 'refused') refuse(entry, errorCode(error));
-					else setOutbox({ stuck: true });
-					if (outcome === 'offline') return;
+					if (outcome === 'refused') {
+						refuse(entry, errorCode(error));
+						sent.add(flat);
+					} else if (!entry.tried) settle(entry, [{ ...entry, tried: true }]);
+					if (outcome === 'offline') break;
 				}
 			}
-			// The start page lists open items too.
-			void client.invalidateQueries({ queryKey: flatKey(flat, 'shopping') });
-			void client.invalidateQueries({ queryKey: flatKey(flat, 'dashboard') });
 		} finally {
-			running.current = false;
+			running = false;
 			setOutbox({ sending: null });
+			// The start page lists open items too.
+			for (const flat of sent) {
+				void client.invalidateQueries({ queryKey: flatKey(flat, 'shopping') });
+				void client.invalidateQueries({ queryKey: flatKey(flat, 'dashboard') });
+			}
 		}
 	}
 
@@ -154,7 +165,7 @@ export function useSendShopping(): void {
 	const sendLatest = useCallback(() => void latest.current(), []);
 
 	useEffect(() => {
-		if (waiting.length === 0) return;
+		if (!keys) return;
 		sendLatest();
 		const timer = setInterval(sendLatest, RETRY_MS);
 		const subscription = AppState.addEventListener('change', (status) => {
@@ -164,5 +175,5 @@ export function useSendShopping(): void {
 			clearInterval(timer);
 			subscription.remove();
 		};
-	}, [waiting, sendLatest]);
+	}, [keys, sendLatest]);
 }

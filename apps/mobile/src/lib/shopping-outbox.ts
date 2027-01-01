@@ -9,13 +9,11 @@ type Outbox = {
 	waiting: readonly Waiting[];
 	/** The change that is being sent right now; it cannot be changed until the answer. */
 	sending: string | null;
-	/** Some could not be sent and wait for a connection. */
-	stuck: boolean;
 	/** Server id to the id the row started with, so a saved item keeps its row. */
 	firstIds: ReadonlyMap<string, string>;
 };
 
-let outbox: Outbox = { waiting: [], sending: null, stuck: false, firstIds: new Map() };
+let outbox: Outbox = { waiting: [], sending: null, firstIds: new Map() };
 const listeners = new Set<() => void>();
 
 export const readOutbox = () => outbox;
@@ -27,7 +25,7 @@ export function setOutbox(next: Partial<Outbox>): void {
 
 export function setWaiting(change: (waiting: readonly Waiting[]) => readonly Waiting[]): void {
 	const waiting = change(outbox.waiting);
-	setOutbox({ waiting, ...(waiting.length === 0 && { stuck: false }) });
+	setOutbox({ waiting });
 	void AsyncStorage.setItem(WAITING_KEY, JSON.stringify(waiting)).catch(() => {});
 }
 
@@ -35,7 +33,8 @@ export function setWaiting(change: (waiting: readonly Waiting[]) => readonly Wai
 export async function loadWaiting(): Promise<void> {
 	try {
 		const stored = await AsyncStorage.getItem(WAITING_KEY);
-		if (stored) setOutbox({ waiting: JSON.parse(stored), stuck: true });
+		const waiting: Waiting[] = JSON.parse(stored ?? '[]');
+		setOutbox({ waiting: waiting.map((entry) => ({ ...entry, tried: true })) });
 	} catch {}
 }
 
@@ -45,6 +44,9 @@ function subscribe(listener: () => void) {
 		listeners.delete(listener);
 	};
 }
+
+/** Everything that waits, for whichever member. */
+export const useWaiting = () => useSyncExternalStore(subscribe, () => outbox.waiting);
 
 /** What waits for this member; somebody else may have signed in on the phone before. */
 export function useShoppingOutbox(memberId: string): Outbox {

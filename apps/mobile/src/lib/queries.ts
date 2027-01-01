@@ -45,6 +45,9 @@ export const queryClient = new QueryClient({
 	},
 });
 
+// A flat that is not open keeps its lists: there may be no connection when it is opened again.
+queryClient.setQueryDefaults(['flat'], { gcTime: Number.POSITIVE_INFINITY });
+
 if (Platform.OS !== 'web') {
 	AppState.addEventListener('change', (status) => focusManager.setFocused(status === 'active'));
 }

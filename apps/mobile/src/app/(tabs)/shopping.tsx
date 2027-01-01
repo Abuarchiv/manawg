@@ -78,7 +78,7 @@ function ShoppingPage() {
 			item.addedByMemberId === flat.memberId ? undefined : () => openReport('shopping', item.id),
 	});
 	const purchases = useFreshPurchases(bought);
-	const { waiting, stuck } = useShoppingOutbox(flat.memberId);
+	const { waiting } = useShoppingOutbox(flat.memberId);
 
 	// A new item goes to the end of the grid: while someone types it comes into view above the
 	// field, as on the web.
@@ -115,7 +115,7 @@ function ShoppingPage() {
 				>
 					{() => (
 						<LayoutAnimationConfig skipEntering>
-							{stuck && waiting.length > 0 ? (
+							{waiting.some((entry) => entry.tried) ? (
 								<Typography variant="meta" color="mutedForeground" accessibilityLiveRegion="polite">
 									{t('offline.copy.remaining', { count: waiting.length })}
 								</Typography>

@@ -16,14 +16,19 @@ export function useShownDashboard(answer: Dashboard | undefined): Dashboard | un
 	const { data: shopping } = useShopping(hiding || sending);
 	const { data: plan } = useChores();
 	// What this phone has ticked or added is not in the server's answer until it was sent.
-	const open = sending ? shopping?.items.filter((item) => !item.boughtAt) : undefined;
+	const open = sending
+		? shopping?.items
+				.filter((item) => !item.boughtAt)
+				.sort((a, b) => b.createdAt.localeCompare(a.createdAt))
+		: undefined;
 	const dashboard =
 		answer && open
 			? {
 					...answer,
 					openShoppingCount: open.length,
+					// As the server writes it: the amount only where one item stands alone.
 					openShoppingTop: open.map(({ name, quantity }) =>
-						quantity ? `${name} (${quantity})` : name,
+						quantity && open.length === 1 ? `${name} (${quantity})` : name,
 					),
 				}
 			: answer;
