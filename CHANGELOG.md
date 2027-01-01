@@ -111,6 +111,8 @@ settled.
   be taken for the first and disappear.
 - A visit from the meter reader has its picture in French, Italian, Dutch and Polish too. Before, it
   had none or a wrong one.
+- A push subscription made with an earlier server key is removed once another device of the same
+  person got the message, instead of failing on every notification from then on.
 
 ## [0.7.0] - 2026-12-28
 

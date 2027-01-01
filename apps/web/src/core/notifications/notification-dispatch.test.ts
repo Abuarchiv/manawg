@@ -31,9 +31,14 @@ mock.module('@/core/db', {
 		},
 	},
 });
-let sendNotification: () => Promise<unknown> = async () => ({ statusCode: 201 });
+let sendNotification: (sub: { endpoint: string }) => Promise<unknown> = async () => ({
+	statusCode: 201,
+});
 mock.module('web-push', {
-	namedExports: { setVapidDetails: () => {}, sendNotification: () => sendNotification() },
+	namedExports: {
+		setVapidDetails: () => {},
+		sendNotification: (sub: { endpoint: string }) => sendNotification(sub),
+	},
 });
 
 const { dispatchNotification, NoPushSubscriptionError } = await import('./notification-dispatch');
@@ -212,6 +217,53 @@ test('a 410 is retried before the subscription is removed, and never for a new o
 			assert.equal(deletedSubscriptions, deleted);
 		}
 	} finally {
+		subscriptionRows = [];
+		sendNotification = async () => ({ statusCode: 201 });
+	}
+});
+
+test('a subscription of a replaced server key goes once the same push service took another one', async () => {
+	memberRows = [{ ...member(true), notifyEvents: true }];
+	const old = 'https://apple.test/old';
+	const mismatch = { statusCode: 400, body: '{"reason":"VapidPkHashMismatch"}' };
+	const cases = [
+		{ error: mismatch, other: 'https://apple.test/new', deleted: 1 },
+		{ error: { statusCode: 403 }, other: 'https://apple.test/new', deleted: 1 },
+		// The key may be fine at one service and set up wrongly for the other.
+		{ error: mismatch, other: 'https://google.test/new', deleted: 0 },
+		{ error: { statusCode: 400 }, other: 'https://apple.test/new', deleted: 0 },
+		// A wrong key on the server must not cost every device its subscription.
+		{ error: mismatch, other: old, deleted: 0 },
+	];
+	const logged = mock.method(console, 'error', () => {});
+	try {
+		for (const { error, other, deleted } of cases) {
+			subscriptionRows = [old, other].map((endpoint, index) => ({
+				id: `sub-${index}`,
+				endpoint,
+				p256dh: 'p',
+				authKey: 'a',
+				createdAt: new Date(0),
+			}));
+			sendNotification = async ({ endpoint }) => {
+				if (endpoint === old) throw Object.assign(new Error('refused'), error);
+				return { statusCode: 201 };
+			};
+			deletedSubscriptions = 0;
+			logged.mock.resetCalls();
+			await withEnv(VAPID_ENV, () =>
+				dispatchNotification({
+					wg: input.wg,
+					event: 'event.cancelled' as const,
+					payload: { title: 'Plenum', startsAt: new Date().toISOString(), allDay: false },
+					urgent: true,
+				}),
+			);
+			assert.equal(deletedSubscriptions, deleted);
+			assert.equal(logged.mock.callCount() === 0, deleted === 1);
+		}
+	} finally {
+		logged.mock.restore();
 		subscriptionRows = [];
 		sendNotification = async () => ({ statusCode: 201 });
 	}
