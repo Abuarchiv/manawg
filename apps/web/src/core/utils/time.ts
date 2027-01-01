@@ -101,14 +101,24 @@ export function formatDayMonthYear(iso: string, locale: Locale = 'de'): string {
 	}).format(date);
 }
 
+/** From here on a day and month alone could mean another year. */
+const FAR_MS = 300 * MS_PER_DAY;
+
+/** The year of a date, only where it is in doubt: in January a day of December needs none. */
+export function yearIfFar(date: Date, now: Date): { year?: 'numeric' } {
+	return Math.abs(date.getTime() - now.getTime()) > FAR_MS ? { year: 'numeric' } : {};
+}
+
 /**
  * Absence range in words ("28. bis 30. Dez."): Berlin days, see `formatShortDate`. A month both ends
- * share prints once, a single day too; the years only where the range crosses into the next one.
+ * share prints once, a single day too; the years only where the range crosses into the next one and
+ * is far enough away to doubt them.
  */
 export function formatShortDateRange(
 	startIso: string,
 	endIso: string,
 	locale: Locale = 'de',
+	now: Date = new Date(),
 ): string {
 	const start = parseValidDate(startIso);
 	const end = parseValidDate(endIso);
@@ -116,9 +126,15 @@ export function formatShortDateRange(
 	const day = { day: 'numeric', month: 'short', timeZone: 'Europe/Berlin' } as const;
 	const year = dateTimeFormat(locale, { year: 'numeric', timeZone: 'Europe/Berlin' });
 	const crossesYears = year.format(start) !== year.format(end);
+	const far = yearIfFar(start, now);
+	const format = dateTimeFormat(locale, { ...day, ...(crossesYears ? far : {}) });
 	return (
-		dateTimeFormat(locale, crossesYears ? { ...day, year: 'numeric' } : day)
-			.formatRange(start, end)
+		// formatRange adds both years by itself as soon as they differ.
+		(
+			crossesYears && !far.year
+				? `${format.format(start)} – ${format.format(end)}`
+				: format.formatRange(start, end)
+		)
 			// A narrow line breaks at the word between the days, never inside one of them.
 			.replace(/\s/g, '\u00a0')
 			.replace(/\s*–\s*/, ` ${STANDALONE[locale].time.rangeTo} `)

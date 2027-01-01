@@ -58,8 +58,8 @@ export default {
 		replyLabel: 'Répondre à {name} dans le chat de la coloc',
 		replyPostLabel:
 			'{self, select, yes {Répondre à ton annonce} other {Répondre à l’annonce de {name}}}',
-		replyPlaceholder: 'Répondre dans le chat de la coloc',
-		replyPostPlaceholder: 'Répondre dans les annonces',
+		replyPlaceholder: 'Répondre dans le chat',
+		replyPostPlaceholder: 'Répondre à l’annonce',
 		pause: 'Pause',
 		resume: 'Reprendre',
 		replyBody: standalone.story.replyBody,
@@ -77,6 +77,8 @@ export default {
 		yourTurn: 'C’est ton tour',
 		done: 'Fait',
 		noChore: 'Pas de ménage aujourd’hui',
+		/** Without any chore of one's own so far. */
+		inLine: 'Ton tour viendra\u00a0: une tâche terminée passe à la personne suivante.',
 		doneToday: 'Fini pour aujourd’hui',
 		nextTurn: 'À toi {day}\u00a0: {title}',
 		noPlan: 'Pas encore de planning ménage',

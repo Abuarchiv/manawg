@@ -45,7 +45,7 @@ test('expenses fall into their local month, newest first, an unreadable date com
 	);
 });
 
-test('a day is named by today and yesterday, then by its date, another year with its year', () => {
+test('a day is named by today and yesterday, then by its date, one long ago with its year', () => {
 	const label = (iso: string, short: boolean) => {
 		const { key, values } = dayLabel(new Date(iso), now, 'de', short);
 		return values?.date ?? key;
@@ -55,6 +55,9 @@ test('a day is named by today and yesterday, then by its date, another year with
 	assert.equal(label(at(12, 18, 12), true), '18. Dez.');
 	assert.equal(label(at(12, 18, 12), false), 'Freitag, 18. Dezember');
 	assert.equal(label(at(12, 18, 12, 2025), false), 'Donnerstag, 18. Dezember 2025');
+	// Early in January the days of December are recent, not of another year.
+	const newYear = dayLabel(new Date(at(12, 29, 12)), new Date(2027, 0, 1, 9), 'de', true);
+	assert.equal(newYear.values?.date, '29. Dez.');
 });
 
 test('five expenses stay in sight, the rest waits in its month and none is lost', () => {

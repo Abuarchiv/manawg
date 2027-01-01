@@ -209,6 +209,7 @@ export default {
 	fairness: {
 		title: 'Dağılım',
 		doneIn: '{month} ayında tamamlanan',
+		recent: 'Son 30 günde tamamlanan',
 		current:
 			'{away, select, true {evde değil} other {{count, plural, =0 {planlanmış görev yok} one {# görev planlı} other {# görev planlı}}}}',
 		bestFor: 'Yeni görev için en uygun: {who, select, self {sen} other {{name}}}',

@@ -212,6 +212,7 @@ export default {
 	fairness: {
 		title: 'Reparto',
 		doneIn: 'Hecho en {month}',
+		recent: 'Hecho en los últimos 30 días',
 		current:
 			'{away, select, true {ausente} other {{count, plural, =0 {nada previsto} one {# tarea prevista} other {# tareas previstas}}}}',
 		bestFor: 'Una tarea nueva, mejor para {who, select, self {ti} other {{name}}}',

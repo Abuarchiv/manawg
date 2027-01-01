@@ -8,6 +8,7 @@ import { ThingPhoto } from '@/components/ui/thing';
 import { PlaceStrip } from '@/components/wg/PlaceStrip';
 import { QuietCard } from '@/components/wg/QuietCard';
 import { useText } from '@/components/wg/use-text';
+import { useWg } from '@/components/wg/WgContextProvider';
 import type { ChoreDue } from '@/composition/dashboard-data';
 import type { TodayImportantItem } from '@/composition/dashboard-insights';
 import { completionRequestKey } from '@/features/chores/chore-completion';
@@ -66,6 +67,7 @@ export function StartStage({
 	const t = useTranslations('home.stage');
 	const text = useText();
 	const locale = useLocale() as Locale;
+	const { members } = useWg();
 
 	const { queuedUndo } = completion;
 	const done =
@@ -107,7 +109,8 @@ export function StartStage({
 				detail={
 					nextOwn
 						? t('nextTurn', { day: dayLabel(nextOwn.nextDueAt, locale), title: nextOwn.title })
-						: doneToday
+						: (doneToday ??
+							(members.filter(({ active }) => active).length > 1 ? t('inLine') : undefined))
 				}
 			>
 				<ThingPhoto thing={doneToday ? choreThing(doneToday, locale) : 'sofa'} box={84} />

@@ -89,6 +89,9 @@ const createChoreSchema = z
 		}
 	});
 
+/** A full month back, so that the count does not start at zero on the first. */
+const RECENT_DAYS = 30;
+
 export const GET = withWgRoute('chores GET', async (req, { code }) => {
 	const auth = await requireWgMember(req, code);
 	if (!auth.ok) return auth.response;
@@ -105,16 +108,17 @@ export const GET = withWgRoute('chores GET', async (req, { code }) => {
 
 	const now = Date.now();
 	const today = berlinDayKey(new Date(now));
+	const recentStart = new Date(now - RECENT_DAYS * MS_PER_DAY);
 	const monthStart = startOfBerlinDay(new Date(`${today.slice(0, 7)}-01`));
 	const weekStart = startOfBerlinDay(
 		new Date(Date.parse(`${today}T12:00:00Z`) - weekdayIndex(today) * MS_PER_DAY),
 	);
-	// Only the latest completion per chore, this week's completions and this month's per-member
+	// Only the latest completion per chore, this week's completions and the recent per-member
 	// counts are returned, so load exactly that instead of the full history. The
 	// (chore_id, completed_at) index serves the DISTINCT ON; counts keep the
 	// previous key order (most recent completer first). Completions are joined by WG instead of
 	// `inArray(choreIds)`: one bind parameter per chore would exceed PostgreSQL's 65,535 limit.
-	const [latestRows, weekCompletions, monthRows, swapRows] = await Promise.all([
+	const [latestRows, weekCompletions, countRows, swapRows] = await Promise.all([
 		db
 			.selectDistinctOn([choreCompletions.choreId], {
 				choreId: choreCompletions.choreId,
@@ -140,11 +144,17 @@ export const GET = withWgRoute('chores GET', async (req, { code }) => {
 		db
 			.select({
 				memberId: choreCompletions.completedByMemberId,
-				count: sql<number>`count(*)::int`,
+				recent: sql<number>`count(*) filter (where ${gte(choreCompletions.completedAt, recentStart)})::int`,
+				month: sql<number>`count(*) filter (where ${gte(choreCompletions.completedAt, monthStart)})::int`,
 			})
 			.from(choreCompletions)
 			.innerJoin(chores, eq(chores.id, choreCompletions.choreId))
-			.where(and(eq(chores.wgId, wgId), gte(choreCompletions.completedAt, monthStart)))
+			.where(
+				and(
+					eq(chores.wgId, wgId),
+					gte(choreCompletions.completedAt, recentStart < monthStart ? recentStart : monthStart),
+				),
+			)
 			.groupBy(choreCompletions.completedByMemberId)
 			.orderBy(sql`max(${choreCompletions.completedAt}) desc`),
 		db
@@ -167,8 +177,12 @@ export const GET = withWgRoute('chores GET', async (req, { code }) => {
 		});
 	}
 
+	const recentCompletions: Record<string, number> = {};
 	const monthCompletions: Record<string, number> = {};
-	for (const row of monthRows) monthCompletions[row.memberId] = Number(row.count);
+	for (const { memberId, recent, month } of countRows) {
+		if (recent > 0) recentCompletions[memberId] = recent;
+		if (month > 0) monthCompletions[memberId] = month;
+	}
 
 	const swapPaths = new Set(swapRows.map((row) => row.sourcePath));
 
@@ -181,6 +195,8 @@ export const GET = withWgRoute('chores GET', async (req, { code }) => {
 	);
 
 	return NextResponse.json({
+		recentCompletions,
+		// Still read by the native app.
 		monthCompletions,
 		weekCompletions,
 		chores: items.map((item) => {

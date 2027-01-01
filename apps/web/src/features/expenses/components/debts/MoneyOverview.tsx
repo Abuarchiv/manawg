@@ -112,7 +112,7 @@ export function MoneyOverview({
 			<>
 				<Button
 					size="lg"
-					className="min-w-40"
+					className="min-w-32"
 					aria-label={t('settle.buttonAria', {
 						debtor: only.fromName,
 						creditor: only.toName,

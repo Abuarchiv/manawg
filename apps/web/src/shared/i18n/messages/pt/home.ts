@@ -59,7 +59,7 @@ export default {
 		replyLabel: 'Responder a {name} no chat da casa',
 		replyPostLabel:
 			'{self, select, yes {Responder à tua publicação} other {Responder à publicação de {name}}}',
-		replyPlaceholder: 'Responder no chat da casa',
+		replyPlaceholder: 'Responder no chat',
 		replyPostPlaceholder: 'Responder no quadro',
 		pause: 'Pausar',
 		resume: 'Retomar',
@@ -78,6 +78,8 @@ export default {
 		yourTurn: 'É a tua vez',
 		done: 'Feito',
 		noChore: 'Hoje não tens limpezas',
+		/** Without any chore of one's own so far. */
+		inLine: 'A tua vez vai chegar: as tarefas feitas passam para a pessoa seguinte.',
 		doneToday: 'Por hoje está feito',
 		nextTurn: 'A tua próxima vez, {day}: {title}',
 		noPlan: 'Ainda não há escala de limpezas',

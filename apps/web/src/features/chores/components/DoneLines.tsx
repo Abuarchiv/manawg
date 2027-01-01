@@ -49,7 +49,7 @@ export function JustDone({
 					tabIndex={0}
 					aria-haspopup="dialog"
 					disabled={!after}
-					onClick={(event) => onOpen(before.id, event.currentTarget.querySelector('img'))}
+					onClick={(event) => onOpen(before.id, event.currentTarget.querySelector('img'), true)}
 					className={cn(
 						'flex min-h-12 min-w-[min(11rem,100%)] flex-1 items-center gap-3 rounded-xl text-left',
 						PRESS,
@@ -149,7 +149,7 @@ export function DoneChore({
 				<LineFace
 					chore={chore}
 					person={chore.lastCompletedByName}
-					onOpen={onOpen}
+					onOpen={(id, photo) => onOpen(id, photo, true)}
 					action={
 						undoable ? (
 							<button

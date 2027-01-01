@@ -207,6 +207,7 @@ export default {
 	fairness: {
 		title: 'Who does what',
 		doneIn: 'Done in {month}',
+		recent: 'Done in the last 30 days',
 		current:
 			'{away, select, true {away} other {{count, plural, =0 {nothing planned} one {# task planned} other {# tasks planned}}}}',
 		bestFor: 'A new task is best for {who, select, self {you} other {{name}}}',

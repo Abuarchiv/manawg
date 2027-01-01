@@ -213,6 +213,7 @@ export default {
 	fairness: {
 		title: 'Qui fait quoi',
 		doneIn: 'Fait en {month}',
+		recent: 'Fait ces 30 derniers jours',
 		current:
 			'{away, select, true {pas là} other {{count, plural, =0 {rien de prévu} one {# tâche prévue} other {# tâches prévues}}}}',
 		bestFor: 'Une nouvelle tâche irait de préférence à {who, select, self {toi} other {{name}}}',

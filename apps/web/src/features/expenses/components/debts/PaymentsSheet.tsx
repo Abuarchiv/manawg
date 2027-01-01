@@ -27,12 +27,15 @@ export function PaymentsSheet({
 	const t = useTranslations('expenses-debts.cash');
 	// The payment stays set while its sheet slides out.
 	const [detail, setDetail] = useState<{ payment: LedgerPayment; open: boolean } | null>(null);
+	// A reversed payment leaves the list at once, not only when the reload is through.
+	const [voided, setVoided] = useState<readonly string[]>([]);
+	const listed = payments.filter(({ id }) => !voided.includes(id));
 	return (
 		<Drawer open={open} onOpenChange={onOpenChange}>
 			<DrawerContent>
 				<SheetBar title={t('listTitle')} />
 				<ul className="min-h-0 flex-1 overflow-y-auto overscroll-contain pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-					{payments.map((payment) => (
+					{listed.map((payment) => (
 						<PaymentRow
 							key={payment.id}
 							payment={payment}
@@ -52,7 +55,8 @@ export function PaymentsSheet({
 						onClose={() => setDetail({ ...detail, open: false })}
 						onVoided={(message) => {
 							// Without the last payment there is no list to go back to.
-							if (payments.length === 1) onOpenChange(false);
+							if (listed.length === 1) onOpenChange(false);
+							setVoided([...voided, detail.payment.id]);
 							onVoided(message);
 						}}
 					/>

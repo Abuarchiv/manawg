@@ -65,7 +65,23 @@ settled.
   - "Divide up" in the plan says who got which chore, and has "Undo".
   - Whoever lives in several flats finds the others higher up in the settings, and sees them right
     after leaving one.
-  - About 35 wordings in the nine languages are corrected.
+  - A date names its year only when it is far away. Right after New Year "29 December 2026" is
+    "29 December" again, and the week of 1 January no longer stands under "December 2026".
+  - In the chat an expense or a chore fills a card only today and yesterday. Older ones are one line,
+    so after a holiday the messages are not lost between pictures.
+  - How the chores are divided counts the last 30 days. It used to start at zero on the first of every
+    month.
+  - A repeating event stands in the plan once, with its next date, as a chore does. The calendar
+    shows all of its dates.
+  - The month calendar marks the days of later rounds of a chore with a dot, as the plan does. Those
+    days looked free.
+  - A chore opened from a day it was done on no longer offers "Mark as done", which would have ticked
+    off the next round.
+  - Whoever has no chore yet, for example after moving in, reads on the start page that one will come
+    round.
+  - A reversed payment leaves the list of payments at once.
+  - About 45 wordings in the nine languages are corrected, and the field to answer a story has a
+    shorter hint that fits.
 - Native app, with its next version:
   - The plan shows one week at a time and moves to the next or last one. What is done stays in its
     week, later rounds of a chore are shown as well, and a free day offers to add a chore for it.
@@ -114,8 +130,8 @@ settled.
   amount typed with them was not applied.
 - With the keyboard: editing a chore puts the focus into the form instead of leaving it on the page
   behind. Arrow down in the last week of the calendar goes on to the next month. The focus stays in
-  place after sending a message, removing an absence and adding a suggested item, and rows of the
-  settings no longer hide behind the tab bar.
+  place after sending a message, removing an absence and adding a suggested item, and on the button
+  of a form while it saves. Rows of the settings no longer hide behind the tab bar.
 - Screen readers say when a typed shopping item is on the list and read a new answer to a post.
 - The green check of a chore you ticked off takes it back while that is possible, and shows that it is
   working on it. A chore ticked off keeps its place among the others of the day.

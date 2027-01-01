@@ -127,14 +127,17 @@ export default function CalendarPage() {
 	const { data: plan } = useCachedFetch<{ chores: Chore[] }>(`/api/wg/${encodedShareCode}/chores`, {
 		memberId: identity.memberId,
 	});
-	const shownKey = shownDay && todayInputValue(shownDay);
-	const expected = useMemo(
-		() =>
-			(shownKey ? (plan?.chores ?? []) : [])
-				.filter((chore) => shownKey && expectedDays(chore, shownKey).has(shownKey))
-				.map((chore) => chore.title),
-		[plan, shownKey],
-	);
+	/** What the rhythm of each chore brings after its next round, by day, up to the end of the grid. */
+	const expected = useMemo(() => {
+		const lastKey = todayInputValue(new Date(month.getFullYear(), month.getMonth() + 1, 14));
+		const byDay = new Map<string, string[]>();
+		for (const chore of plan?.chores ?? []) {
+			for (const key of expectedDays(chore, lastKey)) {
+				byDay.set(key, [...(byDay.get(key) ?? []), chore.title]);
+			}
+		}
+		return byDay;
+	}, [plan, month]);
 	const isMine = (chore: ChoreOccurrence) => chore.assignedMemberId === identity.memberId;
 	/** The own chores first. */
 	const open = (occurrences: readonly ChoreOccurrence[]) =>
@@ -202,6 +205,7 @@ export default function CalendarPage() {
 					today={today}
 					occurrences={calendar.monthOccurrences}
 					choreOccurrences={open(calendar.monthChoreOccurrences)}
+					expected={expected}
 					selectedDay={shownDay}
 					onStep={(months) =>
 						changeMonth(new Date(month.getFullYear(), month.getMonth() + months, 1))
@@ -218,7 +222,7 @@ export default function CalendarPage() {
 					<CalendarDay
 						day={shownDay}
 						entries={entriesOfDay(monthEntries, shownDay)}
-						expected={expected}
+						expected={expected.get(todayInputValue(shownDay)) ?? []}
 						failed={Boolean(loadError)}
 						highlightEventId={highlightEventId}
 						action={backToToday}

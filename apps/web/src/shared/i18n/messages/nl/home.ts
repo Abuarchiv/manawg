@@ -59,7 +59,7 @@ export default {
 		replyLabel: '{name} antwoorden in de huischat',
 		replyPostLabel:
 			'{self, select, yes {Antwoorden op je bericht} other {Antwoorden op het bericht van {name}}}',
-		replyPlaceholder: 'Antwoord in de huischat',
+		replyPlaceholder: 'Antwoord in de chat',
 		replyPostPlaceholder: 'Antwoord op het prikbord',
 		pause: 'Pauzeren',
 		resume: 'Hervatten',
@@ -78,6 +78,8 @@ export default {
 		yourTurn: 'Jij bent aan de beurt',
 		done: 'Klaar',
 		noChore: 'Vandaag geen taken',
+		/** Without any chore of one's own so far. */
+		inLine: 'Jij komt ook aan de beurt: een gedane taak gaat naar de volgende.',
 		doneToday: 'Klaar voor vandaag',
 		nextTurn: 'Op {day} ben jij aan de beurt: {title}',
 		noPlan: 'Nog geen schoonmaakrooster',

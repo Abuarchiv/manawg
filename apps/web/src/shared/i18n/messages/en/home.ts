@@ -57,7 +57,7 @@ export default {
 		reply: 'Reply',
 		replyLabel: 'Reply to {name} in the flat chat',
 		replyPostLabel: '{self, select, yes {Reply to your post} other {Reply to the post by {name}}}',
-		replyPlaceholder: 'Reply in the flat chat',
+		replyPlaceholder: 'Reply in the chat',
 		replyPostPlaceholder: 'Reply on the noticeboard',
 		pause: 'Pause',
 		resume: 'Resume',
@@ -76,6 +76,8 @@ export default {
 		yourTurn: 'Your turn',
 		done: 'Done',
 		noChore: 'No chores today',
+		/** Without any chore of one's own so far. */
+		inLine: 'Your turn will come: finished chores move on to the next person.',
 		doneToday: 'Done for today',
 		nextTurn: 'Your turn on {day}: {title}',
 		noPlan: 'No cleaning rota yet',

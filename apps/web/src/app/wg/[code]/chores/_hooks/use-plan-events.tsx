@@ -90,9 +90,13 @@ export function usePlanEvents(dayKeys: readonly string[]) {
 		</li>
 	);
 	const upcoming = calendarEntries(upcomingOccurrences, []);
-	/** Every event once, on the day it begins. */
+	/** Every event once, on the day it begins; of a repeating one only the next date, like a chore. */
+	const nextOnly = calendarEntries(
+		[...new Map(upcomingOccurrences.toReversed().map((entry) => [entry.eventId, entry])).values()],
+		[],
+	);
 	const byDay = new Map<string, ReactNode[]>(
-		groupByDay(upcoming, today).map(({ date, entries }) => [
+		groupByDay(nextOnly, today).map(({ date, entries }) => [
 			todayInputValue(date),
 			entries.map(row),
 		]),

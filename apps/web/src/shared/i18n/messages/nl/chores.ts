@@ -213,6 +213,7 @@ export default {
 	fairness: {
 		title: 'Wie doet wat',
 		doneIn: 'Gedaan in {month}',
+		recent: 'Gedaan in de laatste 30 dagen',
 		current:
 			'{away, select, true {afwezig} other {{count, plural, =0 {niets gepland} one {# taak gepland} other {# taken gepland}}}}',
 		bestFor: 'Een nieuwe taak past het best bij {who, select, self {jou} other {{name}}}',

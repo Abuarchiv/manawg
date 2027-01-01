@@ -208,6 +208,7 @@ export default {
 	fairness: {
 		title: 'Verteilung',
 		doneIn: 'Im {month} erledigt',
+		recent: 'Letzte 30 Tage erledigt',
 		current:
 			'{away, select, true {abwesend} other {{count, plural, =0 {gerade frei} one {# Aufgabe im Plan} other {# Aufgaben im Plan}}}}',
 		bestFor: 'Neue Aufgabe am besten für {who, select, self {dich} other {{name}}}',
