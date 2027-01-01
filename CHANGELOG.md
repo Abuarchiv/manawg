@@ -122,6 +122,8 @@ settled.
     round button, and titles keep the hook of a ş or ç.
   - With large system text, names wrap in full instead of being cut off, and figures stay centred.
   - Currencies are listed by name, not only by code.
+  - The currency suggested for a new flat follows where the phone is, as on the web. Before, a phone
+    set to American English suggested the dollar everywhere.
   - An expense in the activity opens it. Its sheet says when a share is offset by a payment or by
     other expenses, and payments stay in sight when all expenses are deleted.
   - A chore ticked off on the start page leaves it at once. Before, a second tap could tick off the
