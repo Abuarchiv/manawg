@@ -6,46 +6,13 @@ import { choreThing } from '@/shared/things';
 import { FaceGrid, useFaceTile } from '~/components/face-grid';
 import { Glyph, type GlyphName } from '~/components/glyph';
 import { LeadCard, LeadPhoto, LeadWords, PersonPanel } from '~/components/lead';
-import { HOOK_ROOM, MemberAvatar, nameLines, Tappable, Typography } from '~/components/ui';
+import { Chip, HOOK_ROOM, MemberAvatar, nameLines, Tappable, Typography } from '~/components/ui';
 import { CADENCE_MAX, type Cadence, everyText } from '~/lib/chore-text';
 import { tapFeedback } from '~/lib/haptics';
 import { locale, useT } from '~/lib/i18n';
 import type { Person } from '~/lib/people';
-import { BUTTON, FACE, FONT, TOUCH, useColors } from '~/lib/theme';
+import { caret, FACE, FONT, TOUCH, useColors } from '~/lib/theme';
 import { useAnnounce } from '~/lib/use-announce';
-
-function Chip({
-	label,
-	selected,
-	onPress,
-}: {
-	label: string;
-	selected: boolean;
-	onPress: () => void;
-}) {
-	const colors = useColors();
-	return (
-		<Tappable
-			accessibilityRole="radio"
-			accessibilityLabel={label}
-			accessibilityState={{ checked: selected }}
-			hitSlop={{ top: 2, bottom: 2 }}
-			onPress={() => {
-				tapFeedback();
-				onPress();
-			}}
-			style={[styles.chip, { backgroundColor: selected ? colors.brand : colors.secondary }]}
-		>
-			<Typography
-				variant="meta"
-				color={selected ? 'onBrand' : 'foreground'}
-				style={{ fontFamily: FONT.semibold }}
-			>
-				{label}
-			</Typography>
-		</Tappable>
-	);
-}
 
 /** The title of the chore typed on the colour of whoever has the first turn; the photo follows the words. */
 export function ChoreTitle({
@@ -123,7 +90,7 @@ function TitleField({
 				accessibilityLabel={label}
 				value={value}
 				onChangeText={(text) => onChange(text.replace(/\s*\n\s*/g, ' ').trimStart())}
-				selectionColor={colors.foreground}
+				{...caret(colors.foreground)}
 				maxLength={CHORE_TITLE_MAX}
 				autoFocus={autoFocus}
 				onLayout={({ nativeEvent }) => setWidth(nativeEvent.layout.width)}
@@ -146,36 +113,45 @@ export function StarterPicker({
 	you,
 	value,
 	onChange,
+	nobody = true,
+	away = [],
 }: {
 	people: Person[];
 	/** The member who is looking; shown as "you". */
 	you: string;
 	value: string | null;
 	onChange: (id: string | null) => void;
+	/** Offers to leave it open. */
+	nobody?: boolean;
+	/** Members who are not there on the day in question; they can still be picked. */
+	away?: readonly string[];
 }) {
 	const t = useT();
 	const colors = useColors();
 	return (
-		<FaceGrid count={people.length + 1} accessibilityRole="radiogroup">
+		<FaceGrid count={people.length + (nobody ? 1 : 0)} accessibilityRole="radiogroup">
 			{people.map((person) => (
 				<Starter
 					key={person.id}
 					name={person.name}
 					label={person.id === you ? t('native.you') : person.name}
 					selected={person.id === value}
+					away={away.includes(person.id)}
 					onPress={() => onChange(person.id)}
 				>
 					<MemberAvatar name={person.name} size={FACE.strip} />
 				</Starter>
 			))}
-			<Starter
-				name={t('chores.form.nobody')}
-				label={t('chores.form.nobody')}
-				selected={value === null}
-				onPress={() => onChange(null)}
-			>
-				<View style={[styles.nobody, { borderColor: colors.input }]} />
-			</Starter>
+			{nobody ? (
+				<Starter
+					name={t('chores.form.nobody')}
+					label={t('chores.form.nobody')}
+					selected={value === null}
+					onPress={() => onChange(null)}
+				>
+					<View style={[styles.nobody, { borderColor: colors.input }]} />
+				</Starter>
+			) : null}
 		</FaceGrid>
 	);
 }
@@ -184,22 +160,26 @@ function Starter({
 	name,
 	label,
 	selected,
+	away = false,
 	onPress,
 	children,
 }: {
 	name: string;
 	label: string;
 	selected: boolean;
+	away?: boolean;
 	onPress: () => void;
 	children: ReactNode;
 }) {
+	const t = useT();
 	const colors = useColors();
 	const width = useFaceTile();
+	const note = away ? t('chores.row.away') : null;
 	return (
 		<Tappable
 			accessibilityRole="radio"
 			accessibilityState={{ checked: selected }}
-			accessibilityLabel={name}
+			accessibilityLabel={note ? `${name}, ${note}` : name}
 			onPress={() => {
 				tapFeedback();
 				onPress();
@@ -209,7 +189,7 @@ function Starter({
 			<View
 				style={[styles.starterRing, { borderColor: selected ? colors.foreground : 'transparent' }]}
 			>
-				{children}
+				<View style={away && { opacity: 0.45 }}>{children}</View>
 				{selected ? (
 					<View
 						style={[
@@ -229,6 +209,15 @@ function Starter({
 			>
 				{label}
 			</Typography>
+			{note ? (
+				<Typography
+					variant="meta"
+					color="mutedForeground"
+					style={{ fontSize: 12, lineHeight: 15, textAlign: 'center' }}
+				>
+					{note}
+				</Typography>
+			) : null}
 		</Tappable>
 	);
 }
@@ -409,12 +398,6 @@ function StepButton({
 
 const styles = StyleSheet.create({
 	chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-	chip: {
-		justifyContent: 'center',
-		minHeight: BUTTON,
-		paddingHorizontal: 16,
-		borderRadius: BUTTON / 2,
-	},
 	starter: { width: 68, alignItems: 'center', gap: 4, paddingVertical: 4 },
 	starterRing: { padding: 3, borderWidth: 2, borderColor: 'transparent', borderRadius: 40 },
 	picked: {

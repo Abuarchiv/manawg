@@ -6,7 +6,7 @@ import { dueDayKey } from '@/features/chores/chore-due-date';
 import { choreEffort, choreScheduleMode, diffChoreEdit } from '@/features/chores/chore-edit';
 import { choreEditErrorMessage } from '@/features/chores/chore-errors';
 import { getChoreStatus } from '@/features/chores/chore-status';
-import type { Chore } from '@/features/chores/components/chore-types';
+import type { Chore, PlanChore } from '@/features/chores/components/chore-types';
 import type { MessageKey } from '@/shared/i18n/message';
 import { ActionRow } from '~/components/action-row';
 import { ChoreFields, type ChoreValues, useChoreProblem } from '~/components/chore-fields';
@@ -60,7 +60,7 @@ export default function ChoreSheet() {
 	);
 }
 
-function EditChore({ stored }: { stored: Chore }) {
+function EditChore({ stored }: { stored: PlanChore }) {
 	const t = useT();
 	const flat = useFlat();
 	const close = useCloseSheet('/chores');
@@ -209,7 +209,7 @@ function EditChore({ stored }: { stored: Chore }) {
 					}
 				/>
 				<View>
-					{late && assignee?.active && assignee.id !== flat.memberId ? (
+					{late && assignee?.active && assignee.id !== flat.memberId && !stored.assigneeAbsent ? (
 						<RemindRow choreId={chore.id} person={assignee} />
 					) : null}
 					<ActionRow

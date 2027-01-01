@@ -18,10 +18,12 @@ import {
 } from 'react-native';
 import { useReducedMotion } from 'react-native-reanimated';
 import { Glyph } from '~/components/glyph';
+import { tapFeedback } from '~/lib/haptics';
 import { initials, useGround } from '~/lib/people';
 import {
 	BUTTON,
 	type Colors,
+	caret,
 	FIELD,
 	FONT,
 	INK,
@@ -264,10 +266,13 @@ export const nameLines = () => (PixelRatio.getFontScale() > 1 ? 4 : 2);
 export function RowWords({
 	title,
 	detail,
+	detailLines,
 	style,
 }: {
 	title: string;
 	detail?: string | undefined;
+	/** For a sentence that explains and has to be read to its end. */
+	detailLines?: number;
 	style?: StyleProp<ViewStyle>;
 }) {
 	const lines = nameLines();
@@ -277,7 +282,7 @@ export function RowWords({
 				{title}
 			</Typography>
 			{detail ? (
-				<Typography variant="meta" color="mutedForeground" numberOfLines={lines}>
+				<Typography variant="meta" color="mutedForeground" numberOfLines={detailLines ?? lines}>
 					{detail}
 				</Typography>
 			) : null}
@@ -304,6 +309,7 @@ export function Button({
 	busy = false,
 	disabled = false,
 	incomplete = false,
+	selected,
 	variant = 'primary',
 	size = 'default',
 	leading,
@@ -317,6 +323,8 @@ export function Button({
 	disabled?: boolean;
 	/** Looks grey while something is missing, and a press still leads to it. */
 	incomplete?: boolean;
+	/** Set where a press turns something on and off. */
+	selected?: boolean;
 	variant?: ButtonVariant;
 	size?: 'default' | 'large';
 	/** A sign in front of the label. */
@@ -349,7 +357,7 @@ export function Button({
 		<Tappable
 			accessibilityRole="button"
 			accessibilityLabel={accessibilityLabel}
-			accessibilityState={{ disabled: inactive, busy }}
+			accessibilityState={{ disabled: inactive, busy, selected }}
 			disabled={inactive}
 			hitSlop={{ top: 2, bottom: 2 }}
 			onPress={onPress}
@@ -373,12 +381,47 @@ export function Button({
 							textAlign: 'center',
 							flexShrink: 1,
 						},
+						setsOwnLine() && { lineHeight: undefined },
 					]}
 				>
 					{label}
 				</Text>
 			</View>
 			{busy ? <ActivityIndicator color={tone.ink} style={StyleSheet.absoluteFill} /> : null}
+		</Tappable>
+	);
+}
+
+/** One of a few answers of a form, the chosen one in green. */
+export function Chip({
+	label,
+	selected,
+	onPress,
+}: {
+	label: string;
+	selected: boolean;
+	onPress: () => void;
+}) {
+	const colors = useColors();
+	return (
+		<Tappable
+			accessibilityRole="radio"
+			accessibilityLabel={label}
+			accessibilityState={{ checked: selected }}
+			hitSlop={{ top: 2, bottom: 2 }}
+			onPress={() => {
+				tapFeedback();
+				onPress();
+			}}
+			style={[styles.chip, { backgroundColor: selected ? colors.brand : colors.secondary }]}
+		>
+			<Typography
+				variant="meta"
+				color={selected ? 'onBrand' : 'foreground'}
+				style={{ fontFamily: FONT.semibold }}
+			>
+				{label}
+			</Typography>
 		</Tappable>
 	);
 }
@@ -463,7 +506,7 @@ export function Field({
 				accessibilityLabel={label}
 				accessibilityHint={error ?? hint}
 				placeholderTextColor={colors.mutedForeground}
-				selectionColor={colors.foreground}
+				{...caret(colors.foreground)}
 				{...props}
 				onFocus={(event) => {
 					setFocused(true);
@@ -536,6 +579,12 @@ const styles = StyleSheet.create({
 		gap: 12,
 		minHeight: 52,
 		paddingVertical: 6,
+	},
+	chip: {
+		justifyContent: 'center',
+		minHeight: BUTTON,
+		paddingHorizontal: 16,
+		borderRadius: BUTTON / 2,
 	},
 	button: {
 		minHeight: BUTTON,

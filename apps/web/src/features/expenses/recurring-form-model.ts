@@ -68,7 +68,8 @@ export function buildEqualSplits(
 
 /**
  * The members of a saved equal split (null = everyone), 'shares' when the template keeps share
- * weights, or 'manual' when the amounts are custom.
+ * weights, or 'manual' when the amounts are custom. Whoever has moved out leaves an equal split,
+ * and it stays equal between the others.
  */
 export function initialEqualParticipants(
 	initial: RecurringFormValues | undefined,
@@ -76,8 +77,11 @@ export function initialEqualParticipants(
 ): string[] | null | 'manual' | 'shares' {
 	if (!initial) return null;
 	if (templateShareInputs(initial.splits)) return 'shares';
-	const participants = equalSplitParticipants(initial.amountCents, initial.splits, members);
-	return participants ? participantsOrAll(participants, members) : 'manual';
+	const debtors = initial.splits.map(({ debtorMemberId: id }) => ({ id, active: true }));
+	const staying = equalSplitParticipants(initial.amountCents, initial.splits, debtors)?.filter(
+		(id) => members.some((member) => member.id === id && member.active),
+	);
+	return staying?.length ? participantsOrAll(staying, members) : 'manual';
 }
 
 /** The per-member inputs of the form: share weights for a weighted template, else amounts. */

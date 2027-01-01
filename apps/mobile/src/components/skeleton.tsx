@@ -7,6 +7,7 @@ import Animated, {
 	withRepeat,
 	withTiming,
 } from 'react-native-reanimated';
+import { useChatColors } from '~/components/chat-parts';
 import { Row } from '~/components/ui';
 import { FACE, RADIUS, useColors } from '~/lib/theme';
 
@@ -114,5 +115,35 @@ export function ExpensesSkeleton() {
 				<Rows widths={['52%', '44%', '60%']} />
 			</View>
 		</Pulse>
+	);
+}
+
+/** Bubbles left and right, at the end of the page where the newest messages will be. */
+export function ChatSkeleton() {
+	const { bubble } = useChatColors();
+	const lines = [
+		{ width: '56%', height: 56, own: false },
+		{ width: '70%', height: 78, own: false },
+		{ width: '38%', height: 40, own: true },
+		{ width: '58%', height: 62, own: true },
+		{ width: '50%', height: 56, own: false },
+	] as const;
+	return (
+		<View style={{ flex: 1, justifyContent: 'flex-end', paddingHorizontal: 15, paddingBottom: 14 }}>
+			<Pulse>
+				{lines.map(({ width, height, own }) => (
+					<View
+						key={width}
+						style={{
+							width,
+							height,
+							borderRadius: 20,
+							backgroundColor: bubble,
+							...(own ? { alignSelf: 'flex-end' } : { marginLeft: 41 }),
+						}}
+					/>
+				))}
+			</Pulse>
+		</View>
 	);
 }

@@ -297,14 +297,9 @@ test('a broken service account names the variable, never its content', async () 
 	}
 });
 
-test('chat, pinboard, calendar and supplies are not sent to native devices', async () => {
+test('pinboard, calendar and supplies are not sent to native devices', async () => {
 	rows = [device('apns'), device('fcm')];
-	for (const event of [
-		'chat.message',
-		'announcement.posted',
-		'event.created',
-		'inventory.low_stock',
-	] as const) {
+	for (const event of ['announcement.posted', 'event.created', 'inventory.low_stock'] as const) {
 		assert.deepEqual(await sendPush('member-1', event, message, 'normal'), {
 			sent: 0,
 			failures: [],
@@ -312,6 +307,36 @@ test('chat, pinboard, calendar and supplies are not sent to native devices', asy
 	}
 	assert.equal(received.length + google.sent.length, 0);
 	assert.equal((await sendPush('member-1', 'member.joined', message, 'normal')).sent, 2);
+});
+
+test('chat, noticeboard and calendar reach only the apps that have a screen for them', async () => {
+	const reached = async (userAgent: string | null) => {
+		rows = [{ ...device('fcm'), userAgent }];
+		const events = [
+			'chat.message',
+			'announcement.posted',
+			'event.upcoming',
+			'expense.created',
+		] as const;
+		const sent: string[] = [];
+		for (const event of events)
+			if ((await sendPush('member-1', event, message, 'normal')).sent) sent.push(event);
+		return sent;
+	};
+	assert.deepEqual(await reached(null), ['expense.created']);
+	assert.deepEqual(await reached('ManaWG/1 CFNetwork'), ['expense.created']);
+	assert.deepEqual(await reached('ManaWG (chat)'), ['chat.message', 'expense.created']);
+	assert.deepEqual(await reached('ManaWG (chat board)'), [
+		'chat.message',
+		'announcement.posted',
+		'expense.created',
+	]);
+	assert.deepEqual(await reached('ManaWG (chat board calendar)'), [
+		'chat.message',
+		'announcement.posted',
+		'event.upcoming',
+		'expense.created',
+	]);
 });
 
 test('without its keys a transport is skipped and its devices stay', async () => {

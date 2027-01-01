@@ -96,7 +96,7 @@ test('a member reports an entry of the own flat with exactly one mail to the ope
 });
 
 test('an entry of another flat is not found and mails nobody', async () => {
-	for (const kind of ['member', 'expense', 'chore', 'shopping', 'announcement']) {
+	for (const kind of ['member', 'expense', 'chore', 'shopping', 'announcement', 'message']) {
 		state.limiter = createMemoryLimiter(5, 3600);
 		assert.equal((await report({ kind, id: foreignId })).status, 404, kind);
 	}

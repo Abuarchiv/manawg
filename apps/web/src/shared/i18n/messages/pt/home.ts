@@ -16,8 +16,6 @@ export default {
 		itemMissing: 'Falta {name}',
 		shoppingDetail:
 			'{count, plural, =0 {# artigos por comprar} one {# artigo por comprar} other {# artigos por comprar}}',
-		takeoverOpen: 'Podes ficar com ela',
-		noticeboardOpen: 'Publicação em aberto no quadro',
 		recurringDue: 'Despesa fixa, {due}',
 		recurring: 'Despesa fixa',
 		recurringSum: '{self, select, yes {Pagas {amount}} other {{name} paga {amount}}}, {due}',

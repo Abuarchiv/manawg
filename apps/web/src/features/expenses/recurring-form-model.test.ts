@@ -7,6 +7,7 @@ const {
 	recurringSplitError,
 	recurringDueCheck,
 	buildRecurringSplits,
+	initialEqualParticipants,
 	initialManualMap,
 } = await import('./recurring-form-model');
 const { dayKeyOf } = await import('@/core/utils/flat-day');
@@ -60,6 +61,31 @@ test('manual shares are read and written in the locale of the form', () => {
 	};
 	assert.deepEqual(initialManualMap(initial, 'de'), { a: '12,50' });
 	assert.deepEqual(initialManualMap(initial, 'en'), { a: '12.50' });
+});
+
+test('an equal split stays equal when somebody in it has moved out', () => {
+	const people = (...active: string[]) =>
+		['a', 'b', 'c', 'd'].map((id) => ({ id, name: id, color: null, active: active.includes(id) }));
+	const stored = (...cents: number[]) => ({
+		description: 'Rent',
+		category: 'housing' as const,
+		amountCents: cents.reduce((sum, share) => sum + share, 0),
+		currency: 'EUR',
+		paidByMemberId: 'a',
+		intervalMonths: 1,
+		nextDueAt: '2026-01-01T00:00:00.000Z',
+		splits: cents.map((amountCents, index) => ({
+			debtorMemberId: ['a', 'b', 'c'][index] ?? '',
+			amountCents,
+		})),
+	});
+	assert.equal(initialEqualParticipants(stored(334, 333, 333), people('a', 'b')), null);
+	assert.deepEqual(initialEqualParticipants(stored(334, 333, 333), people('a', 'b', 'd')), [
+		'a',
+		'b',
+	]);
+	assert.equal(initialEqualParticipants(stored(500, 300, 200), people('a', 'b')), 'manual');
+	assert.equal(initialEqualParticipants(stored(334, 333, 333), people('d')), 'manual');
 });
 
 function inputDateOffset(days: number): string {

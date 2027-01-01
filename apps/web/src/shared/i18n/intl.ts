@@ -41,9 +41,12 @@ export function groupsBySpace(locale: Locale): boolean {
 	return /\s/.test(numberFormat(locale).format(10_000));
 }
 
-/** "Mina, Leo und Aylin" */
-export function listFormat(locale: Locale): Intl.ListFormat {
-	return new Intl.ListFormat(intlTag(locale), { type: 'conjunction' });
+/** "Mina, Leo und Aylin", or with "oder" as a disjunction. */
+export function listFormat(
+	locale: Locale,
+	type: 'conjunction' | 'disjunction' = 'conjunction',
+): Intl.ListFormat {
+	return new Intl.ListFormat(intlTag(locale), { type });
 }
 
 /** The weekday as narrow as a column of the week; Portuguese spells the whole word as its "short". */

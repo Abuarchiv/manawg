@@ -14,9 +14,17 @@ import type {
 	ExpenseSplitShare,
 	RecurringExpense,
 } from '@/features/expenses/expense-types';
-import type { ExpensePrefillParams } from '@/features/expenses/hooks/use-expense-prefill-handoff';
 import { rotateRemainderCents } from '@/features/expenses/recurring-split-rotation';
 import type { Locale } from '@/shared/i18n/locale';
+
+/** The `desc`, `amount`, `paidBy`, `category` and `categoryHint` search params of a deep link into the form. */
+export interface ExpensePrefillParams {
+	description: string | null;
+	amount: string | null;
+	paidBy: string | null;
+	category: string | null;
+	categoryHint: string | null;
+}
 
 export type { SplitMode };
 

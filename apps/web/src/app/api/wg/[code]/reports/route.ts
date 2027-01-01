@@ -2,7 +2,16 @@ import { randomUUID } from 'node:crypto';
 import { and, eq, sql } from 'drizzle-orm';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
-import { announcements, chores, db, expenses, shoppingItems, wgMembers } from '@/core/db';
+import {
+	announcements,
+	chores,
+	db,
+	expenses,
+	shoppingItems,
+	wgChatMessages,
+	wgEvents,
+	wgMembers,
+} from '@/core/db';
 import { UUID_PATTERN } from '@/core/guards/api-auth';
 import { requireWgMember } from '@/core/guards/require-wg-member';
 import { withWgRoute } from '@/core/guards/with-wg-route';
@@ -17,7 +26,7 @@ import { SUPPORT_EMAIL } from '@/shared/lib/support-mailto';
 const REASON_MAX = 500;
 
 const postSchema = z.object({
-	kind: z.enum(['member', 'expense', 'chore', 'shopping', 'announcement']),
+	kind: z.enum(['member', 'expense', 'chore', 'shopping', 'announcement', 'message', 'event']),
 	id: z.string().regex(UUID_PATTERN),
 	reason: z.string().trim().min(1).max(REASON_MAX),
 });
@@ -32,6 +41,15 @@ const REPORTED = {
 		text: sql<string>`concat_ws(' / ', ${shoppingItems.name}, ${shoppingItems.quantity})`,
 	},
 	announcement: { table: announcements, text: sql<string>`${announcements.content}` },
+	message: {
+		table: wgChatMessages,
+		// Deleted in the meantime, the row still says who wrote it and when.
+		text: sql<string>`coalesce(${wgChatMessages.body}, ${wgChatMessages.imageUrl}, '[deleted]')`,
+	},
+	event: {
+		table: wgEvents,
+		text: sql<string>`concat_ws(' / ', ${wgEvents.title}, ${wgEvents.location}, ${wgEvents.description})`,
+	},
 };
 
 /**

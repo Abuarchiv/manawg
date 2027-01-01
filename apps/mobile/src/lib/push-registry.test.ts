@@ -26,7 +26,7 @@ function phone() {
 		subscribe: send('+'),
 		unsubscribe: send('-'),
 	});
-	return { registry, sent, server };
+	return { registry, sent, server, stored };
 }
 
 test('a start registers only what is new, and nothing once push was turned off', async () => {
@@ -111,4 +111,13 @@ test('push can be turned off after a flat has moved the person out or changed it
 	assert.deepEqual(sent.slice(3), ['- m3 a']);
 	assert.equal(await registry.isOn(), false);
 	assert.equal(await registry.token(), null);
+});
+
+test('a phone registered by an app from before the chat is registered once more', async () => {
+	const { registry, sent, stored } = phone();
+	await registry.turnOn([NORTH], 'a');
+	stored.set('manawg:push-registration', JSON.stringify({ token: 'a', members: ['m1'] }));
+	await registry.sync([NORTH], 'a');
+	await registry.sync([NORTH], 'a');
+	assert.deepEqual(sent, ['+ m1 a', '+ m1 a']);
 });

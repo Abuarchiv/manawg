@@ -5,6 +5,7 @@ import { useEffect, useRef } from 'react';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { parseExpenseCategory } from '@/features/expenses/expense-default-category';
 import {
+	type ExpensePrefillParams,
 	type ExpenseSuggestion,
 	recurringTemplateSuggestion,
 } from '@/features/expenses/expense-form-draft';
@@ -23,15 +24,6 @@ export const PREFILL_PARAMS = [
 	'categoryHint',
 	'recurring',
 ] as const;
-
-/** The `desc`, `amount`, `paidBy`, `category` and `categoryHint` search params of a deep link into the form. */
-export interface ExpensePrefillParams {
-	description: string | null;
-	amount: string | null;
-	paidBy: string | null;
-	category: string | null;
-	categoryHint: string | null;
-}
 
 interface PrefillHandoffOptions {
 	suggestPrefill: (prefill: ExpenseSuggestion) => void;

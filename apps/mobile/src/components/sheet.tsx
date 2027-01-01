@@ -6,6 +6,7 @@ import { initialWindowMetrics, useSafeAreaInsets } from 'react-native-safe-area-
 import { SheetSnackbar } from '~/components/snackbar';
 import { CloseButton, Typography } from '~/components/ui';
 import { GUTTER, TOUCH } from '~/lib/theme';
+import { useKeyboardUp } from '~/lib/use-keyboard-up';
 
 /** Content of every sheet: the 28 above leaves room for a photo that looks out over a panel. */
 export const SHEET_BODY = { paddingHorizontal: GUTTER, paddingTop: 28, paddingBottom: 24, gap: 20 };
@@ -26,31 +27,42 @@ const SHEET_TOP = IOS ? (initialWindowMetrics?.insets.top ?? 0) + 10 : 0;
 export function Sheet({
 	title,
 	close,
+	action,
 	footer,
 	children,
 }: {
 	title: string;
 	/** Name of the button that closes the sheet, for screen readers. */
 	close: string;
+	/** A round button on the right of the title. */
+	action?: ReactNode;
 	/** The main button of the sheet; it stays above the keyboard. */
 	footer?: ReactNode;
 	children: ReactNode;
 }) {
 	const router = useRouter();
 	const insets = useSafeAreaInsets();
+	// The keyboard covers the home indicator, so its room goes to the content.
+	const bottom = useKeyboardUp() ? 12 : Math.max(insets.bottom, 16);
 	const headerTop = IOS ? SHEET_HEADER_TOP : insets.top + 8;
 	return (
 		<KeyboardAvoidingView style={{ flex: 1 }} behavior="padding" keyboardVerticalOffset={SHEET_TOP}>
 			{/* On Android the sheet reaches the status bar, also above the green pages with a light one. */}
 			{IOS ? null : <StatusBar style="auto" />}
-			<SheetHeader title={title} close={close} onClose={() => router.back()} top={headerTop} />
+			<SheetHeader
+				title={title}
+				close={close}
+				onClose={() => router.back()}
+				action={action}
+				top={headerTop}
+			/>
 			{children}
 			{footer ? (
 				<View
 					style={{
 						paddingHorizontal: GUTTER,
 						paddingTop: 8,
-						paddingBottom: Math.max(insets.bottom, 16),
+						paddingBottom: bottom,
 					}}
 				>
 					{footer}
@@ -66,11 +78,13 @@ export function SheetHeader({
 	title,
 	close,
 	onClose,
+	action,
 	top,
 }: {
 	title: string;
 	close: string;
 	onClose: () => void;
+	action?: ReactNode;
 	top: number;
 }) {
 	return (
@@ -95,7 +109,7 @@ export function SheetHeader({
 			>
 				{title}
 			</Typography>
-			<View style={{ width: TOUCH }} />
+			{action ?? <View style={{ width: TOUCH }} />}
 		</View>
 	);
 }

@@ -48,9 +48,17 @@ function parseItem(value: unknown): OutboxItem | null {
 	};
 }
 
-export function readOutbox(key: string): OutboxItem[] {
-	const items = readDraft<{ items?: unknown }>(key)?.items;
+/**
+ * The items as they were stored, without what does not look like one.
+ *
+ * @public The native app keeps its outbox in a storage of its own.
+ */
+export function parseOutbox(items: unknown): OutboxItem[] {
 	return Array.isArray(items) ? items.map(parseItem).filter((item) => item !== null) : [];
+}
+
+export function readOutbox(key: string): OutboxItem[] {
+	return parseOutbox(readDraft<{ items?: unknown }>(key)?.items);
 }
 
 /** Stores the items; false when the browser refused it. */
@@ -95,11 +103,11 @@ export function arrivedCopies(
  * The items after one was delivered as `messageId`. The others remember that this copy is not
  * theirs, so the same text written twice is sent twice.
  */
-export function withoutDelivered(
-	items: readonly OutboxItem[],
+export function withoutDelivered<Item extends OutboxItem>(
+	items: readonly Item[],
 	id: string,
 	messageId: string,
-): OutboxItem[] {
+): Item[] {
 	return items
 		.filter((item) => item.id !== id)
 		.map((item) => ({ ...item, notIds: [...(item.notIds ?? []), messageId] }));

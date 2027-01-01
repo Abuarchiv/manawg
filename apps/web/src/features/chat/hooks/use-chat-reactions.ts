@@ -6,12 +6,16 @@ import type { Message } from '@/shared/i18n/message';
 import { explainChatError } from '../chat-errors';
 import { withOwnReaction } from '../chat-reactions';
 import type { ReactionMutationTracker } from '../chat-refresh';
+import type { ChatRequest } from '../chat-send';
 import type { ChatReactionRow } from '../chat-types';
 
 interface ChatReactionsOptions {
 	encodedShareCode: string;
 	memberId: string;
 	setReactionRows: Dispatch<SetStateAction<ChatReactionRow[]>>;
+	/** Both set by the native app. */
+	request?: ChatRequest;
+	createKey?: () => string | null;
 }
 
 /**
@@ -22,6 +26,8 @@ export function useChatReactions({
 	encodedShareCode,
 	memberId,
 	setReactionRows,
+	request = apiFetch,
+	createKey = createIdempotencyKey,
 }: ChatReactionsOptions) {
 	const requestKeysRef = useRef(new Map<string, string>());
 	const trackerRef = useRef<ReactionMutationTracker>({ versions: new Map(), pending: new Set() });
@@ -33,7 +39,7 @@ export function useChatReactions({
 	): Promise<Message | null> {
 		const action = kind === 'add' ? 'react' : 'unreact';
 		const requestKeyId = `${kind}:${messageId}:${emoji}`;
-		const idempotencyKey = requestKeysRef.current.get(requestKeyId) ?? createIdempotencyKey();
+		const idempotencyKey = requestKeysRef.current.get(requestKeyId) ?? createKey();
 		if (!idempotencyKey) {
 			return explainChatError(action, NETWORK_ERROR_CODE);
 		}
@@ -49,13 +55,13 @@ export function useChatReactions({
 			const reactionsUrl = `/api/wg/${encodedShareCode}/chat/messages/${messageId}/reactions`;
 			const res =
 				kind === 'add'
-					? await apiFetch(reactionsUrl, {
+					? await request(reactionsUrl, {
 							method: 'POST',
 							memberId,
 							headers: { 'Idempotency-Key': idempotencyKey },
 							body: JSON.stringify({ emoji }),
 						})
-					: await apiFetch(`${reactionsUrl}?emoji=${encodeURIComponent(emoji)}`, {
+					: await request(`${reactionsUrl}?emoji=${encodeURIComponent(emoji)}`, {
 							method: 'DELETE',
 							memberId,
 							headers: { 'Idempotency-Key': idempotencyKey },

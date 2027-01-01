@@ -15,8 +15,6 @@ export default {
 		choreDetail: '{owner}, {due}',
 		itemMissing: '{name} is still missing',
 		shoppingDetail: '{count, plural, one {# open item} other {# open items}}',
-		takeoverOpen: 'Can be taken over',
-		noticeboardOpen: 'Noticeboard post open',
 		recurringDue: 'Fixed cost, {due}',
 		recurring: 'Fixed cost',
 		recurringSum: '{self, select, yes {You pay {amount}} other {{name} pays {amount}}}, {due}',

@@ -1,5 +1,18 @@
 import { memberFace, personKey } from '@/shared/lib/member-color';
 import { useMembers } from '~/lib/queries';
+import { useScheme } from '~/lib/theme';
+
+/** The colour of a person as words on white: `--name` in the web app's `chat.module.css`, worked out. */
+const NAME_INK: Record<string, string> = {
+	'#ff86b6': '#80264f',
+	'#ff6f52': '#852917',
+	'#67b4ff': '#024f89',
+	'#f7d95c': '#5b4c01',
+	'#a98dff': '#523a8c',
+	'#ff9a3c': '#733d02',
+	'#35cdb3': '#035a4d',
+	'#dfab62': '#694502',
+};
 
 export type Person = {
 	id: string;
@@ -34,6 +47,12 @@ export function useGround(name: string): { color: string; letter: string } {
 	if (person) return person;
 	const { ground, ink } = memberFace(name);
 	return { color: ground, letter: ink };
+}
+
+/** The name of a person in their own colour, on the ground of the theme. */
+export function useNameInk(name: string): string {
+	const { color, letter } = useGround(name);
+	return useScheme() === 'dark' ? color : (NAME_INK[color] ?? letter);
 }
 
 /**

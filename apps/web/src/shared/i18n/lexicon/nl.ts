@@ -386,7 +386,7 @@ export default {
 			dice: /spelletjes|bordspel|spelavond/,
 			radiator: /verwarming|cv[ -]?ketel/,
 			wrench:
-				/meterstand|meteropname|schoorsteen|loodgieter|monteur|onderhoud|huismeester|klusjesman/,
+				/meterstand|meteropn[ae]me|schoorsteen|loodgieter|monteur|onderhoud|huismeester|klusjesman/,
 			coffee: /koffie|vergadering|overleg|bijeenkomst/,
 			suitcase: /\bbezoek|\blogee|logeren|\bouders\b/,
 		},

@@ -42,6 +42,15 @@ export function eventFormValues(
 	};
 }
 
+/** What a change starts from: the series, or one date of it with whatever the series says now. */
+export const eventEditValues = (
+	event: EventFormSource & { recurrence: string | null },
+	occurrence: Pick<EventOccurrence, 'startsAt' | 'endsAt'> | null,
+): EventFormValues =>
+	occurrence
+		? eventFormValues({ ...event, startsAt: occurrence.startsAt, endsAt: occurrence.endsAt }, null)
+		: eventFormValues(event, event.recurrence);
+
 /**
  * The end after the start moved to `day`: as many calendar days later as before, at its own time.
  * Counting hours would lose a day when the clocks change in between.

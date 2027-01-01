@@ -16,8 +16,6 @@ export default {
 		itemMissing: 'Nadal brakuje: {name}',
 		shoppingDetail:
 			'{count, plural, one {# rzecz do kupienia} few {# rzeczy do kupienia} many {# rzeczy do kupienia} other {# rzeczy do kupienia}}',
-		takeoverOpen: 'Do przejęcia',
-		noticeboardOpen: 'Otwarty wpis na tablicy',
 		recurringDue: 'Stała opłata, {due}',
 		recurring: 'Stała opłata',
 		recurringSum: '{self, select, yes {Płacisz {amount}} other {{name} płaci {amount}}}, {due}',

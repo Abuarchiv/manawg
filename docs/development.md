@@ -166,8 +166,9 @@ To add a language, follow [Adding a language](../CONTRIBUTING.md#adding-a-langua
 ## Native app
 
 `apps/mobile` is the iPhone and Android app: React Native with Expo and Expo Router. It covers
-sign-in, creating and joining a flat (also from an invitation link), the start screen, the shopping list, the cleaning plan and
-expenses, notifications, account deletion and reports; everything else opens in the browser.
+sign-in, creating and joining a flat (also from an invitation link), the start screen with the
+noticeboard, the shopping list, the plan with chores and events, expenses, the chat, notifications,
+account deletion and reports; everything else opens in the browser.
 
 - It is its own pnpm workspace with its own lockfile, so the web build, the Docker image and the
   root `pnpm install` never load React Native. Run `pnpm install` inside `apps/mobile`.
@@ -175,6 +176,10 @@ expenses, notifications, account deletion and reports; everything else opens in 
   cookies, and writes name the server as their `Origin`.
 - `@/` points to `apps/web/src`: the app reuses pure logic and the message catalogs from there.
   A module it imports must not pull in the database, Next.js or the DOM. `~/` is the app's own `src`.
+  The app runs in Hermes, not in Node like the tests. It lacks `Intl.RelativeTimeFormat`,
+  `Intl.Segmenter`, `Intl.DisplayNames`, `formatRange`, `toSorted` and `crypto.randomUUID`;
+  `src/lib/polyfills.ts` fills the gaps the app runs into. When a screen uses a module for the first
+  time, open it once in the app.
   Texts only the app needs are in `src/lib/native-messages/`, one file per language of the register;
   `tests/i18n-catalog.test.ts` in `apps/web` checks them with the web catalogs.
 - The look is the web app's ([Native app](brand/design-language.md#native-app) in the design language).

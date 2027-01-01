@@ -368,7 +368,7 @@ export default {
 			box: /emmenagement|demenagement/,
 			dice: /\bjeux?\b/,
 			radiator: /chauffage/,
-			wrench: /\bcompteurs?\b|ramoneur|ramonage|technicien|\bgardien\b|chaudiere/,
+			wrench: /\bcompteurs?\b|\breleveu(?:r|se)|ramoneur|ramonage|technicien|\bgardien\b|chaudiere/,
 			coffee: /\bcafe\b|reunion/,
 			suitcase: /\bvisite\b|\bparents\b/,
 		},

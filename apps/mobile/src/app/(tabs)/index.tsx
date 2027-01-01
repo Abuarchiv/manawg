@@ -1,9 +1,11 @@
 import { useNavigation } from 'expo-router';
 import { useEffect, useState } from 'react';
+import { getNextEvents } from '@/composition/dashboard-next-events';
 import { getForYouItems, isFreeDueChore } from '@/composition/dashboard-today';
 import { tellActivity } from '@/composition/stories';
 import { calendarDayDistance } from '@/features/chores/chore-status';
 import type { Chore } from '@/features/chores/components/chore-types';
+import { Board } from '~/components/board';
 import { type FirstStep, FirstSteps } from '~/components/first-steps';
 import { FeedRows, TodayRows } from '~/components/home-rows';
 import { ChoreStage, DoneStage, FreeStage, WelcomeStage } from '~/components/home-stage';
@@ -14,11 +16,12 @@ import { UpdateRow } from '~/components/update-row';
 import { locale } from '~/lib/i18n';
 import { openRounds } from '~/lib/open-rounds';
 import { usePeople } from '~/lib/people';
-import { useChores, useDashboard, useMembers } from '~/lib/queries';
+import { useBoard, useChores, useDashboard, useMembers } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
 import { useCompleteChore } from '~/lib/use-complete-chore';
 import { useShownDashboard } from '~/lib/use-shown-dashboard';
-import { useToday } from '~/lib/use-today';
+import { useNow, useToday } from '~/lib/use-today';
+import { useUpcomingEvents } from '~/lib/use-upcoming-events';
 
 /** A notification can change the flat while this page stays; what it remembers belongs to one flat. */
 export default function Home() {
@@ -31,9 +34,12 @@ function HomePage() {
 	const data = useShownDashboard(dashboard.data);
 	const chores = useChores();
 	const members = useMembers();
+	const board = useBoard();
 	const { people, find } = usePeople();
 	const { complete, doneIds } = useCompleteChore();
+	const { query: events, dates } = useUpcomingEvents();
 	const now = useToday();
+	const minute = useNow();
 	// The chore just done keeps the green panel until the page is left; a failed one does not.
 	const [finished, setFinished] = useState<Chore | null>(null);
 	const navigation = useNavigation();
@@ -43,7 +49,14 @@ function HomePage() {
 	return (
 		<Screen
 			title={flat.name}
-			queries={[dashboard, chores, members]}
+			queries={[
+				dashboard,
+				chores,
+				members,
+				board,
+				// Reloads with the page, which also stands without it.
+				{ data: null, isPending: false, error: null, refetch: events.refetch },
+			]}
 			loadError={{ key: 'home.loadError.lead' }}
 			skeleton={<HomeSkeleton />}
 		>
@@ -83,13 +96,9 @@ function HomePage() {
 					(calendarDayDistance(first?.expectedNextDueAt ?? '', now, flat.timeZone) ?? 0) <= 0;
 				const chore = justDone || (doneToday && !isDue) ? undefined : first;
 				const rows = items
-					.filter(
-						(item) =>
-							item !== chore &&
-							!(justDone && item.entityId === justDone.id) &&
-							item.kind !== 'event',
-					)
-					.sort((a, b) => Number(a.kind === 'shopping') - Number(b.kind === 'shopping'));
+					.filter((item) => item !== chore && !(justDone && item.entityId === justDone.id))
+					.sort((a, b) => Number(a.kind === 'shopping') - Number(b.kind === 'shopping'))
+					.concat(getNextEvents({ shareCode: flat.code, events: dates, now: minute, locale }));
 				const next = plan
 					.filter(({ assignedMemberId }) => assignedMemberId === flat.memberId)
 					.filter(({ nextDueAt }) => (calendarDayDistance(nextDueAt, now, flat.timeZone) ?? 0) > 0)
@@ -148,12 +157,14 @@ function HomePage() {
 							chores={plan}
 							absentees={absentees}
 							authors={authors}
+							dates={dates}
 							doneIds={doneIds}
 							onComplete={(target) => void complete(target)}
 							nameOf={(id) => find(id)?.name}
 						/>
 						<UpdateRow />
 						{alone && !welcome ? <InviteRow /> : null}
+						<Board quiet={alone} />
 						{told.length > 0 ? <FeedRows stories={told} /> : null}
 						{(!hasPlan || told.length === 0) && steps.length > 0 ? (
 							<FirstSteps steps={steps} />

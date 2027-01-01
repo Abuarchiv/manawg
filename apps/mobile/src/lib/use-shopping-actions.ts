@@ -6,7 +6,6 @@ import { parseShoppingInput } from '@/features/shopping/parse-shopping-input';
 import {
 	clearBoughtError,
 	shoppingActionError,
-	shoppingAddError,
 	shoppingDuplicateError,
 } from '@/features/shopping/shopping-errors';
 import { useSnackbar } from '~/components/snackbar';
@@ -18,20 +17,26 @@ import { locale, useT } from '~/lib/i18n';
 import { sameBody } from '~/lib/idempotent';
 import { flatKey, flatPath } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
+import { readOutbox, setWaiting, useShoppingOutbox } from '~/lib/shopping-outbox';
+import {
+	isWaitingId,
+	openItem,
+	targetOf,
+	toggleWaiting,
+	type Waiting,
+	withWaiting,
+} from '~/lib/shopping-waiting';
+import { hasBlockedText } from '~/lib/text-filter';
 import { useIdempotent } from '~/lib/use-idempotent';
 
 type ShoppingData = { items: ShoppingItem[] };
 
 const TICK_MS = 450;
 
-/** Marks a row the server has not confirmed yet; it cannot be changed until then. */
-const PENDING_PREFIX = 'pending:';
-
-export function isPendingItem(item: ShoppingItem): boolean {
-	return item.id.startsWith(PENDING_PREFIX);
-}
-
-/** Add, check off, change and remove. The list changes at once and falls back when the server refuses. */
+/**
+ * Add, check off, change and remove. Adding and ticking only note the change on the phone, where the
+ * list shows it at once; `useSendShopping` sends it, now or when there is a connection again.
+ */
 export function useShoppingActions() {
 	const flat = useFlat();
 	const client = useQueryClient();
@@ -39,15 +44,32 @@ export function useShoppingActions() {
 	const show = useSnackbar();
 	const t = useT();
 	const shown = useShownText();
+	const { sending, firstIds } = useShoppingOutbox(flat.memberId);
 	/** The item's name as its tile shows it, for the notices about it. */
 	const nameOf = (item: ShoppingItem) => shown(item.addedByMemberId, item.name);
-	const [busyIds, setBusyIds] = useState<ReadonlySet<string>>(new Set());
 	/** Just ticked: these stay in place until their tick has been seen. */
 	const [settlingIds, setSettlingIds] = useState<ReadonlySet<string>>(new Set());
-	/** Server id to the id the row started with, so a saved item keeps its row. */
-	const [firstIds, setFirstIds] = useState<ReadonlyMap<string, string>>(new Map());
 	const [clearing, setClearing] = useState(false);
 	const key = flatKey(flat, 'shopping');
+
+	const rowKey = (id: string) => firstIds.get(id) ?? id;
+	/** The item as the server has it, also when it got there only after the page was drawn. */
+	const saved = (id: string) =>
+		client
+			.getQueryData<ShoppingData>(key)
+			?.items.find((item) => item.id === id || readOutbox().firstIds.get(item.id) === id);
+	const waitingFor = (id: string) => readOutbox().waiting.find((entry) => targetOf(entry) === id);
+	/** Whether an item of this name is still to be bought, apart from the change that asks. */
+	const isListed = (name: string, asking?: Waiting) => {
+		const items = client.getQueryData<ShoppingData>(key)?.items ?? [];
+		const others = readOutbox().waiting.filter(
+			(entry) => entry.memberId === flat.memberId && entry !== asking,
+		);
+		return openItem(withWaiting(items, others), name) !== undefined;
+	};
+	const tellBusy = (item: ShoppingItem) =>
+		t('shopping.toggle.pendingChange', { name: nameOf(item) });
+	const isBusy = (item: ShoppingItem) => sending !== null && sending === waitingFor(item.id)?.key;
 
 	const edit = (change: (items: ShoppingItem[]) => ShoppingItem[]) =>
 		client.setQueryData<ShoppingData>(
@@ -74,16 +96,6 @@ export function useShoppingActions() {
 		}
 	}
 
-	async function whileBusy(id: string, run: () => Promise<void>) {
-		if (busyIds.has(id)) return;
-		setBusyIds((ids) => new Set(ids).add(id));
-		try {
-			await write(run);
-		} finally {
-			setBusyIds((ids) => new Set([...ids].filter((busy) => busy !== id)));
-		}
-	}
-
 	function settle(id: string) {
 		setSettlingIds((ids) => new Set(ids).add(id));
 		setTimeout(
@@ -97,129 +109,105 @@ export function useShoppingActions() {
 
 	async function put(input: Pick<ShoppingItem, 'name' | 'quantity'>): Promise<boolean> {
 		if (!input.name) return false;
-		const open = client
-			.getQueryData<ShoppingData>(key)
-			?.items.some(
-				(item) => !item.boughtAt && item.name.toLowerCase() === input.name.toLowerCase(),
-			);
-		if (open) {
+		if (hasBlockedText(input)) {
+			show({ text: t('native.textBlocked') });
+			return false;
+		}
+		if (isListed(input.name)) {
 			show({ text: t('native.duplicate', { name: input.name }) });
 			return false;
 		}
-		return write(() => send(input));
-	}
-
-	async function send(input: Pick<ShoppingItem, 'name' | 'quantity'>): Promise<boolean> {
-		const pendingId = PENDING_PREFIX + randomUUID();
-		await client.cancelQueries({ queryKey: key });
-		edit((items) => [
-			...items,
+		setWaiting((waiting) => [
+			...waiting,
 			{
-				...input,
-				id: pendingId,
-				addedByMemberId: flat.memberId,
-				boughtAt: null,
-				boughtByMemberId: null,
+				kind: 'add',
+				key: randomUUID(),
+				memberId: flat.memberId,
+				name: input.name,
+				quantity: input.quantity,
 				createdAt: new Date().toISOString(),
+				boughtAt: null,
 			},
 		]);
-		try {
-			const { item } = await idempotent('add', sameBody(input), (idempotencyKey) =>
-				api<{ item: ShoppingItem }>(flatPath(flat, 'shopping'), {
-					method: 'POST',
-					body: input,
-					memberId: flat.memberId,
-					idempotencyKey,
-				}),
-			);
-			setFirstIds((ids) => new Map(ids).set(item.id, pendingId));
-			replace(pendingId, item);
-			return true;
-		} catch (error) {
-			edit((items) => items.filter((item) => item.id !== pendingId));
-			const code = errorCode(error);
-			if (code === 'shopping_item_duplicate') show({ text: t(shoppingDuplicateError(input.name)) });
-			// Named, because the field may hold the next item already.
-			else show({ text: `${input.name}: ${t(writeError(code, shoppingAddError(code)))}` });
-			return false;
-		}
+		return true;
 	}
 
-	const toggle = (item: ShoppingItem) =>
-		whileBusy(item.id, async () => {
-			const bought = item.boughtAt === null;
-			const now = new Date().toISOString();
-			tapFeedback();
-			if (bought) settle(item.id);
-			await client.cancelQueries({ queryKey: key });
-			replace(item.id, {
-				...item,
-				boughtAt: bought ? now : null,
-				boughtByMemberId: bought ? flat.memberId : null,
-			});
-			const state = { bought, expectedUpdatedAt: item.updatedAt, expectedBoughtAt: item.boughtAt };
-			try {
-				const { item: saved } = await idempotent(item.id, sameBody(state), (idempotencyKey) =>
-					api<{ item: ShoppingItem }>(flatPath(flat, `shopping/${item.id}`), {
-						method: 'PATCH',
-						body: bought ? { ...state, boughtAt: now } : state,
-						memberId: flat.memberId,
-						idempotencyKey,
-					}),
-				);
-				replace(item.id, saved);
-			} catch (error) {
-				replace(item.id, item);
-				const code = errorCode(error);
-				show({
-					text:
-						code === 'shopping_item_changed'
-							? t('native.itemChanged', { name: nameOf(item) })
-							: t(
-									code === 'item_not_found'
-										? { key: 'shopping.toggle.itemGone' }
-										: code === 'shopping_item_duplicate'
-											? shoppingDuplicateError(nameOf(item))
-											: shoppingActionError(code, nameOf(item), bought ? 'checked' : 'reopened'),
-								),
-				});
-			}
-		});
+	function toggle(item: ShoppingItem) {
+		const entry = waitingFor(item.id);
+		if (entry && readOutbox().sending === entry.key) return;
+		const target = saved(item.id) ?? item;
+		tapFeedback();
+		if (item.boughtAt === null) settle(target.id);
+		setWaiting((waiting) =>
+			toggleWaiting(waiting, target, {
+				key: randomUUID(),
+				memberId: flat.memberId,
+				now: new Date().toISOString(),
+			}),
+		);
+	}
 
-	const remove = (item: ShoppingItem) =>
-		whileBusy(item.id, async () => {
+	async function remove(item: ShoppingItem) {
+		const entry = waitingFor(item.id);
+		if (entry && readOutbox().sending === entry.key) return show({ text: tellBusy(item) });
+		// Sent meanwhile, its tick would only find the item gone.
+		if (entry) setWaiting((waiting) => waiting.filter((other) => other !== entry));
+		const target = saved(item.id);
+		if (!target) return entry && tellRemoved(item);
+		await write(async () => {
 			await client.cancelQueries({ queryKey: key });
-			edit((items) => items.filter((other) => other.id !== item.id));
+			edit((items) => items.filter((other) => other.id !== target.id));
 			try {
-				await api(flatPath(flat, `shopping/${item.id}`), {
+				await api(flatPath(flat, `shopping/${target.id}`), {
 					method: 'DELETE',
 					memberId: flat.memberId,
 				});
-				const name = nameOf(item);
-				const { quantity } = item;
-				show({
-					text: t('native.removed', { name }),
-					// Undo adds the item in the own name, which would bring a hidden text back.
-					...(item.boughtAt || name !== item.name
-						? {}
-						: {
-								action: { label: t('shell.ui.undo'), onPress: () => void put({ name, quantity }) },
-							}),
-				});
+				tellRemoved(item);
 			} catch (error) {
 				const code = errorCode(error);
 				if (code === 'item_not_found') return;
-				edit((items) => [...items, item]);
+				edit((items) => [...items, target]);
+				if (entry) setWaiting((waiting) => [...waiting, entry]);
 				show({ text: t(shoppingActionError(code, nameOf(item), 'removed')) });
 			}
 		});
+	}
+
+	function tellRemoved(item: ShoppingItem) {
+		const name = nameOf(item);
+		const { quantity } = item;
+		show({
+			text: t('native.removed', { name }),
+			// Undo adds the item in the own name, which would bring a hidden text back.
+			...(item.boughtAt || name !== item.name
+				? {}
+				: { action: { label: t('shell.ui.undo'), onPress: () => void put({ name, quantity }) } }),
+		});
+	}
 
 	/**
 	 * Changes the name and the amount; null when it worked, else what to say about it, with the item
 	 * as it is now when somebody else changed it meanwhile.
 	 */
-	const change = (item: ShoppingItem, fields: Pick<ShoppingItem, 'name' | 'quantity'>) =>
-		write(() => sendChange(item, fields));
+	async function change(item: ShoppingItem, fields: Pick<ShoppingItem, 'name' | 'quantity'>) {
+		const entry = waitingFor(item.id);
+		if (entry?.kind !== 'add') {
+			// What the server compares with is what it has, not what waits for it.
+			const base = entry?.item ?? (isWaitingId(item.id) ? saved(item.id) : null) ?? item;
+			return write(() => sendChange(base, fields));
+		}
+		if (hasBlockedText(fields)) return { field: 'form' as const, text: t('native.textBlocked') };
+		if (readOutbox().sending === entry.key) {
+			return { field: 'form' as const, text: tellBusy(item) };
+		}
+		if (isListed(fields.name, entry)) {
+			return { field: 'name' as const, text: t(shoppingDuplicateError(fields.name)) };
+		}
+		// Under a key of its own, or the server would take it for the first one.
+		const changed = { ...entry, ...fields, key: randomUUID(), tried: false };
+		setWaiting((waiting) => waiting.map((other) => (other === entry ? changed : other)));
+		return null;
+	}
 
 	async function sendChange(
 		item: ShoppingItem,
@@ -231,7 +219,7 @@ export function useShoppingActions() {
 			expectedBoughtAt: item.boughtAt,
 		};
 		try {
-			const { item: saved } = await idempotent('change', sameBody(body), (idempotencyKey) =>
+			const { item: changed } = await idempotent('change', sameBody(body), (idempotencyKey) =>
 				api<{ item: ShoppingItem }>(flatPath(flat, `shopping/${item.id}`), {
 					method: 'PATCH',
 					body,
@@ -239,12 +227,17 @@ export function useShoppingActions() {
 					idempotencyKey,
 				}),
 			);
-			replace(item.id, saved);
+			replace(item.id, changed);
+			setWaiting((waiting) =>
+				waiting.map((entry) =>
+					entry.kind === 'tick' && entry.item.id === item.id ? { ...entry, item: changed } : entry,
+				),
+			);
 			return null;
 		} catch (error) {
 			const code = errorCode(error);
-			const changed = code === 'shopping_item_changed';
-			if (changed) await client.invalidateQueries({ queryKey: key });
+			const outdated = code === 'shopping_item_changed';
+			if (outdated) await client.invalidateQueries({ queryKey: key });
 			return {
 				field: code === 'shopping_item_duplicate' ? 'name' : 'form',
 				text: t(
@@ -252,14 +245,14 @@ export function useShoppingActions() {
 						code,
 						code === 'shopping_item_duplicate'
 							? shoppingDuplicateError(fields.name)
-							: changed
+							: outdated
 								? { key: 'shopping.edit.changed' }
 								: code === 'item_not_found'
 									? { key: 'shopping.toggle.itemGone' }
 									: shoppingActionError(code, item.name, 'changed'),
 					),
 				),
-				...(changed && {
+				...(outdated && {
 					latest: client.getQueryData<ShoppingData>(key)?.items.find(({ id }) => id === item.id),
 				}),
 			};
@@ -285,7 +278,5 @@ export function useShoppingActions() {
 		}
 	}
 
-	const rowKey = (id: string) => firstIds.get(id) ?? id;
-
-	return { add, toggle, remove, change, clearBought, clearing, busyIds, settlingIds, rowKey };
+	return { add, toggle, remove, change, clearBought, clearing, isBusy, settlingIds, rowKey };
 }

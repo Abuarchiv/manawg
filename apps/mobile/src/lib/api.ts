@@ -14,6 +14,8 @@ import { hasBlockedText } from '~/lib/text-filter';
 
 export { ApiError };
 
+/** Names what this app can show; the server sends no notification about a page an app does not name. */
+const USER_AGENT = 'ManaWG (chat board calendar)';
 const REQUEST_TIMEOUT_MS = 15_000;
 /** For a request the server answers only after its own call to a mail provider, which takes up to 15 s. */
 export const MAIL_TIMEOUT_MS = 40_000;
@@ -65,7 +67,11 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
 	if (writesText && !path.endsWith('/reports') && hasBlockedText(body)) {
 		throw new ApiError(400, TEXT_BLOCKED_CODE);
 	}
-	const headers: Record<string, string> = { Accept: 'application/json', 'Accept-Language': locale };
+	const headers: Record<string, string> = {
+		Accept: 'application/json',
+		'Accept-Language': locale,
+		'User-Agent': USER_AGENT,
+	};
 	if (method !== 'GET') headers.Origin = API_URL;
 	if (body !== undefined) headers['Content-Type'] = 'application/json';
 	if (memberId) headers[EXPECTED_MEMBER_ID_HEADER] = memberId;
@@ -102,5 +108,32 @@ export async function api<T>(path: string, options: RequestOptions = {}): Promis
 		throw new ApiError(response.status, code, data);
 	} finally {
 		clearTimeout(timeout);
+	}
+}
+
+/** `api` in the shape of the web app's `apiFetch`, for the logic both apps share. */
+export async function apiResult<T>(
+	path: string,
+	{
+		headers,
+		body,
+		...options
+	}: {
+		method?: 'POST' | 'DELETE';
+		memberId: string;
+		headers?: { 'Idempotency-Key': string };
+		body?: string;
+	},
+): Promise<{ ok: true; data: T } | { ok: false; status: number; error: string }> {
+	try {
+		const data = await api<T>(path, {
+			...options,
+			...(headers ? { idempotencyKey: headers['Idempotency-Key'] } : {}),
+			...(body === undefined ? {} : { body: JSON.parse(body) }),
+		});
+		return { ok: true, data };
+	} catch (error) {
+		if (error instanceof ApiError) return { ok: false, status: error.status, error: error.code };
+		throw error;
 	}
 }

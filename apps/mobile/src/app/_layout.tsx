@@ -104,10 +104,21 @@ function Navigation() {
 				<Stack.Screen name="new-expense" options={{ presentation: 'modal' }} />
 				<Stack.Screen name="new-chore" options={{ presentation: 'modal' }} />
 				<Stack.Screen name="chore/[id]" options={{ presentation: 'modal' }} />
+				<Stack.Screen name="new-post" options={{ presentation: 'modal' }} />
+				<Stack.Screen name="post/[id]" options={{ presentation: 'modal' }} />
+				<Stack.Screen name="calendar" options={{ presentation: 'modal' }} />
+				<Stack.Screen name="new-event" options={{ presentation: 'modal' }} />
+				<Stack.Screen name="event/[id]" options={shortSheet} />
+				<Stack.Screen name="absences" options={shortSheet} />
+				<Stack.Screen name="new-absence" options={{ presentation: 'modal' }} />
 				<Stack.Screen name="member/[id]" options={shortSheet} />
 				<Stack.Screen name="expense/[id]" options={shortSheet} />
 				<Stack.Screen name="item/[id]" options={shortSheet} />
 				<Stack.Screen name="settle/[memberId]" options={shortSheet} />
+				<Stack.Screen name="recurring/index" options={{ presentation: 'modal' }} />
+				<Stack.Screen name="recurring/shares" options={shortSheet} />
+				<Stack.Screen name="recurring/[id]" options={shortSheet} />
+				<Stack.Screen name="new-recurring" options={{ presentation: 'modal' }} />
 				<Stack.Screen name="account" options={{ presentation: 'modal' }} />
 				<Stack.Screen name="report" options={{ presentation: 'modal' }} />
 			</Stack.Protected>

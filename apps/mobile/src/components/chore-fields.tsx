@@ -1,6 +1,7 @@
 import { type ReactNode, useRef, useState } from 'react';
 import { type TextInputInstance, View } from 'react-native';
-import { dayKeyOf } from '@/core/utils/flat-day';
+import { dayKeyOf, instantOfDay } from '@/core/utils/flat-day';
+import { getAbsentMemberIds } from '@/features/chores/absence';
 import {
 	CadencePicker,
 	ChoreTitle,
@@ -17,6 +18,7 @@ import { dayLabel } from '~/lib/day-label';
 import { errorFeedback } from '~/lib/haptics';
 import { useT } from '~/lib/i18n';
 import { usePeople } from '~/lib/people';
+import { useAbsences } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
 import { useIsOpen } from '~/lib/use-is-open';
 import { useToday } from '~/lib/use-today';
@@ -88,6 +90,7 @@ export function ChoreFields({
 	const flat = useFlat();
 	const { people, find } = usePeople();
 	const today = dayKeyOf(new Date(useToday()), flat.timeZone);
+	const absences = useAbsences().data?.absences ?? [];
 	const [custom, setCustom] = useState(false);
 	const { title, memberId, cadence, dueDay } = values;
 	return (
@@ -110,6 +113,11 @@ export function ChoreFields({
 					you={flat.memberId}
 					value={memberId}
 					onChange={(id) => onChange({ memberId: id })}
+					away={getAbsentMemberIds(
+						absences,
+						flat.timeZone,
+						instantOfDay(dueDay, flat.timeZone)?.getTime(),
+					)}
 				/>
 				<ErrorText>{textOf('memberId')}</ErrorText>
 			</Labelled>

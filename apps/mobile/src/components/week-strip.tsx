@@ -2,9 +2,10 @@ import { StyleSheet, View } from 'react-native';
 import { dayKeyOf } from '@/core/utils/flat-day';
 import type { PlanDay } from '@/features/chores/chore-week';
 import type { Chore } from '@/features/chores/components/chore-types';
-import { dateTimeFormat, shortWeekday } from '@/shared/i18n/intl';
+import { dateTimeFormat } from '@/shared/i18n/intl';
 import { Glyph } from '~/components/glyph';
-import { MemberAvatar, Tappable, Typography } from '~/components/ui';
+import { WeekdayName } from '~/components/month-picker';
+import { Button, MemberAvatar, Tappable, Typography } from '~/components/ui';
 import { opening } from '~/lib/day-label';
 import { tapFeedback } from '~/lib/haptics';
 import { locale, useT } from '~/lib/i18n';
@@ -29,8 +30,11 @@ const noon = (dayKey: string) => new Date(`${dayKey}T12:00:00Z`);
 
 export const dayTitle = (dayKey: string) => longDay.format(noon(dayKey));
 
-/** Whose turn it is on a day; a day that is through shows a check, one with a round to come a dot. */
-function DayMark({ day: { due, done, expected } }: { day: PlanDay<Chore> }) {
+/**
+ * Whose turn it is on a day; a day that is through shows a check, one with an event or a round to
+ * come a dot.
+ */
+function DayMark({ day: { due, done, expected }, event }: { day: PlanDay<Chore>; event: boolean }) {
 	const colors = useColors();
 	const { find } = usePeople();
 	const names = [...new Set(due.map((chore) => find(chore.assignedMemberId)?.name ?? null))];
@@ -65,7 +69,7 @@ function DayMark({ day: { due, done, expected } }: { day: PlanDay<Chore> }) {
 				<View style={[styles.badge, { backgroundColor: colors.brand }]}>
 					<Glyph name="check" size={12} color={colors.onBrand} strokeWidth={4} />
 				</View>
-			) : expected.length > 0 ? (
+			) : event || expected.length > 0 ? (
 				<View style={[styles.dot, { backgroundColor: colors.foreground }]} />
 			) : null}
 		</View>
@@ -82,6 +86,8 @@ export function WeekStrip({
 	onSelect,
 	turned = false,
 	onTurn,
+	onMonth,
+	eventDays,
 	plain = false,
 }: {
 	days: PlanDay<Chore>[];
@@ -91,34 +97,48 @@ export function WeekStrip({
 	turned?: boolean;
 	/** With it the month stands above the days, beside the way to the other week. */
 	onTurn?: (turned: boolean) => void;
+	/** Opens the calendar, from beside the month. */
+	onMonth?: () => void;
+	/** Days with an event. */
+	eventDays?: ReadonlySet<string>;
 	/** A picker only names the days; it does not say what is open and done on them. */
 	plain?: boolean;
 }) {
 	const t = useT();
 	const colors = useColors();
 	const todayKey = dayKeyOf(new Date(useToday()), useFlat().timeZone);
-	// The month most days of the week belong to.
-	const middle = days[3];
+	// The month of today, or the one most days of another week belong to.
+	const named = days.find(({ key }) => key === todayKey) ?? days[3];
 	return (
 		<View>
-			{onTurn && middle ? (
+			{onTurn && named ? (
 				<View style={styles.head}>
-					<Typography style={{ flex: 1 }}>{opening(month.format(noon(middle.key)))}</Typography>
-					<Tappable
-						accessibilityRole="button"
-						accessibilityLabel={t(turned ? 'chores.week.previous' : 'chores.week.next')}
-						onPress={() => {
-							tapFeedback();
-							onTurn(!turned);
-						}}
-						style={styles.turn}
-					>
-						<Glyph
-							name={turned ? 'chevronLeft' : 'chevronRight'}
-							size={20}
-							color={colors.foreground}
-						/>
-					</Tappable>
+					<Typography style={{ flexGrow: 1 }}>{opening(month.format(noon(named.key)))}</Typography>
+					<View style={styles.ways}>
+						{onMonth ? (
+							<Button
+								variant="plain"
+								label={t('events.page.month')}
+								onPress={onMonth}
+								leading={<Glyph name="calendar" size={18} color={colors.foreground} />}
+							/>
+						) : null}
+						<Tappable
+							accessibilityRole="button"
+							accessibilityLabel={t(turned ? 'chores.week.previous' : 'chores.week.next')}
+							onPress={() => {
+								tapFeedback();
+								onTurn(!turned);
+							}}
+							style={styles.turn}
+						>
+							<Glyph
+								name={turned ? 'chevronLeft' : 'chevronRight'}
+								size={20}
+								color={colors.foreground}
+							/>
+						</Tappable>
+					</View>
 				</View>
 			) : null}
 			<View style={styles.strip}>
@@ -142,7 +162,7 @@ export function WeekStrip({
 											open: due.length,
 											done: done.length,
 											expected: expected.length,
-											event: 'no',
+											event: eventDays?.has(key) ? 'yes' : 'no',
 										})
 							}
 							onPress={() => {
@@ -152,15 +172,7 @@ export function WeekStrip({
 							hitSlop={{ left: 3, right: 3 }}
 							style={[styles.day, current && { backgroundColor: colors.secondary }]}
 						>
-							<Typography
-								variant="meta"
-								color="mutedForeground"
-								maxFontSizeMultiplier={1.3}
-								numberOfLines={1}
-								adjustsFontSizeToFit
-							>
-								{shortWeekday(date, locale, 'UTC')}
-							</Typography>
+							<WeekdayName date={date} />
 							<View
 								// Android draws a square once a flattened view gets a colour later.
 								collapsable={false}
@@ -180,7 +192,7 @@ export function WeekStrip({
 									{date.getUTCDate()}
 								</Typography>
 							</View>
-							{plain ? null : <DayMark day={day} />}
+							{plain ? null : <DayMark day={day} event={eventDays?.has(key) ?? false} />}
 						</Tappable>
 					);
 				})}
@@ -190,7 +202,15 @@ export function WeekStrip({
 }
 
 const styles = StyleSheet.create({
-	head: { flexDirection: 'row', alignItems: 'center', minHeight: TOUCH, marginBottom: 4 },
+	/** Large text puts the ways onto a second line. */
+	head: {
+		flexDirection: 'row',
+		flexWrap: 'wrap',
+		alignItems: 'center',
+		minHeight: TOUCH,
+		marginBottom: 4,
+	},
+	ways: { flexDirection: 'row', alignItems: 'center', marginLeft: 'auto' },
 	turn: {
 		width: TOUCH,
 		height: TOUCH,

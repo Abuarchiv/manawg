@@ -9,7 +9,7 @@ const fr: NativeMessages = {
 	monthDone: '{count, plural, one {# faite} many {# faites} other {# faites}}',
 	switchFlat: 'Changer de coloc',
 	openWeb: 'Plus d’options dans le navigateur',
-	openWebHint: 'Chat, annonces, calendrier et plus',
+	openWebHint: 'Réserves, frais fixes et plus',
 	remove: 'Retirer',
 	shoppingEmpty: 'Qu’est-ce qui vous manque\u00a0?',
 	shoppingEmptyHint:
@@ -45,6 +45,7 @@ const fr: NativeMessages = {
 	choreWeeks: 'Semaines',
 	choreLess: 'Réduire l’intervalle',
 	choreMore: 'Augmenter l’intervalle',
+	away: '{self, select, yes {Tu n’es pas là} other {{name} n’est pas là}}',
 	choreTitleMissing: 'Donne un nom à la tâche.',
 	choreEditsLost: 'Tes modifications non enregistrées de cette tâche seront perdues.',
 	choreAdded: '«\u00a0{title}\u00a0» est dans le planning ménage.',
@@ -97,7 +98,8 @@ const fr: NativeMessages = {
 	showTexts: 'Afficher à nouveau les textes',
 	textBlocked: 'Le texte contient une insulte. Écris-le autrement.',
 	push: 'Notifications sur ce téléphone',
-	pushHint: 'Sur les tâches, les courses, les dépenses et les nouveaux colocs',
+	pushHint:
+		'Sur le chat, les annonces, le calendrier, les tâches, les courses, les dépenses et les nouveaux colocs',
 	pushTwice:
 		'Tu reçois les notifications en double\u00a0? Supprime l’appli web ManaWG de l’écran d’accueil.',
 	pushBlocked: 'Les réglages de ce téléphone n’autorisent pas les notifications de ManaWG.',

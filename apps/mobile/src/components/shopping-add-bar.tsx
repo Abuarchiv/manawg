@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react';
-import { Keyboard, Platform, TextInput, type TextInputInstance, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { TextInput, type TextInputInstance, View } from 'react-native';
 import { NAME_MAX } from '@/features/shopping/components/constants';
 import { parseShoppingInput } from '@/features/shopping/parse-shopping-input';
 import { groceryThing } from '@/shared/things';
@@ -8,29 +8,11 @@ import { useSnackbarLift } from '~/components/snackbar';
 import { Thing } from '~/components/thing';
 import { AddButton } from '~/components/ui';
 import { locale, useT } from '~/lib/i18n';
-import { FIELD, FONT, GUTTER, TOUCH, useColors } from '~/lib/theme';
+import { caret, FIELD, FONT, GUTTER, TOUCH, useColors } from '~/lib/theme';
+import { useKeyboardUp } from '~/lib/use-keyboard-up';
 
 /** The field with the room above and below it. */
 export const ADD_BAR_ROOM = FIELD + 16;
-
-/** True while the on-screen keyboard is up, which then takes the place of the tab bar. */
-function useKeyboardUp() {
-	const [up, setUp] = useState(false);
-	useEffect(() => {
-		const ios = Platform.OS === 'ios';
-		const shown = Keyboard.addListener(ios ? 'keyboardWillShow' : 'keyboardDidShow', () =>
-			setUp(true),
-		);
-		const hidden = Keyboard.addListener(ios ? 'keyboardWillHide' : 'keyboardDidHide', () =>
-			setUp(false),
-		);
-		return () => {
-			shown.remove();
-			hidden.remove();
-		};
-	}, []);
-	return up;
-}
 
 /**
  * The field to add an item, a pill above the tab bar with the round green button inside. As soon
@@ -81,7 +63,7 @@ export function ShoppingAddBar({ onAdd }: { onAdd: (text: string) => Promise<boo
 					accessibilityLabel={t('shopping.addBar.nameAria')}
 					placeholder={t(focused ? 'shopping.addBar.example' : 'shopping.addBar.placeholder')}
 					placeholderTextColor={colors.mutedForeground}
-					selectionColor={colors.foreground}
+					{...caret(colors.foreground)}
 					value={text}
 					onChangeText={setText}
 					onFocus={() => setFocused(true)}

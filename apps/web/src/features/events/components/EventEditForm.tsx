@@ -12,19 +12,13 @@ import {
 import { useEventForm } from '@/features/events/components/use-event-form';
 import {
 	type EventFormValues,
-	eventFormValues,
+	eventEditValues,
 	rebaseEventForm,
 } from '@/features/events/event-form-values';
 import { type EventOccurrence, parseRecurrenceRule } from '@/features/events/events';
 import { shiftedSeriesRule } from '@/features/events/recurrence-shift';
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import { dayMonthOptions, type Locale } from '@/shared/i18n/locale';
-
-/** What the form starts from: the series, or the opened date with whatever the series says now. */
-const startingValues = (event: CalendarEvent, occurrence: EventOccurrence | null) =>
-	occurrence
-		? eventFormValues({ ...event, startsAt: occurrence.startsAt, endsAt: occurrence.endsAt }, null)
-		: eventFormValues(event, event.recurrence);
 
 /** Changes an event; of a series first only the opened date. */
 export function EventEditForm({
@@ -56,7 +50,7 @@ export function EventEditForm({
 	const only = scope === 'occurrence' ? occurrence : null;
 	const [base, setBase] = useState<{ event: CalendarEvent; values: EventFormValues }>(() => ({
 		event,
-		values: startingValues(event, only),
+		values: eventEditValues(event, only),
 	}));
 	const form = useEventForm('event-edit', base.values);
 	const { values, change, reset } = form;
@@ -66,7 +60,7 @@ export function EventEditForm({
 
 	// A newer version after a conflict: keep what was typed, take the rest from the newer version.
 	if (base.event !== event) {
-		const latest = startingValues(event, only);
+		const latest = eventEditValues(event, only);
 		setBase({ event, values: latest });
 		reset(rebaseEventForm(base.values, latest, values));
 	}
@@ -82,7 +76,7 @@ export function EventEditForm({
 	}, [dirty, dirtyRef]);
 
 	function chooseScope(next: EventScope): void {
-		const nextValues = startingValues(event, next === 'occurrence' ? occurrence : null);
+		const nextValues = eventEditValues(event, next === 'occurrence' ? occurrence : null);
 		setScope(next);
 		setBase({ event, values: nextValues });
 		reset(nextValues);

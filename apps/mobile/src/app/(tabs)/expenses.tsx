@@ -8,6 +8,7 @@ import { NoExpenses } from '~/components/expense-empty';
 import { ExpenseRow } from '~/components/expense-row';
 import { Moving } from '~/components/motion';
 import { PaymentRow } from '~/components/payment-row';
+import { RecurringEntry } from '~/components/recurring-row';
 import { Screen, Section } from '~/components/screen';
 import { Fold } from '~/components/section-head';
 import { ExpensesSkeleton } from '~/components/skeleton';
@@ -53,10 +54,14 @@ export default function Expenses() {
 			{() =>
 				// Payments stay when their expenses are deleted, and so does what they leave open.
 				list.length === 0 && payments.length === 0 ? (
-					<NoExpenses />
+					<>
+						<NoExpenses />
+						<RecurringEntry />
+					</>
 				) : (
 					<LayoutAnimationConfig skipEntering>
 						<MoneyStage own={own} />
+						<RecurringEntry />
 						{others.length > 0 ? (
 							<Fold
 								title={t('native.otherPayments')}

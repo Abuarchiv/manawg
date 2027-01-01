@@ -384,7 +384,7 @@ export default {
 			box: /przeprowadzk|\b(w|wy)prowadzk|\b(w|wy)prowadza(m|my|ja)? sie\b|\bsie (w|wy)prowadza/,
 			dice: /planszow|\bgr(a|y)\b/,
 			radiator: /ogrzewani|grzejnik/,
-			wrench: /kominiarz|kominiarsk|odczyt|licznik|dozorc|konserwator|\btechnik\b|serwisant/,
+			wrench: /kominiar[zs]|inkasent|odczyt|licznik|dozorc|konserwator|\btechnik\b|serwisant/,
 			coffee: /\bkaw(a|y|e)\b|spotkani|zebrani|narad(a|e|y)\b/,
 			suitcase: /odwiedzin|\bwizyt|rodzic|\bgosci(e)?\b/,
 		},

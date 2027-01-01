@@ -32,16 +32,22 @@ export function usePushTap(): void {
 		if (!target || state.status !== 'signedIn') return;
 		if (state.flat?.code !== target.code) {
 			const flat = state.flats.find((item) => item.code === target.code);
-			if (!flat) return setTarget(null);
+			if (!flat) {
+				// The flats on the phone may be older than the notification.
+				if (!state.kept) setTarget(null);
+				return;
+			}
 			changedFlat.current = true;
 			// Comes back here with that flat open.
 			return openFlat(flat);
 		}
 		// The lists on the phone are older than the notification.
 		void queryClient.invalidateQueries({ queryKey: ['flat', target.code] });
-		const { route } = target;
-		const entry = route.startsWith('/chore/') || route.startsWith('/expense/');
-		if (!entry || changedFlat.current) router.dismissTo(entry ? '/' : route);
+		const { route, message } = target;
+		const entry = /^\/(chore|expense|post|event)\//.test(route);
+		if (route === '/chat') {
+			router.dismissTo({ pathname: '/chat', params: message ? { message } : {} });
+		} else if (!entry || changedFlat.current) router.dismissTo(entry ? '/' : route);
 		if (entry) router.navigate(route);
 		changedFlat.current = false;
 		setTarget(null);

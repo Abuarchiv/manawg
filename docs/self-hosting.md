@@ -714,9 +714,10 @@ Android app has to be built with `GOOGLE_SERVICES_JSON` of the same Firebase pro
 | `APNS_HOST` | Only for development builds from Xcode: `api.sandbox.push.apple.com` |
 | `FCM_SERVICE_ACCOUNT` | Android: the JSON key of a service account in your Firebase project, as one line of base64. The role "Firebase Cloud Messaging API Admin" is enough |
 
-Phones get news about chores, shopping, expenses and new flatmates. Chat, pinboard, calendar and
-supplies are not sent there, because the app has no screens for them. A half-filled APNs setup shows
-up as `native-push` under `degradedFeatures` in `/api/health`.
+Phones get news about chores, shopping, expenses and new flatmates. Chat, pinboard and calendar are
+added on apps new enough to have those screens; supplies are not sent there, because the app has no
+screen for them. A half-filled APNs setup shows up as `native-push` under `degradedFeatures` in
+`/api/health`.
 
 ## Time zone
 

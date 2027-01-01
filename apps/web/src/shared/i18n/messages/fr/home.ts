@@ -15,8 +15,6 @@ export default {
 		choreDetail: '{owner}, {due}',
 		itemMissing: 'Il manque encore {name}',
 		shoppingDetail: '{count, plural, one {# article à acheter} other {# articles à acheter}}',
-		takeoverOpen: 'À prendre',
-		noticeboardOpen: 'Annonce en attente',
 		recurringDue: 'Frais fixes, {due}',
 		recurring: 'Frais fixes',
 		recurringSum: '{self, select, yes {Tu paies {amount}} other {{name} paie {amount}}}, {due}',
