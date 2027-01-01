@@ -18,7 +18,14 @@ import { sameBody } from '~/lib/idempotent';
 import { flatKey, flatPath } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
 import { readOutbox, setWaiting, useShoppingOutbox } from '~/lib/shopping-outbox';
-import { isWaitingId, targetOf, toggleWaiting, withWaiting } from '~/lib/shopping-waiting';
+import {
+	isWaitingId,
+	openItem,
+	targetOf,
+	toggleWaiting,
+	type Waiting,
+	withWaiting,
+} from '~/lib/shopping-waiting';
 import { hasBlockedText } from '~/lib/text-filter';
 import { useIdempotent } from '~/lib/use-idempotent';
 
@@ -52,6 +59,14 @@ export function useShoppingActions() {
 			.getQueryData<ShoppingData>(key)
 			?.items.find((item) => item.id === id || readOutbox().firstIds.get(item.id) === id);
 	const waitingFor = (id: string) => readOutbox().waiting.find((entry) => targetOf(entry) === id);
+	/** Whether an item of this name is still to be bought, apart from the change that asks. */
+	const isListed = (name: string, asking?: Waiting) => {
+		const items = client.getQueryData<ShoppingData>(key)?.items ?? [];
+		const others = readOutbox().waiting.filter(
+			(entry) => entry.memberId === flat.memberId && entry !== asking,
+		);
+		return openItem(withWaiting(items, others), name) !== undefined;
+	};
 	const tellBusy = (item: ShoppingItem) =>
 		t('shopping.toggle.pendingChange', { name: nameOf(item) });
 	const isBusy = (item: ShoppingItem) => sending !== null && sending === waitingFor(item.id)?.key;
@@ -98,12 +113,7 @@ export function useShoppingActions() {
 			show({ text: t('native.textBlocked') });
 			return false;
 		}
-		const name = input.name.toLowerCase();
-		const open = withWaiting(
-			client.getQueryData<ShoppingData>(key)?.items ?? [],
-			readOutbox().waiting.filter((entry) => entry.memberId === flat.memberId),
-		).some((item) => !item.boughtAt && item.name.toLowerCase() === name);
-		if (open) {
+		if (isListed(input.name)) {
 			show({ text: t('native.duplicate', { name: input.name }) });
 			return false;
 		}
@@ -189,6 +199,9 @@ export function useShoppingActions() {
 		if (hasBlockedText(fields)) return { field: 'form' as const, text: t('native.textBlocked') };
 		if (readOutbox().sending === entry.key) {
 			return { field: 'form' as const, text: tellBusy(item) };
+		}
+		if (isListed(fields.name, entry)) {
+			return { field: 'name' as const, text: t(shoppingDuplicateError(fields.name)) };
 		}
 		// Under a key of its own, or the server would take it for the first one.
 		const changed = { ...entry, ...fields, key: randomUUID(), tried: false };

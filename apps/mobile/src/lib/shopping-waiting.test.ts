@@ -55,6 +55,9 @@ test('a tap on an item the server has ticked by now puts it back', () => {
 test('an item whose answer is still on the way is not listed twice', () => {
 	const stored = { ...milk, id: 'bread', name: 'bread' };
 	assert.deepEqual(withWaiting([stored], [bread]), [stored]);
+	// Ticked and put on the list once more, it is a new one.
+	const ticked = toggleWaiting([], stored, me);
+	assert.equal(withWaiting([stored], [...ticked, bread]).length, 2);
 });
 
 test('an item added and ticked without a connection is ticked after it was added', () => {
@@ -79,5 +82,7 @@ test('only an answer of the server itself ends a change', () => {
 	assert.equal(outcomeOf(new ApiError(401, 'auth_required')), 'offline');
 	assert.equal(outcomeOf(new ApiError(500, 'server_error')), 'later');
 	assert.equal(outcomeOf(new ApiError(409, 'idempotency_response_pending')), 'later');
+	// The flat may have got a new code.
+	assert.equal(outcomeOf(new ApiError(404, 'wg_not_found')), 'later');
 	assert.equal(outcomeOf(new ApiError(409, 'shopping_item_changed')), 'refused');
 });

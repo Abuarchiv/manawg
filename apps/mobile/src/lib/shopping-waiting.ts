@@ -1,6 +1,6 @@
 import { shouldReleaseIdempotencyKey } from '@/core/http/idempotency-key';
 import type { ShoppingItem } from '@/features/shopping/components/shopping-types';
-import { ApiError } from '~/lib/api-errors';
+import { ApiError, isMembershipLost } from '~/lib/api-errors';
 
 /** A change to the shopping list the server has not confirmed yet. */
 export type Waiting = {
@@ -49,16 +49,17 @@ export function withWaiting(items: ShoppingItem[], waiting: readonly Waiting[]):
 		boughtAt: entry.boughtAt,
 		boughtByMemberId: entry.boughtAt ? entry.memberId : null,
 	});
+	const sent = items.map((item) => {
+		const entry = byTarget.get(item.id);
+		// Somebody else has done the same meanwhile: it stays theirs, as on the server.
+		if (!entry || Boolean(item.boughtAt) === Boolean(entry.boughtAt)) return item;
+		return { ...item, ...buyer(entry) };
+	});
 	return [
-		...items.map((item) => {
-			const entry = byTarget.get(item.id);
-			// Somebody else has done the same meanwhile: it stays theirs, as on the server.
-			if (!entry || Boolean(item.boughtAt) === Boolean(entry.boughtAt)) return item;
-			return { ...item, ...buyer(entry) };
-		}),
+		...sent,
 		...waiting.flatMap((entry) =>
 			// The server may have it already, with its answer still on the way.
-			entry.kind === 'add' && (entry.boughtAt || !openItem(items, entry.name))
+			entry.kind === 'add' && (entry.boughtAt || !openItem(sent, entry.name))
 				? [
 						{
 							id: waitingId(entry.key),
@@ -112,5 +113,7 @@ export function outcomeOf(error: unknown): 'offline' | 'later' | 'refused' {
 	if (status === 0 || status === 429 || code.startsWith('http_')) return 'offline';
 	// Signed out, or signed in as somebody else: it waits for its member.
 	if (status === 401 || code === 'member_context_changed') return 'offline';
+	// The flat may only have a new code, which the next look at the flats brings.
+	if (isMembershipLost(code)) return 'later';
 	return shouldReleaseIdempotencyKey(status, code) ? 'refused' : 'later';
 }
