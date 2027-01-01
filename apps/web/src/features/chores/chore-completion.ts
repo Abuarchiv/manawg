@@ -3,7 +3,8 @@ import { createIdempotencyKey, shouldReleaseIdempotencyKey } from '@/core/http/i
 import { apiFetch } from '@/core/infra/api-client';
 import { enqueueOfflineAction, updateOfflineQueue } from '@/core/offline/offline-client';
 import { createQueuedChoreCompletion } from '@/core/offline/offline-queue';
-import { formatShortDate, parseTimestamp } from '@/core/utils/time';
+import { formatDayMonthYear, formatShortDate, parseTimestamp } from '@/core/utils/time';
+import { isFar } from '@/features/chores/components/chore-dates';
 import type { Locale } from '@/shared/i18n/locale';
 import type { Message } from '@/shared/i18n/message';
 import type { Chore } from './components/chore-types';
@@ -264,7 +265,8 @@ function choreCompletedMessage(
 	locale: Locale,
 ): Message {
 	if (!next) return { key: 'chores.completion.doneUnconfirmed', values: { title } };
-	const date = formatShortDate(next.nextDueAt, zone, locale);
+	const far = isFar(new Date(next.nextDueAt));
+	const date = (far ? formatDayMonthYear : formatShortDate)(next.nextDueAt, zone, locale);
 	if (!nextAssignee?.name) {
 		return { key: 'chores.completion.doneUnassigned', values: { title, date } };
 	}

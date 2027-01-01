@@ -14,6 +14,7 @@ import { apiFetch } from '@/core/infra/api-client';
 import { hideStaleNetworkError } from '@/core/sync/collection-overlay';
 import { useSyncedCollection } from '@/core/sync/use-synced-collection';
 import { MS_PER_DAY } from '@/core/utils/time';
+import { weekStartOf } from '@/core/utils/week-start';
 import {
 	buildChoreOccurrences,
 	type CalendarEvent,
@@ -50,6 +51,7 @@ function subject(
 /** Loads events and cleaning-plan due dates; create/update/delete optimistically. */
 export function useCalendarPage(month: Date) {
 	const { wg, identity } = useWg();
+	const weekStart = weekStartOf(wg);
 	const toast = useToast();
 	const t = useTranslations('events');
 	const render = useMessage();
@@ -60,7 +62,7 @@ export function useCalendarPage(month: Date) {
 	// `today` moves the agenda window forward when the day changes in an open tab.
 	// biome-ignore lint/correctness/useExhaustiveDependencies: today only invalidates the window
 	const calendarEventsUrl = useMemo(() => {
-		const bounds = getMonthBounds(month);
+		const bounds = getMonthBounds(month, weekStart);
 		const upcomingFrom = new Date();
 		const upcomingTo = new Date(upcomingFrom.getTime() + UPCOMING_DAYS * MS_PER_DAY);
 		const fromParam = new Date(
@@ -70,7 +72,7 @@ export function useCalendarPage(month: Date) {
 			Math.max(bounds.end.getTime(), getCalendarDayBounds(upcomingTo).end.getTime()),
 		).toISOString();
 		return `${eventsBaseUrl}?from=${encodeURIComponent(fromParam)}&to=${encodeURIComponent(toParam)}`;
-	}, [eventsBaseUrl, month, today]);
+	}, [eventsBaseUrl, month, today, weekStart]);
 	const choresUrl = `/api/wg/${encodedShareCode}/chores`;
 
 	const {
@@ -155,11 +157,11 @@ export function useCalendarPage(month: Date) {
 	}, [events, editing]);
 
 	const monthOccurrences = useMemo<EventOccurrence[]>(() => {
-		const bounds = getMonthBounds(month);
+		const bounds = getMonthBounds(month, weekStart);
 		return events.flatMap((event) =>
 			expandRecurrence(eventToInput(event), bounds.start, bounds.end, wg.timeZone),
 		);
-	}, [events, month, wg.timeZone]);
+	}, [events, month, wg.timeZone, weekStart]);
 
 	// biome-ignore lint/correctness/useExhaustiveDependencies: today only invalidates the window
 	const upcomingOccurrences = useMemo<EventOccurrence[]>(() => {
@@ -185,9 +187,9 @@ export function useCalendarPage(month: Date) {
 
 	// The month grid is not limited to the agenda's 30 days.
 	const monthChoreOccurrences = useMemo(() => {
-		const bounds = getMonthBounds(month);
+		const bounds = getMonthBounds(month, weekStart);
 		return buildChoreOccurrences(chores, bounds.start, bounds.end, wg.timeZone);
-	}, [chores, month, wg.timeZone]);
+	}, [chores, month, wg.timeZone, weekStart]);
 
 	function selectOccurrence(occurrence: EventOccurrence): void {
 		const event = events.find((e) => e.id === occurrence.eventId);

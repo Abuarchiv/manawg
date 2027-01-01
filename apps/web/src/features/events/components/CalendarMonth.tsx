@@ -2,6 +2,8 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { type KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useWg } from '@/components/wg/WgContextProvider';
+import { type WeekStart, weekStartOf } from '@/core/utils/week-start';
 import {
 	buildDays,
 	type ChoreOccurrence,
@@ -20,7 +22,8 @@ import { dateTimeFormat } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
 
-const WEEKDAY_KEYS = ['mon', 'tue', 'wed', 'thu', 'fri', 'sat', 'sun'] as const;
+/** As `Date.getDay()` counts them. */
+const WEEKDAY_KEYS = ['sun', 'mon', 'tue', 'wed', 'thu', 'fri', 'sat'] as const;
 const WEEK = 'grid grid-cols-7';
 const MAX_MARKS = 2;
 
@@ -40,13 +43,13 @@ const runsOn = (occurrence: EventOccurrence, date: Date, days: number) =>
  * What the day holds: photos side by side, a dot for an event without one, then a number. An event
  * over several days is a band through them and shows its photo once a week.
  */
-function DayMarks({ day }: { day: DayCell }) {
+function DayMarks({ day, weekStart }: { day: DayCell; weekStart: WeekStart }) {
 	const locale = useLocale() as Locale;
 	const before = day.occurrences.some((occurrence) => runsOn(occurrence, day.date, -1));
 	const after = day.occurrences.some((occurrence) => runsOn(occurrence, day.date, 1));
 	const entries = calendarEntries(
 		day.occurrences.filter(
-			(occurrence) => day.date.getDay() === 1 || !runsOn(occurrence, day.date, -1),
+			(occurrence) => day.date.getDay() === weekStart || !runsOn(occurrence, day.date, -1),
 		),
 		day.chores,
 	).sort((a, b) => Number(!entryPhoto(a, locale)) - Number(!entryPhoto(b, locale)));
@@ -87,10 +90,18 @@ function DayMarks({ day }: { day: DayCell }) {
 }
 
 /** The month before or after, beside the shown one while a finger moves it: only its numbers. */
-function NeighbourMonth({ month, className }: { month: Date; className: string }) {
+function NeighbourMonth({
+	month,
+	weekStart,
+	className,
+}: {
+	month: Date;
+	weekStart: WeekStart;
+	className: string;
+}) {
 	return (
 		<div aria-hidden className={cn('absolute top-0 w-full', className)}>
-			{weeksOf(buildDays(month, [], new Map())).map((week) => (
+			{weeksOf(buildDays(month, [], new Map(), weekStart)).map((week) => (
 				<div key={week[0]?.date.toISOString()} className={WEEK}>
 					{week.map((day) => (
 						<span
@@ -131,6 +142,8 @@ export function CalendarMonth({
 }) {
 	const t = useTranslations('events.month');
 	const locale = useLocale() as Locale;
+	const weekStart = weekStartOf(useWg().wg);
+	const weekdays = [...WEEKDAY_KEYS.slice(weekStart), ...WEEKDAY_KEYS.slice(0, weekStart)];
 	const fullDateFormat = dateTimeFormat(locale, {
 		weekday: 'long',
 		day: 'numeric',
@@ -138,8 +151,8 @@ export function CalendarMonth({
 		year: 'numeric',
 	});
 	const days = useMemo(
-		() => buildDays(month, occurrences, groupChoresByDay(choreOccurrences)),
-		[month, occurrences, choreOccurrences],
+		() => buildDays(month, occurrences, groupChoresByDay(choreOccurrences), weekStart),
+		[month, occurrences, choreOccurrences, weekStart],
 	);
 	const swipe = useMonthSwipe(onStep);
 
@@ -232,7 +245,7 @@ export function CalendarMonth({
 		<div className="@container -mx-4 touch-pan-y overflow-x-clip px-[4px]" {...swipe.handlers}>
 			{/* Stands still while the months move below it; the table names its columns itself. */}
 			<div aria-hidden className={WEEK}>
-				{WEEKDAY_KEYS.map((key) => (
+				{weekdays.map((key) => (
 					<span
 						key={key}
 						className="py-1.5 text-center text-[min(0.75rem,6vw)] font-medium text-muted-foreground"
@@ -244,8 +257,8 @@ export function CalendarMonth({
 			<div ref={swipe.pageRef} className="relative">
 				{swipe.moving && (
 					<>
-						<NeighbourMonth month={monthAway(-1)} className="right-full" />
-						<NeighbourMonth month={monthAway(1)} className="left-full" />
+						<NeighbourMonth month={monthAway(-1)} weekStart={weekStart} className="right-full" />
+						<NeighbourMonth month={monthAway(1)} weekStart={weekStart} className="left-full" />
 					</>
 				)}
 				<table
@@ -269,7 +282,7 @@ export function CalendarMonth({
 				>
 					<thead>
 						<tr>
-							{WEEKDAY_KEYS.map((key) => (
+							{weekdays.map((key) => (
 								<th key={key} scope="col" className="p-0">
 									<span className="sr-only">{t(`weekdays.${key}`)}</span>
 								</th>
@@ -315,7 +328,7 @@ export function CalendarMonth({
 													)}
 												>
 													{day.date.getDate()}
-													{marked && <DayMarks day={day} />}
+													{marked && <DayMarks day={day} weekStart={weekStart} />}
 												</button>
 											</td>
 										);

@@ -154,7 +154,8 @@ test('a form without a day falls due one interval from now', () => {
 	);
 });
 
-test('a day reads the same from the server and from Safari', () => {
+test('a day reads the same from the server and from Safari', (t) => {
+	t.mock.timers.enable({ apis: ['Date'], now: Date.parse('2026-12-31T12:00:00Z') });
 	const day = (iso: string, locale: 'de' | 'en' | 'fr') =>
 		formatDay(iso, locale, 'Europe/Berlin', { weekday: 'short', day: 'numeric', month: 'short' });
 	assert.equal(day('2026-09-15T12:00:00Z', 'en'), 'Tue 15 Sep');
@@ -164,4 +165,6 @@ test('a day reads the same from the server and from Safari', () => {
 	safari.mock.restore();
 	assert.equal(day('2026-12-31T12:00:00Z', 'de'), 'Do., 31. Dez.');
 	assert.equal(day('2026-12-31T12:00:00Z', 'fr'), 'jeu. 31 déc.');
+	// A yearly chore done today must not seem due today.
+	assert.equal(day('2027-12-31T12:00:00Z', 'en'), 'Fri, 31 Dec 2027');
 });

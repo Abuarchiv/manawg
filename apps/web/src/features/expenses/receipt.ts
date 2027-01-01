@@ -20,20 +20,27 @@ const SHOP_TYPE = /(?<!\p{L})cash ?(?:&|\+|and|e) ?carry(?!\p{L})/gu;
 
 /**
  * The date written in a line. A day-month-year token also reads version numbers and best-before
- * dates, so it must lie within the past year; ISO dates are unambiguous and always count.
+ * dates, so it must lie within the past year; ISO dates are unambiguous and always count. Shops in
+ * the United States put the month first, and write it with slashes.
  */
-function readDate(line: string, now: Date): string | null {
+function readDate(line: string, now: Date, currency: string): string | null {
 	const iso = line.match(ISO_DATE_PATTERN);
 	if (iso) {
 		const [, year = '', month = '', day = ''] = iso;
 		return parseDayMonthYear(day, month, year);
 	}
-	const [, day = '', month = '', year = ''] = line.match(DATE_PATTERN) ?? [];
-	const date = year ? parseDayMonthYear(day, month, year) : null;
-	if (!date) return null;
-	const age = Math.floor(now.getTime() / DAY_MS) - Math.floor(Date.parse(date) / DAY_MS);
-	// East of Greenwich the local date may already be tomorrow in UTC.
-	return age >= -1 && age <= 366 ? date : null;
+	const [token = '', first = '', second = '', year = ''] = line.match(DATE_PATTERN) ?? [];
+	if (!year) return null;
+	const dayFirst = parseDayMonthYear(first, second, year);
+	const american = currency === 'USD' && token.includes('/');
+	const dates = american ? [parseDayMonthYear(second, first, year), dayFirst] : [dayFirst];
+	const recent = (date: string | null) => {
+		if (!date) return false;
+		const age = Math.floor(now.getTime() / DAY_MS) - Math.floor(Date.parse(date) / DAY_MS);
+		// East of Greenwich the local date may already be tomorrow in UTC.
+		return age >= -1 && age <= 366;
+	};
+	return dates.find(recent) ?? null;
 }
 
 type LabelKey = 'total' | 'subtotal' | 'ignore';
@@ -195,7 +202,7 @@ export function parseReceipt(text: string, now: Date, locale: Locale, currency: 
 		const folded = foldText(line).replace(SHOP_TYPE, ' ');
 		const linePayer = readPayer(line, patterns);
 		payer = linePayer ?? payer;
-		const lineDate = readDate(line, now);
+		const lineDate = readDate(line, now, currency);
 		receiptDate ??= lineDate;
 		rowDate = lineDate ?? rowDate;
 

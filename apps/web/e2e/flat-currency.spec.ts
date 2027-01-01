@@ -45,14 +45,13 @@ test('a flat without decimals books whole amounts', async ({ page }) => {
 	await waitForHydration(page, '#expense-amount');
 
 	const amount = page.locator('#expense-amount');
-	await amount.fill('12');
-	await amount.fill('12,5');
-	await expect(amount).toHaveValue('12');
-	await amount.fill('1200');
+	// Both marks group thousands here; a swallowed zero would leave a valid, wrong amount.
+	await amount.pressSequentially('150,000');
+	await expect(amount).toHaveValue('150,000');
 	await page.locator('#expense-description').fill('Ramen');
 	const booked = page.waitForRequest(
 		(request) => request.method() === 'POST' && request.url().endsWith('/expenses'),
 	);
 	await page.locator('#expense-description').press('Enter');
-	expect((await booked).postDataJSON()).toMatchObject({ amountCents: 1200, currency: 'JPY' });
+	expect((await booked).postDataJSON()).toMatchObject({ amountCents: 150_000, currency: 'JPY' });
 });

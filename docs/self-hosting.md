@@ -724,7 +724,8 @@ screen for them. A half-filled APNs setup shows up as `native-push` under `degra
 Day and month boundaries, chore due dates, recurring entries, reminders and quiet hours follow the
 time zone of the flat, whatever zone the server runs in. It is taken from the device that creates the
 flat, and the admin can change it in the settings. Flats from before this setting stay on
-Europe/Berlin. See the
+Europe/Berlin. The week begins on the day usual in the country of the flat, which is told by its
+currency and, for Europe, by its time zone. See the
 [architecture notes](architecture.md#decisions-on-trust-retention-and-exposure).
 
 ## Legal pages and support

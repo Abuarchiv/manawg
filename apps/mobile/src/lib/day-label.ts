@@ -49,5 +49,12 @@ export function dayLabel(day: string, t: ReturnType<typeof useT>, today: string)
 export function shortDay(iso: string, timeZone: string): string {
 	const date = new Date(iso);
 	if (Number.isNaN(date.getTime())) return '';
-	return dateTimeFormat(locale, { day: 'numeric', month: 'short', timeZone }).format(date);
+	// A yearly chore done today is due on the same day and month.
+	const far = Math.abs(date.getTime() - Date.now()) > 300 * MS_PER_DAY;
+	return dateTimeFormat(locale, {
+		day: 'numeric',
+		month: 'short',
+		...(far && { year: 'numeric' }),
+		timeZone,
+	}).format(date);
 }
