@@ -54,6 +54,8 @@ settled.
   quota is used up. It counts in its own memory until the service answers again, instead of answering
   every request and every scheduled job with 503.
 - `/api/health` counts in memory, so a monitor that asks every minute no longer uses up that quota.
+- A push subscription made with an earlier server key is removed once another device of the same
+  person got the message, instead of failing on every notification from then on.
 
 ## [0.7.0] - 2026-12-28
 
