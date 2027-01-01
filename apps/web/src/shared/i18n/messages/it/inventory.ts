@@ -23,6 +23,7 @@ export default {
 	unit: '{unit, select, piece {{count, plural, =1 {pz} other {pz}}} litre {L} kilogram {kg} roll {{count, plural, =1 {rotolo} other {rotoli}}} pack {{count, plural, =1 {confezione} other {confezioni}}} other {{unit}}}',
 	list: {
 		low: 'In esaurimento',
+		allListed: 'Tutto già in lista',
 		movedToShelf:
 			'{count, plural, one {{name} sta per finire e ora è in cima.} other {# articoli stanno per finire e ora sono in cima.}}',
 		movedToRows:
@@ -42,9 +43,9 @@ export default {
 		listedBy: '{who, select, self {aggiunto da te} other {aggiunto da {name}}}',
 	},
 	empty: {
-		title: 'Cosa non deve mai mancare in casa?',
+		title: 'Cosa avete sempre in casa?',
 		description:
-			'Tocca quello che avete in casa. Quando qualcosa finisce, va da solo nella lista della spesa.',
+			'Tocca tutto quello che avete. Quando qualcosa finisce, va da solo nella lista della spesa.',
 		addAria: 'Aggiungi {name}',
 		addedAria: '{name} è nelle scorte',
 		starters: {

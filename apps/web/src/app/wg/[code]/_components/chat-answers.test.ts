@@ -12,6 +12,7 @@ const story = (kind: Story['kind'], timestamp: string, ...subjects: string[]): S
 	memberName: 'Mina',
 	kind,
 	timestamp,
+	day: timestamp.slice(0, 10),
 	subjects,
 });
 const says = (body: string, createdAt: string, senderMemberId = 'm2') => ({
@@ -32,6 +33,7 @@ test('a reply lands below the newest entry it can be about, in the order it was 
 		],
 		members,
 		[newer, older],
+		'Europe/Berlin',
 	);
 	assert.deepEqual(
 		answers.get(storyKey(older))?.map((answer) => answer.text),
@@ -51,6 +53,7 @@ test('a reply stays with its shopping trip when more is bought later that day', 
 		[says('@Mina zu „Brot“: Lecker', '2026-12-22T11:00:00.000Z')],
 		members,
 		[nextDay, after],
+		'Europe/Berlin',
 	);
 	assert.equal(storyKey(before), storyKey(after));
 	assert.equal(answers.get(storyKey(after))?.length, 1);

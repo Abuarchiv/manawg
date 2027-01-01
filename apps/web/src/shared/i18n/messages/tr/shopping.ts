@@ -22,7 +22,10 @@ export default {
 		unsure: 'Mesajın ulaşıp ulaşmadığı kesin değil.',
 		offline: 'Bunun için bağlantı gerekiyor.',
 		failed: 'Gönderilemedi. Birazdan tekrar dene.',
-		behind: '{self, select, yes {Ödeme sırası sende.} other {Ödeme sırası: {name}.}}',
+		behind:
+			'{self, select, yes {En çok borç sende, ödeme sırası da sende.} other {En çok borç {name} adlı kişide, ödeme sırası da onda.}}',
+		ask: 'Sohbette sor',
+		askDraft: 'Alışverişe gidiyorum. Bir şeye ihtiyacınız var mı?',
 	},
 	suggestions: {
 		lowStock: 'Azalıyor',
@@ -121,6 +124,8 @@ export default {
 		actionFallback: '{subject}. Birazdan tekrar dene.',
 		duplicate: '“{name}” zaten listede açık.',
 		duplicateWithQuantity: '“{name}” zaten listede açık. Miktarı değiştirmek için ürüne dokun.',
+		onList:
+			'Zaten listede: {names}.{amounts, select, yes { Yeni miktarlar uygulanmadı. Değiştirmek için ürüne dokun.} other {}}',
 		clearNotAdmin: 'Alınan ürünleri tüm ev için yalnızca yöneticiler kaldırabilir.',
 		clearSubject: 'Alınan ürünler kaldırılamadı',
 	},

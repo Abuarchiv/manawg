@@ -43,6 +43,7 @@ test('mails every participant of a normal month and records the others as skippe
 		[expense('L', { L: 500, J: 500, O: 500, P: 500, Q: 500 })],
 		'2026-09',
 		'EUR',
+		'Europe/Berlin',
 	);
 	assert.deepEqual(plan.recipients.map((r) => r.memberId).sort(), ['J', 'L']);
 	assert.deepEqual(reasons(plan), {
@@ -55,7 +56,7 @@ test('mails every participant of a normal month and records the others as skippe
 
 test('a quiet month mails nobody and records nothing', () => {
 	const members = [member('L'), member('J')];
-	assert.deepEqual(planStatementMails(members, [], '2026-09', 'EUR'), {
+	assert.deepEqual(planStatementMails(members, [], '2026-09', 'EUR', 'Europe/Berlin'), {
 		recipients: [],
 		skipped: [],
 	});
@@ -68,6 +69,7 @@ test('a month in another currency than the flat now has is mailed all the same',
 		[expense('L', { L: 500, J: 500 }, 'JPY')],
 		'2026-09',
 		'CHF',
+		'Europe/Berlin',
 	);
 	assert.equal(plan.recipients.length, 2);
 });
@@ -78,6 +80,7 @@ test('a single participant mails nobody', () => {
 		[expense('L', { L: 1000 })],
 		'2026-09',
 		'EUR',
+		'Europe/Berlin',
 	);
 	assert.equal(plan.recipients.length, 0);
 	assert.deepEqual(reasons(plan), { L: 'single_participant', J: 'single_participant' });
@@ -89,6 +92,7 @@ test('a moved-out member still counts as participant for the others', () => {
 		[expense('M', { L: 500, M: 500 })],
 		'2026-09',
 		'EUR',
+		'Europe/Berlin',
 	);
 	assert.deepEqual(
 		plan.recipients.map((r) => r.memberId),
@@ -103,6 +107,7 @@ test('expenses of other months are ignored', () => {
 		[expense('L', { L: 5, J: 5 })],
 		'2026-08',
 		'EUR',
+		'Europe/Berlin',
 	);
 	assert.deepEqual(plan, { recipients: [], skipped: [] });
 });
@@ -113,6 +118,7 @@ test('a member whose address lookup failed is neither mailed nor skipped', () =>
 		[expense('A', { A: 500, B: 500, C: 500 })],
 		'2026-09',
 		'EUR',
+		'Europe/Berlin',
 	);
 	assert.deepEqual(
 		plan.recipients.map((recipient) => recipient.memberId),
@@ -128,6 +134,7 @@ test('recipients carry the open balances of every month and currency', () => {
 		[older, expense('L', { L: 500, J: 500 })],
 		'2026-09',
 		'EUR',
+		'Europe/Berlin',
 		[],
 		new Date('2026-10-01T05:00:00Z'),
 	);

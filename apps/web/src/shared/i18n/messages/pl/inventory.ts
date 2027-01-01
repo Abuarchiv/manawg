@@ -24,6 +24,7 @@ export default {
 	unit: '{unit, select, piece {szt.} litre {L} kilogram {kg} roll {{count, plural, =1 {rolka} one {rolka} few {rolki} many {rolek} other {rolki}}} pack {{count, plural, =1 {opakowanie} one {opakowanie} few {opakowania} many {opakowań} other {opakowania}}} other {{unit}}}',
 	list: {
 		low: 'Kończy się',
+		allListed: 'Wszystko na liście',
 		movedToShelf:
 			'{count, plural, one {{name} się kończy i jest teraz na samej górze.} few {# rzeczy się kończą i są teraz na samej górze.} many {# rzeczy się kończy i jest teraz na samej górze.} other {# rzeczy się kończy i jest teraz na samej górze.}}',
 		movedToRows:
@@ -43,9 +44,8 @@ export default {
 		listedBy: '{who, select, self {dodane przez ciebie} other {dodane przez: {name}}}',
 	},
 	empty: {
-		title: 'Co zawsze powinno być w domu?',
-		description:
-			'Stuknijcie to, co macie w domu. Gdy coś się kończy, samo trafia na listę zakupów.',
+		title: 'Co zawsze macie w domu?',
+		description: 'Stuknijcie wszystko, co macie. Gdy coś się kończy, samo trafia na listę zakupów.',
 		addAria: 'Dodaj: {name}',
 		addedAria: '{name} już jest na półce',
 		starters: {

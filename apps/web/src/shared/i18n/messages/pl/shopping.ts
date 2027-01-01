@@ -23,7 +23,9 @@ export default {
 		offline: 'Do tego potrzebne jest połączenie.',
 		failed: 'Nie udało się wysłać. Spróbuj ponownie za chwilę.',
 		behind:
-			'{self, select, yes {Teraz twoja kolej na płacenie.} other {Teraz kolej na płacenie: {name}.}}',
+			'{self, select, yes {Masz największy dług, więc teraz twoja kolej na płacenie.} other {Teraz płaci {name}, bo ma największy dług.}}',
+		ask: 'Zapytaj na czacie',
+		askDraft: 'Idę na zakupy. Potrzebujecie czegoś?',
 	},
 	suggestions: {
 		lowStock: 'Kończy się',
@@ -122,6 +124,8 @@ export default {
 		actionFallback: '{subject}. Spróbuj ponownie za chwilę.',
 		duplicate: '„{name}” już jest na liście.',
 		duplicateWithQuantity: '„{name}” już jest na liście. Stuknij pozycję, aby zmienić ilość.',
+		onList:
+			'Już na liście: {names}.{amounts, select, yes { Nowe ilości nie zostały zapisane. Stuknij pozycję, aby je zmienić.} other {}}',
 		clearNotAdmin: 'Tylko admini mogą usuwać kupione rzeczy dla całego mieszkania.',
 		clearSubject: 'Nie udało się usunąć kupionych rzeczy',
 	},

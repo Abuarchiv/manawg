@@ -33,6 +33,7 @@ import { dayLabel } from './ledger-days';
 import { meFirst } from './people-order';
 
 const EDITED_AFTER_MS = 60_000;
+const NOTE = 'text-meta text-muted-foreground';
 
 /** An edit shows only when it came clearly after creation; a fresh row has both stamps equal. */
 function wasEdited({ createdAt, updatedAt }: Pick<Expense, 'createdAt' | 'updatedAt'>): boolean {
@@ -64,8 +65,8 @@ export function ExpenseDetailSheet({
 	waiting: boolean;
 	/** Open shares that other expenses and payments already balance out. */
 	offsetShares: ReadonlySet<string>;
-	/** Why a share could not be changed just now. */
-	shareError: { splitId: string; message: string } | null;
+	/** Why the share of a person could not be changed just now; an edit gives the shares new ids. */
+	shareError: { debtorMemberId: string; message: string } | null;
 	/** The order people appear in. */
 	memberIds: readonly string[];
 	memberName: (id: string) => string;
@@ -119,8 +120,7 @@ export function ExpenseDetailSheet({
 		currentMemberId,
 	);
 	const owed = splits.filter(
-		({ debtorMemberId, amountCents }) =>
-			debtorMemberId !== expense.paidByMemberId && amountCents > 0,
+		(split) => split.debtorMemberId !== expense.paidByMemberId && split.amountCents > 0,
 	);
 	const allOffset = owed.length > 1 && owed.every(({ id: splitId }) => offsetShares.has(splitId));
 
@@ -160,8 +160,8 @@ export function ExpenseDetailSheet({
 					}
 				/>
 				{/* With large text the button would leave no room for the rest: all of it scrolls. */}
-				<div className="flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
-					<div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-5 pb-5 @max-[16rem]:flex-none @max-[16rem]:overflow-visible">
+				<div className="-mt-3 flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain">
+					<div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain px-5 pt-3 pb-5 @max-[16rem]:flex-none @max-[16rem]:overflow-visible">
 						<ExpensePoster
 							payer={payer}
 							thing={expensePicture(expense.description, expense.category, locale)}
@@ -193,9 +193,7 @@ export function ExpenseDetailSheet({
 														? t('statusPaid')
 														: offsetShares.has(split.id)
 															? !allOffset && t('statusOffset')
-															: isPayer
-																? t('statusOpenToYou')
-																: t('statusOpen')
+															: t('statusOpen')
 										}
 										// The server lets only the payer or the debtor of a share change its state. An open
 										// share of my own has the button below instead.
@@ -205,15 +203,17 @@ export function ExpenseDetailSheet({
 											(isPayer ||
 												(split.debtorMemberId === currentMemberId && split.settledAt !== null))
 										}
-										error={shareError?.splitId === split.id ? shareError.message : undefined}
+										error={
+											shareError?.debtorMemberId === split.debtorMemberId
+												? shareError.message
+												: undefined
+										}
 										saving={pendingIds.has(split.id)}
 										disabled={pendingIds.has(split.id) || locked}
 										onAsk={() => onAskSettle(expense, split)}
 									/>
 								))}
-								{allOffset && (
-									<li className="pt-1 text-meta text-muted-foreground">{t('statusOffset')}</li>
-								)}
+								{allOffset && <li className={cn('pt-1', NOTE)}>{t('statusOffset')}</li>}
 							</ul>
 						)}
 
@@ -257,6 +257,7 @@ export function ExpenseDetailSheet({
 								</DetailRow>
 							)}
 						</div>
+						{!isPayer && <p className={NOTE}>{t('payerEdits', { name: payer })}</p>}
 						{waits && (
 							<p className="flex items-center gap-2 text-sm text-muted-foreground">
 								<ClockIcon aria-hidden className="size-4 shrink-0" />

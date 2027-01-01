@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { nextEmptyField, withoutEmptyFields } from './flat-info';
+import MESSAGES from '@/shared/i18n/messages';
+import { nextEmptyField, passwordIn, withoutEmptyFields } from './flat-info';
 
 const TEMPLATES = ['WLAN\nName: \nPasswort: ', 'Zählerstände\nStrom: \nGas: '];
 
@@ -33,4 +34,13 @@ test('the return key leads to the next field only while that is empty', () => {
 	assert.equal(nextEmptyField(text, 'WLAN\nName: H'.length), null);
 	assert.equal(nextEmptyField(`${text}geheim`, 'WLAN\nName: Hof'.length), null);
 	assert.equal(nextEmptyField(text, text.length), null);
+});
+
+test('the password of a Wi-Fi post is found in every language of the template', () => {
+	for (const [locale, { pinboard }] of Object.entries(MESSAGES)) {
+		const { text } = pinboard.info.wifi;
+		assert.equal(passwordIn(`${text}Kü che: 7`), 'Kü che: 7', locale);
+		assert.equal(passwordIn(text), null, locale);
+	}
+	assert.equal(passwordIn('Das Passwort hat sich geändert'), null);
 });

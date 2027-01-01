@@ -23,7 +23,7 @@ if (url) {
 }
 
 const code = 'CHR8PZAT';
-const wg = { id: '' };
+const wg = { id: '', timeZone: 'Europe/Berlin' };
 const caller = { memberId: '', name: 'Anna' };
 mock.module('@/core/guards/require-wg-member', {
 	namedExports: { requireWgMember: async () => ({ ok: true, wg, member: caller }) },
@@ -197,7 +197,7 @@ test('an absence that ends on the due day still counts on that day', { skip }, a
 	const chore = await insertChore(ids.wgA, 'Absence chore', ids.anna, dueAt);
 	// Cem has no chore and would win; Dora carries one.
 	await insertChore(ids.wgA, 'Dora absence load', ids.dora, dueAt);
-	const nextDue = computeNextDueAt(dueAt, 7, new Date(), 'days', dueAt);
+	const nextDue = computeNextDueAt(dueAt, 7, new Date(), 'Europe/Berlin', 'days', dueAt);
 	const endsAtMidnight = startOfBerlinDay(nextDue);
 	await pool.query(
 		`INSERT INTO public.member_absences (wg_id, member_id, start_date, end_date)
@@ -249,7 +249,7 @@ test('a fixed chore completed late stays on its weekday, whatever the completion
 		[chore],
 	);
 	// Ten days late with a weekly rhythm: the round after the missed one, still on the old weekday.
-	const expected = computeNextDueAt(dueAt, 7, new Date(), 'days', dueAt, 'fixed');
+	const expected = computeNextDueAt(dueAt, 7, new Date(), 'Europe/Berlin', 'days', dueAt, 'fixed');
 	assert.equal(stored?.next_due_at.getTime(), expected.getTime());
 	assert.ok(expected.getTime() > Date.now() && expected.getTime() - Date.now() <= 7 * 86_400_000);
 	assert.equal(
@@ -286,7 +286,7 @@ test('skipping a round rotates the chore and writes no completion', { skip }, as
 	assert.equal(stored?.assigned_member_id, ids.cem);
 	assert.equal(
 		stored?.next_due_at.getTime(),
-		computeNextDueAt(dueAt, 7, new Date(), 'days', dueAt).getTime(),
+		computeNextDueAt(dueAt, 7, new Date(), 'Europe/Berlin', 'days', dueAt).getTime(),
 	);
 	assert.equal(
 		(await rows('SELECT 1 FROM public.chore_completions WHERE chore_id = $1', [chore])).length,

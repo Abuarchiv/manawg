@@ -17,7 +17,7 @@ export default {
 	},
 	debtLine:
 		'{debtorSelf, select, yes {Du schuldest} other {{debtor} schuldet}} {creditorSelf, select, yes {dir} other {{creditor}}}',
-	age: { since: 'seit {day}', today: 'seit heute' },
+	age: { since: 'seit {day}', today: 'seit heute', yesterday: 'seit gestern' },
 	reason: {
 		title: '„{title}“',
 		direct: 'Für {names}',
@@ -95,7 +95,7 @@ export default {
 		payee: '{toSelf, select, yes {dich} other {{to}}}',
 		// Who the debt is with, seen by the reader; part of the three lines below.
 		where:
-			'{fromSelf, select, yes {bei {to}} other {{toSelf, select, yes {bei {from}} other {zwischen {from} und {to}}}}}',
+			'{fromSelf, select, yes {zwischen euch} other {{toSelf, select, yes {zwischen euch} other {zwischen {from} und {to}}}}}',
 		open: 'Offen {where}',
 		rest: '{paid, select, yes {Jetzt} other {Danach}} sind {where} noch {rest} offen',
 		restNone: '{paid, select, yes {Jetzt} other {Danach}} ist {where} nichts mehr offen',
@@ -103,7 +103,10 @@ export default {
 		howMuch:
 			'{fromSelf, select, yes {Wie viel hast du bezahlt?} other {Wie viel hat {from} bezahlt?}}',
 		part: 'Nur einzelne Ausgaben',
+		partRest: 'Die übrigen {amount} kommen aus der Verrechnung in der WG.',
 		all: 'Ganzer Betrag',
+		other: 'Anderer Betrag',
+		tooMuch: 'Offen sind nur {amount}.',
 		shares: '{count, plural, one {# Ausgabe} other {# Ausgaben}}',
 		sharesToggle:
 			'{count, plural, one {# Ausgabe} other {# Ausgaben}} {open, select, yes {ausblenden} other {anzeigen}}',

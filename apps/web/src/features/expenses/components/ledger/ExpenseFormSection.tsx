@@ -140,8 +140,10 @@ function ExpenseForm({
 			editingRecurringExpense,
 			isEditingExpense,
 			editingExpenseId: form.editingExpense?.id ?? null,
+			prefills: form.extras.prefills,
 		}),
-		startsFromCurrentValues: isEditingExpense || editingRecurringExpense !== null,
+		startsFromCurrentValues:
+			isEditingExpense || editingRecurringExpense !== null || form.extras.prefills > 0,
 	});
 
 	useEffect(() => {
@@ -233,6 +235,8 @@ function ExpenseForm({
 	function requestClose() {
 		if (saving) return;
 		if (isDirty) setConfirmClose(true);
+		// Opened again without a change, a kept edit still differs from the saved entry.
+		else if (form.draftKept && (isEditingExpense || editingRecurringExpense)) handlers.onKeep();
 		else handlers.onDiscard();
 	}
 

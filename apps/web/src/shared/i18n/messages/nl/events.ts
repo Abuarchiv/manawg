@@ -14,7 +14,7 @@ export default {
 		loading: 'Afspraken laden',
 		add: 'Afspraak toevoegen',
 		timeZoneNotice:
-			'Dit apparaat gebruikt de tijdzone {zone}. Tijden worden in die zone getoond, terwijl terugkerende afspraken en herinneringen de tijd van Berlijn volgen.',
+			'Tijden volgens dit apparaat ({zone}), herhalingen en herinneringen volgens het huis ({flat}).',
 	},
 	load: {
 		events: 'De afspraken konden niet worden geladen.',
@@ -30,6 +30,7 @@ export default {
 	},
 	agenda: {
 		you: 'Jij',
+		away: '{self, select, yes {Je bent weg} other {{name} is weg}}',
 		done: 'Klaar',
 		recurring: 'herhaalt zich',
 	},
@@ -50,6 +51,7 @@ export default {
 			'{date}{events, plural, =0 {} one {, # afspraak} other {, # afspraken}}{hasChores, select, yes {, schoonmaakrooster} other {}}',
 		dayListLabel: 'Afspraken op de gekozen dag',
 		noEvents: 'Niets gepland.',
+		expected: 'Verwacht: {chores}',
 	},
 	time: {
 		allDay: 'hele dag',

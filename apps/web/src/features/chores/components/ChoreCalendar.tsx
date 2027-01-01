@@ -5,7 +5,7 @@ import { type ReactNode, useRef } from 'react';
 import { Button } from '@/components/ui/button';
 import { CheckIcon, ChevronLeftIcon, ChevronRightIcon, ClockIcon } from '@/components/ui/icons';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
-import { type PlanDay, weekdayIndex } from '@/features/chores/chore-week';
+import type { PlanDay } from '@/features/chores/chore-week';
 import { capitalised } from '@/features/chores/components/chore-cadence';
 import { formatDay, longDay } from '@/features/chores/components/chore-dates';
 import type { PlanChore } from '@/features/chores/components/chore-types';
@@ -110,7 +110,9 @@ function WeekDays({
 				<li
 					aria-hidden
 					className="absolute top-0 left-0 h-full w-[calc((100%-12px)/7)] motion-safe:transition-[translate] motion-safe:duration-300 motion-safe:ease-[cubic-bezier(0.3,1.25,0.5,1)]"
-					style={{ translate: `calc(${weekdayIndex(current)} * (100% + 2px)) 0` }}
+					style={{
+						translate: `calc(${week.findIndex((day) => day.key === current)} * (100% + 2px)) 0`,
+					}}
 				>
 					<span className="block size-full rounded-2xl bg-secondary forced-colors:outline-2 forced-colors:-outline-offset-2" />
 				</li>
@@ -119,7 +121,7 @@ function WeekDays({
 				const noon = `${day.key}T12:00:00Z`;
 				const active = day.key === current;
 				const today = day.key === todayKey;
-				const label = longDay(noon, locale);
+				const label = longDay(noon, locale, 'UTC');
 				return (
 					<li key={day.key} className="relative min-w-0">
 						<button
@@ -141,7 +143,7 @@ function WeekDays({
 							)}
 						>
 							<span className="text-xs font-medium text-muted-foreground">
-								{shortWeekday(new Date(noon), locale, 'Europe/Berlin')}
+								{shortWeekday(new Date(noon), locale, 'UTC')}
 							</span>
 							<span
 								className={cn(
@@ -200,6 +202,8 @@ export function ChoreCalendar({
 				{weeks.map((week, index) => {
 					const front = index === 0;
 					const hidden = front === turned;
+					// The month of today, otherwise the one most days of the week belong to.
+					const named = week.find((day) => day.key === days.todayKey) ?? week[3];
 					return (
 						<div
 							key={week[0]?.key}
@@ -213,30 +217,26 @@ export function ChoreCalendar({
 								front && turned && styles.turned,
 							)}
 						>
-							<div className={cn('mb-1 flex min-w-0 flex-wrap items-center', TEXT_EDGE)}>
-								{/* The month most days of the week belong to. */}
-								<p className="-ml-0.5 text-body font-semibold">
-									{week[3] &&
-										capitalised(
-											formatDay(`${week[3].key}T12:00:00Z`, locale, {
-												month: 'long',
-												year: 'numeric',
-											}),
-										)}
-								</p>
-								{/* Kept together: with large text both move to a line of their own. */}
-								<div className="ml-auto flex items-center">
+							<div className={cn('mb-1 flex min-w-0 items-center', TEXT_EDGE)}>
+								<div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3">
+									<p className="-ml-0.5 text-body font-semibold">
+										{named &&
+											capitalised(
+												formatDay(`${named.key}T12:00:00Z`, locale, 'UTC', { month: 'long' }),
+											)}
+									</p>
 									{action}
-									<Button
-										variant="ghost"
-										size="icon-sm"
-										aria-label={t(front ? 'next' : 'previous')}
-										data-turn
-										onClick={() => turnByArrow(front)}
-									>
-										{front ? <ChevronRightIcon aria-hidden /> : <ChevronLeftIcon aria-hidden />}
-									</Button>
 								</div>
+								{/* Apart from the button: the arrow turns the week and does not open the calendar. */}
+								<Button
+									variant="ghost"
+									size="icon-sm"
+									aria-label={t(front ? 'next' : 'previous')}
+									data-turn
+									onClick={() => turnByArrow(front)}
+								>
+									{front ? <ChevronRightIcon aria-hidden /> : <ChevronLeftIcon aria-hidden />}
+								</Button>
 							</div>
 							<WeekDays week={week} {...days} />
 						</div>

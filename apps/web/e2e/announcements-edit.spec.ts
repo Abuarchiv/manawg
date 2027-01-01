@@ -47,6 +47,7 @@ test.describe('pinboard edit', () => {
 		const added: Announcement = {
 			...post,
 			id: 'added-after-snapshot',
+			authorMemberId: 'member-other',
 			content: 'Frischer Beitrag',
 			kind: 'info',
 		};
@@ -257,6 +258,8 @@ test.describe('pinboard edit', () => {
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/pinboard`);
 		await dismissOnboarding(page);
 
+		// Straight to the sheet of the chore, where it can be taken over.
+		await expect(page.locator('main a[href$="/chores?chore=x"]')).toBeVisible();
 		await page.getByRole('button', { name: /^Beitragsaktionen:/ }).click();
 		await expect(page.getByRole('menuitem', { name: /^Beitrag bearbeiten:/ })).toHaveCount(0);
 	});

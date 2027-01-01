@@ -8,6 +8,7 @@ import {
 	isAllowedPrivateImageMimeType,
 	PRIVATE_IMAGE_MAX_BYTES,
 } from '@/core/infra/private-image-policy';
+import { readOfflineQueue } from '@/core/offline/offline-client';
 import {
 	type ImageUploadPurpose,
 	isPendingImageToken,
@@ -297,7 +298,9 @@ export function useImageUpload({
 
 	function remove(): void {
 		if (disabled || uploading || !value) return;
-		if (isPendingImageToken(value)) {
+		// An unsent entry that is only being edited keeps its photo until the edit is saved.
+		const queued = readOfflineQueue().some((action) => action.payload.imageUrl === value);
+		if (isPendingImageToken(value) && !queued) {
 			void removePendingImage(value, identity.memberId).catch(() => undefined);
 		}
 		setNotice(null);

@@ -1,4 +1,4 @@
-import { berlinCalendarDayDistance } from '@/core/utils/berlin-day';
+import { calendarDayDistance } from '@/core/utils/flat-day';
 import { isoToInputDate, todayAsPickedDate } from '@/core/utils/local-date';
 import { normalizeCurrency } from '@/core/utils/money';
 import type { Expense, RecurringExpense } from '@/features/expenses/expense-types';
@@ -19,18 +19,18 @@ const MAX_GAP_DAYS = 35;
 /** After this the expense has likely stopped coming. */
 const MAX_AGE_DAYS = 45;
 
-const dayDistance = (from: string, to: Date | string) =>
-	berlinCalendarDayDistance(new Date(from), new Date(to));
+const dayDistance = (from: string, to: Date | string, zone: string) =>
+	calendarDayDistance(new Date(from), new Date(to), zone);
 
 /** `bookings` are newest first; 5 % is measured against the latest amount. */
-function chainLength(bookings: readonly Expense[], amountCents: number): number {
+function chainLength(bookings: readonly Expense[], amountCents: number, zone: string): number {
 	let count = 1;
 	for (; count < bookings.length; count++) {
 		const later = bookings[count - 1] as Expense;
 		const earlier = bookings[count] as Expense;
 		// A template booked it: that was no expense typed by hand.
 		if (earlier.recurringExpenseId) break;
-		const gap = dayDistance(earlier.occurredAt, later.occurredAt);
+		const gap = dayDistance(earlier.occurredAt, later.occurredAt, zone);
 		if (gap < MIN_GAP_DAYS || gap > MAX_GAP_DAYS) break;
 		if (Math.abs(earlier.amountCents - amountCents) * 20 > amountCents) break;
 	}
@@ -48,6 +48,7 @@ export function suggestRecurringExpense({
 	memberId,
 	currency,
 	dismissed,
+	timeZone,
 	now = new Date(),
 }: {
 	expenses: readonly Expense[];
@@ -57,6 +58,7 @@ export function suggestRecurringExpense({
 	/** The flat's: expenses from before a switch are no pattern for what comes next. */
 	currency: string;
 	dismissed?: ReadonlySet<string>;
+	timeZone: string;
 	now?: Date;
 }): RecurringCandidate | null {
 	const taken = new Set(templates.map((template) => titleKey(template.description)));
@@ -81,9 +83,9 @@ export function suggestRecurringExpense({
 	for (const [key, bookings] of groups) {
 		const latest = bookings[0] as Expense;
 		if (latest.recurringExpenseId || taken.has(key) || dismissed?.has(key)) continue;
-		if (dayDistance(latest.occurredAt, now) > MAX_AGE_DAYS) continue;
+		if (dayDistance(latest.occurredAt, now, timeZone) > MAX_AGE_DAYS) continue;
 		if (!latest.splits.every((split) => active.has(split.debtorMemberId))) continue;
-		const count = chainLength(bookings, latest.amountCents);
+		const count = chainLength(bookings, latest.amountCents, timeZone);
 		if (count < 2) continue;
 		const day = isoToInputDate(latest.occurredAt);
 		return {
@@ -96,7 +98,7 @@ export function suggestRecurringExpense({
 				currency,
 				paidByMemberId: latest.paidByMemberId,
 				intervalMonths: 1,
-				nextDueAt: nextRepeat(day, 1, todayAsPickedDate(now)).nextDueAt,
+				nextDueAt: nextRepeat(day, 1, timeZone, todayAsPickedDate(timeZone, now)).nextDueAt,
 				splits: latest.splits.map(({ debtorMemberId, amountCents }) => ({
 					debtorMemberId,
 					amountCents,

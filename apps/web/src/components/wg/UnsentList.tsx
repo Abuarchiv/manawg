@@ -9,10 +9,10 @@ import { Spinner } from '@/components/ui/spinner';
 import { ThingPhoto } from '@/components/ui/thing';
 import { discardEntry, dropEntryPhoto, entryThing } from '@/components/wg/unsent-entry';
 import type { useUnsent } from '@/components/wg/use-unsent';
+import { useWg } from '@/components/wg/WgContextProvider';
 import { useOnlineStatus } from '@/core/hooks/use-online-status';
 import {
 	buildDraftKey,
-	buildQueueEditDraft,
 	buildQueueEditHref,
 	isEmptyModuleDraft,
 	readDraft,
@@ -26,6 +26,8 @@ import {
 } from '@/core/offline/offline-client';
 import { holdsImageReview } from '@/core/offline/offline-failure-copy';
 import { getOfflineActionSummary, type OfflineAction } from '@/core/offline/offline-queue';
+import { neverSent, wasRefused } from '@/core/offline/offline-replay-rules';
+import { buildQueueEditDraft } from '@/core/offline/queue-edit-draft';
 import { relativeTimeMessage } from '@/core/utils/time';
 import type { Locale } from '@/shared/i18n/locale';
 import { type Message, useMessage } from '@/shared/i18n/message';
@@ -39,14 +41,6 @@ function entryPage(shareCode: string, type: OfflineAction['type']): string {
 				? 'expenses'
 				: 'chores';
 	return `/wg/${encodeURIComponent(shareCode)}/${page}`;
-}
-
-/**
- * True when the server clearly turned the entry down. Any other hold means it may be stored
- * already, and changing it then would store it twice.
- */
-function wasRefused(entry: OfflineAction): boolean {
-	return entry.lastErrorMessage?.key === 'offline.state.serverCheck';
 }
 
 /** Entries that are only on this device, newest first, each with what can be done about it. */
@@ -64,6 +58,7 @@ export function UnsentList({
 }) {
 	const t = useTranslations('offline.queue');
 	const locale = useLocale() as Locale;
+	const { timeZone } = useWg().wg;
 	const message = useMessage();
 	const online = useOnlineStatus();
 	const [discarding, setDiscarding] = useState<OfflineAction | null>(null);
@@ -92,7 +87,7 @@ export function UnsentList({
 	}
 
 	function edit(entry: OfflineAction): void {
-		const draft = buildQueueEditDraft(entry, locale);
+		const draft = buildQueueEditDraft(entry, timeZone, locale);
 		if (!draft) return;
 		const key = buildDraftKey(shareCode, memberId, draft.module);
 		// Something unfinished in that form must not be lost to this entry.
@@ -134,7 +129,10 @@ export function UnsentList({
 		}
 		if (!online) return null;
 		const held = needsManualOfflineResolution(entry);
-		if ((!held || wasRefused(entry)) && buildQueueEditDraft(entry, locale)) {
+		if (
+			(wasRefused(entry) || (!held && neverSent(entry))) &&
+			buildQueueEditDraft(entry, timeZone, locale)
+		) {
 			return (
 				<Button
 					type="button"

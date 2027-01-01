@@ -1,38 +1,32 @@
 'use client';
 
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { Drawer, DrawerContent } from '@/components/ui/drawer';
 import { OpenRow } from '@/components/wg/Fold';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { SheetBar } from '@/components/wg/SheetBar';
 import type { ChoreFairness } from '@/features/chores/chore-fairness';
-import { formatDay } from '@/features/chores/components/chore-dates';
-import type { Locale } from '@/shared/i18n/locale';
 import type { MemberRef } from '@/shared/lib/member-types';
 
-interface MonthProps {
+interface RecentProps {
 	members: MemberRef[];
 	completions: Record<string, number>;
 	currentMemberId: string;
 }
 
-const useMonth = () =>
-	formatDay(new Date().toISOString(), useLocale() as Locale, { month: 'long' });
-
-/** How many chores the flat did this month; a tap shows who, and how they are shared out. */
+/** How many chores the flat did lately; a tap shows who, and how they are shared out. */
 export function FairnessRow({
 	completions,
 	onOpen,
-}: Pick<MonthProps, 'completions'> & { onOpen: () => void }) {
+}: Pick<RecentProps, 'completions'> & { onOpen: () => void }) {
 	const t = useTranslations('chores.fairness');
-	const month = useMonth();
 	const done = Object.values(completions).reduce((sum, count) => sum + count, 0);
 	return (
 		<OpenRow
 			title={t('title')}
 			aside={
 				<>
-					{t('doneIn', { month })} <b className="font-semibold text-foreground">{done}</b>
+					{t('recent')} <b className="font-semibold text-foreground">{done}</b>
 				</>
 			}
 			onOpen={onOpen}
@@ -49,7 +43,7 @@ export function FairnessSheet({
 	members,
 	completions,
 	currentMemberId,
-}: MonthProps & {
+}: RecentProps & {
 	open: boolean;
 	onClose: () => void;
 	fairness: ChoreFairness;
@@ -58,7 +52,6 @@ export function FairnessSheet({
 }) {
 	const t = useTranslations('chores.fairness');
 	const tRow = useTranslations('chores.row');
-	const month = useMonth();
 	return (
 		<Drawer
 			open={open}
@@ -70,7 +63,7 @@ export function FairnessSheet({
 				<SheetBar title={t('title')} />
 				<div className="flex min-h-0 flex-col gap-6 overflow-y-auto overscroll-contain px-5 pt-1 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
 					<section aria-labelledby="fairness-done" className="flex flex-col gap-1">
-						<h3 id="fairness-done">{t('doneIn', { month })}</h3>
+						<h3 id="fairness-done">{t('recent')}</h3>
 						<ul className="flex flex-col">
 							{members.map((member) => {
 								const row = fairness.rows.find((entry) => entry.id === member.id);

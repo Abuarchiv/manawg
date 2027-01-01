@@ -85,35 +85,43 @@ test('date formatters take a locale and default to German', () => {
 	const iso = '2026-10-06T10:00:00.000Z';
 	assert.equal(formatShortDate(iso, 'Europe/Berlin'), '06.10.');
 	assert.equal(formatShortDate(iso, 'Europe/Berlin', 'en'), '6 Oct');
-	assert.equal(formatDayMonthYear(iso), '06.10.2026');
-	assert.equal(formatDayMonthYear(iso, 'en'), '6 Oct 2026');
+	assert.equal(formatDayMonthYear(iso, 'Europe/Berlin'), '06.10.2026');
+	assert.equal(formatDayMonthYear(iso, 'Europe/Berlin', 'en'), '6 Oct 2026');
 	const localNoon = new Date(2026, 9, 6, 12, 5).toISOString();
 	assert.equal(formatTimeFull(localNoon, 'de').slice(0, 10), '06.10.2026');
 	assert.match(formatTimeFull(localNoon, 'en'), /^6 Oct 2026, \d\d:\d\d$/);
-	assert.equal(formatDayMonthYear('nope', 'en'), 'Date unknown');
+	assert.equal(formatDayMonthYear('nope', 'Europe/Berlin', 'en'), 'Date unknown');
 	assert.equal(formatTimeFull('nope', 'en'), 'Time unknown');
 });
 
-test('a day range names a shared month once and the years only across new year', () => {
-	const range = (start: string, end: string, locale?: Locale) =>
-		formatShortDateRange(`${start}T10:00:00.000Z`, `${end}T10:00:00.000Z`, locale);
+test('a day range names a shared month once and the years only across a distant new year', () => {
+	const range = (start: string, end: string, locale?: Locale, now = '2027-01-01') =>
+		formatShortDateRange(
+			`${start}T10:00:00.000Z`,
+			`${end}T10:00:00.000Z`,
+			'Europe/Berlin',
+			locale,
+			false,
+			new Date(`${now}T10:00:00.000Z`),
+		);
 	assert.equal(range('2026-12-28', '2026-12-30'), '28. bis 30.\u00a0Dez.');
 	assert.equal(range('2026-12-28', '2026-12-30', 'en'), '28 to 30\u00a0Dec');
 	assert.equal(range('2026-12-28', '2026-12-30', 'es'), '28 a 30\u00a0dic');
 	assert.equal(range('2026-11-28', '2026-12-02'), '28.\u00a0Nov. bis 2.\u00a0Dez.');
+	assert.equal(range('2026-12-28', '2027-01-02'), '28.\u00a0Dez. bis 2.\u00a0Jan.');
 	assert.equal(
-		range('2026-12-28', '2027-01-02'),
+		range('2026-12-28', '2027-01-02', 'de', '2028-01-01'),
 		'28.\u00a0Dez.\u00a02026 bis 2.\u00a0Jan.\u00a02027',
 	);
 	assert.equal(
-		range('2026-12-28', '2027-01-02', 'en'),
+		range('2026-12-28', '2027-01-02', 'en', '2028-01-01'),
 		'28\u00a0Dec\u00a02026 to 2\u00a0Jan\u00a02027',
 	);
 	assert.equal(range('2026-10-06', '2026-10-06'), '6.\u00a0Okt.');
 	assert.equal(range('nope', '2026-10-06', 'en'), 'Date unknown');
 	// Midnight in Berlin is still the old year in UTC.
 	assert.equal(
-		formatShortDateRange('2026-12-31T23:00:00.000Z', '2027-01-02T22:59:59.000Z'),
+		formatShortDateRange('2026-12-31T23:00:00.000Z', '2027-01-02T22:59:59.000Z', 'Europe/Berlin'),
 		'1. bis 2.\u00a0Jan.',
 	);
 });

@@ -3,6 +3,7 @@ import { formatDecimal } from '@/core/utils/amount';
 import { formatMoney } from '@/core/utils/money';
 import { formatShortDate } from '@/core/utils/time';
 import { DEFAULT_CURRENCY } from '@/core/validators/currencies';
+import { DEFAULT_TIME_ZONE } from '@/core/validators/time-zone';
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import { dayMonthOptions, type Locale } from '@/shared/i18n/locale';
 import { choreDueBody, choreReminderText } from './chore-due-message';
@@ -110,19 +111,25 @@ function eventUrlPath(payload: Record<string, unknown>): string {
 	return id ? `/calendar?highlight=${encodeURIComponent(id)}` : '/calendar';
 }
 
-function formatEventTime(t: PushT, locale: Locale, value: unknown, allDay = false): string {
+function formatEventTime(
+	t: PushT,
+	locale: Locale,
+	timeZone: string,
+	value: unknown,
+	allDay = false,
+): string {
 	if (typeof value !== 'string' || value.length === 0) return t('fallback.soon');
 	const date = new Date(value);
 	if (Number.isNaN(date.getTime())) return t('fallback.soon');
-	// All-day events start at Berlin midnight; a clock time would be noise.
+	// All-day events are stored as UTC days; a clock time would be noise.
 	if (allDay) {
-		return t('eventTime.allDay', { date: formatShortDate(value, 'Europe/Berlin', locale) });
+		return t('eventTime.allDay', { date: formatShortDate(value, 'UTC', locale) });
 	}
 	return dateTimeFormat(locale, {
 		...dayMonthOptions(locale),
 		hour: '2-digit',
 		minute: '2-digit',
-		timeZone: 'Europe/Berlin',
+		timeZone,
 	}).format(date);
 }
 
@@ -139,12 +146,14 @@ export function formatNotificationMessage(
 	event: NotificationEvent,
 	payload: Record<string, unknown>,
 	locale: Locale = 'de',
+	timeZone = DEFAULT_TIME_ZONE,
 ): NotificationMessage {
 	const t = serverT(locale, 'push');
 	const wgName = text(payload.wgName, t('fallback.wgName'));
 	const actorName = text(payload.actorName, t('fallback.someone'));
 	const amount = () => money(payload.amountCents, payload.currency, locale);
-	const when = () => formatEventTime(t, locale, payload.startsAt, payload.allDay === true);
+	const when = () =>
+		formatEventTime(t, locale, timeZone, payload.startsAt, payload.allDay === true);
 
 	switch (event) {
 		case 'notification.test':
@@ -275,11 +284,11 @@ export function formatNotificationMessage(
 		case 'chore.due':
 			return {
 				title: t('choreDue.title'),
-				body: choreDueBody(t, locale, payload, wgName),
+				body: choreDueBody(t, locale, payload, wgName, timeZone),
 				urlPath: Array.isArray(payload.titles) ? '/chores' : choreUrlPath(payload),
 			};
 		case 'chore.reminder':
-			return { ...choreReminderText(t, locale, payload), urlPath: choreUrlPath(payload) };
+			return { ...choreReminderText(t, locale, payload, timeZone), urlPath: choreUrlPath(payload) };
 		case 'shopping.added':
 			return shoppingAddedMessage(t, { actorName, wgName }, payload);
 		case 'shopping.trip':
@@ -325,7 +334,7 @@ export function formatNotificationMessage(
 				body: t(allDay ? 'eventUpcoming.allDay' : 'eventUpcoming.timed', {
 					wgName,
 					title,
-					when: formatEventTime(t, locale, payload.startsAt, allDay),
+					when: formatEventTime(t, locale, timeZone, payload.startsAt, allDay),
 				}),
 				urlPath: eventUrlPath(payload),
 			};
@@ -340,7 +349,7 @@ export function formatNotificationMessage(
 						? t('eventToday.ongoing', values)
 						: t('eventToday.timed', {
 								...values,
-								when: formatEventTime(t, locale, payload.startsAt),
+								when: formatEventTime(t, locale, timeZone, payload.startsAt),
 							});
 			return { title: t('eventToday.title'), body, urlPath: eventUrlPath(payload) };
 		}

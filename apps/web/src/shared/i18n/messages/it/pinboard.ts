@@ -61,7 +61,7 @@ export default {
 	/** Short enough for the ground beside a row being swiped. */
 	swipe: { reply: 'Rispondi', seen: 'Visto', take: 'Faccio io', join: 'Aiuto', ok: 'Ok' },
 	reuse: {
-		title: 'Usa altrove',
+		title: 'Aggiungi altrove',
 		calendar: 'Aggiungi al calendario',
 		shopping: 'Aggiungi alla lista della spesa',
 		chore: 'Aggiungi al piano pulizie',
@@ -87,8 +87,9 @@ export default {
 		editAria: 'Modifica il post: {subject}',
 		copy: 'Copia testo',
 		copyAria: 'Copia testo: {subject}',
-		reuse: 'Usa altrove',
-		reuseAria: 'Usa il post altrove: {subject}',
+		copyPassword: 'Copia password',
+		reuse: 'Aggiungi altrove',
+		reuseAria: 'Aggiungi il post altrove: {subject}',
 		copied: 'Testo copiato.',
 		copyFailed: 'Impossibile copiare. Seleziona il testo a mano nelle risposte.',
 		pin: 'Fissa',

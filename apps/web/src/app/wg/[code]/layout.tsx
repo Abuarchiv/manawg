@@ -141,6 +141,7 @@ function WgShell({
 		name: string;
 		shareCode: string;
 		currency: string;
+		timeZone: string;
 	};
 	members: Array<{
 		id: string;

@@ -103,11 +103,12 @@ export function useExpenseRowActions({
 
 		if (!res.ok) {
 			setSplitSettledAt(split.settledAt);
-			if (
-				res.status === 404 &&
-				(res.error === 'split_not_found' || res.error === 'expense_not_found')
-			) {
-				report(t({ key: 'expenses.notices.paymentGone' }));
+			if (res.status === 404 && res.error === 'expense_not_found') {
+				// The sheet `report` writes to goes with the expense.
+				toast.error(t({ key: 'expenses.notices.expenseGone' }));
+				void reload();
+			} else if (res.status === 404 && res.error === 'split_not_found') {
+				report(t({ key: 'expenses.notices.shareChanged' }));
 				void reload();
 			} else {
 				report(t(expenseActionError(res.error)));

@@ -5,6 +5,7 @@ import type { EventOccurrence } from './events';
 const { buildDays, groupChoresByDay, pickInitialFocusIndex, sameDay } = await import(
 	'./calendar-grid'
 );
+const { getMonthBounds } = await import('./events');
 
 const occurrence = (startsAt: string, endsAt: string | null = null): EventOccurrence => ({
 	eventId: 'e1',
@@ -40,9 +41,24 @@ test('the month grid starts on Monday and fills whole weeks only', () => {
 
 test('events and chores land on their own day cells', () => {
 	const chores = groupChoresByDay([
-		{ choreId: 'c1', title: 'Bad', startsAt: new Date(2026, 10, 3, 9).toISOString() },
-		{ choreId: 'c2', title: 'Küche', startsAt: new Date(2026, 10, 3, 18).toISOString() },
-		{ choreId: 'c3', title: 'Flur', startsAt: new Date(2026, 11, 3, 9).toISOString() },
+		{
+			choreId: 'c1',
+			title: 'Bad',
+			startsAt: new Date(2026, 10, 3, 9).toISOString(),
+			day: new Date(2026, 10, 3),
+		},
+		{
+			choreId: 'c2',
+			title: 'Küche',
+			startsAt: new Date(2026, 10, 3, 18).toISOString(),
+			day: new Date(2026, 10, 3),
+		},
+		{
+			choreId: 'c3',
+			title: 'Flur',
+			startsAt: new Date(2026, 11, 3, 9).toISOString(),
+			day: new Date(2026, 11, 3),
+		},
 	]);
 	const event = occurrence(
 		new Date(2026, 10, 4, 19).toISOString(),
@@ -77,4 +93,20 @@ test('focus goes to the selected day, else today in this month, else the first o
 	);
 	assert.equal(pickInitialFocusIndex(days, new Date(2026, 9, 26), today, month), 0);
 	assert.equal(pickInitialFocusIndex([], null, today, month), 0);
+});
+
+test('the grid and the events loaded for it cover the same whole weeks, whatever day they begin on', () => {
+	for (const weekStart of [0, 1, 6] as const) {
+		for (let month = 0; month < 24; month++) {
+			const reference = new Date(2027, month, 15);
+			const days = buildDays(reference, [], new Map(), weekStart);
+			const { start, end } = getMonthBounds(reference, weekStart);
+			assert.equal(days[0]?.date.getDay(), weekStart);
+			assert.equal(days.length % 7, 0);
+			assert.ok(days[0] && start <= days[0].date);
+			const last = days.at(-1)?.date;
+			assert.ok(last && end.getTime() >= last.getTime() + 23 * 3_600_000 - 1);
+			assert.ok(days.some(({ date }) => date.getDate() === 1 && date.getMonth() === month % 12));
+		}
+	}
 });

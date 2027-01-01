@@ -27,7 +27,6 @@ export default {
 		daily: 'diariamente',
 		weekly: 'semanalmente',
 		monthly: 'mensalmente',
-		quarterly: 'de três em três meses',
 		halfYearly: 'de seis em seis meses',
 		yearly: 'anualmente',
 		everyDays: 'a cada {count} dias',
@@ -132,6 +131,7 @@ export default {
 		assigneeAwayShort: '{name} fora',
 		away: 'Fora nessa data',
 		free: 'Sem responsável',
+		freed: 'Tarefas que ficam sem responsável: {names}.',
 		freeSince: '{kind, select, other {Sem responsável desde\u00a0{day}}}',
 		since: '{kind, select, other {desde {day}}}',
 		expected: 'Previsto, {cadence}',
@@ -173,6 +173,9 @@ export default {
 		swapRequested: 'Troca pedida',
 		complete: 'Marcar como feita',
 		completeForOther: 'Fui eu que fiz',
+		doneEarlier: 'Feita noutro dia',
+		undoDone: 'Afinal não foi feita',
+		doneOn: 'Feita em',
 		actionsAria: 'Mais ações: {title}',
 		edit: 'Editar',
 		remove: 'Remover tarefa',
@@ -188,6 +191,7 @@ export default {
 		due: 'Data limite',
 		noDate: 'Escolhe um dia',
 		assigned: 'Responsável',
+		firstAssigned: 'Começa',
 		nobody: 'Ninguém',
 		saveAria: 'Guardar tarefa',
 		saveChanges: 'Guardar alterações',
@@ -207,6 +211,7 @@ export default {
 	fairness: {
 		title: 'Quem faz o quê',
 		doneIn: 'Feito em {month}',
+		recent: 'Feito nos últimos 30 dias',
 		current:
 			'{away, select, true {ausente} other {{count, plural, =0 {nada previsto} one {# tarefa prevista} other {# tarefas previstas}}}}',
 		bestFor: 'Uma tarefa nova fica melhor para {who, select, self {ti} other {{name}}}',
@@ -215,6 +220,9 @@ export default {
 	absence: {
 		title: 'Ausências',
 		add: 'Adicionar ausência',
+		change: 'Alterar ausência',
+		changeAria: 'Alterar a ausência de {name} ({range})',
+		changed: 'Ausência alterada.',
 		more: '{count, plural, one { e mais #} other { e mais #}}',
 		emptyTitle: 'Ninguém está fora',
 		explain: 'Quem está fora não recebe tarefas novas nesse período.',
@@ -273,7 +281,7 @@ export default {
 	divide: {
 		all: '{who, select, self {Todas as {count, number} tarefas estão contigo} other {Todas as {count, number} tarefas estão com {name}}}',
 		action: 'Distribuir',
-		done: 'Tarefas distribuídas.',
+		done: 'Tarefas distribuídas. {changes}',
 	},
 	remind: {
 		idle: 'Lembrar',
@@ -336,7 +344,8 @@ export default {
 	actions: {
 		stillQueued:
 			'Esta tarefa ainda está em fila offline e só pode ser editada depois da sincronização.',
-		swapPost: '{name} quer trocar: “{title}”. Alguém pode ficar com ela ou combinamos rapidamente?',
+		swapPost:
+			'{name} quer trocar: “{title}” ({date}). Alguém pode ficar com ela ou combinamos rapidamente?',
 		swapDuplicate: 'Já há um pedido de troca em aberto para esta tarefa no quadro.',
 		swapPosted: 'O pedido de troca foi publicado no quadro.',
 		takenOver: '“{title}” é agora uma tarefa tua.',

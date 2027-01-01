@@ -69,16 +69,17 @@ export const POST = withWgRoute<{ id: string }>('events occurrence', async (req,
 	});
 	if (!parsed.ok) return parsed.response;
 	const body = parsed.data;
+	const auth = await requireWgMember(req, code);
+	if (!auth.ok) return auth.response;
+	const { id: wgId, timeZone } = auth.wg;
 	if (
 		body.action === 'detach' &&
 		body.endsAt &&
-		eventInstant(body.endsAt, body.allDay) < eventInstant(body.startsAt, body.allDay)
+		eventInstant(body.endsAt, body.allDay, timeZone) <
+			eventInstant(body.startsAt, body.allDay, timeZone)
 	) {
 		return badRequest('ends_before_start');
 	}
-	const auth = await requireWgMember(req, code);
-	if (!auth.ok) return auth.response;
-	const wgId = auth.wg.id;
 
 	try {
 		// A retry with the same key replays the first answer, so a lost response never turns the
@@ -137,6 +138,7 @@ export const POST = withWgRoute<{ id: string }>('events occurrence', async (req,
 					{ ...serializeWgEvent(root), recurrence: root.recurrence },
 					new Date(occurrenceMs),
 					new Date(occurrenceMs),
+					timeZone,
 				).some((occurrence) => Date.parse(occurrence.startsAt) === occurrenceMs);
 				if (!isOccurrence) return rejectWrite(notFound('occurrence_not_found'));
 
@@ -163,8 +165,8 @@ export const POST = withWgRoute<{ id: string }>('events occurrence', async (req,
 							wgId,
 							title: body.title,
 							description: body.description ?? null,
-							startsAt: eventInstant(body.startsAt, body.allDay),
-							endsAt: body.endsAt ? eventInstant(body.endsAt, body.allDay) : null,
+							startsAt: eventInstant(body.startsAt, body.allDay, timeZone),
+							endsAt: body.endsAt ? eventInstant(body.endsAt, body.allDay, timeZone) : null,
 							allDay: body.allDay,
 							location: body.location ?? null,
 							recurrence: null,

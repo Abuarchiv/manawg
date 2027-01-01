@@ -10,6 +10,7 @@ type Case = [eventType: string, metadata: Record<string, unknown>, summary: stri
 /** German summaries as stored in the summary column. */
 const GERMAN_SUMMARIES: Case[] = [
 	['absence.created', {}, 'Anna hat eine Abwesenheit eingetragen.'],
+	['absence.updated', {}, 'Anna hat eine Abwesenheit geändert.'],
 	['absence.deleted', {}, 'Anna hat eine Abwesenheit entfernt.'],
 	['announcement.comment.created', {}, 'Anna hat eine Antwort geschrieben.'],
 	['announcement.comment.updated', {}, 'Anna hat eine Antwort bearbeitet.'],
@@ -40,7 +41,7 @@ const GERMAN_SUMMARIES: Case[] = [
 	['chore.updated', { title: 'Bad' }, 'Anna hat Bad geändert.'],
 	['chore.deleted', { title: 'Bad' }, 'Anna hat Bad aus dem Putzplan entfernt.'],
 	['chore.completed', { title: 'Bad' }, 'Anna hat Bad erledigt.'],
-	['chore.completion_undone', { title: 'Bad' }, 'Anna hat Bad als erledigt zurückgenommen.'],
+	['chore.completion_undone', { title: 'Bad' }, 'Anna hat Bad wieder als offen markiert.'],
 	['chore.skipped', { title: 'Bad' }, 'Anna hat Bad diese Runde übersprungen.'],
 	['event.created', { title: 'Grillen' }, 'Anna hat den Termin „Grillen“ angelegt.'],
 	['event.updated', { title: 'Grillen' }, 'Anna hat den Termin „Grillen“ geändert.'],
@@ -212,8 +213,8 @@ test('an event without its sentence parameters is refused', () => {
 });
 
 test('the feed renders the same sentence per locale and the reader own verb forms', () => {
-	const de = serverRenderContext('de');
-	const en = serverRenderContext('en');
+	const de = serverRenderContext('de', 'Europe/Berlin');
+	const en = serverRenderContext('en', 'Europe/Berlin');
 	const feed = (ctx: typeof de, self: boolean) => {
 		const message = auditFeedMessage('chore.completed', { title: 'Bad' }, ctx.locale, self);
 		return message ? ctx.render(message) : null;
@@ -225,7 +226,7 @@ test('the feed renders the same sentence per locale and the reader own verb form
 });
 
 test('German keeps the reader-own wording of the earlier client rewrite', () => {
-	const de = serverRenderContext('de');
+	const de = serverRenderContext('de', 'Europe/Berlin');
 	const own = (eventType: string, metadata: Record<string, unknown>) => {
 		const message = auditFeedMessage(eventType, metadata, 'de', true);
 		return message ? de.render(message) : null;
@@ -241,7 +242,7 @@ test('German keeps the reader-own wording of the earlier client rewrite', () => 
 });
 
 test('English renders amounts, counts and units in the reader locale', () => {
-	const en = serverRenderContext('en');
+	const en = serverRenderContext('en', 'Europe/Berlin');
 	const say = (eventType: string, metadata: Record<string, unknown>) => {
 		const message = auditFeedMessage(eventType, metadata, 'en', false);
 		return message ? en.render(message) : null;

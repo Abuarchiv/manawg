@@ -87,15 +87,45 @@ interface RateLimiter {
 	): Promise<{ success: boolean; remaining: number; reset: number; reason?: string }>;
 }
 
+/** After Upstash failed, memory alone decides this long before Upstash is asked again. */
+const UPSTASH_RETRY_MS = 60_000;
+let upstashRetryAt = 0;
+
+/**
+ * An Upstash outage (a used-up monthly quota, no network) must not become an outage of the app, so
+ * production counts in memory until Upstash answers again. Several instances then count separately,
+ * which loosens a limit but never lifts it. Elsewhere the failure reaches `checkRateLimit`.
+ */
+function withMemoryFallback(upstash: RateLimiter, memory: RateLimiter): RateLimiter {
+	return {
+		async limit(key) {
+			if (rateLimitFailMode() === 'open') return upstash.limit(key);
+			if (Date.now() >= upstashRetryAt) {
+				try {
+					const result = await upstash.limit(key);
+					if (result.reason !== 'timeout') return result;
+				} catch {
+					// Reported below without the provider's message, which can hold request details.
+				}
+				upstashRetryAt = Date.now() + UPSTASH_RETRY_MS;
+				reportUnavailable('limiter-call-failed', 'counting in memory', true);
+			}
+			return memory.limit(key);
+		},
+	};
+}
+
 function build(limit: number, windowSec: number, prefix: string): RateLimiter | null {
-	if (!redis) return useMemoryLimiter ? createMemoryLimiter(limit, windowSec) : null;
-	return new Ratelimit({
+	const memory = createMemoryLimiter(limit, windowSec);
+	if (!redis) return useMemoryLimiter ? memory : null;
+	const upstash = new Ratelimit({
 		redis,
 		limiter: Ratelimit.slidingWindow(limit, `${windowSec} s`),
 		prefix: `manawg:${prefix}`,
 		analytics: false,
 		enableTelemetry: false,
 	});
+	return withMemoryFallback(upstash, memory);
 }
 
 // 10 / hour / IP: a flat signs up together on one Wi-Fi; the fourth member must not wait an hour.
@@ -146,7 +176,9 @@ export const dashboardLimiter = build(60, 60, 'dashboard'); // 60 dashboard read
 // bucket reasoning as the dashboard.
 export const expensesReadLimiter = build(60, 60, 'expenses-read'); // 60 expense-list reads / min / member
 export const unsubscribeLimiter = build(60, 60, 'unsubscribe'); // 60 mail unsubscribe calls / min / IP: mail providers share IPs
-export const healthLimiter = build(60, 60, 'health'); // 60 probes / min / IP: outside the middleware matcher
+// 60 probes / min / IP: outside the middleware matcher. In memory, because monitors ask every minute
+// around the clock and would use up a good part of Upstash's monthly quota on their own.
+export const healthLimiter: RateLimiter = createMemoryLimiter(60, 60);
 export const importLimiter = build(10, 3600, 'import-preview'); // 10 preview / hour / member
 export const importCommitLimiter = build(3, 3600, 'import-commit'); // 3 commit / hour / member
 
@@ -258,11 +290,11 @@ const lastReportedAt = new Map<string, number>();
  */
 function reportUnavailable(
 	cause: string,
-	failMode: 'open' | 'closed',
+	failMode: 'open' | 'closed' | 'counting in memory',
 	limiterCallFailed = false,
 ): void {
 	const isProduction = process.env.VERCEL_ENV === 'production';
-	const state = failMode === 'open' ? 'failing open' : 'failing closed';
+	const state = failMode === 'counting in memory' ? failMode : `failing ${failMode}`;
 
 	// An unconfigured limiter is only newsworthy in production; a limiter that
 	// throws is a defect anywhere, so it is always logged.

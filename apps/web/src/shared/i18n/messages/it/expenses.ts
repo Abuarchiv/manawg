@@ -78,8 +78,8 @@ export default {
 		statusOwn: 'Quota propria',
 		statusNone: 'Nessuna quota',
 		statusPaid: 'Pagata',
-		statusOffset: 'Compensato, nulla da saldare',
-		statusOpenToYou: 'Te la deve ancora',
+		statusOffset: 'Conta nei saldi',
+		payerEdits: 'Solo {name} può modificarla.',
 		statusOpen: 'Ancora da saldare',
 		edit: 'Modifica',
 		ask: 'Chiedi in chat',
@@ -96,6 +96,9 @@ export default {
 		deleteBody: 'La spesa «{description}» di {amount} e le relative quote verranno eliminate.',
 		markPaidTitle: 'Segnare come pagata?',
 		markOpenTitle: 'Segnare di nuovo da saldare?',
+		// Below the question whether a share is paid; a recorded payment leaves the share open.
+		paidSince:
+			'{debtor, select, you {Dopo questa spesa hai già pagato {amount} a {payerName}.} other {Dopo questa spesa {debtorName} ti ha già pagato {amount}.}}',
 		markPaidBody:
 			'{amount} per «{description}», da {debtor, select, you {te} other {{debtorName}}} a {payer, select, you {te} other {{payerName}}}. ManaWG non trasferisce denaro.',
 		markOpenBody:
@@ -140,7 +143,7 @@ export default {
 		deleteForbidden: 'Solo chi ha pagato o chi partecipa può eliminare questa spesa.',
 		expenseGone: 'Questa spesa non esiste più ed è stata rimossa dall’elenco.',
 		deleted: 'Spesa eliminata.',
-		paymentGone: 'Questo pagamento non esiste più. L’elenco delle spese è in aggiornamento.',
+		shareChanged: 'La spesa è stata modificata nel frattempo. Controlla l’importo e riprova.',
 		settled: 'Segnata come pagata.',
 		reopened: 'Segnata di nuovo da saldare.',
 		templateDeleted: 'Spesa fissa eliminata.',

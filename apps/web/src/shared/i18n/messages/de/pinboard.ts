@@ -59,7 +59,7 @@ export default {
 	/** Short enough for the ground beside a row being swiped. */
 	swipe: { reply: 'Antwort', seen: 'Gesehen', take: 'Mach ich', join: 'Helfe mit', ok: 'Passt' },
 	reuse: {
-		title: 'Weiterverwenden',
+		title: 'Woanders eintragen',
 		calendar: 'In den Kalender eintragen',
 		shopping: 'Auf die Einkaufsliste setzen',
 		chore: 'In den Putzplan eintragen',
@@ -85,8 +85,9 @@ export default {
 		editAria: 'Beitrag bearbeiten: {subject}',
 		copy: 'Text kopieren',
 		copyAria: 'Text kopieren: {subject}',
-		reuse: 'Weiterverwenden',
-		reuseAria: 'Beitrag weiterverwenden: {subject}',
+		copyPassword: 'Passwort kopieren',
+		reuse: 'Woanders eintragen',
+		reuseAria: 'Beitrag woanders eintragen: {subject}',
 		copied: 'Text kopiert.',
 		copyFailed: 'Kopieren nicht möglich. Markiere den Text in den Antworten von Hand.',
 		pin: 'Fixieren',
@@ -184,7 +185,7 @@ export default {
 		post: 'Posten',
 		pin: 'Fixieren',
 		pinned: 'Fixiert',
-		pinnedHint: 'Bleibt oben stehen. Die Mitteilung nennt den Text nicht.',
+		pinnedHint: 'Bleibt oben stehen. Der Push an die anderen zeigt den Text nicht.',
 	},
 	/** Templates for posts that stay pinned; every line behind the title is a field to fill in. */
 	info: {

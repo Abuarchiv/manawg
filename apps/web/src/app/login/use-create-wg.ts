@@ -8,6 +8,7 @@ import {
 } from '@/core/http/idempotency-key';
 import { REQUEST_TIMEOUT_MS, readApiErrorCode } from '@/core/infra/api-client';
 import { removeDraft } from '@/core/offline/drafts';
+import { deviceTimeZone } from '@/core/utils/device-time-zone';
 import { useMessage } from '@/shared/i18n/message';
 import posthog from '@/shared/lib/analytics';
 import {
@@ -61,7 +62,7 @@ export function useCreateWg({
 		busyRef.current = true;
 		setBusy(true);
 		clearError();
-		const body = { name: trimmedWg, creatorName: trimmedMe, currency };
+		const body = { name: trimmedWg, creatorName: trimmedMe, currency, timeZone: deviceTimeZone() };
 		const fingerprint = JSON.stringify(body);
 		const idempotencyKey = resolveIdempotencyKey(createRequestRef.current, fingerprint);
 		if (!idempotencyKey) {

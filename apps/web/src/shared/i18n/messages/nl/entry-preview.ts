@@ -109,6 +109,6 @@ export default {
 		second: 'Neemt iemand brood mee?',
 		third: 'Doe ik.',
 		placeholder: 'Schrijf een bericht',
-		send: 'Versturen',
+		send: 'Verzenden',
 	},
 } satisfies Catalog<typeof de>;

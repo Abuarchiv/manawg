@@ -14,7 +14,7 @@ export default {
 		loading: 'Loading events',
 		add: 'Add event',
 		timeZoneNotice:
-			'This device uses the time zone {zone}. Times appear in that zone, while repeating events and reminders follow Berlin time.',
+			'Times follow this device ({zone}), repeating events and reminders follow the flat ({flat}).',
 	},
 	load: {
 		events: 'Events could not be loaded.',
@@ -30,6 +30,7 @@ export default {
 	},
 	agenda: {
 		you: 'You',
+		away: '{self, select, yes {You are away} other {{name} is away}}',
 		done: 'Done',
 		recurring: 'repeating',
 	},
@@ -50,6 +51,7 @@ export default {
 			'{date}{events, plural, =0 {} one {, # event} other {, # events}}{hasChores, select, yes {, cleaning rota} other {}}',
 		dayListLabel: 'Events on the selected day',
 		noEvents: 'Nothing planned.',
+		expected: 'Expected: {chores}',
 	},
 	time: {
 		allDay: 'all day',

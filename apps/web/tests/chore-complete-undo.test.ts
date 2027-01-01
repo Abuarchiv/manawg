@@ -20,7 +20,7 @@ if (url) {
 }
 
 const code = 'CHU8PZAT';
-const wg = { id: '' };
+const wg = { id: '', timeZone: 'Europe/Berlin' };
 const caller = { memberId: '', name: 'Anna' };
 mock.module('@/core/guards/require-wg-member', {
 	namedExports: { requireWgMember: async () => ({ ok: true, wg, member: caller }) },
@@ -239,10 +239,10 @@ test('the list says which chores are waiting for a swap and what was done this w
 	assert.ok(list.weekCompletions.some(({ choreId }) => choreId === asked.choreId));
 });
 
-test('a completion older than two minutes stays', { skip }, async () => {
+test('a completion older than a day stays', { skip }, async () => {
 	const done = await completeChore('Undo expired');
 	await pool.query(
-		`UPDATE public.chores SET updated_at = now() - interval '3 minutes' WHERE id = $1`,
+		`UPDATE public.chores SET updated_at = now() - interval '25 hours' WHERE id = $1`,
 		[done.choreId],
 	);
 	const response = await undo(done);

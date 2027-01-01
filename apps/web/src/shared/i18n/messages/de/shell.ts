@@ -167,10 +167,10 @@ export default {
 		rateLimited: 'Zu viele Einladungen auf einmal. Versuch es in einer Stunde noch mal.',
 		mailUnavailable: 'Die Mail konnte nicht verschickt werden. Teile stattdessen den Link.',
 		failed: 'Das hat nicht geklappt. Versuch es noch mal.',
-		duplicate: 'Diese Adresse hat heute schon eine Einladung bekommen.',
+		duplicate: 'Diese Adresse hat heute schon eine Einladung bekommen. Teile stattdessen den Link.',
 		unconfirmed:
 			'Die Einladung ist wahrscheinlich unterwegs, der Versand wurde aber nicht bestätigt. Kommt sie nicht an, teile den Einladungslink.',
-		sent: 'Einladung ist unterwegs.',
+		sent: 'Einladung an {email} ist unterwegs.',
 		label: 'Per E-Mail einladen',
 		placeholder: 'name@beispiel.de',
 		sending: 'Einladung wird gesendet…',
@@ -251,7 +251,7 @@ export default {
 	wgNotFound: {
 		title: 'WG nicht gefunden',
 		description: 'Der 8-stellige Code ist falsch oder die WG wurde gelöscht.',
-		create: 'Neue WG erstellen oder beitreten',
+		create: 'WG erstellen oder beitreten',
 	},
 	loading: { wgPage: 'WG-Seite wird geladen' },
 } as const;

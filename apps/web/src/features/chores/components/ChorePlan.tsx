@@ -4,8 +4,9 @@ import { useLocale, useTranslations } from 'next-intl';
 import { type ReactNode, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Fold } from '@/components/wg/Fold';
+import { useWg } from '@/components/wg/WgContextProvider';
 import { isQueuedCreateId } from '@/core/offline/offline-queue';
-import { berlinDayKey } from '@/core/utils/berlin-day';
+import { dayKeyOf } from '@/core/utils/flat-day';
 import { formatShortDateRange } from '@/core/utils/time';
 import { dueDayKey } from '@/features/chores/chore-due-date';
 import { type ChoreGroupKey, getChoreStatus, needsSomeone } from '@/features/chores/chore-status';
@@ -76,10 +77,10 @@ function DayLeaf({ dayKey }: { dayKey: string }) {
 	const noon = `${dayKey}T12:00:00Z`;
 	return (
 		<h3 className="pointer-events-none relative z-1 w-7 shrink-0 pt-2.5 text-center @max-[14rem]:w-auto @max-[14rem]:text-left">
-			<span className="sr-only">{longDay(noon, locale)}</span>
+			<span className="sr-only">{longDay(noon, locale, 'UTC')}</span>
 			<span aria-hidden className="flex flex-col @max-[14rem]:flex-row @max-[14rem]:gap-1.5">
 				<span className="text-xs font-medium text-muted-foreground">
-					{shortWeekday(new Date(noon), locale, 'Europe/Berlin')}
+					{shortWeekday(new Date(noon), locale, 'UTC')}
 				</span>
 				<span className="text-lg leading-6 font-bold">{Number(dayKey.slice(8))}</span>
 			</span>
@@ -119,6 +120,7 @@ export function ChorePlan({
 	/** More rows are on their way. */
 	eventsLoading: boolean;
 }) {
+	const { wg } = useWg();
 	const t = useTranslations('chores.page');
 	const tGroups = useTranslations('chores.groups');
 	const tCommon = useTranslations('common');
@@ -129,13 +131,20 @@ export function ChorePlan({
 	const isMine = (chore: PlanChore) => chore.assignedMemberId === memberId;
 	const listed = choreGroups.flatMap(({ chores }) => chores);
 	const pickLead = (chores: PlanChore[]) =>
-		chores.find(isMine) ?? chores.find((chore) => needsSomeone(chore, memberId));
+		chores.find(isMine) ?? chores.find((chore) => needsSomeone(chore, memberId, wg.timeZone));
 	const lead = pickLead(listed);
 	const [firstLeadId] = useState(lead?.id);
 	// The own late chore is what the page opens with. Checking it off must not move the rest around.
-	const [lateFirst] = useState(
-		Boolean(lead && isMine(lead)) && getChoreStatus(lead?.nextDueAt ?? '').state === 'overdue',
-	);
+	const ownLate =
+		Boolean(lead && isMine(lead)) &&
+		getChoreStatus(lead?.nextDueAt ?? '', wg.timeZone).state === 'overdue';
+	const [lateFirst, setLateFirst] = useState(ownLate);
+	// The first look may show what this device remembers; the plan of the server decides.
+	const [loaded, setLoaded] = useState(!plan.initialLoading);
+	if (!loaded && !plan.initialLoading) {
+		setLoaded(true);
+		setLateFirst(ownLate);
+	}
 
 	const row = (chore: PlanChore, dated = false) => {
 		const entry = finished.get(chore.id);
@@ -144,7 +153,8 @@ export function ChorePlan({
 			<ChoreRow
 				key={chore.id}
 				lead={
-					chore === lead && !['planned', 'unknown'].includes(getChoreStatus(chore.nextDueAt).state)
+					chore === lead &&
+					!['planned', 'unknown'].includes(getChoreStatus(chore.nextDueAt, wg.timeZone).state)
 				}
 				dated={dated}
 				chore={chore}
@@ -176,6 +186,8 @@ export function ChorePlan({
 			chore={chore}
 			isMine={byMe(chore)}
 			appear={chore.id === settledId}
+			undoing={plan.isPending(pendingKeys.undo(chore.id))}
+			onUndo={actions.handleUndo}
 			onOpen={onOpen}
 		/>
 	);
@@ -184,10 +196,11 @@ export function ChorePlan({
 	/** Everything on one day of the calendar. */
 	const rowsOf = (day: PlanDay<PlanChore>, dated = false): ReactNode[] => {
 		const due = listed
-			.filter((chore) => dueDayKey(chore.nextDueAt) === day.key)
+			.filter((chore) => dueDayKey(chore.nextDueAt, wg.timeZone) === day.key)
 			.sort((a, b) => Number(isMine(b)) - Number(isMine(a)));
 		// Only today's round can still be on its row; earlier days keep theirs.
-		const done = day.key === berlinDayKey(new Date()) ? day.done.filter(settled) : day.done;
+		const done =
+			day.key === dayKeyOf(new Date(), wg.timeZone) ? day.done.filter(settled) : day.done;
 		return [
 			...due.map((chore) => row(chore, dated)),
 			...(events.get(day.key) ?? []),
@@ -216,7 +229,7 @@ export function ChorePlan({
 			<PlanSection
 				key={day.key}
 				id="chore-day"
-				title={formatDay(`${day.key}T12:00:00Z`, locale, {
+				title={formatDay(`${day.key}T12:00:00Z`, locale, 'UTC', {
 					weekday: 'long',
 					day: 'numeric',
 					month: 'short',
@@ -226,7 +239,7 @@ export function ChorePlan({
 				{rows.length === 0 && (
 					<>
 						<p className="text-body text-muted-foreground">{t('dayFree')}</p>
-						{day.key >= berlinDayKey(new Date()) && (
+						{day.key >= dayKeyOf(new Date(), wg.timeZone) && (
 							<Button variant="secondary" className="mt-3 self-start" onClick={onAdd}>
 								{t('addForDay')}
 							</Button>
@@ -246,7 +259,7 @@ export function ChorePlan({
 			<PlanSection
 				key={first.key}
 				id="chore-week"
-				title={formatShortDateRange(first.key, last.key, locale)}
+				title={formatShortDateRange(first.key, last.key, 'UTC', locale)}
 				action={{ label: t('showAll'), onClick: onShowAll }}
 			>
 				{filled.length === 0 && !eventsLoading && (
@@ -268,17 +281,21 @@ export function ChorePlan({
 		);
 	}
 
-	const today = berlinDayKey(new Date());
+	const today = dayKeyOf(new Date(), wg.timeZone);
 	// The own chore of another day leaves its group and stands right below today.
 	const next =
-		lead && isMine(lead) && ['planned', 'unknown'].includes(getChoreStatus(lead.nextDueAt).state)
+		lead &&
+		isMine(lead) &&
+		['planned', 'unknown'].includes(getChoreStatus(lead.nextDueAt, wg.timeZone).state)
 			? lead
 			: undefined;
 	const group = (key: ChoreGroupKey) =>
 		choreGroups.find((entry) => entry.key === key)?.chores.filter((chore) => chore !== next) ?? [];
 	const doneToday = plan.chores.filter(
 		(chore) =>
-			settled(chore) && chore.lastCompletedAt && dueDayKey(chore.lastCompletedAt) === today,
+			settled(chore) &&
+			chore.lastCompletedAt &&
+			dueDayKey(chore.lastCompletedAt, wg.timeZone) === today,
 	);
 	const dueToday = group('today');
 	const eventsToday = events.get(today) ?? [];
@@ -293,7 +310,10 @@ export function ChorePlan({
 	const planned = group('next');
 	// A chore without a readable date has the empty key and stands last.
 	const days = [
-		...new Set([...planned.map(({ nextDueAt }) => dueDayKey(nextDueAt)), ...events.keys()]),
+		...new Set([
+			...planned.map(({ nextDueAt }) => dueDayKey(nextDueAt, wg.timeZone)),
+			...events.keys(),
+		]),
 	]
 		.filter((key) => key === '' || key > today)
 		.sort((a, b) => (a || 'z').localeCompare(b || 'z'));
@@ -303,7 +323,7 @@ export function ChorePlan({
 	const near = days.filter((key) => key <= lastNear);
 	const later = days.filter((key) => key > lastNear);
 	const plannedOn = (key: string) =>
-		planned.filter(({ nextDueAt }) => dueDayKey(nextDueAt) === key);
+		planned.filter(({ nextDueAt }) => dueDayKey(nextDueAt, wg.timeZone) === key);
 	const laterCount = later.reduce(
 		(sum, key) => sum + plannedOn(key).length + (events.get(key)?.length ?? 0),
 		0,

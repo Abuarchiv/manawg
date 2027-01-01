@@ -16,6 +16,7 @@ const state = {
 	sdkKeys: [] as string[],
 	pending: [] as Array<Promise<unknown>>,
 	exceptions: [] as unknown[][],
+	failing: false,
 };
 
 const redis = new Proxy(
@@ -54,6 +55,7 @@ class TestRatelimit extends SdkRatelimit {
 		const limit = this.limit.bind(this);
 		this.limit = async (...args: Parameters<SdkRatelimit['limit']>) => {
 			state.sdkKeys.push(args[0]);
+			if (state.failing) throw new Error('max requests limit exceeded');
 			const result = await limit(...args);
 			if (result.pending) state.pending.push(result.pending);
 			return result;
@@ -183,4 +185,45 @@ test('Preview answers a half-configured limiter closed, an unconfigured one open
 		assert.equal((await blankToken.checkRateLimit(null, '198.51.100.52', 'open')).success, false);
 		assert.equal((await none.checkRateLimit(null, '198.51.100.53', 'open')).success, true);
 	});
+});
+
+test('an Upstash outage in production counts in memory instead of turning everyone away', async (t) => {
+	t.mock.method(console, 'error', () => {});
+	t.mock.timers.enable({ apis: ['Date'], now: Date.now() + 3_600_000 });
+	state.exceptions = [];
+	state.sdkKeys = [];
+	state.failing = true;
+	rateLimit.resetOpenStateReporting();
+	const ip = '198.51.100.60';
+	try {
+		await withEnv({ NODE_ENV: 'production', VERCEL_ENV: 'production' }, async () => {
+			const results = [];
+			for (let call = 0; call < 11; call += 1) {
+				results.push(await rateLimit.checkRateLimit(rateLimit.registerLimiter, ip));
+			}
+			// The limit of ten still holds, and the eleventh is a plain refusal, not an outage.
+			assert.deepEqual(
+				results.map(({ success }) => success),
+				[...Array(10).fill(true), false],
+			);
+			assert.equal(results[10]?.limiterUnavailable, undefined);
+			assert.equal(state.sdkKeys.length, 1, 'Upstash is left alone after it failed');
+			assert.equal(state.exceptions.length, 1);
+
+			// It is asked again a minute later and decides as soon as it answers.
+			state.failing = false;
+			t.mock.timers.tick(60_000);
+			assert.equal((await rateLimit.checkRateLimit(rateLimit.registerLimiter, ip)).success, true);
+			assert.equal(state.sdkKeys.length, 2);
+		});
+	} finally {
+		state.failing = false;
+	}
+});
+
+test('the health probe spends no Upstash request', async () => {
+	state.sdkKeys = [];
+	const result = await rateLimit.checkRateLimit(rateLimit.healthLimiter, 'health:198.51.100.61');
+	assert.equal(result.success, true);
+	assert.deepEqual(state.sdkKeys, []);
 });

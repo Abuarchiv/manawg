@@ -31,8 +31,6 @@ const ring =
 const column =
 	'flex w-[68px] flex-col items-center gap-1 rounded-2xl outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.94]';
 
-const PLACES = [1, 2, 3];
-
 /** Faces of everyone who did something this week; a green ring means there is something new. */
 export function StoryTray({
 	activity,
@@ -41,7 +39,7 @@ export function StoryTray({
 }: {
 	activity: DashboardData['activity'];
 	replies: Replies;
-	/** A flat that is still filling up: free places next to the faces, each a way to invite. */
+	/** A flat that is still filling up: a free place next to the faces, the way to invite. */
 	invites: boolean;
 }) {
 	const locale = useLocale() as Locale;
@@ -52,8 +50,8 @@ export function StoryTray({
 	const { seen, markSeen } = useSeenStories(wg.id, identity.memberId);
 	const [open, setOpen] = useState<OpenStory | null>(null);
 	const people = useMemo(
-		() => buildStories(activity, members, identity.memberId, Date.now()),
-		[activity, members, identity.memberId],
+		() => buildStories(activity, members, identity.memberId, wg.timeZone, Date.now()),
+		[activity, members, identity.memberId, wg.timeZone],
 	);
 	if (people.length === 0 && !invites) return null;
 
@@ -139,21 +137,17 @@ export function StoryTray({
 					</li>
 				))}
 				{invites && (
-					<li className="flex min-w-0 flex-1">
+					<li>
 						<Link
 							href={`/wg/${encodeURIComponent(wg.shareCode)}/settings#access`}
 							aria-label={tInvite('invite')}
-							className={cn(column, 'w-auto')}
+							className={column}
 						>
-							<span className="flex gap-4" aria-hidden>
-								{PLACES.slice(0, Math.max(1, 4 - members.length)).map((place) => (
-									<span
-										key={place}
-										className="flex size-[68px] items-center justify-center rounded-full border-2 border-dashed border-foreground/30 text-muted-foreground"
-									>
-										<PlusIcon className="size-5" />
-									</span>
-								))}
+							<span
+								aria-hidden
+								className="flex size-[68px] items-center justify-center rounded-full border-2 border-dashed border-foreground/30 text-muted-foreground"
+							>
+								<PlusIcon className="size-5" />
 							</span>
 							<span className="text-center text-xs font-semibold">{t('invite')}</span>
 						</Link>

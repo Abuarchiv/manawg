@@ -24,7 +24,7 @@ if (url) {
 }
 
 const code = 'ABS8PZAT';
-const wg = { id: '', name: 'WG A' };
+const wg = { id: '', name: 'WG A', timeZone: 'Europe/Berlin' };
 const caller = { memberId: '', name: 'Anna' };
 mock.module('@/core/guards/require-wg-member', {
 	namedExports: { requireWgMember: async () => ({ ok: true, wg, member: caller }) },
@@ -94,6 +94,54 @@ test('two members of one WG can be away on the same days, one member cannot over
 	assert.equal((await POST(createAbsence(ids.ben, start, end), ctx())).status, 200);
 	const again = await POST(createAbsence(ids.anna, '2031-07-05T00:00:00.000Z', end), ctx());
 	assert.equal(again.status, 409);
+});
+
+test('changing an absence ignores its own days but no other absence, member or WG', {
+	skip,
+}, async () => {
+	const { PATCH } = await import('../src/app/api/wg/[code]/absences/[id]/route.ts');
+	const insert = async (wgId: string, memberId: string, from: string, to: string) =>
+		(
+			await rows<{ id: string }>(
+				`INSERT INTO public.member_absences (wg_id, member_id, start_date, end_date, reason)
+				 VALUES ($1, $2, $3, $4, 'Old') RETURNING id`,
+				[wgId, memberId, from, to],
+			)
+		)[0]?.id ?? '';
+	const own = await insert(ids.wgA, ids.ben, '2033-01-01T00:00:00Z', '2033-01-05T12:00:00Z');
+	await insert(ids.wgA, ids.ben, '2033-02-01T00:00:00Z', '2033-02-05T12:00:00Z');
+	const annas = await insert(ids.wgA, ids.anna, '2033-01-01T00:00:00Z', '2033-01-05T12:00:00Z');
+	const foreign = await insert(
+		ids.wgB,
+		ids.foreignMember,
+		'2033-01-01T00:00:00Z',
+		'2033-01-05T12:00:00Z',
+	);
+	const change = async (id: string, endDate: string) =>
+		(
+			await PATCH(
+				new NextRequest(`https://example.invalid/api/wg/${code}/absences/${id}`, {
+					method: 'PATCH',
+					headers: { 'content-type': 'application/json' },
+					body: JSON.stringify({ startDate: '2033-01-02T00:00:00.000Z', endDate, reason: null }),
+				}) as never,
+				ctx({ id }),
+			)
+		).status;
+	caller.memberId = ids.ben;
+	assert.equal(await change(own, '2033-01-20T22:59:59.999Z'), 200);
+	assert.equal(await change(own, '2033-02-02T22:59:59.999Z'), 409);
+	assert.equal(await change(own, '2033-01-01T22:59:59.999Z'), 400);
+	assert.equal(await change(annas, '2033-01-20T22:59:59.999Z'), 403);
+	assert.equal(await change(foreign, '2033-01-20T22:59:59.999Z'), 404);
+	const stored = await rows<{ id: string; end_date: Date; reason: string | null }>(
+		'SELECT id, end_date, reason FROM public.member_absences WHERE id = ANY($1)',
+		[[own, annas, foreign]],
+	);
+	const byId = new Map(stored.map((row) => [row.id, [row.end_date.toISOString(), row.reason]]));
+	assert.deepEqual(byId.get(own), ['2033-01-20T22:59:59.999Z', null]);
+	assert.deepEqual(byId.get(annas), ['2033-01-05T12:00:00.000Z', 'Old']);
+	assert.deepEqual(byId.get(foreign), ['2033-01-05T12:00:00.000Z', 'Old']);
 });
 
 test('an absence of another WG is not listed', { skip }, async () => {

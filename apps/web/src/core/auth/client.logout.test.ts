@@ -248,6 +248,32 @@ test('logout with unsent actions asks first and keeps the session when declined'
 	}
 });
 
+test('logout counts chat messages that never went out', async () => {
+	const state = harness();
+	const storage = replaceLocalStorage({
+		manawg_account: 'account-b',
+		'manawg:draft:ABCD2345:member-a:chat': '{"body":"typed"}',
+		'manawg:draft:ABCD2345:member-a:chat:outbox': '{"items":[{},{}]}',
+	});
+	const window = Object.assign(new EventTarget(), { localStorage: storage.store });
+	Object.defineProperty(globalThis, 'window', { configurable: true, value: window });
+	try {
+		const asked: number[] = [];
+		await state.client.signOutSocialAccount([], {
+			confirmDiscard: async (count) => {
+				asked.push(count);
+				return false;
+			},
+		});
+		assert.deepEqual(asked, [2]);
+		assert.deepEqual(storage.removed, []);
+	} finally {
+		Reflect.deleteProperty(globalThis, 'window');
+		storage.restore();
+		state.cleanup();
+	}
+});
+
 test('logout still asks before discarding when the pre-logout sync throws', async () => {
 	const state = harness();
 	queue.unsent = 2;

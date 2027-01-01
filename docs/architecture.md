@@ -211,7 +211,8 @@ Keeping the key on 429 is safe because no route stores a 429 as a replayable res
 - Manual settlement sets `expense_splits.settled_at`
   (`/api/wg/<code>/expenses/[id]/splits/[splitId]/settle`, `/expenses/settle-batch`).
 - Recorded payments, shown as "Payments" (`/api/wg/<code>/payments/manual`, `features/expenses/server/manual-payment.ts`)
-  record the whole net debt of a pair as one `expense_payments` row with status `completed`;
+  record the net debt of a pair, or with `amountCents` a part of it, as one `expense_payments` row
+  with status `completed`;
   voiding sets it to `voided`. Payment work takes a per-WG advisory lock (`lockExpensePayments`).
 - Recurring expenses (UI label "Fixkosten") are templates in `recurring_expenses`, materialized by the
   `recurring-advance` cron. `anchor_at` keeps the day-of-month (31.01 → 28.02 → 31.03); edits are
@@ -255,8 +256,8 @@ reads the dashboard and `CachedFetchSeed` (`core/hooks/cached-fetch-seed.tsx`) p
 cache. Tab changes render from the cache and skip the read. What the server renders there must not
 depend on the device's time zone; events, which do, still load in the browser.
 
-Other client hooks that several features share live in `core/hooks/` (`use-confirm-delete.ts`,
-`use-pending-set.ts`, `use-stable-callback.ts`); the offline queue sync hook is
+Other client hooks that several features share live in `core/hooks/`
+(`use-pending-set.ts`, `use-stable-callback.ts`); the offline queue sync hook is
 `core/offline/use-offline-queue-sync.ts`. Hook files are kebab-case (`use-*.ts`), enforced by
 `scripts/check-architecture.mjs`.
 
@@ -272,7 +273,8 @@ Small helpers that several features use, with the layer they live in:
 | --- | --- | --- |
 | `core/utils/amount.ts` | core | Typed text to the smallest unit of a currency and back: `parseAmount`, `formatAmountInput` |
 | `core/utils/money.ts` | core | Amounts as displayed: `formatMoney`, `currencySign`, `normalizeCurrency` |
-| `core/utils/time.ts` `formatDayMonthYear` | core | Berlin day with year (`06.10.2026`) from an ISO timestamp; the parse counterpart is `parseDayMonthYear` in `features/expenses/import-csv-helpers.ts` |
+| `core/utils/time.ts` `formatDayMonthYear` | core | Day of the flat with year (`06.10.2026`) from an ISO timestamp; the parse counterpart is `parseDayMonthYear` in `features/expenses/import-csv-helpers.ts` |
+| `core/utils/flat-day.ts` | core | Days, midnights and wall-clock times in the zone of a flat: `dayKeyOf`, `startOfDay`, `instantAtWallTime` |
 | `shared/lib/support-mailto.ts` `SUPPORT_MAILTO` | shared | The support `mailto:` link used by error screens |
 | `core/db/pg-errors.ts` | core | Pure Postgres error inspection (`isUniqueViolation`, `findUniqueViolation`); no server imports, so client-safe feature files may use it |
 | `core/infra/api-client.ts` `readApiErrorCode` | core | Reads the `error` code of a failed API response |
@@ -301,7 +303,7 @@ Mutation error copy goes through `mutationError` (`core/http/error-codes.ts`); f
   `x-manawg-push-endpoint` when it reads the settings, and hands its subscription over again when
   the answer says `deviceRegistered: false`.
 - `core/notifications/notification-dispatch.ts` `dispatchNotification` resolves active members,
-  applies per-category preferences (`notify_*` columns), quiet hours (Berlin time, skipped for
+  applies per-category preferences (`notify_*` columns), quiet hours (the flat's time, skipped for
   `urgent`) and `push_opt_in`, and sends in batches of 10. `dispatchNotificationSafely` adds a
   5 s timeout so a push failure never fails the triggering request.
 - A browser endpoint is stored once per member (`(member_id, endpoint)` unique), so one device
@@ -393,7 +395,9 @@ Five cron jobs, scheduled by `apps/web/vercel.json` on Vercel and by the `cron` 
 (`scripts/selfhost/cron.mjs`) in Docker; see the table in [development](development.md#cron-jobs). All open with
 `requireCronSecret` (constant-time bearer compare, `core/infra/cron-auth.ts`) and fail closed
 without `CRON_SECRET`, cap
-work per run (batches, limits) and leave the rest to the next run. Reminder crons deduplicate
+work per run (batches, limits) and leave the rest to the next run. Reminder crons run
+three times a day and serve the flats where it is between 8:00 and 16:00
+(`core/db/flat-time-zones.ts`), so nobody is woken up. They deduplicate
 with claim rows/throttle timestamps so a re-run does not notify twice.
 
 ## Key decisions
@@ -404,10 +408,12 @@ with claim rows/throttle timestamps so a re-run does not notify twice.
 - **Supabase session as the only identity proof.** A second per-member token would prove
   nothing the session cookie does not; the client sends only the expected member id, which the
   server checks against the session (`core/guards/api-auth.ts`).
-- **Rate limiter never passes traffic unthrottled in production.** On Vercel a missing or failing
-  Upstash answers 503 instead of leaving share-code lookups (brute-force defense) and writes
-  unthrottled, because serverless instances cannot share memory. A standalone server counts in its
-  own memory instead (`core/rate-limit.ts`, `core/memory-rate-limit.ts`).
+- **Rate limiter never passes traffic unthrottled in production.** On Vercel a missing Upstash
+  answers 503 instead of leaving share-code lookups (brute-force defense) and writes unthrottled. A
+  standalone server counts in its own memory instead. When a configured Upstash fails (an outage, a
+  used-up monthly quota), production counts in memory as well and asks Upstash again after a minute:
+  several instances then count separately, which loosens the limits but keeps the app up. The health
+  probe always counts in memory (`core/rate-limit.ts`, `core/memory-rate-limit.ts`).
 - **Missing env does not crash boot.** A crash would take down every tenant; instead
   `instrumentation.ts` reports to Sentry and logs, and features degrade.
 - **Validation before auth in WG routes.** `withWgRoute` does not call `requireWgMember`, so
@@ -486,10 +492,16 @@ These behaviors are deliberate.
   the creation-time share code) are removed before the response (`core/audit-visibility.ts`).
 - **Member names** are unique ignoring case among active members. A moved-out member who holds a name
   a current member wants is renamed to "Name (2)", numbered, with no language in the stored name. The cap of 20 counts active members only.
-- **Time zones.** Event times are entered and shown in the device's zone; repeats, reminders and the
-  calendar feed follow Berlin wall time. A device elsewhere gets a notice on the calendar page
-  (`TimeZoneNotice`). Pinning every display to Berlin would change the month grid, the plan and
-  all-day handling together and is not planned.
+- **Time zones.** A flat has one zone (`wgs.time_zone`), taken from the device that creates it; the
+  admin can change it. It decides what is due today, when a month ends, when repeats and reminders
+  fall, and what the calendar feed says. Flats from before the setting stay on Europe/Berlin. When
+  the zone changes, chores, absences and recurring expenses keep their day and time, and booked
+  expenses their day. Open pages learn of it from the change poll. Timed events start at the moment they did, because they were entered in the device's zone. A series
+  repeats from there by the new clock, and its removed dates stay removed
+  (`composition/move-time-zone.ts`). A renamed zone is stored by its old name, which every device
+  knows, and shown by the new one (`core/validators/time-zone.ts`). Event times are
+  entered and shown in the device's zone; a device whose clock differs from the flat's gets a notice
+  on the calendar page (`TimeZoneNotice`).
 - **One date of a series.** A repeating event keeps its removed dates as `EXDATE=` in the rule
   (`features/events/event-recurrence-rule.ts`, capped by `MAX_EXDATES`); changing one date removes it
   and creates a single event in one transaction (`POST /events/[id]/occurrence`). Removed dates still

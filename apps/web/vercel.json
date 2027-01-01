@@ -13,15 +13,39 @@
 	"crons": [
 		{
 			"path": "/api/cron/chore-reminders",
+			"schedule": "0 0 * * *"
+		},
+		{
+			"path": "/api/cron/chore-reminders",
 			"schedule": "0 8 * * *"
 		},
 		{
+			"path": "/api/cron/chore-reminders",
+			"schedule": "0 16 * * *"
+		},
+		{
 			"path": "/api/cron/recurring-advance",
-			"schedule": "10 6 * * *"
+			"schedule": "10 0 * * *"
+		},
+		{
+			"path": "/api/cron/recurring-advance",
+			"schedule": "10 8 * * *"
+		},
+		{
+			"path": "/api/cron/recurring-advance",
+			"schedule": "10 16 * * *"
+		},
+		{
+			"path": "/api/cron/event-reminders",
+			"schedule": "0 1 * * *"
 		},
 		{
 			"path": "/api/cron/event-reminders",
 			"schedule": "0 9 * * *"
+		},
+		{
+			"path": "/api/cron/event-reminders",
+			"schedule": "0 17 * * *"
 		},
 		{
 			"path": "/api/cron/maintenance",

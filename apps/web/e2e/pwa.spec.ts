@@ -3,6 +3,7 @@
 
 import { writeFile } from 'node:fs/promises';
 import { expect, type Page, type Route, test } from '@playwright/test';
+import { FIXTURE_AUTH_USER_ID } from '../src/fixtures/data';
 import { isIosLikeDevice } from '../src/shared/lib/pwa-install';
 import {
 	dismissOnboarding,
@@ -434,6 +435,58 @@ test.describe('offline page', () => {
 			await expect(page.getByRole('heading', { name: 'Du bist offline' })).toBeVisible();
 			await expect(page.getByText('Einkaufsliste, gerade eben')).toBeVisible();
 			await expect(page.getByText('Milch')).toBeVisible();
+		});
+
+		test('the shopping list seen last can be ticked off without a connection', async ({ page }) => {
+			await page.route('**/api/wg/mine', (route) => route.abort());
+			await seedOfflineState(page);
+			await page.addInitScript(
+				({ wg, authUserId }) => {
+					if (localStorage.getItem(`manawg:shopping-list:${wg.shareCode}`)) return;
+					const item = { addedByMemberId: wg.memberId, boughtAt: null, boughtByMemberId: null };
+					const at = new Date().toISOString();
+					localStorage.setItem(
+						`manawg:shopping-list:${wg.shareCode}`,
+						JSON.stringify({
+							wgId: wg.id,
+							memberId: wg.memberId,
+							authUserId,
+							savedAt: Date.now(),
+							items: [
+								{
+									...item,
+									id: 'item-1',
+									name: 'Brot',
+									quantity: '2',
+									createdAt: at,
+									updatedAt: at,
+								},
+							],
+						}),
+					);
+				},
+				{ wg: FIXTURE_WG, authUserId: FIXTURE_AUTH_USER_ID },
+			);
+			await navigateToFeature(page, '/offline');
+
+			const list = page.getByRole('region', { name: 'Einkaufsliste' });
+			const bread = list.getByRole('checkbox', { name: 'Brot: gekauft' });
+			// What still waits belongs to the list as well, and stands only there.
+			await expect(list.getByRole('checkbox', { name: 'Milch: gekauft' })).toBeVisible();
+			await expect(page.getByText('Milch')).toHaveCount(1);
+			const waiting = () =>
+				page.evaluate(() =>
+					JSON.parse(localStorage.getItem('manawg:offline-actions') ?? '[]').map(
+						(entry: { type: string }) => entry.type,
+					),
+				);
+
+			await list.getByText('Brot').click();
+			await expect(bread).toBeChecked();
+			expect(await waiting()).toEqual(['shopping.create', 'shopping.update']);
+			await bread.click();
+			await expect(bread).not.toBeChecked();
+			expect(await waiting()).toEqual(['shopping.create']);
 		});
 
 		test('offers the remembered WG offline when an identity exists but nothing is queued', async ({

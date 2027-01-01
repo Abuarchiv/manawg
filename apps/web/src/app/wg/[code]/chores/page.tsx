@@ -10,7 +10,7 @@ import { CreateMenu } from '@/components/wg/CreateMenu';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
 import { StageSheet } from '@/components/wg/Stage';
 import { useWg } from '@/components/wg/WgContextProvider';
-import { berlinDayKey } from '@/core/utils/berlin-day';
+import { dayKeyOf } from '@/core/utils/flat-day';
 import { AwayRow } from '@/features/chores/components/AwayRow';
 import { ChoreCalendar } from '@/features/chores/components/ChoreCalendar';
 import {
@@ -19,7 +19,6 @@ import {
 	StarterBar,
 } from '@/features/chores/components/ChoreListEmpty';
 import { ChorePlan } from '@/features/chores/components/ChorePlan';
-import { ChoreSheet } from '@/features/chores/components/ChoreSheet';
 import { ChoresHeader } from '@/features/chores/components/ChoresHeader';
 import type { PlanChore } from '@/features/chores/components/chore-types';
 import { DivideRow } from '@/features/chores/components/DivideRow';
@@ -28,7 +27,6 @@ import { ListSkeleton } from '@/features/chores/components/ListSkeleton';
 import { RestartPlan } from '@/features/chores/components/RestartPlan';
 import { useChoresPage } from '@/features/chores/hooks/use-chores-page';
 import { pendingKeys } from '@/features/chores/pending-keys';
-import { cn } from '@/shared/lib/cn';
 import { useNewParam } from '@/shared/lib/use-new-param';
 import { usePreload } from '@/shared/lib/use-preload';
 import { whenOnline } from '@/shared/lib/when-online';
@@ -58,8 +56,12 @@ const ChoreEditDrawer = dynamic(
 const loadAbsences = () =>
 	import('@/features/chores/components/AbsenceSheet').then((module) => module.AbsenceSheet);
 const AbsenceSheet = dynamic(whenOnline(loadAbsences), { ssr: false });
+const loadChore = () =>
+	import('@/features/chores/components/ChoreSheet').then((module) => module.ChoreSheet);
+const ChoreSheet = dynamic(whenOnline(loadChore), { ssr: false });
 
 export default function ChoresPage() {
+	usePreload(loadChore);
 	usePreload(loadConfirm);
 	usePreload(loadComplete);
 	usePreload(loadAbsences);
@@ -74,7 +76,12 @@ export default function ChoresPage() {
 	const [day, setDay] = useState<string | null>(null);
 	/** The calendar shows the next week, and the plan only that one. */
 	const [turned, setTurned] = useState(false);
-	const [sheet, setSheet] = useState<{ id: string; open: boolean; photo: HTMLElement | null }>();
+	const [sheet, setSheet] = useState<{
+		id: string;
+		open: boolean;
+		photo: HTMLElement | null;
+		done?: boolean | undefined;
+	}>();
 	const [editId, setEditId] = useState<string | null>(null);
 	const [confirm, setConfirm] = useState<{ kind: 'skip' | 'remove'; chore: PlanChore } | null>(
 		null,
@@ -153,12 +160,12 @@ export default function ChoresPage() {
 							<Link
 								href={`/wg/${encodeURIComponent(wg.shareCode)}/calendar`}
 								prefetch
-								className={cn(buttonVariants({ variant: 'secondary', size: 'sm' }), 'mr-3')}
+								className={buttonVariants({ variant: 'secondary', size: 'sm' })}
 							>
 								{tEvents('month')}
 							</Link>
 						}
-						todayKey={berlinDayKey(new Date())}
+						todayKey={dayKeyOf(new Date(), wg.timeZone)}
 						selected={day}
 						onSelect={setDay}
 						nameOf={(chore) =>
@@ -218,9 +225,9 @@ export default function ChoresPage() {
 							if (day) create.changeFields({ dueDay: day });
 							create.setShowForm(true);
 						}}
-						onOpen={(id, photo) => {
+						onOpen={(id, photo, done) => {
 							completedRef.current = null;
-							setSheet({ id, open: true, photo });
+							setSheet({ id, open: true, photo, done });
 						}}
 						onSkip={(chore) => setConfirm({ kind: 'skip', chore })}
 					/>
@@ -233,7 +240,7 @@ export default function ChoresPage() {
 						<AwayRow absences={plan.absences} />
 						{!empty && (
 							<FairnessRow
-								completions={plan.monthCompletions}
+								completions={plan.recentCompletions}
 								onOpen={() => setFairnessOpen(true)}
 							/>
 						)}
@@ -246,6 +253,7 @@ export default function ChoresPage() {
 				onClose={closeSheet}
 				chore={sheetChore}
 				photo={sheet?.photo ?? null}
+				done={sheet?.done ?? false}
 				gone={() => completedRef.current === sheet?.id}
 				assignee={memberLookup(sheetChore?.assignedMemberId ?? null).name}
 				isMine={sheetChore?.assignedMemberId === identity.memberId}
@@ -254,15 +262,23 @@ export default function ChoresPage() {
 				completing={sheetChore ? plan.isPending(sheetChore.id) : false}
 				completed={sheetChore ? plan.isPending(pendingKeys.completed(sheetChore.id)) : false}
 				nextAssignee={(sheetChore && plan.nextAssigneeByChoreId.get(sheetChore.id)) ?? null}
-				onComplete={(chore) =>
-					void actions.handleComplete(chore, (completed) => {
-						if (completed) completedRef.current = chore.id;
-						// While the request ran, the sheet may have moved on to another chore.
-						setSheet((current) =>
-							current?.id === chore.id ? { ...current, open: false } : current,
-						);
-					})
+				onComplete={(chore, doneAt) =>
+					void actions.handleComplete(
+						chore,
+						(completed) => {
+							if (completed) completedRef.current = chore.id;
+							// While the request ran, the sheet may have moved on to another chore.
+							setSheet((current) =>
+								current?.id === chore.id ? { ...current, open: false } : current,
+							);
+						},
+						doneAt,
+					)
 				}
+				onUndo={(chore) => {
+					closeSheet();
+					actions.handleUndo(chore);
+				}}
 				onTakeOver={(chore) => {
 					closeSheet();
 					void actions.handleTakeOver(chore);
@@ -319,9 +335,9 @@ export default function ChoresPage() {
 				fairness={plan.fairness}
 				suggested={create.suggestedAssignee}
 				members={members.filter(
-					(member) => member.active || (plan.monthCompletions[member.id] ?? 0) > 0,
+					(member) => member.active || (plan.recentCompletions[member.id] ?? 0) > 0,
 				)}
-				completions={plan.monthCompletions}
+				completions={plan.recentCompletions}
 				currentMemberId={identity.memberId}
 			/>
 			<ChoreForm

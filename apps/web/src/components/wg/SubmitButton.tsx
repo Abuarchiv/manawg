@@ -42,11 +42,15 @@ export function SubmitButton({
 				size="lg"
 				onClick={onClick}
 				disabled={pending || disabled}
+				// The keyboard stays on the button while it saves, and after it failed.
+				focusableWhenDisabled={pending}
 				aria-busy={pending}
 				aria-label={pending ? undefined : ariaLabel}
 				aria-describedby={missing ? id : undefined}
 				className={cn(
 					'px-[min(1.5rem,5vw)] dark:disabled:bg-accent',
+					pending &&
+						'pointer-events-none bg-muted text-muted-foreground dark:bg-accent motion-safe:active:scale-100',
 					missing &&
 						'bg-muted text-muted-foreground hover:bg-muted active:bg-muted dark:bg-accent dark:hover:bg-accent dark:active:bg-accent',
 				)}

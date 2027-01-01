@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-const { eventFormValues, rebaseEventForm } = await import('./event-form-values');
+const { endOnMovedDay, eventFormValues, rebaseEventForm } = await import('./event-form-values');
 
 const base = {
 	title: 'WG-Meeting',
@@ -65,4 +65,21 @@ test('form values of an all-day event use its calendar date and empty strings fo
 		location: '',
 		recurrence: '',
 	});
+});
+
+test('the end moves by calendar days, also over a clock change', () => {
+	// Three days across the end of summer time are 47 or 49 hours, not 48.
+	assert.equal(
+		endOnMovedDay('2027-10-10T00:00', '2027-10-12T00:00', '2027-10-30'),
+		'2027-11-01T00:00',
+	);
+	assert.equal(
+		endOnMovedDay('2027-03-27T00:00', '2027-03-29T00:00', '2027-04-10'),
+		'2027-04-12T00:00',
+	);
+	assert.equal(
+		endOnMovedDay('2026-10-02T20:00', '2026-10-03T01:30', '2026-12-31'),
+		'2027-01-01T01:30',
+	);
+	assert.equal(endOnMovedDay('2026-10-02T20:00', '', '2026-10-04'), '');
 });

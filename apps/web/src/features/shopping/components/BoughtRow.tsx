@@ -1,6 +1,8 @@
 import { useTranslations } from 'next-intl';
 import { memo, useState } from 'react';
 import { useWg } from '@/components/wg/WgContextProvider';
+import { useDayText } from '@/core/hooks/use-day-text';
+import { calendarDaysBetween } from '@/core/utils/time';
 import { cn } from '@/shared/lib/cn';
 import { GroceryPhoto } from './GroceryPhoto';
 import { ShoppingCheck } from './ShoppingCheck';
@@ -14,6 +16,8 @@ import { RowDetail, type ShoppingRowProps } from './ShoppingItemTile';
 export const BoughtRow = memo(function BoughtRow(row: ShoppingRowProps) {
 	const { item, buyer, pending, queued, unsent, highlighted, onToggle } = row;
 	const t = useTranslations('shopping.row');
+	const tTime = useTranslations('common.time');
+	const dayText = useDayText();
 	const { identity, members } = useWg();
 	const [sheetOpen, setSheetOpen] = useState(false);
 	const by =
@@ -23,6 +27,13 @@ export const BoughtRow = memo(function BoughtRow(row: ShoppingRowProps) {
 			who: item.boughtByMemberId === identity.memberId ? 'self' : 'other',
 			name: buyer.name,
 		});
+	const boughtAt = new Date(item.boughtAt ?? Date.now());
+	const daysAgo = calendarDaysBetween(boughtAt, new Date());
+	const when =
+		daysAgo === 1
+			? tTime('yesterday')
+			: // One line for the whole date.
+				daysAgo > 1 && dayText(boughtAt, 'short').replaceAll(' ', '\u00a0');
 	return (
 		<li
 			data-shopping-row
@@ -52,7 +63,7 @@ export const BoughtRow = memo(function BoughtRow(row: ShoppingRowProps) {
 				<span className="min-w-0 flex-1 py-1.5 [overflow-wrap:break-word]">
 					<span className="mr-2 text-body font-medium line-through">{item.name}</span>
 					<RowDetail pending={pending} unsent={unsent}>
-						{[item.quantity, by].filter(Boolean).join(', ')}
+						{[item.quantity, by, when].filter(Boolean).join(', ')}
 					</RowDetail>
 				</span>
 			</ShoppingItemSheet>

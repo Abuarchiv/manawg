@@ -37,6 +37,23 @@ export function planShoppingPaste(
 	return { rows: rows.slice(0, PASTE_MAX), onList, rest: Math.max(0, rows.length - PASTE_MAX) };
 }
 
+/**
+ * The items in a line typed by hand. An amount behind the only comma belongs to the item
+ * ("Eier, 10 Stück"), and so does a lowercase word in German, where things to buy are written
+ * with a capital ("Milch, laktosefrei"). A semicolon always separates.
+ */
+export function typedItems(text: string, locale: Locale): string[] {
+	const entries = splitShoppingList(text);
+	const [first = '', second = ''] = entries;
+	const describes =
+		entries.length === 2 &&
+		!text.includes(';') &&
+		/^\p{Lu}/u.test(first) &&
+		((locale === 'de' && /^\p{Ll}/u.test(second)) ||
+			parseShoppingInput(`${first} ${second}`, locale).name === first);
+	return describes ? [text.trim()] : entries;
+}
+
 /** The same text for the one-line field: line breaks become commas. */
 export function pasteAsText(text: string): string {
 	return text

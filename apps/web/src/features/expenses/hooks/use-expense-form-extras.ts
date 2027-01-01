@@ -17,9 +17,13 @@ export function useExpenseFormExtras() {
 	const occurredOn = pickedOccurredOn ?? today;
 	const [participantIds, setParticipantIds] = useState<string[] | null>(null);
 
-	const reset = useCallback(() => {
+	// Closing what the app filled in and nobody touched asks nothing.
+	const [prefills, setPrefills] = useState(0);
+
+	const reset = useCallback((prefilled = false) => {
 		setOccurredOn(null);
 		setParticipantIds(null);
+		setPrefills((count) => (prefilled ? count + 1 : 0));
 	}, []);
 	const load = useCallback((values: { occurredOn: string; participantIds: string[] | null }) => {
 		setOccurredOn(values.occurredOn);
@@ -48,6 +52,9 @@ export function useExpenseFormExtras() {
 		setOccurredOn,
 		participantIds,
 		setParticipantIds,
+		/** How often the app filled in the form since it was last empty or put aside. */
+		prefills,
+		setPrefills,
 		/** The fields stored with the draft. */
 		draftFields,
 		reset,

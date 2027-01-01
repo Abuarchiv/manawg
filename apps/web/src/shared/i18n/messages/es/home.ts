@@ -58,7 +58,7 @@ export default {
 		replyLabel: 'Responder a {name} en el chat del piso',
 		replyPostLabel:
 			'{self, select, yes {Responder a tu publicación} other {Responder a la publicación de {name}}}',
-		replyPlaceholder: 'Responder en el chat del piso',
+		replyPlaceholder: 'Responder en el chat',
 		replyPostPlaceholder: 'Responder en el tablón',
 		pause: 'Pausar',
 		resume: 'Continuar',
@@ -77,6 +77,8 @@ export default {
 		yourTurn: 'Te toca',
 		done: 'Hecho',
 		noChore: 'Hoy no te toca limpiar',
+		/** Without any chore of one's own so far. */
+		inLine: 'Pronto te tocará: vais por turnos.',
 		doneToday: 'Listo por hoy',
 		nextTurn: 'Te toca el {day}: {title}',
 		noPlan: 'Aún no hay plan de limpieza',

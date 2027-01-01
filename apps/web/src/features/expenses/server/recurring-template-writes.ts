@@ -6,12 +6,12 @@ import { db, expenses, recurringExpenses, wgMembers } from '@/core/db';
 import { rowHoldsPatch } from '@/core/db/row-holds-patch';
 import { requireOwnerOrAdmin } from '@/core/guards/admin';
 import { badRequest, conflict, forbidden, notFound } from '@/core/http/api-errors';
-import { startOfBerlinDay } from '@/core/utils/berlin-day';
+import { startOfDay } from '@/core/utils/flat-day';
 import { isRecurringDueAtEditAllowed } from '@/core/validators/recurring-due-date';
 import { checkPaidByGuard } from '@/features/expenses/paid-by-guard';
 import {
 	addMonthsFromAnchor,
-	berlinNoonOf,
+	noonOf,
 	parseRecurringSplits,
 	type RecurringTemplateEdit,
 	recurringBookingBound,
@@ -33,6 +33,7 @@ type Split = { debtorMemberId: string; amountCents: number; shares?: number | un
 
 interface Caller {
 	wgId: string;
+	timeZone: string;
 	member: { memberId: string; name: string };
 }
 
@@ -71,7 +72,11 @@ function hasFinancialChange(
 }
 
 /** Whether the template already holds every value of the edit: the retry of a lost answer. */
-function templateHoldsEdit(edit: RecurringTemplateEdit, template: RecurringTemplate): boolean {
+function templateHoldsEdit(
+	edit: RecurringTemplateEdit,
+	template: RecurringTemplate,
+	zone: string,
+): boolean {
 	const templateSplits = parseRecurringSplits(template.splitsJson);
 	return (
 		rowHoldsPatch(template, {
@@ -80,7 +85,7 @@ function templateHoldsEdit(edit: RecurringTemplateEdit, template: RecurringTempl
 			intervalMonths: edit.intervalMonths,
 		}) &&
 		!hasFinancialChange(edit, template, edit.splits ?? templateSplits, templateSplits) &&
-		movedDueAt(edit.nextDueAt, template) === null &&
+		movedDueAt(edit.nextDueAt, template, zone) === null &&
 		(edit.paused === undefined || edit.paused === (template.pausedAt !== null))
 	);
 }
@@ -103,12 +108,17 @@ function pauseTransition(
  * it points at the charge the cron did not book, so the cron books that charge, and any cycle up
  * to today, with the edited shares. A member's pause, even one after the due time, never does.
  */
-function resumedDueAt(dueAt: Date, template: RecurringTemplate, intervalMonths: number): Date {
-	// The cron books by Berlin day, so its 06:10 UTC run auto-pauses a charge due at noon.
-	const autoPausedWhileDue = template.pausedAt && dueAt < recurringBookingBound(template.pausedAt);
-	if (template.pausedReason === 'auto' && autoPausedWhileDue) return dueAt;
+function resumedDueAt(
+	dueAt: Date,
+	template: RecurringTemplate,
+	intervalMonths: number,
+	zone: string,
+): Date {
+	// The cron books by the flat's day, so its 06:10 UTC run auto-pauses a charge due at noon.
+	const dueAtPause = template.pausedAt && dueAt < recurringBookingBound(template.pausedAt, zone);
+	if (template.pausedReason === 'auto' && dueAtPause) return dueAt;
 	const anchorDay = template.anchorAt.getUTCDate();
-	const today = startOfBerlinDay(new Date());
+	const today = startOfDay(new Date(), zone);
 	let next = dueAt;
 	while (next < today) next = addMonthsFromAnchor(next, anchorDay, intervalMonths);
 	return next;
@@ -116,13 +126,17 @@ function resumedDueAt(dueAt: Date, template: RecurringTemplate, intervalMonths: 
 
 /**
  * A requested due date on another calendar day than the current one, else null. A moved date is
- * stored at Berlin noon, like a new template's, so the cron's UTC-day stepping keeps the day.
+ * stored at noon, like a new template's, so the cron's UTC-day stepping keeps the day.
  */
-function movedDueAt(requested: string | undefined, template: RecurringTemplate): Date | null {
+function movedDueAt(
+	requested: string | undefined,
+	template: RecurringTemplate,
+	zone: string,
+): Date | null {
 	if (requested === undefined || Date.parse(requested) === template.nextDueAt.getTime()) {
 		return null;
 	}
-	const date = berlinNoonOf(requested);
+	const date = noonOf(requested, zone);
 	return date.toISOString().slice(0, 10) !== template.nextDueAt.toISOString().slice(0, 10)
 		? date
 		: null;
@@ -168,7 +182,7 @@ export async function editRecurringTemplate(
 	template: RecurringTemplate,
 	edit: RecurringTemplateEdit,
 ): Promise<NextResponse> {
-	const { wgId, member } = caller;
+	const { wgId, timeZone, member } = caller;
 	const denied = await requireOwnerOrAdmin(wgId, member, template.createdByMemberId);
 	if (denied) return denied;
 	if (edit.currency !== undefined && edit.currency !== template.currency) {
@@ -180,7 +194,7 @@ export async function editRecurringTemplate(
 		(edit.expectedUpdatedAt !== undefined &&
 			new Date(edit.expectedUpdatedAt).getTime() !== template.updatedAt.getTime());
 	if (stale) {
-		return templateHoldsEdit(edit, template)
+		return templateHoldsEdit(edit, template, timeZone)
 			? NextResponse.json({ recurringExpense: serializeRecurringExpense(template) })
 			: conflict('recurring_expense_changed', 'recurring_expense_changed');
 	}
@@ -230,7 +244,7 @@ export async function editRecurringTemplate(
 	// Only a really moved due date re-anchors the cadence. The edit form resends the unchanged
 	// date on every save; re-anchoring then would pin a clamped 28.02. as the new anchor day and
 	// lose the 31st.
-	const moved = movedDueAt(edit.nextDueAt, template);
+	const moved = movedDueAt(edit.nextDueAt, template, timeZone);
 	const dueAt = moved ?? template.nextDueAt;
 	const expectedVersion = edit.expectedUpdatedAt
 		? new Date(edit.expectedUpdatedAt)
@@ -246,7 +260,7 @@ export async function editRecurringTemplate(
 			intervalMonths,
 			nextDueAt:
 				transition === 'resume' && edit.nextDueAt === undefined
-					? resumedDueAt(dueAt, template, intervalMonths)
+					? resumedDueAt(dueAt, template, intervalMonths, timeZone)
 					: dueAt,
 			anchorAt: moved ?? template.anchorAt,
 			splitsJson: JSON.stringify(splits),
@@ -276,7 +290,7 @@ export async function editRecurringTemplate(
 		if (
 			(transition === 'pause' && current.pausedAt !== null) ||
 			(transition === 'resume' && current.pausedAt === null) ||
-			templateHoldsEdit(edit, current)
+			templateHoldsEdit(edit, current, timeZone)
 		) {
 			return NextResponse.json({ recurringExpense: serializeRecurringExpense(current) });
 		}

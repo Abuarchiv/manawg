@@ -15,6 +15,7 @@ function recipient(memberId: string, email: string): StatementRecipient {
 		email,
 		statement: {
 			monthKey: '2026-09',
+			timeZone: 'Europe/Berlin',
 			currency: 'EUR',
 			parts: [
 				{

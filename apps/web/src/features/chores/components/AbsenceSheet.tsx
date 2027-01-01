@@ -1,26 +1,21 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { useEffect, useState } from 'react';
+import { useRef, useState } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Drawer, DrawerContent, DrawerFooter } from '@/components/ui/drawer';
-import { FieldError } from '@/components/ui/field';
-import { Input } from '@/components/ui/input';
 import { Spinner } from '@/components/ui/spinner';
-import { DayRow } from '@/components/wg/DayRow';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { QuietCard } from '@/components/wg/QuietCard';
 import { SheetBar } from '@/components/wg/SheetBar';
-import { useConfirmDelete } from '@/core/hooks/use-confirm-delete';
-import { berlinDayKey } from '@/core/utils/berlin-day';
+import { useWg } from '@/components/wg/WgContextProvider';
+import { isQueuedCreateId } from '@/core/offline/offline-queue';
 import { formatShortDateRange } from '@/core/utils/time';
 import { type AbsenceInput, canRemoveAbsence } from '@/features/chores/absence';
-import { ABSENCE_REASON_MAX } from '@/features/chores/chore-limits';
+import { AbsenceEdit, AbsenceForm } from '@/features/chores/components/AbsenceForm';
 import type { ChoreMember } from '@/features/chores/components/chore-types';
 import { HandoverStep } from '@/features/chores/components/HandoverStep';
-import { MemberPicker } from '@/features/chores/components/MemberPicker';
-import { SheetForm } from '@/features/chores/components/SheetForm';
 import type { ChoresPageState } from '@/features/chores/hooks/use-chores-page';
 import type { Locale } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
@@ -37,21 +32,42 @@ interface AbsenceSheetProps {
 	isAdmin: boolean;
 }
 
+const WHO = 'flex min-w-[min(12rem,100%)] flex-1 flex-wrap items-center gap-3';
+
 function AbsenceRow({
 	absence,
 	removable,
+	armed,
+	onArm,
+	onChange,
 	absences,
 }: {
 	absence: AbsenceInput;
 	removable: boolean;
+	/** Its button asks once more. */
+	armed: boolean;
+	onArm: (armed: boolean) => void;
+	onChange: () => void;
 	absences: Absences;
 }) {
+	const { wg } = useWg();
 	const t = useTranslations('chores.absence');
 	const locale = useLocale() as Locale;
-	const { confirmId, request, cancel } = useConfirmDelete();
-	const armed = confirmId === absence.id;
 	const removing = absences.removing(absence.id);
-	const range = formatShortDateRange(absence.startDate, absence.endDate, locale);
+	const range = formatShortDateRange(absence.startDate, absence.endDate, wg.timeZone, locale);
+	const who = (
+		<>
+			<MemberAvatar name={absence.memberName} size={40} />
+			<span className="flex min-w-[min(8rem,100%)] flex-1 flex-col">
+				<span className="text-body font-semibold [overflow-wrap:anywhere]">
+					{absence.memberName}
+				</span>
+				<span className="text-meta text-muted-foreground [overflow-wrap:anywhere]">
+					{absence.reason ? t('rangeReason', { range, reason: absence.reason }) : range}
+				</span>
+			</span>
+		</>
+	);
 	return (
 		<li
 			id={`absence-${absence.id}`}
@@ -61,17 +77,22 @@ function AbsenceRow({
 			)}
 		>
 			{/* With large text the words stand below the face instead of breaking a date. */}
-			<span className="flex min-w-[min(12rem,100%)] flex-1 flex-wrap items-center gap-3">
-				<MemberAvatar name={absence.memberName} size={40} />
-				<span className="flex min-w-[min(8rem,100%)] flex-1 flex-col">
-					<span className="text-body font-semibold [overflow-wrap:anywhere]">
-						{absence.memberName}
-					</span>
-					<span className="text-meta text-muted-foreground [overflow-wrap:anywhere]">
-						{absence.reason ? t('rangeReason', { range, reason: absence.reason }) : range}
-					</span>
-				</span>
-			</span>
+			{removable && !isQueuedCreateId(absence.id) ? (
+				<button
+					type="button"
+					className={cn(
+						WHO,
+						'rounded-xl text-left outline-none focus-visible:ring-3 focus-visible:ring-ring',
+					)}
+					disabled={removing}
+					onClick={onChange}
+					aria-label={t('changeAria', { name: absence.memberName, range })}
+				>
+					{who}
+				</button>
+			) : (
+				<span className={WHO}>{who}</span>
+			)}
 			{removable && (
 				<span className="flex flex-wrap justify-end gap-2">
 					{armed && (
@@ -79,7 +100,7 @@ function AbsenceRow({
 							variant="ghost"
 							size="sm"
 							disabled={removing}
-							onClick={() => cancel()}
+							onClick={() => onArm(false)}
 							aria-label={t('cancelRemoveAria', { name: absence.memberName })}
 						>
 							{t('cancel')}
@@ -90,7 +111,8 @@ function AbsenceRow({
 						size="sm"
 						disabled={removing}
 						onClick={() => {
-							if (request(absence.id)) void absences.remove(absence.id);
+							onArm(!armed);
+							if (armed) void absences.remove(absence.id);
 						}}
 						aria-label={t(armed ? 'removeConfirmAria' : 'removeAria', {
 							name: absence.memberName,
@@ -106,97 +128,6 @@ function AbsenceRow({
 	);
 }
 
-function AbsenceForm({ absences, members }: Pick<AbsenceSheetProps, 'absences' | 'members'>) {
-	const t = useTranslations('chores.absence');
-	const tErrors = useTranslations('chores.errors');
-	const { absenceStart, absenceEnd, setAbsenceStart, setAbsenceEnd, ...form } = absences.form;
-	// An empty form starts with today, so the button works without touching a date.
-	useEffect(() => {
-		if (absenceStart || absenceEnd) return;
-		const today = berlinDayKey(new Date());
-		setAbsenceStart(today);
-		setAbsenceEnd(today);
-	}, [absenceStart, absenceEnd, setAbsenceStart, setAbsenceEnd]);
-	// Said, not corrected: a day typed on a keyboard passes through earlier ones.
-	const endsBeforeStart = absenceEnd !== '' && absenceEnd < absenceStart;
-	return (
-		<SheetForm
-			id="absence-form"
-			saveLabel={t('save')}
-			missing={absenceStart && absenceEnd ? null : 'days'}
-			pending={absences.adding}
-			error={absences.error}
-			onSubmit={() => {
-				if (endsBeforeStart) document.getElementById('absence-end')?.focus();
-				else void absences.add();
-			}}
-		>
-			{members.length > 1 && (
-				<MemberPicker
-					name="absence-member"
-					label={t('member')}
-					members={members}
-					value={form.absenceMemberId}
-					disabled={absences.adding}
-					onChange={(id) => {
-						absences.change();
-						form.setAbsenceMemberId(id);
-					}}
-				/>
-			)}
-			<div className="flex shrink-0 flex-col">
-				<DayRow
-					id="absence-start"
-					label={t('from')}
-					value={absenceStart}
-					empty={t('pickDay')}
-					required
-					disabled={absences.adding}
-					onChange={(day) => {
-						absences.change();
-						setAbsenceStart(day);
-						// A single day is the most common case: "until" follows while it is empty or earlier.
-						if (day && (!absenceEnd || absenceEnd < day)) setAbsenceEnd(day);
-					}}
-				/>
-				<DayRow
-					id="absence-end"
-					label={t('until')}
-					value={absenceEnd}
-					empty={t('pickDay')}
-					required
-					min={absenceStart || undefined}
-					disabled={absences.adding}
-					onChange={(day) => {
-						absences.change();
-						setAbsenceEnd(day);
-					}}
-					errorId={endsBeforeStart ? 'absence-end-error' : undefined}
-				/>
-				{endsBeforeStart && (
-					<FieldError id="absence-end-error" className="py-2">
-						{tErrors('dateRangeInvalid')}
-					</FieldError>
-				)}
-			</div>
-			<Input
-				id="absence-reason"
-				aria-label={t('reason')}
-				value={form.absenceReason}
-				onChange={(event) => {
-					absences.change();
-					form.setAbsenceReason(event.target.value);
-				}}
-				maxLength={ABSENCE_REASON_MAX}
-				placeholder={t('reasonPlaceholder')}
-				disabled={absences.adding}
-				enterKeyHint="done"
-				className="shrink-0"
-			/>
-		</SheetForm>
-	);
-}
-
 function AbsenceBody({
 	absences,
 	loadError,
@@ -205,15 +136,15 @@ function AbsenceBody({
 	isAdmin,
 }: AbsenceSheetProps) {
 	const t = useTranslations('chores.absence');
-	const { absenceStart, absenceEnd, absenceReason, setAbsenceStart, setAbsenceEnd } = absences.form;
+	const { absenceStart, absenceEnd, absenceReason } = absences.form;
 	const missing = absences.items.length === 0 ? loadError : null;
 	const error = absences.listError ?? missing;
-	// The form fills in today by itself: only anything else is a draft to keep.
-	const today = berlinDayKey(new Date());
-	const started = Boolean(
-		absenceReason || [absenceStart, absenceEnd].some((day) => day && day !== today),
-	);
+	const started = Boolean(absenceReason || absenceStart || absenceEnd);
 	const [formOpen, setFormOpen] = useState(absences.startWithForm || started);
+	// One row at a time: two buttons that remove something never stand below each other.
+	const [armedId, setArmedId] = useState<string | null>(null);
+	const [editing, setEditing] = useState<AbsenceInput | null>(null);
+	const listRef = useRef<HTMLDivElement>(null);
 	// Saving clears the fields: back to the list, which now shows the new entry.
 	const [wasAdding, setWasAdding] = useState(absences.adding);
 	if (wasAdding !== absences.adding) {
@@ -222,15 +153,23 @@ function AbsenceBody({
 	}
 
 	function toggle(open: boolean) {
-		if (!open) {
-			absences.change();
-			setAbsenceStart('');
-			setAbsenceEnd('');
-			absences.form.setAbsenceReason('');
-		}
+		if (!open) absences.cancel();
 		setFormOpen(open);
 	}
 
+	if (editing) {
+		return (
+			<AbsenceEdit
+				absence={editing}
+				absences={absences}
+				onLeave={() => {
+					setEditing(null);
+					// The form goes away with its focus.
+					requestAnimationFrame(() => listRef.current?.focus({ preventScroll: true }));
+				}}
+			/>
+		);
+	}
 	if (!formOpen && absences.handover.offer) {
 		return <HandoverStep handover={absences.handover} />;
 	}
@@ -246,14 +185,25 @@ function AbsenceBody({
 						disabled: absences.adding,
 					}}
 				/>
-				<AbsenceForm absences={absences} members={members} />
+				<AbsenceForm
+					form={absences.form}
+					members={members}
+					pending={absences.adding}
+					error={absences.error}
+					onChange={absences.change}
+					onSave={() => void absences.add()}
+				/>
 			</>
 		);
 	}
 	return (
 		<>
 			<SheetBar title={t('title')} />
-			<div className="flex min-h-0 flex-col gap-3 overflow-y-auto overscroll-contain px-5 pb-4">
+			<div
+				ref={listRef}
+				tabIndex={-1}
+				className="flex min-h-0 flex-col gap-3 overflow-y-auto overscroll-contain px-5 pb-4 outline-none"
+			>
 				{error && (
 					<Alert variant="destructive">
 						<AlertDescription>{error}</AlertDescription>
@@ -266,6 +216,13 @@ function AbsenceBody({
 								key={absence.id}
 								absence={absence}
 								removable={canRemoveAbsence(absence, currentMemberId, isAdmin)}
+								armed={armedId === absence.id}
+								onArm={(armed) => {
+									setArmedId(armed ? absence.id : null);
+									// The pressed button goes away; the focus must not fall out of the sheet.
+									if (!armed) listRef.current?.focus({ preventScroll: true });
+								}}
+								onChange={() => setEditing(absence)}
 								absences={absences}
 							/>
 						))}
@@ -293,12 +250,12 @@ function AbsenceBody({
 
 /** Who is away and when; the form for a new entry opens in the same sheet. */
 export function AbsenceSheet(props: AbsenceSheetProps) {
-	const { open, setOpen, adding, handover } = props.absences;
+	const { open, setOpen, adding, saving, items, handover } = props.absences;
 	return (
 		<Drawer
 			open={open}
 			onOpenChange={(next) => {
-				if (!next && (adding || handover.busy)) return;
+				if (!next && (adding || handover.busy || items.some(({ id }) => saving(id)))) return;
 				// Closing the sheet leaves the chores as they are.
 				if (!next) handover.dismiss();
 				setOpen(next);

@@ -1,5 +1,6 @@
 import { type ReactNode, useRef, useState } from 'react';
 import { type TextInputInstance, View } from 'react-native';
+import { dayKeyOf } from '@/core/utils/flat-day';
 import {
 	CadencePicker,
 	ChoreTitle,
@@ -86,7 +87,7 @@ export function ChoreFields({
 	const t = useT();
 	const flat = useFlat();
 	const { people, find } = usePeople();
-	const today = useToday();
+	const today = dayKeyOf(new Date(useToday()), flat.timeZone);
 	const [custom, setCustom] = useState(false);
 	const { title, memberId, cadence, dueDay } = values;
 	return (

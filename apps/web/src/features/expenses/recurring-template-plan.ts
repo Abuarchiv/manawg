@@ -4,7 +4,7 @@ import { addMonths } from '@/core/utils/time';
 /** Scheduling and queue checks for fixed-cost templates, kept pure for tests. */
 
 interface TemplateSchedulePlan {
-	/** Unclamped start day sent as anchor for a new template; null when editing. */
+	/** Unclamped start day sent as anchor for a new template; null when editing or not known. */
 	startsAt: string | null;
 	nextDueAt: Date;
 }
@@ -14,6 +14,8 @@ interface TemplateScheduleInput {
 	editingNextDueAt: string | null;
 	/** A queued template being edited keeps the due date it was queued with. */
 	queuedNextDueAt: number | null;
+	/** The start day it was queued with. */
+	queuedAnchorAt?: string | null;
 	intervalMonths: number;
 	today: () => Date;
 }
@@ -26,11 +28,14 @@ interface TemplateScheduleInput {
 export function planTemplateSchedule({
 	editingNextDueAt,
 	queuedNextDueAt,
+	queuedAnchorAt = null,
 	intervalMonths,
 	today,
 }: TemplateScheduleInput): TemplateSchedulePlan {
-	const kept = editingNextDueAt ?? queuedNextDueAt;
-	if (kept !== null) return { startsAt: null, nextDueAt: new Date(kept) };
+	if (editingNextDueAt !== null) return { startsAt: null, nextDueAt: new Date(editingNextDueAt) };
+	if (queuedNextDueAt !== null) {
+		return { startsAt: queuedAnchorAt, nextDueAt: new Date(queuedNextDueAt) };
+	}
 	const startsAt = today();
 	return { startsAt: startsAt.toISOString(), nextDueAt: addMonths(startsAt, intervalMonths) };
 }

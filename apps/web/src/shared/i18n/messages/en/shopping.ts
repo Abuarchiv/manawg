@@ -22,7 +22,10 @@ export default {
 		unsure: 'It is not certain that the message arrived.',
 		offline: 'You need a connection for this.',
 		failed: 'Could not be sent. Try again in a moment.',
-		behind: '{self, select, yes {It’s your turn to pay.} other {It’s {name}’s turn to pay.}}',
+		behind:
+			'{self, select, yes {You owe the most, so it’s your turn to pay.} other {{name} owes the most and is next to pay.}}',
+		ask: 'Ask in chat',
+		askDraft: 'I’m going shopping. Do you need anything?',
 	},
 	suggestions: {
 		lowStock: 'Running low',
@@ -122,6 +125,8 @@ export default {
 		duplicate: '“{name}” is already open on the list.',
 		duplicateWithQuantity:
 			'“{name}” is already open on the list. Tap the item to change the quantity.',
+		onList:
+			'Already on the list: {names}.{amounts, select, yes { New quantities were not applied. Tap an item to change its quantity.} other {}}',
 		clearNotAdmin: 'Only admins can remove bought items for the whole flat.',
 		clearSubject: 'The bought items could not be removed',
 	},

@@ -56,18 +56,18 @@ export function RecurringDetailSheet({
 	const t = useTranslations('expenses-recurring');
 	const locale = useLocale();
 	const format = useFormatter();
-	const { identity, isAdmin, members: housemates } = useWg();
+	const { wg, identity, isAdmin, members: housemates } = useWg();
 	const { description, amountCents, currency, intervalMonths, nextDueAt, anchorAt } =
 		recurringExpense;
 	const money = (cents: number) => formatMoney(cents, currency, { locale });
-	const status = recurringStatus(recurringExpense, members);
+	const status = recurringStatus(recurringExpense, members, wg.timeZone);
 	const paused = status === 'paused' || status === 'pausedMovedOut';
 	const canManage = canManageRecurringTemplate(recurringExpense, identity.memberId, isAdmin);
 	const nameOf = (id: string) =>
 		members.find((member) => member.id === id)?.name ?? t('row.unknownPayer');
-	// Moved in after this was set up: say who can change that.
+	// Moved in after this was set up.
 	const leftOut = missingFromTemplate(recurringExpense, housemates).includes(identity.memberId);
-	const canAdd = housemates.filter(
+	const managers = housemates.filter(
 		(member) =>
 			member.active && (member.isAdmin || member.id === recurringExpense.createdByMemberId),
 	);
@@ -123,7 +123,7 @@ export function RecurringDetailSheet({
 					}
 				/>
 				{/* The lines run out softly above the button, so it shows that there is more. */}
-				<div className="flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain mask-b-from-[calc(100%-1rem)] px-5 pb-4">
+				<div className="-mt-3 flex min-h-0 flex-1 flex-col gap-5 overflow-y-auto overscroll-contain mask-b-from-[calc(100%-1rem)] px-5 pt-3 pb-4">
 					<ExpensePoster
 						payer={nameOf(recurringExpense.paidByMemberId)}
 						thing={thing}
@@ -146,7 +146,7 @@ export function RecurringDetailSheet({
 						</DetailRow>
 						{booking && (
 							<DetailRow label={t('detail.nextBooking')}>
-								{recurringDay(booking.toISOString(), intervalMonths, locale)}
+								{recurringDay(booking.toISOString(), intervalMonths, wg.timeZone, locale)}
 							</DetailRow>
 						)}
 						{intervalMonths > 1 && !paused && (
@@ -176,16 +176,14 @@ export function RecurringDetailSheet({
 							))}
 						</ul>
 					</section>
-					{!canManage && (
+					{!canManage && managers.length > 0 && (
 						<p className="pb-[var(--safe-area-bottom)] text-center text-meta text-pretty text-muted-foreground">
-							{leftOut && canAdd.length > 0
-								? t('missing.you', {
-										names: format.list(
-											canAdd.map((member) => member.name),
-											{ type: 'disjunction' },
-										),
-									})
-								: t('row.notAllowed')}
+							{t(leftOut ? 'missing.you' : 'row.notAllowed', {
+								names: format.list(
+									managers.map((member) => member.name),
+									{ type: 'disjunction' },
+								),
+							})}
 						</p>
 					)}
 				</div>

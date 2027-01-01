@@ -1,4 +1,4 @@
-import { berlinDayKey, endOfBerlinDay } from '@/core/utils/berlin-day';
+import { dayKeyOf, endOfDay, toDayKey } from '@/core/utils/flat-day';
 import { parseTimestamp } from '@/core/utils/time';
 import { isYearInRange } from '@/shared/lib/limits';
 
@@ -22,27 +22,32 @@ export function canRemoveAbsence(
 
 /**
  * The period the form may send: ordered and inside the years the server accepts.
- * The end is checked at the end of its Berlin day, the instant the form sends.
+ * The end is checked at the end of its day, the instant the form sends.
  */
-export function isAbsencePeriodValid(startDay: Date | null, endDay: Date | null): boolean {
+export function isAbsencePeriodValid(
+	startDay: Date | null,
+	endDay: Date | null,
+	zone: string,
+): boolean {
 	return (
 		!!startDay &&
 		!!endDay &&
 		startDay <= endDay &&
 		isYearInRange(startDay) &&
 		isYearInRange(endDay) &&
-		isYearInRange(endOfBerlinDay(endDay))
+		isYearInRange(endOfDay(endDay, zone))
 	);
 }
 
 export function getAbsentMemberIds(
 	absences: Array<Pick<AbsenceInput, 'memberId' | 'startDate' | 'endDate'>>,
+	zone: string,
 	at = Date.now(),
 ): string[] {
 	return Array.from(
 		new Set(
 			absences
-				.filter((absence) => isAbsenceActive(absence.startDate, absence.endDate, at))
+				.filter((absence) => isAbsenceActive(absence.startDate, absence.endDate, at, zone))
 				.map((absence) => absence.memberId),
 		),
 	);
@@ -55,6 +60,7 @@ export function getAbsentMemberIds(
 export function getAbsentAssigneeChoreIds(
 	chores: Array<{ id: string; assignedMemberId: string | null; nextDueAt: string }>,
 	absences: Array<Pick<AbsenceInput, 'memberId' | 'startDate' | 'endDate'>>,
+	zone: string,
 	now = Date.now(),
 ): Set<string> {
 	const ids = new Set<string>();
@@ -63,15 +69,26 @@ export function getAbsentAssigneeChoreIds(
 		if (!chore.assignedMemberId) continue;
 		const dueAt = parseTimestamp(chore.nextDueAt);
 		const at = dueAt === null ? now : Math.max(dueAt, now);
-		if (getAbsentMemberIds(absences, at).includes(chore.assignedMemberId)) ids.add(chore.id);
+		if (getAbsentMemberIds(absences, zone, at).includes(chore.assignedMemberId)) ids.add(chore.id);
 	}
 	return ids;
 }
 
-function isAbsenceActive(startDate: string, endDate: string, at: number): boolean {
+/** Who is away on a day ("2026-12-29"), whoever leaves first on top. */
+export function absencesOn<T extends Pick<AbsenceInput, 'startDate' | 'endDate'>>(
+	absences: readonly T[],
+	day: string,
+	zone: string,
+): T[] {
+	return absences.filter(
+		({ startDate, endDate }) => toDayKey(startDate, zone) <= day && day <= toDayKey(endDate, zone),
+	);
+}
+
+function isAbsenceActive(startDate: string, endDate: string, at: number, zone: string): boolean {
 	const start = parseTimestamp(startDate);
 	const end = parseTimestamp(endDate);
 	if (start === null || end === null) return false;
-	const day = berlinDayKey(new Date(at));
-	return berlinDayKey(new Date(start)) <= day && day <= berlinDayKey(new Date(end));
+	const day = dayKeyOf(new Date(at), zone);
+	return dayKeyOf(new Date(start), zone) <= day && day <= dayKeyOf(new Date(end), zone);
 }

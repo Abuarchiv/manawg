@@ -89,7 +89,7 @@ export default {
 		settled: 'Du hast keine offenen Salden. Alles ist beglichen.',
 		row: '{direction, select, owes {An {name}} other {Von {name}}}',
 		settleUp:
-			'Klärt den Ausgleich direkt mit euren Mitbewohnern. Ein Admin der WG kann deinen Zugang bei Bedarf wieder aktivieren.',
+			'Klär den Ausgleich direkt mit deinen Mitbewohnern. Ein Admin der WG kann deinen Zugang bei Bedarf wieder aktivieren.',
 		footer: 'Diese E-Mail kommt nur einmal, wenn du aus einer WG ausziehst.',
 	},
 	statement: {

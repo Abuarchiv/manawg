@@ -77,6 +77,8 @@ export function useCalendarSubscription(encodedShareCode: string) {
 		});
 		if (scopeRef.current !== requestedScope || readRequestIdRef.current !== requestId) return;
 		if (res.ok) {
+			// The read shows how the unclear request ended, so the next one is a new one.
+			requestKeysRef.current.clear();
 			setSubscriptionRecord({ scope: requestedScope, value: res.data.subscription ?? null });
 			setErrorState({ scope: requestedScope, value: null });
 		} else {
@@ -131,8 +133,9 @@ export function useCalendarSubscription(encodedShareCode: string) {
 				memberId: identity.memberId,
 				headers: { 'Idempotency-Key': idempotencyKey },
 			});
+			// A kept key of an older request would replay its answer without touching the new link.
+			if (res.ok) requestKeysRef.current.clear();
 			if (res.ok && res.data.subscription) {
-				requestKeysRef.current.delete(requestKeyId);
 				setSubscription(res.data.subscription);
 				setCopyState('idle');
 				setNotice(message);
@@ -154,7 +157,7 @@ export function useCalendarSubscription(encodedShareCode: string) {
 				headers: { 'Idempotency-Key': idempotencyKey },
 			});
 			if (res.ok) {
-				requestKeysRef.current.delete(requestKeyId);
+				requestKeysRef.current.clear();
 				setCopyState('idle');
 				setNotice(t('revoked'));
 			} else {

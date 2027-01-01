@@ -14,7 +14,7 @@ export default {
 		loading: 'Chargement des événements',
 		add: 'Ajouter un événement',
 		timeZoneNotice:
-			'Cet appareil utilise le fuseau horaire {zone}. Les heures s’affichent dans ce fuseau, tandis que les événements récurrents et les rappels suivent l’heure de Berlin.',
+			'Heures selon cet appareil ({zone}), répétitions et rappels selon la coloc ({flat}).',
 	},
 	load: {
 		events: 'Impossible de charger les événements.',
@@ -30,6 +30,7 @@ export default {
 	},
 	agenda: {
 		you: 'Toi',
+		away: '{self, select, yes {Tu n’es pas là} other {{name} n’est pas là}}',
 		done: 'Fait',
 		recurring: 'récurrent',
 	},
@@ -50,12 +51,13 @@ export default {
 			'{date}{events, plural, =0 {} one {, # événement} other {, # événements}}{hasChores, select, yes {, planning ménage} other {}}',
 		dayListLabel: 'Événements du jour sélectionné',
 		noEvents: 'Rien de prévu.',
+		expected: 'Prévu : {chores}',
 	},
 	time: {
 		allDay: 'toute la journée',
 		allDayUntil: 'toute la journée, jusqu’au {weekday} {date}',
 		allDayDate: '{weekday} {date}, toute la journée',
-		until: 'jusqu’à {when}',
+		until: 'Fin\u00a0: {when}',
 		clock: '{time}',
 		plain: '{text}',
 		range: 'de {from} à {to}',

@@ -8,6 +8,34 @@ settled.
 
 ## [Unreleased]
 
+### Added
+
+- A payment can cover any part of a debt. "Other amount" in the sheet takes what was handed over
+  and says what stays open.
+- A chore can be entered for an earlier day, up to six days back: "Done on an earlier day" in the
+  menu of its sheet.
+- Undo lasts longer. The notice after a payment has "Undo", and the sheet of a chore takes "done"
+  back for a day, on the device where it was ticked off.
+- Several shopping items can be typed at once: "eggs, butter, 2 bread" becomes three. "Milk,
+  lactose-free" stays one.
+- "I am going shopping" can ask the others in the chat what they still need. The words are already
+  written, you only send them.
+- The calendar shows who is away on the chosen day. A tap leads to the absences.
+- Before someone moves out, the app names the chores nobody is on afterwards.
+- An absence can be changed: a tap on it opens its days again.
+- The shopping list is there without a connection. The offline page shows it as this device saw it
+  last, and what is ticked off there is sent later.
+- A post with a line like "Password: …" offers to copy only the password.
+- A chore can come round every 2, 10 or 21 days and every 2 months.
+- A flat has its own time zone. It is taken from the device that creates the flat, and the admin can
+  change it in the settings. What is due today, when a month ends, quiet hours and reminders follow
+  it; reminders go out and fixed costs are booked between 8:00 and 16:00 there. Existing flats stay on Europe/Berlin.
+  Native apps up to 1.2.0 still count days in Berlin time, so update them in other zones. On a
+  self-hosted instance the update migrates the database by itself.
+- The week begins on the day usual in the country of the flat: on Sunday in the United States, Canada,
+  Brazil, India or Japan, on Saturday in Egypt or Kuwait, on Monday in Europe. This holds for the
+  calendar, the plan and the activity feed.
+
 ### Changed
 
 - The example amounts shown before signing in are in the visitor's currency where it is a common one.
@@ -22,7 +50,63 @@ settled.
   is chosen when the flat is created; the admin changes it in the settings of the web app.
   Earlier versions record in euros only, so they now ask for the update before they go on.
 - Dark mode is chosen in one row of the settings, like the language, instead of from three pictures.
+- The web app says less at once:
+  - Supplies that run low say "All on the list" once instead of in every row, and a plain number
+    counts pieces.
+  - The hint to install the app waits until the welcome of a new flat is closed, and it no longer
+    covers "Try again" on an error page.
+  - Suggested chores end in a plus instead of an empty ring, which looked like ticking them off.
+  - The currency and the time zone stand next to appearance and language in the settings.
+  - "Use elsewhere" on a message or post is now "Add elsewhere", because it makes an event, a
+    shopping item, a chore or an expense out of it.
+  - Open chores on the start page have an empty ring, as in the plan. The tick in it looked done.
+  - An item that is already on the list is a note now instead of an error, and the field is empty
+    again.
+  - Closing an expense the app filled in asks nothing while you have not changed anything.
+  - Fixed costs you may not change say who can.
+  - The invitation shows everybody who lives in the flat, not only the first five.
+  - The notification settings say when the push for an event comes.
+  - Bought items show the day when it was not today.
+  - "I am going shopping" says why somebody should pay: they owe the most.
+  - A free day in the calendar names the chores that are expected then, as the plan does.
+  - The sheet of an expense says who can change it, and a share that was never paid in cash says
+    "Counts in the balances" instead of settled.
+  - A new amount for a fixed cost says from when it counts.
+  - Flatmates who join one after the other are one line in the chat.
+  - The same thing done several times in a row is one line in the activity, with how often.
+  - The form for a new chore says who starts ("First turn"), since everybody takes turns after that.
+  - A request to swap a chore names its day, and a new invitation link says that the old one still
+    works.
+  - A visit starts out as whole days, so its last day is in sight, and a house meeting repeats only if
+    you choose so.
+  - In the month calendar the line of a visit over several days runs below the pictures instead of
+    through them.
+  - Settling up says which part of a debt comes from setting off debts within the flat, also when all
+    of it is paid.
+  - "Divide up" in the plan says who got which chore, and has "Undo".
+  - Whoever lives in several flats finds the others higher up in the settings, and sees them right
+    after leaving one.
+  - A date names its year only when it is far away. Right after New Year "29 December 2026" is
+    "29 December" again, and the week of 1 January no longer stands under "December 2026".
+  - In the chat an expense or a chore fills a card only today and yesterday. Older ones are one line,
+    so after a holiday the messages are not lost between pictures.
+  - How the chores are divided counts the last 30 days. It used to start at zero on the first of every
+    month.
+  - A repeating event stands in the plan once, with its next date, as a chore does. The calendar
+    shows all of its dates.
+  - The month calendar marks the days of later rounds of a chore with a dot, as the plan does. Those
+    days looked free.
+  - A chore opened from a day it was done on no longer offers "Mark as done", which would have ticked
+    off the next round.
+  - Whoever has no chore yet, for example after moving in, reads on the start page that one will come
+    round.
+  - A reversed payment leaves the list of payments at once.
+  - "Settle up" and "Remind" on the Money page have the same height and fit side by side on a narrow
+    phone.
+  - About 45 wordings in the nine languages are corrected, and the field to answer a story has a
+    shorter hint that fits.
 - Native app, with its next version:
+  - Days follow the time zone of the flat.
   - The plan shows one week at a time and moves to the next or last one. What is done stays in its
     week, later rounds of a chore are shown as well, and a free day offers to add a chore for it.
   - A chore nobody is on has "Take over" on the start page and in the plan, with a way to undo it.
@@ -75,10 +159,118 @@ settled.
 
 ### Fixed
 
+- In currencies without decimals, such as yen, rupiah or Chilean pesos, an amount typed as 150.000
+  was saved as 150 in English, and 150,000 in German. Both marks now group thousands.
+- A receipt scan reads totals written as R$ 12,50, HK$ 120.00 or US$ 12.00 instead of offering the
+  price of an item, and takes the month first on receipts in US dollars.
+- The search in the expenses finds Turkish words with ı and names with ł, however they are typed.
+- Dates far away show their year, also in the activity feed: a yearly chore done today no longer
+  seems due today again.
+- Whoever has quiet hours in the morning gets the reminder of a chore in the afternoon or evening
+  instead of never.
 - The currency suggested for a new flat is right on iPhones and in Safari in countries whose time
   zone was renamed, such as India, Vietnam, Ukraine and Argentina. Before, it followed the language.
+- After a reload in the shop, what you ticked off still waits at the input to become an expense. An
+  expense entered on the Money page puts it away as well, so nobody pays twice.
+- While an expense is being marked as paid, the question follows a change of its amount instead of
+  ending without a word. An open event or shopping item says so once somebody else has removed it.
+- Marking an expense as paid names what has been paid to the same person since, because a recorded
+  payment leaves the single expense open and the money could be counted twice.
+- The link of a request to swap a chore opens the chore with its button to take it over.
+- After an invitation by email the address is named. If it already had one today, the sheet says to
+  share the link instead.
+- Moving somebody out says which fixed costs pause because of it. A due fixed cost with somebody who
+  moved out opens its own page, which says what to do, instead of an expense that cannot be saved.
+- The first visit to the chat starts at the first message since you moved in, with the line above
+  it. The badge counted those messages, but the chat opened at the end.
+- "Saved" no longer covers the amount of the next expense.
+- The time of a new event stays as it was when you pick another day.
+- After saving an event the calendar shows its day once, not again in front of earlier events.
+- Items typed at once that are already on the list are named together in one note, which says that an
+  amount typed with them was not applied.
+- With the keyboard: editing a chore puts the focus into the form instead of leaving it on the page
+  behind. Arrow down in the last week of the calendar goes on to the next month. The focus stays in
+  place after sending a message, removing an absence and adding a suggested item, and on the button
+  of a form while it saves. Rows of the settings no longer hide behind the tab bar.
+- Screen readers say when a typed shopping item is on the list and read a new answer to a post.
+- The green check of a chore you ticked off takes it back while that is possible, and shows that it is
+  working on it. A chore ticked off keeps its place among the others of the day.
+- Your own new post is there at once. On a slow connection it could wait as "1 new post".
+- The question before removing a time away waits for an answer instead of going away after four
+  seconds.
+- After moving an event the calendar shows its new day.
+- "More" in a form scrolls to the fields it opens.
+- A long post that becomes an event is named by its first sentences, and its note says the rest
+  instead of everything once more.
+- Photos at the top of a sheet are not cut off, and on a narrow phone the shares of an expense stay
+  readable while you type them in.
+- The plan keeps your late chore on top after a reload.
+- The activity names the author of the post somebody answered. For older posts the words below could
+  be mistaken for the answer.
+- German: after a payment the sheet says that nothing is open "zwischen euch" (between the two of
+  you). It used to sound as if the other person had no debts left at all.
+- A notification about a reply to a pinned post no longer shows its text on the lock screen. The
+  reply may hold the new Wi-Fi password.
+- An item ticked off in the shop stays ticked off when its add had reached the server without an
+  answer.
+- A chat message is no longer dropped without a word when the same text was sent just before it.
+- An entry that may have been sent already can no longer be edited in the list of unsent entries,
+  which could book an expense twice. It can still be sent or discarded. When the first try to send
+  it fails while its form is open, the form says so and keeps what you typed.
+- "Plan again" leaves chores alone that keep their day. It used to move the day for good.
+- Undoing a take-over opens the swap request of the other person again, on the web and in the native
+  app.
+- Moving an all-day event over a clock change keeps its last day.
+- Tapping tomorrow's row of a daily event on the start page opens tomorrow, not today.
+- A fixed cost saved offline on the 31st stays on month ends when it is edited before it is sent.
+- A notification setting is saved when it is chosen again after a lost connection.
+- Whoever signs up with Google from an invitation no longer gets the mail about setting up a flat.
+- The @ button in the chat opens the list of names after a word, too.
+- Reversing a cash payment right after another reversal had failed said it was reversed, although it
+  still counted.
+- A big shopping trip no longer pushes finished chores, expenses and posts off the start page.
+- An open start page notices by itself that an event has begun or is over.
+- The reminders page no longer names an expense that was already paid in cash as the reason for a
+  debt.
+- "Add another flat" opens the choice right after joining by invitation, instead of going back to
+  the flat.
+- Switching the calendar link off or renewing it right after a failed try really does so. It could
+  say "done" while an old link still worked.
+- A supply counted up or down after a failed try is counted every time.
+- An expense edit kept for later stays kept when it is opened and closed again without a change.
+- Cancelling the change of an absence that was not sent yet leaves it as it was. The next absence
+  used to replace it.
+- The absence form always starts with today, not with the day it was last opened.
+- A suggested chore is taken over at once again after an unsent entry was changed.
+- Turkish: the account can be deleted. The word to confirm it could not be typed in small letters.
+- The chat export contains the text of the app's own notices. Those rows were empty.
+- Moving somebody out ends the invitation links they made. With one of them they could come back with
+  a second account. Links of somebody who leaves by themselves stay valid.
+- Signing out asks first when a chat message was not sent yet. It used to delete it without a word.
+- Leaving the chat during a slow send and coming back no longer offers to send the same message
+  again.
+- A chat message that waited longer than a week can be sent again after taking it back.
+- Cancelling or moving a whole series reaches people during their quiet hours when one of its dates
+  is within a day, as it does for a single event.
+- A message sent in a chat that was closed and opened again meanwhile stays in sight.
+- A kept edit of a post says when somebody else changed the post in the meantime. Saving it used to
+  replace their text without a word.
+- Taking the photo out of an unsent entry deletes it only when that change is saved.
+- A chore ticked off offline on one page and once more on another is sent once. The second one was
+  left behind as an entry to check.
+- Linking a Google account that was cancelled leads back to the settings. So does one that belongs to
+  another ManaWG account, and the settings say so. Both used to end on a page about an expired mail
+  link.
+- Native app: closing an expense or a chore while it is being saved no longer closes the page below
+  it as well, and an error is shown there.
+- Native app: every debt somebody owes you can be reminded of, not only those from a shared expense
+  between the two of you.
 - A push subscription made with an earlier server key is removed once another device of the same
   person got the message, instead of failing on every notification from then on.
+- The app stays up while the service that counts requests (Upstash Redis) is down or its monthly
+  quota is used up. It counts in its own memory until the service answers again, instead of answering
+  every request and every scheduled job with 503.
+- `/api/health` counts in memory, so a monitor that asks every minute no longer uses up that quota.
 
 ## [0.7.0] - 2026-12-28
 

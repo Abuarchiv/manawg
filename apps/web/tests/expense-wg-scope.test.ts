@@ -117,7 +117,7 @@ function importInput(
 	rows: ReturnType<typeof importRow>[],
 ) {
 	return {
-		wg: { id: wgId, name: 'WG', shareCode: 'ABCDEFGH' },
+		wg: { id: wgId, name: 'WG', shareCode: 'ABCDEFGH', timeZone: 'Europe/Berlin' },
 		source: 'splitwise_csv' as const,
 		importedByMemberId: member,
 		importedByName: 'Member A',

@@ -12,7 +12,7 @@ import {
 import type { RouteCtx } from '@/core/infra/api-types';
 import { logApiError } from '@/core/infra/observability';
 import { checkRateLimit, clientIpKey, wgReadLimiter } from '@/core/rate-limit';
-import { startOfBerlinDay } from '@/core/utils/berlin-day';
+import { startOfDay } from '@/core/utils/flat-day';
 import { MS_PER_DAY } from '@/core/utils/time';
 import { type EventInput, expandRecurrence } from '@/features/events/events';
 import { type CalendarFeedOccurrence, calendarFeedToIcs } from '@/features/events/ics';
@@ -62,8 +62,6 @@ export async function GET(
 	if (limit) return limit;
 
 	const now = Date.now();
-	const from = startOfBerlinDay(new Date(now - FEED_HISTORY_DAYS * MS_PER_DAY));
-	const to = new Date(startOfBerlinDay(new Date(now)).getTime() + FEED_HORIZON_DAYS * MS_PER_DAY);
 	try {
 		const feed = await withTransaction(async (tx) => {
 			const [beforeLock] = await tx
@@ -77,7 +75,7 @@ export async function GET(
 			// A share lock is enough to serialize with member deactivation and WG
 			// deletion (both hold FOR UPDATE) without blocking ordinary inserts.
 			const [wg] = await tx
-				.select({ id: wgs.id, name: wgs.name })
+				.select({ id: wgs.id, name: wgs.name, timeZone: wgs.timeZone })
 				.from(wgs)
 				.where(eq(wgs.id, beforeLock.wgId))
 				.for('share');
@@ -101,6 +99,10 @@ export async function GET(
 				)
 				.limit(1);
 			if (!subscription || !verifyCalendarFeedToken(id, subscription.tokenSeed, token)) return null;
+			const from = startOfDay(new Date(now - FEED_HISTORY_DAYS * MS_PER_DAY), wg.timeZone);
+			const to = new Date(
+				startOfDay(new Date(now), wg.timeZone).getTime() + FEED_HORIZON_DAYS * MS_PER_DAY,
+			);
 			// Same window as the events API: only rows that can produce an
 			// occurrence in [from, to] (recurring roots have no age bound), paged
 			// and capped instead of loading the WG's whole event history.
@@ -110,6 +112,7 @@ export async function GET(
 			);
 			return withEventWindowCandidates(
 				from,
+				wg.timeZone,
 				(cursor, pageLimit) => {
 					const cursorFilter = cursor
 						? or(
@@ -125,7 +128,7 @@ export async function GET(
 						.limit(pageLimit);
 				},
 				() => 'window_too_large' as const,
-				(rows) => ({ wgName: wg.name, rows }),
+				(rows) => ({ wgName: wg.name, timeZone: wg.timeZone, from, to, rows }),
 			);
 		});
 		if (!feed) return notFound('calendar_feed_not_found');
@@ -134,7 +137,7 @@ export async function GET(
 		}
 
 		const occurrences: CalendarFeedOccurrence[] = feed.rows.flatMap((row) =>
-			expandRecurrence(eventToInput(row), from, to, FEED_MAX_EXPAND),
+			expandRecurrence(eventToInput(row), feed.from, feed.to, feed.timeZone, FEED_MAX_EXPAND),
 		);
 		// Several subscribed WGs must stay distinguishable in the calendar app.
 		const body = calendarFeedToIcs(occurrences, `${FEED_CALENDAR_NAME} · ${feed.wgName}`);

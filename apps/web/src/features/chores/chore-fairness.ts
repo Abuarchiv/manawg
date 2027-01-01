@@ -58,12 +58,13 @@ interface ChoreGapInput {
  */
 export function computeOpenGapsByMember(
 	chores: ChoreGapInput[],
+	zone: string,
 	now: number = Date.now(),
 ): Map<string, number> {
 	const openGapsByMember = new Map<string, number>();
 	for (const chore of chores) {
 		if (!chore.assignedMemberId) continue;
-		if (getChoreStatus(chore.nextDueAt, now).state !== 'overdue') continue;
+		if (getChoreStatus(chore.nextDueAt, zone, now).state !== 'overdue') continue;
 		openGapsByMember.set(
 			chore.assignedMemberId,
 			(openGapsByMember.get(chore.assignedMemberId) ?? 0) + 1,
@@ -91,8 +92,10 @@ export function buildChoreFairness(input: {
 	members: MemberInput[];
 	chores: ChoreInput[];
 	absentMemberIds?: string[];
+	timeZone: string;
 	now?: number;
 }): ChoreFairness {
+	const zone = input.timeZone;
 	const now = input.now ?? Date.now();
 	const absent = new Set(input.absentMemberIds ?? []);
 	const rows = input.members.map<ChoreFairnessRow>((member) => {
@@ -104,7 +107,7 @@ export function buildChoreFairness(input: {
 			0,
 		);
 		const overdueCount = assigned.filter(
-			(chore) => getChoreStatus(chore.nextDueAt, now).state === 'overdue',
+			(chore) => getChoreStatus(chore.nextDueAt, zone, now).state === 'overdue',
 		).length;
 		const workload = assigned.reduce((sum, chore) => sum + choreWorkload(chore), 0);
 		return {
@@ -128,6 +131,7 @@ export function buildChoreFairness(input: {
 export function chooseNextAvailableMember(input: {
 	members: MemberInput[];
 	currentMemberId: string | null;
+	timeZone: string;
 	absentMemberIds?: string[];
 	// With a chore snapshot the lowest-scored available member wins, ties by round-robin
 	// distance from the current owner; without it this is pure round-robin.
@@ -142,6 +146,7 @@ export function chooseNextAvailableMember(input: {
 		const fairness = buildChoreFairness({
 			members: input.members,
 			chores: input.chores,
+			timeZone: input.timeZone,
 			...(input.absentMemberIds !== undefined && { absentMemberIds: input.absentMemberIds }),
 			...(input.now !== undefined && { now: input.now }),
 		});
@@ -180,20 +185,25 @@ export function chooseNextAvailableMember(input: {
 }
 
 /** The next due date the complete route will set; null when the stored date is unreadable. */
-export function predictNextDueAt(chore: {
-	nextDueAt: string;
-	anchorAt?: string;
-	intervalDays: number;
-	recurrenceType: RecurrenceType;
-	scheduleMode?: ScheduleMode;
-}): Date | null {
+export function predictNextDueAt(
+	chore: {
+		nextDueAt: string;
+		anchorAt?: string;
+		intervalDays: number;
+		recurrenceType: RecurrenceType;
+		scheduleMode?: ScheduleMode;
+	},
+	zone: string,
+	doneAt = new Date(),
+): Date | null {
 	const dueAt = chore.nextDueAt ? parseValidDate(chore.nextDueAt) : null;
 	if (!dueAt) return null;
 	const anchor = chore.anchorAt ? parseValidDate(chore.anchorAt) : null;
 	return computeNextDueAt(
 		dueAt,
 		chore.intervalDays,
-		new Date(),
+		doneAt,
+		zone,
 		chore.recurrenceType,
 		anchor ?? undefined,
 		chore.scheduleMode,
@@ -217,14 +227,16 @@ export function predictNextAssigneeId(
 	chores: ChoreInput[],
 	members: MemberInput[],
 	absences: Parameters<typeof getAbsentMemberIds>[0],
+	zone: string,
 ): string | null {
 	// An unreadable date must not break the whole plan: the row then shows "Datum prüfen".
-	const nextDueAt = predictNextDueAt(chore);
+	const nextDueAt = predictNextDueAt(chore, zone);
 	if (!nextDueAt) return null;
 	return chooseNextAvailableMember({
+		timeZone: zone,
 		members,
 		currentMemberId: chore.assignedMemberId,
-		absentMemberIds: getAbsentMemberIds(absences, nextDueAt.getTime()),
+		absentMemberIds: getAbsentMemberIds(absences, zone, nextDueAt.getTime()),
 		chores,
 	});
 }

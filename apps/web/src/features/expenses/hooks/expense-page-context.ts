@@ -19,7 +19,7 @@ interface PendingIds {
 
 /** What the Expenses mutation hooks share: who acts, where results go, how to reload. */
 export interface ExpensePageContext {
-	wg: Pick<WgSummary, 'id' | 'shareCode' | 'currency'>;
+	wg: Pick<WgSummary, 'id' | 'shareCode' | 'currency' | 'timeZone'>;
 	identity: SessionMember;
 	members: Member[];
 	toast: ReturnType<typeof useToast>;

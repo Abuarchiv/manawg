@@ -88,12 +88,13 @@ export interface TodayImportantInput {
 		isCurrentMember: boolean;
 	}>;
 	now?: number;
+	timeZone: string;
 	/** Language of the amounts and dates inside the messages. */
 	locale?: Locale;
 }
 
-function dueLabel(iso: string, now: number): Message {
-	const days = calendarDayDistance(iso, now);
+function dueLabel(iso: string, now: number, zone: string): Message {
+	const days = calendarDayDistance(iso, now, zone);
 	if (days === null) return { key: 'home.due.checkDate' };
 	if (days < 0) return { key: 'home.due.overdue', values: { count: Math.abs(days) } };
 	if (days === 0) return { key: 'home.due.today' };
@@ -101,8 +102,8 @@ function dueLabel(iso: string, now: number): Message {
 	return { key: 'home.due.inDays', values: { count: days } };
 }
 
-function choreUrgency(iso: string, now: number): number {
-	const days = calendarDayDistance(iso, now);
+function choreUrgency(iso: string, now: number, zone: string): number {
+	const days = calendarDayDistance(iso, now, zone);
 	if (days === null) return 4;
 	if (days < 0) return 0;
 	if (days === 0) return 1;
@@ -112,6 +113,7 @@ function choreUrgency(iso: string, now: number): number {
 
 export function getTodayImportantItems(input: TodayImportantInput): TodayImportantItem[] {
 	const now = input.now ?? Date.now();
+	const zone = input.timeZone;
 	const locale = input.locale ?? 'de';
 	const base = `/wg/${encodeURIComponent(input.shareCode)}`;
 	const ranked: Array<{
@@ -125,9 +127,9 @@ export function getTodayImportantItems(input: TodayImportantInput): TodayImporta
 
 	const choreItems = input.dueChores
 		.map((chore, index) => {
-			const urgency = choreUrgency(chore.nextDueAt, now);
+			const urgency = choreUrgency(chore.nextDueAt, now, zone);
 			const isPersonal = chore.assignedMemberId === input.currentMemberId;
-			const due = dueLabel(chore.nextDueAt, now);
+			const due = dueLabel(chore.nextDueAt, now, zone);
 			const owner: string | Message = chore.assignedMemberName ?? { key: 'home.today.unassigned' };
 			const detail: Message = isPersonal
 				? due
@@ -209,7 +211,8 @@ export function getTodayImportantItems(input: TodayImportantInput): TodayImporta
 	}
 
 	for (const [index, recurring] of (input.dueRecurringExpenses ?? []).entries()) {
-		const urgency = recurring.nextDueAt === undefined ? 0 : choreUrgency(recurring.nextDueAt, now);
+		const urgency =
+			recurring.nextDueAt === undefined ? 0 : choreUrgency(recurring.nextDueAt, now, zone);
 		ranked.push({
 			item: {
 				kind: 'recurring',
@@ -217,7 +220,7 @@ export function getTodayImportantItems(input: TodayImportantInput): TodayImporta
 				detail: recurring.nextDueAt
 					? {
 							key: 'home.today.recurringDue',
-							values: { due: dueLabel(recurring.nextDueAt, now) },
+							values: { due: dueLabel(recurring.nextDueAt, now, zone) },
 						}
 					: { key: 'home.today.recurring' },
 				href: `${base}/expenses?recurring=${encodeURIComponent(recurring.id)}`,
@@ -236,7 +239,7 @@ export function getTodayImportantItems(input: TodayImportantInput): TodayImporta
 								}),
 								self: recurring.payer.isCurrentMember ? 'yes' : 'no',
 								name: recurring.payer.name,
-								due: dueLabel(recurring.nextDueAt, now),
+								due: dueLabel(recurring.nextDueAt, now, zone),
 							},
 						},
 					}),
@@ -304,7 +307,7 @@ export function getTodayImportantItems(input: TodayImportantInput): TodayImporta
 				},
 				detail: {
 					key: 'home.today.until',
-					values: { date: formatShortDate(absence.endDate, 'Europe/Berlin', locale) },
+					values: { date: formatShortDate(absence.endDate, zone, locale) },
 				},
 				href: absence.id
 					? `${base}/chores?panel=absences&absence=${encodeURIComponent(absence.id)}`
@@ -334,9 +337,9 @@ export function getTodayImportantItems(input: TodayImportantInput): TodayImporta
 }
 
 /** A chore nobody is on that is due today or overdue; the member can take it over. */
-export function isFreeDueChore(item: TodayImportantItem, now = Date.now()): boolean {
+export function isFreeDueChore(item: TodayImportantItem, zone: string, now = Date.now()): boolean {
 	if (item.kind !== 'chore' || item.expectedAssignedMemberId !== null) return false;
-	const days = calendarDayDistance(item.expectedNextDueAt ?? '', now);
+	const days = calendarDayDistance(item.expectedNextDueAt ?? '', now, zone);
 	return days !== null && days <= 0;
 }
 
@@ -350,7 +353,9 @@ export function getForYouItems(input: TodayImportantInput): TodayImportantItem[]
 		(item) => item.isPersonal || item.kind === 'shopping' || item.kind === 'recurring',
 	);
 	if (input.absentMembers?.some((absence) => absence.isCurrentMember)) return items;
-	const free = all.filter((item) => isFreeDueChore(item, input.now)).slice(0, FREE_CHORES);
+	const free = all
+		.filter((item) => isFreeDueChore(item, input.timeZone, input.now))
+		.slice(0, FREE_CHORES);
 	const afterOwn = items.findLastIndex((item) => item.kind === 'chore') + 1;
 	return items.toSpliced(afterOwn, 0, ...free);
 }

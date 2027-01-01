@@ -66,7 +66,7 @@ export const POST = withWgRoute<{ id: string }>('chore skip POST', async (req, {
 				);
 				if (limited) return { stop: limited };
 				// A skip happens now: the tap time of a queued completion has no counterpart here.
-				return { input: await planAdvance(c, null) };
+				return { input: await planAdvance(c, null, auth.wg.timeZone) };
 			},
 		},
 		async (tx, plan: AdvancePlan) => {

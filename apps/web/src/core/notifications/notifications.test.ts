@@ -62,20 +62,20 @@ test('German timed event reminders never put a date into an "um" slot', () => {
 	});
 });
 
-test('all-day event pushes show the Berlin date without a clock time', () => {
+test('all-day event pushes show their date without a clock time', () => {
 	withEnv({ TZ: 'UTC' }, () => {
-		// All-day events are stored at Berlin midnight (22:00/23:00 UTC the day before).
+		// All-day events are stored as UTC days.
 		const created = formatNotificationMessage('event.created', {
 			wgName: 'WG',
 			actorName: 'Alex',
 			title: 'Umzug',
-			startsAt: '2026-09-30T22:00:00.000Z',
+			startsAt: '2026-10-01T00:00:00.000Z',
 			allDay: true,
 		});
 		const upcoming = formatNotificationMessage('event.upcoming', {
 			wgName: 'WG',
 			title: 'Feiertag',
-			startsAt: '2026-01-01T23:00:00.000Z',
+			startsAt: '2026-01-02T00:00:00.000Z',
 			allDay: true,
 		});
 
@@ -175,7 +175,12 @@ test('a voided cash payment tells the other side that the amount is open again',
 test('English pushes use the catalog, en-GB money and Berlin dates', (t) => {
 	t.mock.timers.enable({ apis: ['Date'], now: new Date('2026-09-29T09:00:00.000Z') });
 	const en = (event: Parameters<typeof formatNotificationMessage>[0], payload = {}) =>
-		formatNotificationMessage(event, { wgName: 'Flat', actorName: 'Anna', ...payload }, 'en');
+		formatNotificationMessage(
+			event,
+			{ wgName: 'Flat', actorName: 'Anna', ...payload },
+			'en',
+			'Europe/Berlin',
+		);
 
 	const created = en('expense.created', { title: 'Pizza', amountCents: 1250, currency: 'EUR' });
 	assert.equal(created.title, 'New expense');
@@ -204,7 +209,7 @@ test('English pushes use the catalog, en-GB money and Berlin dates', (t) => {
 	);
 	assert.equal(en('chat.mention', { preview: 'Hi' }).title, 'Anna mentioned you');
 	assert.equal(
-		formatNotificationMessage('notification.test', {}, 'en').body,
+		formatNotificationMessage('notification.test', {}, 'en', 'Europe/Berlin').body,
 		'Notifications are working for your flat.',
 	);
 });
@@ -238,7 +243,7 @@ test('every event has a complete message in every locale', () => {
 	] as const;
 	for (const event of events) {
 		for (const locale of LOCALES) {
-			const message = formatNotificationMessage(event, {}, locale);
+			const message = formatNotificationMessage(event, {}, locale, 'Europe/Berlin');
 			assert.ok(message.title.length > 0 && message.body.length > 0, `${event} ${locale}`);
 			assert.doesNotMatch(message.body, /\{|undefined|NaN/, `${event} ${locale}`);
 		}
@@ -247,7 +252,12 @@ test('every event has a complete message in every locale', () => {
 
 test('only a cash payment sends its receiver to the payments', () => {
 	const paid = (cash: boolean) =>
-		formatNotificationMessage('expense.debt_settled', { direction: 'paid', cash }, 'de');
+		formatNotificationMessage(
+			'expense.debt_settled',
+			{ direction: 'paid', cash },
+			'de',
+			'Europe/Berlin',
+		);
 	assert.match(paid(true).body, /Zahlungen/);
 	assert.equal(paid(true).urlPath, '/expenses?panel=payments');
 	assert.match(paid(false).body, /wieder als offen/);
@@ -255,20 +265,33 @@ test('only a cash payment sends its receiver to the payments', () => {
 });
 
 test('a reminder about a debt opens the page where it can be settled', () => {
-	assert.equal(formatNotificationMessage('expense.reminder', {}, 'de').urlPath, '/expenses');
+	assert.equal(
+		formatNotificationMessage('expense.reminder', {}, 'de', 'Europe/Berlin').urlPath,
+		'/expenses',
+	);
 });
 
 test('counts of 1000 or more stay ungrouped', () => {
 	assert.match(
-		formatNotificationMessage('import.completed', { inserted: 1000 }, 'de').body,
+		formatNotificationMessage('import.completed', { inserted: 1000 }, 'de', 'Europe/Berlin').body,
 		/ 1000 Ausgaben /,
 	);
 	assert.match(
-		formatNotificationMessage('expense.reminder', { oldestDebtAgeDays: 1000 }, 'de').body,
+		formatNotificationMessage(
+			'expense.reminder',
+			{ oldestDebtAgeDays: 1000 },
+			'de',
+			'Europe/Berlin',
+		).body,
 		/1000 Tagen/,
 	);
 	assert.doesNotMatch(
-		formatNotificationMessage('chore.due', { nextDueAt: '2020-01-01T10:00:00.000Z' }, 'de').body,
+		formatNotificationMessage(
+			'chore.due',
+			{ nextDueAt: '2020-01-01T10:00:00.000Z' },
+			'de',
+			'Europe/Berlin',
+		).body,
 		/\d\.\d{3}/,
 	);
 });
@@ -280,6 +303,7 @@ test('a join push opens the WG start page and follows the announcements setting'
 		'member.joined',
 		{ wgName: 'Altbau', actorName: 'Mina' },
 		'en',
+		'Europe/Berlin',
 	);
 	assert.deepEqual(message, {
 		title: 'New flatmate',
@@ -296,6 +320,7 @@ test('edit and delete pushes tell the recipient their own share and balance', ()
 		'expense.updated',
 		{ ...base, expenseId: 'e1', shareFromCents: 500, shareToCents: 800 },
 		'en',
+		'Europe/Berlin',
 	);
 	assert.equal(changed.body, 'Anna changed Pizza: your share €5.00 → €8.00');
 	assert.equal(changed.urlPath, '/expenses?highlight=e1');
@@ -304,16 +329,26 @@ test('edit and delete pushes tell the recipient their own share and balance', ()
 			'expense.updated',
 			{ ...base, shareFromCents: 500, shareToCents: 500 },
 			'en',
+			'Europe/Berlin',
 		).body,
 		'Anna changed Pizza. Your share stays €5.00.',
 	);
 	assert.match(
-		formatNotificationMessage('expense.deleted', { ...base, amountCents: 800 }, 'de').body,
+		formatNotificationMessage(
+			'expense.deleted',
+			{ ...base, amountCents: 800 },
+			'de',
+			'Europe/Berlin',
+		).body,
 		/^Anna hat Pizza gelöscht\. Du schuldest 8,00\s€ weniger\.$/,
 	);
 	assert.match(
-		formatNotificationMessage('expense.deleted', { ...base, amountCents: 800, payer: true }, 'de')
-			.body,
+		formatNotificationMessage(
+			'expense.deleted',
+			{ ...base, amountCents: 800, payer: true },
+			'de',
+			'Europe/Berlin',
+		).body,
 		/^Anna hat Pizza gelöscht\. Dir werden 8,00\s€ weniger geschuldet\.$/,
 	);
 });
@@ -324,6 +359,7 @@ test('a burst of shopping adds shows its count, the first add keeps the item wor
 			'shopping.added',
 			{ wgName: 'WG', actorName: 'Mina', title: 'Milch', ...payload },
 			locale,
+			'Europe/Berlin',
 		);
 	assert.equal(add({}).body, 'Mina hat Milch in WG hinzugefügt.');
 	assert.equal(add({ addedCount: 3 }).body, 'Mina hat 3 Artikel zur Einkaufsliste hinzugefügt.');
@@ -337,7 +373,12 @@ test('a burst of shopping adds shows its count, the first add keeps the item wor
 
 test('bundled chore reminders name two chores and count the rest', () => {
 	const due = (titles: string[], extra: Record<string, unknown> = {}, locale: 'de' | 'en' = 'de') =>
-		formatNotificationMessage('chore.due', { wgName: 'WG', titles, ...extra }, locale);
+		formatNotificationMessage(
+			'chore.due',
+			{ wgName: 'WG', titles, ...extra },
+			locale,
+			'Europe/Berlin',
+		);
 	assert.equal(due(['Bad putzen', 'Müll', 'Küche']).body, 'Offen für dich: Bad putzen, Müll (+1)');
 	assert.equal(due(['Bad', 'Müll']).body, 'Offen für dich: Bad, Müll');
 	assert.equal(

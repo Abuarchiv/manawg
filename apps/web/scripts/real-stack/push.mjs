@@ -5,7 +5,7 @@ import { mkdtempSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { chromium } from '@playwright/test';
-import { BASE, CRON, call, DAY, expect, finish, setup } from './modules-lib.mjs';
+import { BASE, CRON, call, DAY, expect, finish, moveToNoon, setup } from './modules-lib.mjs';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 const { A, B, code, annaId } = await setup();
@@ -86,7 +86,8 @@ expect(
 const event = await shown(/Heizung/);
 expect(!!event, 'pinboard post from Ben arrives as push', JSON.stringify(event));
 
-// The daily crons remind Anna of her chore due today and of tomorrow's meeting.
+// The crons remind Anna of her chore due today and of tomorrow's meeting.
+await moveToNoon(A, code);
 const chore = await call(A, 'POST', `/api/wg/${code}/chores`, {
 	title: 'Altglas wegbringen',
 	intervalDays: 7,
@@ -95,7 +96,6 @@ const chore = await call(A, 'POST', `/api/wg/${code}/chores`, {
 });
 expect(chore.status < 300, 'chore for Anna created', JSON.stringify(chore.body).slice(0, 200));
 const tomorrow = new Date(Date.now() + DAY);
-tomorrow.setUTCHours(17, 0, 0, 0);
 const meeting = await call(A, 'POST', `/api/wg/${code}/events`, {
 	title: 'Hausplenum',
 	startsAt: tomorrow.toISOString(),

@@ -31,21 +31,26 @@ function chore(
 test('open gaps count only overdue chores per assignee', () => {
 	const gaps = computeOpenGapsByMember(
 		[chore('a', -3), chore('a', -5), chore('a', 4), chore('b', 2), chore(null, -9)],
+		'Europe/Berlin',
 		NOW,
 	);
 	assert.deepEqual([...gaps], [['a', 2]]);
 });
 
 test('open gaps are empty when nothing is overdue', () => {
-	assert.equal(computeOpenGapsByMember([chore('a', 1), chore('b', 6)], NOW).size, 0);
+	assert.equal(
+		computeOpenGapsByMember([chore('a', 1), chore('b', 6)], 'Europe/Berlin', NOW).size,
+		0,
+	);
 });
 
 test('a chore due right now is not an open gap', () => {
-	assert.equal(computeOpenGapsByMember([chore('a', 0)], NOW).size, 0);
+	assert.equal(computeOpenGapsByMember([chore('a', 0)], 'Europe/Berlin', NOW).size, 0);
 });
 
 test('the suggested assignee is the member with the lowest score', () => {
 	const fairness = buildChoreFairness({
+		timeZone: 'Europe/Berlin',
 		members,
 		chores: [chore('a', 3), chore('a', 4), chore('b', 3)],
 		now: NOW,
@@ -58,15 +63,27 @@ test('the suggested assignee is the member with the lowest score', () => {
 });
 
 test('equal scores fall back to the name, not the member order', () => {
-	const fairness = buildChoreFairness({ members: [cem, ben, anna], chores: [], now: NOW });
+	const fairness = buildChoreFairness({
+		timeZone: 'Europe/Berlin',
+		members: [cem, ben, anna],
+		chores: [],
+		now: NOW,
+	});
 	assert.equal(fairness.suggestedAssignee?.name, 'Anna');
 });
 
 test('the suggested assignee skips absent members and is null when all are absent', () => {
-	const skipped = buildChoreFairness({ members, chores: [], absentMemberIds: ['a'], now: NOW });
+	const skipped = buildChoreFairness({
+		timeZone: 'Europe/Berlin',
+		members,
+		chores: [],
+		absentMemberIds: ['a'],
+		now: NOW,
+	});
 	assert.equal(skipped.suggestedAssignee?.id, 'b');
 	assert.equal(skipped.rows.find((row) => row.id === 'a')?.available, false);
 	const nobody = buildChoreFairness({
+		timeZone: 'Europe/Berlin',
 		members,
 		chores: [],
 		absentMemberIds: ['a', 'b', 'c'],
@@ -77,15 +94,34 @@ test('the suggested assignee skips absent members and is null when all are absen
 
 test('the next member is the least loaded one who is not the current owner', () => {
 	const chores = [chore('a', 3), chore('a', 4), chore('b', 3)];
-	assert.equal(chooseNextAvailableMember({ members, currentMemberId: 'a', chores, now: NOW }), 'c');
+	assert.equal(
+		chooseNextAvailableMember({
+			timeZone: 'Europe/Berlin',
+			members,
+			currentMemberId: 'a',
+			chores,
+			now: NOW,
+		}),
+		'c',
+	);
 	// The least loaded member is the current owner: the next-lowest takes over.
-	assert.equal(chooseNextAvailableMember({ members, currentMemberId: 'c', chores, now: NOW }), 'b');
+	assert.equal(
+		chooseNextAvailableMember({
+			timeZone: 'Europe/Berlin',
+			members,
+			currentMemberId: 'c',
+			chores,
+			now: NOW,
+		}),
+		'b',
+	);
 });
 
 test('the next member skips absent members when chores exist', () => {
 	const chores = [chore('a', 3), chore('a', 4), chore('b', 3)];
 	assert.equal(
 		chooseNextAvailableMember({
+			timeZone: 'Europe/Berlin',
 			members,
 			currentMemberId: 'a',
 			chores,
@@ -99,11 +135,23 @@ test('the next member skips absent members when chores exist', () => {
 test('equal scores rotate to the next member after the current owner and wrap around', () => {
 	const even = [chore('a', 3), chore('b', 3), chore('c', 3)];
 	assert.equal(
-		chooseNextAvailableMember({ members, currentMemberId: 'a', chores: even, now: NOW }),
+		chooseNextAvailableMember({
+			timeZone: 'Europe/Berlin',
+			members,
+			currentMemberId: 'a',
+			chores: even,
+			now: NOW,
+		}),
 		'b',
 	);
 	assert.equal(
-		chooseNextAvailableMember({ members, currentMemberId: 'c', chores: even, now: NOW }),
+		chooseNextAvailableMember({
+			timeZone: 'Europe/Berlin',
+			members,
+			currentMemberId: 'c',
+			chores: even,
+			now: NOW,
+		}),
 		'a',
 	);
 });
@@ -112,6 +160,7 @@ test('the rotation never lands on an absent member', () => {
 	const even = [chore('a', 3), chore('b', 3), chore('c', 3)];
 	assert.equal(
 		chooseNextAvailableMember({
+			timeZone: 'Europe/Berlin',
 			members,
 			currentMemberId: 'a',
 			chores: even,
@@ -126,6 +175,7 @@ test('nobody is chosen when everyone is absent', () => {
 	const chores = [chore('a', 3)];
 	assert.equal(
 		chooseNextAvailableMember({
+			timeZone: 'Europe/Berlin',
 			members,
 			currentMemberId: 'a',
 			chores,
@@ -136,31 +186,52 @@ test('nobody is chosen when everyone is absent', () => {
 	);
 	assert.equal(
 		chooseNextAvailableMember({
+			timeZone: 'Europe/Berlin',
 			members,
 			currentMemberId: 'a',
 			absentMemberIds: ['a', 'b', 'c'],
 		}),
 		null,
 	);
-	assert.equal(chooseNextAvailableMember({ members: [], currentMemberId: null }), null);
+	assert.equal(
+		chooseNextAvailableMember({ timeZone: 'Europe/Berlin', members: [], currentMemberId: null }),
+		null,
+	);
 });
 
 test('without chores the rotation goes round-robin, skips absent members and wraps', () => {
-	assert.equal(chooseNextAvailableMember({ members, currentMemberId: 'a' }), 'b');
 	assert.equal(
-		chooseNextAvailableMember({ members, currentMemberId: 'a', absentMemberIds: ['b'] }),
+		chooseNextAvailableMember({ timeZone: 'Europe/Berlin', members, currentMemberId: 'a' }),
+		'b',
+	);
+	assert.equal(
+		chooseNextAvailableMember({
+			timeZone: 'Europe/Berlin',
+			members,
+			currentMemberId: 'a',
+			absentMemberIds: ['b'],
+		}),
 		'c',
 	);
 	assert.equal(
-		chooseNextAvailableMember({ members, currentMemberId: 'c', absentMemberIds: ['a'] }),
+		chooseNextAvailableMember({
+			timeZone: 'Europe/Berlin',
+			members,
+			currentMemberId: 'c',
+			absentMemberIds: ['a'],
+		}),
 		'b',
 	);
-	assert.equal(chooseNextAvailableMember({ members, currentMemberId: null }), 'a');
+	assert.equal(
+		chooseNextAvailableMember({ timeZone: 'Europe/Berlin', members, currentMemberId: null }),
+		'a',
+	);
 });
 
 test('a one-person WG keeps the chore with its only member', () => {
 	assert.equal(
 		chooseNextAvailableMember({
+			timeZone: 'Europe/Berlin',
 			members: [anna],
 			currentMemberId: 'a',
 			chores: [chore('a', 3)],
@@ -168,15 +239,45 @@ test('a one-person WG keeps the chore with its only member', () => {
 		}),
 		'a',
 	);
-	assert.equal(chooseNextAvailableMember({ members: [anna], currentMemberId: 'a' }), 'a');
+	assert.equal(
+		chooseNextAvailableMember({ timeZone: 'Europe/Berlin', members: [anna], currentMemberId: 'a' }),
+		'a',
+	);
 });
 
 test('a tie between two candidates rotates to the one after the current owner', () => {
 	// Ben holds the only chore; Anna and Cem tie at zero once Ben is the owner.
 	const chores = [chore('b', 3)];
-	assert.equal(chooseNextAvailableMember({ members, currentMemberId: 'a', chores, now: NOW }), 'c');
-	assert.equal(chooseNextAvailableMember({ members, currentMemberId: 'b', chores, now: NOW }), 'c');
-	assert.equal(chooseNextAvailableMember({ members, currentMemberId: 'c', chores, now: NOW }), 'a');
+	assert.equal(
+		chooseNextAvailableMember({
+			timeZone: 'Europe/Berlin',
+			members,
+			currentMemberId: 'a',
+			chores,
+			now: NOW,
+		}),
+		'c',
+	);
+	assert.equal(
+		chooseNextAvailableMember({
+			timeZone: 'Europe/Berlin',
+			members,
+			currentMemberId: 'b',
+			chores,
+			now: NOW,
+		}),
+		'c',
+	);
+	assert.equal(
+		chooseNextAvailableMember({
+			timeZone: 'Europe/Berlin',
+			members,
+			currentMemberId: 'c',
+			chores,
+			now: NOW,
+		}),
+		'a',
+	);
 });
 
 test('the predicted next assignee is never the current owner', () => {
@@ -194,12 +295,14 @@ test('the predicted next assignee is never the current owner', () => {
 		chores,
 		members,
 		[],
+		'Europe/Berlin',
 	);
 	assert.equal(next, 'c');
 });
 
 test('effort and how often a chore comes round weigh the score, a weekly chore of effort 1 stays at 2', () => {
 	const fairness = buildChoreFairness({
+		timeZone: 'Europe/Berlin',
 		members,
 		chores: [
 			chore('a', 3, 0, { effort: 1, intervalDays: 7, recurrenceType: 'days' }),
@@ -219,6 +322,7 @@ test('effort and how often a chore comes round weigh the score, a weekly chore o
 
 test('a heavy chore moves the rotation to the member with the lighter load, not the fewer chores', () => {
 	const next = chooseNextAvailableMember({
+		timeZone: 'Europe/Berlin',
 		members,
 		currentMemberId: 'a',
 		chores: [

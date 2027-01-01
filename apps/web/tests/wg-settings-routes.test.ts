@@ -257,3 +257,123 @@ test('an admin changes the currency alone, and the audit entry names both', { sk
 		});
 	});
 });
+
+test('a new time zone far ahead leaves every expense in its month', { skip }, async () => {
+	await withFixture(async (f) => {
+		// Noon of 30 November in Berlin is 1 December in Auckland; the morning is the same day in both.
+		for (const occurredAt of ['2027-11-30T11:00:00.000Z', '2027-11-10T09:00:00.000Z'])
+			await f.database.insert(schema.expenses).values({
+				wgId: f.a.id,
+				paidByMemberId: f.a.admin.id,
+				description: 'Rent',
+				amountCents: 1000,
+				category: 'housing',
+				occurredAt: new Date(occurredAt),
+				updatedAt: new Date(occurredAt),
+			});
+		const response = await f.patch(f.a.admin.userId, f.a.code, { timeZone: 'Pacific/Auckland' });
+		assert.equal(response.status, 200);
+		const rows = await f.database
+			.delete(schema.expenses)
+			.where(eq(schema.expenses.wgId, f.a.id))
+			.returning();
+		assert.deepEqual(rows.map((row) => row.occurredAt.toISOString()).sort(), [
+			'2027-11-10T09:00:00.000Z',
+			// Between midnight in Auckland and midnight UTC, so it is the 30th in both.
+			'2027-11-30T05:30:00.000Z',
+		]);
+		// The list says "edited" with this date, and nobody edited the expense.
+		assert.deepEqual(rows.map((row) => row.updatedAt.toISOString()).sort(), [
+			'2027-11-10T09:00:00.000Z',
+			'2027-11-30T11:00:00.001Z',
+		]);
+	});
+});
+
+test('a new time zone keeps the day and hour of what the flat has planned', { skip }, async () => {
+	await withFixture(async (f) => {
+		const refused = await f.patch(f.a.admin.userId, f.a.code, { timeZone: 'Mars/Olympus' });
+		assert.equal(refused.status, 400);
+		assert.equal(((await refused.json()) as { error: string }).error, 'time_zone_invalid');
+
+		// Noon and the bounds of a day in Berlin, before and after the clocks change there.
+		const winterNoon = new Date('2027-01-31T11:00:00.000Z');
+		const summerNoon = new Date('2027-07-01T10:00:00.000Z');
+		const memberId = f.a.admin.id;
+		await f.database.insert(schema.chores).values({
+			wgId: f.a.id,
+			title: 'Bins',
+			nextDueAt: summerNoon,
+			anchorAt: winterNoon,
+		});
+		await f.database.insert(schema.memberAbsences).values({
+			wgId: f.a.id,
+			memberId,
+			startDate: new Date('2027-06-30T22:00:00.000Z'),
+			endDate: new Date('2027-07-03T21:59:59.999Z'),
+		});
+		const [rent] = await f.database
+			.insert(schema.recurringExpenses)
+			.values({
+				wgId: f.a.id,
+				createdByMemberId: memberId,
+				paidByMemberId: memberId,
+				description: 'Rent',
+				amountCents: 100,
+				nextDueAt: summerNoon,
+				anchorAt: winterNoon,
+				splitsJson: '[]',
+			})
+			.returning();
+		// Booked already, while the due date has not moved on yet.
+		await f.database.insert(schema.expenses).values({
+			wgId: f.a.id,
+			paidByMemberId: memberId,
+			description: 'Rent',
+			amountCents: 100,
+			occurredAt: summerNoon,
+			recurringExpenseId: rent?.id,
+			recurringDueAt: summerNoon,
+		});
+
+		// Weekly at 19:00 in Berlin; the removed date lies where only New York has changed its clocks.
+		await f.database.insert(schema.wgEvents).values({
+			wgId: f.a.id,
+			title: 'Plenum',
+			startsAt: new Date('2027-03-01T18:00:00.000Z'),
+			recurrence: 'FREQ=WEEKLY;EXDATE=2027-03-15T18:00:00.000Z',
+		});
+
+		const response = await f.patch(f.a.admin.userId, f.a.code, { timeZone: 'America/New_York' });
+		assert.equal(response.status, 200);
+		const [chore] = await f.database
+			.select()
+			.from(schema.chores)
+			.where(eq(schema.chores.wgId, f.a.id));
+		const [absence] = await f.database
+			.select()
+			.from(schema.memberAbsences)
+			.where(eq(schema.memberAbsences.wgId, f.a.id));
+		const [booked] = await f.database
+			.delete(schema.expenses)
+			.where(eq(schema.expenses.wgId, f.a.id))
+			.returning();
+		assert.equal(booked?.recurringDueAt?.toISOString(), '2027-07-01T16:00:00.000Z');
+		const [series] = await f.database
+			.select()
+			.from(schema.wgEvents)
+			.where(eq(schema.wgEvents.wgId, f.a.id));
+		assert.equal(series?.startsAt.toISOString(), '2027-03-01T18:00:00.000Z');
+		assert.equal(series?.recurrence, 'FREQ=WEEKLY;EXDATE=2027-03-15T17:00:00.000Z');
+		const [recurring] = await f.database
+			.delete(schema.recurringExpenses)
+			.where(eq(schema.recurringExpenses.wgId, f.a.id))
+			.returning();
+		for (const row of [chore, recurring]) {
+			assert.equal(row?.nextDueAt.toISOString(), '2027-07-01T16:00:00.000Z');
+			assert.equal(row?.anchorAt.toISOString(), '2027-01-31T17:00:00.000Z');
+		}
+		assert.equal(absence?.startDate.toISOString(), '2027-07-01T04:00:00.000Z');
+		assert.equal(absence?.endDate.toISOString(), '2027-07-04T03:59:59.999Z');
+	});
+});

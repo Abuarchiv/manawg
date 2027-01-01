@@ -61,7 +61,7 @@ export default {
 	/** Short enough for the ground beside a row being swiped. */
 	swipe: { reply: 'Yanıtla', seen: 'Gördüm', take: 'Bende', join: 'Yardım', ok: 'Tamam' },
 	reuse: {
-		title: 'Başka yerde kullan',
+		title: 'Başka yere ekle',
 		calendar: 'Takvime ekle',
 		shopping: 'Alışveriş listesine ekle',
 		chore: 'Temizlik çizelgesine ekle',
@@ -87,8 +87,9 @@ export default {
 		editAria: 'Gönderiyi düzenle: {subject}',
 		copy: 'Metni kopyala',
 		copyAria: 'Metni kopyala: {subject}',
-		reuse: 'Başka yerde kullan',
-		reuseAria: 'Gönderiyi başka yerde kullan: {subject}',
+		copyPassword: 'Şifreyi kopyala',
+		reuse: 'Başka yere ekle',
+		reuseAria: 'Gönderiyi başka yere ekle: {subject}',
 		copied: 'Metin kopyalandı.',
 		copyFailed: 'Kopyalanamadı. Metni yanıtlar bölümünde elle seç.',
 		pin: 'Sabitle',

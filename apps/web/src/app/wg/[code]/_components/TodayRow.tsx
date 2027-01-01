@@ -8,6 +8,7 @@ import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { PersonThing } from '@/components/wg/PersonThing';
 import { SwipeRow } from '@/components/wg/SwipeRow';
 import { useText } from '@/components/wg/use-text';
+import { useWg } from '@/components/wg/WgContextProvider';
 import { isFreeDueChore, type TodayImportantItem } from '@/composition/dashboard-insights';
 import { formatMoney, normalizeCurrency } from '@/core/utils/money';
 import { completeTriggerLabel, getChoreStatus } from '@/features/chores/chore-status';
@@ -71,12 +72,13 @@ export function TodayRow({
 	item: TodayImportantItem;
 	completion: HomeChoreCompletion;
 }) {
+	const { wg } = useWg();
 	const tStage = useTranslations('home.stage');
 	const text = useText();
 	const locale = useLocale() as Locale;
 	const title = text(item.title);
 	const checkable = item.kind === 'chore' && item.isPersonal && Boolean(item.entityId);
-	const action = getChoreStatus(item.expectedNextDueAt ?? '').action;
+	const action = getChoreStatus(item.expectedNextDueAt ?? '', wg.timeZone).action;
 	const pending = completion.pendingChoreId === item.entityId;
 	const checked = checkable && completion.checkedChoreId === item.entityId;
 
@@ -112,14 +114,14 @@ export function TodayRow({
 						</span>
 					</span>
 				</Link>
-				{isFreeDueChore(item) && <TakeOverButton item={item} title={title} />}
+				{isFreeDueChore(item, wg.timeZone) && <TakeOverButton item={item} title={title} />}
 				{checkable && (
 					<>
 						<Button
 							variant="outline"
 							size="icon"
 							className={cn(
-								'shrink-0 @max-[14rem]:h-auto @max-[14rem]:w-auto @max-[14rem]:gap-2 @max-[14rem]:px-4 @max-[14rem]:py-2',
+								'mr-1 size-7 border-[1.5px] border-input @max-[14rem]:h-auto @max-[14rem]:w-auto @max-[14rem]:gap-2 @max-[14rem]:px-4 @max-[14rem]:py-2',
 								checked &&
 									'border-brand bg-brand text-on-brand hover:bg-brand motion-safe:scale-110 dark:bg-brand',
 							)}
@@ -129,7 +131,14 @@ export function TodayRow({
 							aria-disabled={pending}
 							onClick={complete}
 						>
-							<CompletionMark completing={pending} completed={checked} />
+							{(pending || checked) && (
+								<CompletionMark
+									completing={pending}
+									completed={checked}
+									strokeWidth={3}
+									className="[&_svg]:size-4"
+								/>
+							)}
 							<span className="hidden @max-[14rem]:inline">{tStage('done')}</span>
 						</Button>
 						<ChoreCompleteDialog

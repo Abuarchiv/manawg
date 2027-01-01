@@ -86,7 +86,7 @@ export default {
 	},
 	create: {
 		label: 'Nuevo',
-		post: 'Nota',
+		post: 'Publicación',
 		chore: 'Tarea',
 		event: 'Evento',
 		expense: 'Gasto',
@@ -166,10 +166,10 @@ export default {
 		rateLimited: 'Demasiadas invitaciones a la vez. Inténtalo de nuevo dentro de una hora.',
 		mailUnavailable: 'No se ha podido enviar el correo. Comparte el enlace en su lugar.',
 		failed: 'No ha funcionado. Inténtalo de nuevo.',
-		duplicate: 'Esta dirección ya ha recibido una invitación hoy.',
+		duplicate: 'Esta dirección ya ha recibido una invitación hoy. Comparte el enlace en su lugar.',
 		unconfirmed:
 			'Es probable que la invitación esté en camino, pero no se ha confirmado la entrega. Si no llega, comparte el enlace de invitación.',
-		sent: 'La invitación está en camino.',
+		sent: 'La invitación a {email} está en camino.',
 		label: 'Invitar por correo electrónico',
 		placeholder: 'nombre@ejemplo.com',
 		sending: 'Enviando invitación…',

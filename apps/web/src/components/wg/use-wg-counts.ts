@@ -86,7 +86,7 @@ export function useDueChoresCount(): SegmentCount {
 		{ memberId: identity.memberId },
 	);
 	return {
-		count: data && countOwnDueChores(data.dueChores, identity.memberId),
+		count: data && countOwnDueChores(data.dueChores, identity.memberId, wg.timeZone),
 		hint: 'yourDue',
 		state: countState(data, error),
 	};

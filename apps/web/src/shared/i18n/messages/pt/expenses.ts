@@ -78,8 +78,8 @@ export default {
 		statusOwn: 'Parte própria',
 		statusNone: 'Sem parte',
 		statusPaid: 'Pago',
-		statusOffset: 'Compensado, nada por pagar',
-		statusOpenToYou: 'Ainda te deve isto',
+		statusOffset: 'Conta nos saldos',
+		payerEdits: 'Só {name} pode alterar.',
 		statusOpen: 'Por pagar',
 		edit: 'Editar',
 		ask: 'Perguntar no chat',
@@ -96,6 +96,9 @@ export default {
 		deleteBody: '“{description}”, no valor de {amount}, e as respetivas partes serão eliminadas.',
 		markPaidTitle: 'Marcar como pago?',
 		markOpenTitle: 'Voltar a marcar como por pagar?',
+		// Below the question whether a share is paid; a recorded payment leaves the share open.
+		paidSince:
+			'{debtor, select, you {Desde esta despesa, já pagaste {amount} a {payerName}.} other {Desde esta despesa, {debtorName} já te pagou {amount}.}}',
 		markPaidBody:
 			'{amount} por “{description}”, de {debtor, select, you {ti} other {{debtorName}}} para {payer, select, you {ti} other {{payerName}}}. O ManaWG não transfere dinheiro.',
 		markOpenBody:
@@ -140,7 +143,7 @@ export default {
 		deleteForbidden: 'Só quem pagou ou está envolvido pode eliminar esta despesa.',
 		expenseGone: 'Esta despesa já não existe e foi retirada da lista.',
 		deleted: 'Despesa eliminada.',
-		paymentGone: 'Este pagamento já não existe. A lista de despesas está a ser atualizada.',
+		shareChanged: 'A despesa foi alterada entretanto. Verifica o valor e tenta novamente.',
 		settled: 'Marcado como pago.',
 		reopened: 'Marcado novamente como por pagar.',
 		templateDeleted: 'Despesa fixa eliminada.',

@@ -84,6 +84,7 @@ export default {
 		pendingSignIn: 'Rozpoczynanie logowania przez {provider}…',
 		pendingLink: 'Łączenie z {provider}…',
 		linkFailed: 'Nie udało się połączyć konta. Spróbuj ponownie później.',
+		linkTaken: 'To konto Google należy już do innego konta ManaWG.',
 		unreachable: 'Logowanie jest teraz niedostępne. Sprawdź połączenie i spróbuj ponownie.',
 	},
 	prompt: { noAccount: 'Nie masz jeszcze konta?', create: 'Utwórz konto' },

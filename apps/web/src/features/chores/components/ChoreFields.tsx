@@ -8,6 +8,8 @@ import { DayRow } from '@/components/wg/DayRow';
 import { FormDisclosure } from '@/components/wg/FormDisclosure';
 import { LEAD_CARD, LeadPhoto, PersonPanel } from '@/components/wg/lead-card';
 import { SelectRow } from '@/components/wg/SelectRow';
+import { useWg } from '@/components/wg/WgContextProvider';
+import { dayKeyOf } from '@/core/utils/flat-day';
 import type { ChoreEditForm } from '@/features/chores/chore-edit';
 import { CHORE_NOTES_MAX, CHORE_TITLE_MAX } from '@/features/chores/chore-limits';
 import { hyphenated, titleFit } from '@/features/chores/components/ChoreFace';
@@ -46,6 +48,8 @@ interface ChoreFieldsProps {
 	members: ChoreMember[];
 	/** Members who are away on the due day. */
 	awayIds: string[];
+	/** Names the choice of a person: whoever starts in a new chore, whose turn it is in an old one. */
+	who: string;
 	due: { label: string; empty: string; min?: string };
 	pending: boolean;
 }
@@ -59,9 +63,11 @@ export function ChoreFields({
 	onChange,
 	members,
 	awayIds,
+	who,
 	due,
 	pending,
 }: ChoreFieldsProps) {
+	const { wg } = useWg();
 	const locale = useLocale() as Locale;
 	const t = useTranslations('chores.form');
 	const tDetails = useTranslations('chores.details');
@@ -127,7 +133,7 @@ export function ChoreFields({
 			</PersonPanel>
 			<MemberPicker
 				name={`${idPrefix}-assigned`}
-				label={t('assigned')}
+				label={who}
 				members={members}
 				value={values.assigned}
 				nobody={t('nobody')}
@@ -159,6 +165,7 @@ export function ChoreFields({
 					value={values.dueDay}
 					empty={due.empty}
 					min={due.min}
+					today={dayKeyOf(new Date(), wg.timeZone)}
 					disabled={pending}
 					onChange={(dueDay) => onChange({ dueDay })}
 				/>

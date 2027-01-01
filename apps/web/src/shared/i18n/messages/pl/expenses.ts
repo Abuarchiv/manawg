@@ -78,8 +78,8 @@ export default {
 		statusOwn: 'Własna część',
 		statusNone: 'Bez udziału',
 		statusPaid: 'Zapłacone',
-		statusOffset: 'Skompensowane, nic do zapłaty',
-		statusOpenToYou: 'Jeszcze do oddania tobie',
+		statusOffset: 'Liczy się w saldach',
+		payerEdits: 'Zmienić to może tylko {name}.',
 		statusOpen: 'Do zapłaty',
 		edit: 'Edytuj',
 		ask: 'Zapytaj na czacie',
@@ -96,6 +96,9 @@ export default {
 		deleteBody: '„{description}” na kwotę {amount} i powiązane udziały zostaną usunięte.',
 		markPaidTitle: 'Oznaczyć jako zapłacone?',
 		markOpenTitle: 'Oznaczyć ponownie jako otwarte?',
+		// Below the question whether a share is paid; a recorded payment leaves the share open.
+		paidSince:
+			'{debtor, select, you {Po tym wydatku zapisano już płatności dla: {payerName}, razem {amount}.} other {Po tym wydatku zapisano już płatności od: {debtorName}, razem {amount}.}}',
 		markPaidBody:
 			'{amount} za „{description}”, od: {debtor, select, you {ciebie} other {{debtorName}}}, dla: {payer, select, you {ciebie} other {{payerName}}}. ManaWG nie przesyła pieniędzy.',
 		markOpenBody:
@@ -140,7 +143,7 @@ export default {
 		deleteForbidden: 'Ten wydatek może usunąć tylko osoba płacąca lub ktoś, kto ma w nim udział.',
 		expenseGone: 'Ten wydatek już nie istnieje i został usunięty z listy.',
 		deleted: 'Usunięto wydatek.',
-		paymentGone: 'Ta płatność już nie istnieje. Lista wydatków jest odświeżana.',
+		shareChanged: 'Wydatek został w międzyczasie zmieniony. Sprawdź kwotę i spróbuj ponownie.',
 		settled: 'Oznaczono jako zapłacone.',
 		reopened: 'Oznaczono ponownie jako otwarte.',
 		templateDeleted: 'Usunięto stałą opłatę.',

@@ -15,7 +15,7 @@ export default {
 		loading: 'A carregar eventos',
 		add: 'Adicionar evento',
 		timeZoneNotice:
-			'Este dispositivo usa o fuso horário {zone}. As horas aparecem nesse fuso, mas os eventos repetidos e os lembretes seguem a hora de Berlim.',
+			'Horas segundo este dispositivo ({zone}), repetições e lembretes segundo a casa ({flat}).',
 	},
 	load: {
 		events: 'Não foi possível carregar os eventos.',
@@ -31,6 +31,7 @@ export default {
 	},
 	agenda: {
 		you: 'Tu',
+		away: '{self, select, yes {Estás fora} other {{name} está fora}}',
 		done: 'Feito',
 		recurring: 'repetido',
 	},
@@ -51,6 +52,7 @@ export default {
 			'{date}{events, plural, =0 {} one {, # evento} other {, # eventos}}{hasChores, select, yes {, escala de limpezas} other {}}',
 		dayListLabel: 'Eventos do dia selecionado',
 		noEvents: 'Nada previsto.',
+		expected: 'Previsto: {chores}',
 	},
 	time: {
 		allDay: 'todo o dia',
@@ -170,7 +172,7 @@ export default {
 	subscription: {
 		summary: 'Subscrever calendário',
 		intro:
-			'Os novos eventos da casa aparecem sozinhos no Calendário da Apple ou no Google Calendar.',
+			'Os novos eventos da casa aparecem sozinhos no Calendário da Apple ou no Calendário Google.',
 		loading: 'A carregar link…',
 		linkLabel: 'O teu link pessoal',
 		copied: 'Copiado',
@@ -184,9 +186,9 @@ export default {
 		appleTitle: 'iPhone e iPad',
 		appleSteps:
 			'Abre a app Calendário e toca em “Calendários” em baixo. Escolhe “Adicionar calendário”, depois “Adicionar calendário subscrito” e cola o link.',
-		androidTitle: 'Google Calendar',
+		androidTitle: 'Calendário Google',
 		androidSteps:
-			'Abre o Google Calendar no browser de um computador. Clica no sinal de mais junto a “Outros calendários”, escolhe “De URL” e cola o link. Depois, o calendário aparece também no teu telemóvel.',
+			'Abre o Calendário Google no browser de um computador. Clica no sinal de mais junto a “Outros calendários”, escolhe “De URL” e cola o link. Depois, o calendário aparece também no teu telemóvel.',
 		scopeNote: 'As tarefas de limpeza não estão incluídas.',
 		create: 'Criar link',
 		rotateTitle: 'Renovar o link?',

@@ -21,6 +21,7 @@ import {
 	UnpinIcon,
 } from '@/components/ui/icons';
 import { Spinner } from '@/components/ui/spinner';
+import { passwordIn } from '@/features/announcements/flat-info';
 import type { PostReactionProps } from './AnnouncementActions';
 import { useCopyText } from './use-copy-text';
 
@@ -66,6 +67,7 @@ export function AnnouncementActionsMenu({
 }: AnnouncementActionsMenuProps) {
 	const t = useTranslations('pinboard.card');
 	const copy = useCopyText();
+	const password = passwordIn(content);
 	return (
 		<DropdownMenu>
 			<DropdownMenuTrigger
@@ -130,6 +132,11 @@ export function AnnouncementActionsMenu({
 							aria-label={t('reuseAria', { subject: actionSubject })}
 						>
 							<ForwardIcon aria-hidden /> {t('reuse')}
+						</DropdownMenuItem>
+					)}
+					{password && (
+						<DropdownMenuItem onClick={() => void copy(password)}>
+							<CopyIcon aria-hidden /> {t('copyPassword')}
 						</DropdownMenuItem>
 					)}
 					{content && (

@@ -65,7 +65,7 @@ export default {
 		copy: 'Copy',
 		copied: 'Message copied.',
 		copyFailed: 'Copying did not work. Try again.',
-		reuse: 'Use elsewhere…',
+		reuse: 'Add elsewhere…',
 		editDraft: 'Continue editing draft',
 		edit: 'Edit',
 		delete: 'Delete',
@@ -106,7 +106,7 @@ export default {
 		deleteConfirm: 'Delete now',
 	},
 	system: {
-		joined: '{name} joined the flat.',
+		joined: '{count, plural, one {{name} joined the flat.} other {{name} joined the flat.}}',
 		left: '{name} left the flat.',
 		expenseCreated: '{actor} added {description} for {amount}.',
 		expenseCreatedNoAmount: '{actor} added {description}.',

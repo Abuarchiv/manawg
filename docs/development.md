@@ -498,17 +498,17 @@ answers `503 cron_secret_missing`, with a wrong header `401`.
 | Path | Schedule | Does |
 | --- | --- | --- |
 | `/api/cron/maintenance` | `45 4 * * *` | Purges expired `idempotency_responses`, finished image tombstones and old mail log rows, retries pending account deletions, deletes tombstoned private images from Supabase Storage, queues orphaned uploads for removal and mails the invitation reminder to WGs that are still alone. |
-| `/api/cron/recurring-advance` | `10 6 * * *` | Turns due, unpaused recurring-expense templates into expenses (max 500 per run, batches of 10) and advances them. |
-| `/api/cron/chore-reminders` | `0 8 * * *` | Push reminders for assigned chores due today or yesterday, and once more a week after the due day (Berlin days), 18 h throttle per chore, max 500. |
-| `/api/cron/event-reminders` | `0 9 * * *` | Push reminders for calendar events (including recurring occurrences) starting tomorrow (Berlin day). |
-| `/api/cron/monthly-statements` | `0 7 1-5 * *` | Mails the statement of the finished month. Day 1 sends; days 2–5 retry what failed or was deferred by the provider quota. |
+| `/api/cron/recurring-advance` | `10 0`, `10 8` and `10 16 * * *` | Turns due, unpaused recurring-expense templates into expenses, in the flats where it is day (max 500 per run, batches of 10) and advances them. |
+| `/api/cron/chore-reminders` | `0 0`, `0 8` and `0 16 * * *` | Push reminders for assigned chores due today or yesterday, and once more a week after the due day, in the flats where it is day (8:00 to 16:00), the run after that for assignees whose quiet hours covered it, 12 h throttle per chore, max 500. |
+| `/api/cron/event-reminders` | `0 1`, `0 9` and `0 17 * * *` | Push reminders for calendar events (including recurring occurrences) starting tomorrow, in the flats where it is day. |
+| `/api/cron/monthly-statements` | `0 7 1-5 * *` | Mails the statement of the finished month. Day 1 sends; days 2–5 retry what failed or was deferred by the provider quota, and serve flats whose month was still running or had a fixed cost left to book. |
 
 ## Troubleshooting
 
 | Symptom | Cause / check |
 | --- | --- |
 | `/api/health` returns 503 `degraded` | `missingRequiredCount > 0` or `database: unreachable`. Variable names are only in the boot log line `[env] MISSING REQUIRED: ...` (`src/instrumentation.ts`), never in the response. |
-| API answers `503 rate_limiter_unavailable` | Limiter fails closed when `VERCEL_ENV=production` or `NODE_ENV=test` and Upstash is missing or erroring, or when only one of the two Upstash variables is set (`src/core/rate-limit.ts`). Set `UPSTASH_REDIS_REST_URL` (https) and `UPSTASH_REDIS_REST_TOKEN`, or leave both unset on a standalone server, which then counts in memory. |
+| API answers `503 rate_limiter_unavailable` | Limiter fails closed when `VERCEL_ENV=production` or `NODE_ENV=test` and Upstash is missing, when it fails on Preview, or when only one of the two Upstash variables is set (`src/core/rate-limit.ts`). Set `UPSTASH_REDIS_REST_URL` (https) and `UPSTASH_REDIS_REST_TOKEN`, or leave both unset on a standalone server, which then counts in memory. |
 | Writes answer `403 cross_origin_blocked` | Middleware requires a same-origin `Origin` header on mutating requests to the matched API paths (`/api/wg`, `/api/account`, `/api/auth/*`, `/api/upload/*`, ...). |
 | Writes and crons answer `503 migration_read_only` | `MIGRATION_READ_ONLY=true` is set (migration window). |
 | Cron answers `503 cron_secret_missing` / `401` | `CRON_SECRET` unset / wrong bearer header. |

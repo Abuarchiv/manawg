@@ -1,13 +1,11 @@
 import type { PostAnswer } from '@/composition/activity-types';
 import type { Story } from '@/composition/stories';
-import { berlinDayKey } from '@/core/utils/berlin-day';
+import { dayKeyOf } from '@/core/utils/flat-day';
 import { parseStoryReply } from '@/features/chat/chat-story';
 
-const dayOf = (iso: string) => berlinDayKey(new Date(iso));
-
 /** A shopping trip grows during its day, so the day names it and not the last thing bought. */
-export const storyKey = ({ memberId, kind, timestamp }: Story): string =>
-	`${memberId}:${kind}:${kind === 'shopping' ? dayOf(timestamp) : timestamp}`;
+export const storyKey = ({ memberId, kind, timestamp, day }: Story): string =>
+	`${memberId}:${kind}:${kind === 'shopping' ? day : timestamp}`;
 
 interface ChatMessage {
 	senderMemberId: string | null;
@@ -24,6 +22,7 @@ export function chatAnswers(
 	messages: readonly ChatMessage[],
 	members: ReadonlyArray<{ id: string; name: string }>,
 	told: readonly Story[],
+	zone: string,
 ): ReadonlyMap<string, PostAnswer[]> {
 	const names = members.map((member) => member.name);
 	const answers = new Map<string, PostAnswer[]>();
@@ -36,7 +35,7 @@ export function chatAnswers(
 			const subject = entry.subjects.join(', ');
 			// What was bought later that day stands in front of what the reply quotes.
 			return entry.kind === 'shopping'
-				? subject.endsWith(parsed.subject) && dayOf(entry.timestamp) <= dayOf(createdAt)
+				? subject.endsWith(parsed.subject) && entry.day <= dayKeyOf(new Date(createdAt), zone)
 				: subject === parsed.subject && entry.timestamp <= createdAt;
 		});
 		if (!story) continue;

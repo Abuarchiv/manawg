@@ -5,6 +5,7 @@ import { Drawer, DrawerContent, DrawerFooter } from '@/components/ui/drawer';
 import { Spinner } from '@/components/ui/spinner';
 import { ThingTile } from '@/components/ui/thing';
 import { SheetBar } from '@/components/wg/SheetBar';
+import { useWg } from '@/components/wg/WgContextProvider';
 import { capitalised } from '@/features/chores/components/chore-cadence';
 import { formatDay } from '@/features/chores/components/chore-dates';
 import type { ChoresPageState } from '@/features/chores/hooks/use-chores-page';
@@ -22,11 +23,14 @@ export function RestartPlan({
 	restart: ChoresPageState['restart'];
 	nameOf: (memberId: string) => string;
 }) {
+	const { wg } = useWg();
 	const t = useTranslations('chores.restart');
 	const tFinished = useTranslations('chores.finished');
 	const locale = useLocale() as Locale;
 	const day = (dueAt: string) =>
-		capitalised(formatDay(dueAt, locale, { weekday: 'short', day: 'numeric', month: 'short' }));
+		capitalised(
+			formatDay(dueAt, locale, wg.timeZone, { weekday: 'short', day: 'numeric', month: 'short' }),
+		);
 	const { count, shown, busy, error } = restart;
 	return (
 		<>

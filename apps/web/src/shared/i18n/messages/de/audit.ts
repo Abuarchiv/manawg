@@ -3,6 +3,7 @@ export default {
 	absenceCreated: {
 		feed: '{self, select, yes {hast} other {hat}} eine Abwesenheit eingetragen.',
 	},
+	absenceUpdated: { feed: '{self, select, yes {hast} other {hat}} eine Abwesenheit geändert.' },
 	absenceDeleted: {
 		feed: '{self, select, yes {hast} other {hat}} eine Abwesenheit entfernt.',
 	},
@@ -61,7 +62,7 @@ export default {
 		feed: '{self, select, yes {hast} other {hat}} {title} erledigt.',
 	},
 	choreCompletionUndone: {
-		feed: '{self, select, yes {hast} other {hat}} {title} als erledigt zurückgenommen.',
+		feed: '{self, select, yes {hast} other {hat}} {title} wieder als offen markiert.',
 	},
 	choreSkipped: {
 		feed: '{self, select, yes {hast} other {hat}} {title} diese Runde übersprungen.',
@@ -223,5 +224,6 @@ export default {
 		nextDue: 'nächste Fälligkeit {date}',
 		renamed: '„{before}“ heißt jetzt „{after}“',
 		currencyChanged: 'Währung {before} → {after}',
+		timeZoneChanged: 'Zeitzone {before} → {after}',
 	},
 } as const;

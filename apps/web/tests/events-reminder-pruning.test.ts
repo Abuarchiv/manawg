@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { startOfBerlinDay } from '../src/core/utils/berlin-day.ts';
+import { startOfDay } from '../src/core/utils/flat-day.ts';
 import { MS_PER_HOUR } from '../src/core/utils/time.ts';
 import {
 	processReminderBatches,
@@ -65,6 +65,7 @@ test('prunes old finite COUNT and UNTIL roots but retains long BYDAY and unknown
 	const overflowResult = { status: 503, body: 'events_window_too_large' };
 	const result = await withEventWindowCandidates(
 		from,
+		'Europe/Berlin',
 		eventCandidatePages(rows, pageSizes),
 		() => overflowResult,
 		(candidates) => candidates.map(({ id }) => id),
@@ -96,6 +97,7 @@ test('prunes 1001 expired finite roots before applying the active candidate cap'
 	const overflowResult = { status: 503, body: 'events_window_too_large' };
 	const result = await withEventWindowCandidates(
 		from,
+		'Europe/Berlin',
 		eventCandidatePages(rows),
 		() => overflowResult,
 		(candidates) => candidates.map(({ id }) => id),
@@ -109,6 +111,7 @@ test('retains a yearly series whose Berlin wall date reaches year 10000', async 
 	const row = eventCandidate('year-10000-wall-date', '2020-12-31T23:30:00.000Z', rule);
 	const result = await withEventWindowCandidates(
 		new Date('2026-01-01T00:00:00.000Z'),
+		'Europe/Berlin',
 		eventCandidatePages([row]),
 		() => ({ status: 503, body: 'events_window_too_large' }),
 		(candidates) => candidates.map(({ id }) => id),
@@ -126,12 +129,14 @@ test('weekly BYDAY UNTIL last start uses Berlin DST wall time and timed-end boun
 	const overflowResult = { status: 503, body: 'events_window_too_large' };
 	const active = await withEventWindowCandidates(
 		new Date('2026-03-29T01:45:00.000Z'),
+		'Europe/Berlin',
 		eventCandidatePages([series]),
 		() => overflowResult,
 		(candidates) => candidates.map(({ id }) => id),
 	);
 	const expired = await withEventWindowCandidates(
 		new Date('2026-03-29T02:30:00.000Z'),
+		'Europe/Berlin',
 		eventCandidatePages([series]),
 		() => overflowResult,
 		(candidates) => candidates.map(({ id }) => id),
@@ -150,6 +155,7 @@ test('UNTIL pruning places a summer-anchored 02:30 occurrence at 03:30 on the ga
 	const run = (from: string) =>
 		withEventWindowCandidates(
 			new Date(from),
+			'Europe/Berlin',
 			eventCandidatePages([series]),
 			() => overflowResult,
 			(candidates) => candidates.map(({ id }) => id),
@@ -167,6 +173,7 @@ test('finite UNTIL pruning uses the last Berlin wall-time occurrence', async () 
 	);
 	const result = await withEventWindowCandidates(
 		new Date('2026-11-06T00:15:00.000Z'),
+		'Europe/Berlin',
 		eventCandidatePages([series]),
 		() => ({ status: 503, body: 'events_window_too_large' }),
 		(candidates) => candidates.map(({ id }) => id),
@@ -183,12 +190,14 @@ test('finite COUNT pruning keeps the final Berlin wall-time occurrence through i
 	);
 	const active = await withEventWindowCandidates(
 		new Date('2026-11-06T23:45:00.000Z'),
+		'Europe/Berlin',
 		eventCandidatePages([series]),
 		() => ({ status: 503, body: 'events_window_too_large' }),
 		(candidates) => candidates.map(({ id }) => id),
 	);
 	const expired = await withEventWindowCandidates(
 		new Date('2026-11-07T00:30:00.000Z'),
+		'Europe/Berlin',
 		eventCandidatePages([series]),
 		() => ({ status: 503, body: 'events_window_too_large' }),
 		(candidates) => candidates.map(({ id }) => id),
@@ -213,6 +222,7 @@ test('paged 1001 active candidates overflow before cron claim or send callbacks'
 	const overflowResult = { status: 503, body: 'events_window_too_large' };
 	const result = await withEventWindowCandidates(
 		from,
+		'Europe/Berlin',
 		eventCandidatePages(rows, pageSizes),
 		() => overflowResult,
 		async (candidates) => {
@@ -240,6 +250,7 @@ test('paged 1001 active candidates overflow before cron claim or send callbacks'
 	let processedAtScanLimit = false;
 	const exactScanResult = await withEventWindowCandidates(
 		from,
+		'Europe/Berlin',
 		eventCandidatePages(expiredRows, exactScanPageSizes),
 		() => overflowResult,
 		() => {
@@ -257,6 +268,7 @@ test('paged 1001 active candidates overflow before cron claim or send callbacks'
 	let processedOverScanLimit = false;
 	const overScanResult = await withEventWindowCandidates(
 		from,
+		'Europe/Berlin',
 		eventCandidatePages(
 			[
 				...expiredRows,
@@ -290,6 +302,7 @@ test('calendar rejects 1001 candidates', async () => {
 	const overflow = { status: 503 };
 	const calendar = await withEventWindowCandidates(
 		from,
+		'Europe/Berlin',
 		eventCandidatePages(rows),
 		() => overflow,
 		(candidates) => candidates.length,
@@ -310,6 +323,7 @@ test('reminder paging walks past 10000 roots and stops when the page handler ask
 	let seen = 0;
 	const complete = await forEachEventWindowPage(
 		from,
+		'Europe/Berlin',
 		eventCandidatePages(rows, pageSizes),
 		async (page) => {
 			seen += page.length;
@@ -324,6 +338,7 @@ test('reminder paging walks past 10000 roots and stops when the page handler ask
 	let handled = 0;
 	const stopped = await forEachEventWindowPage(
 		from,
+		'Europe/Berlin',
 		eventCandidatePages(rows, stoppedSizes),
 		async () => {
 			handled += 1;
@@ -455,15 +470,15 @@ test('member occurrence partial failure retries only the failed member', async (
 
 test('today reminder selection keeps current all-day spans and excludes stale events', () => {
 	const now = new Date('2026-03-29T10:00:00.000Z');
-	const todayStart = startOfBerlinDay(now);
-	const { start: tomorrowStart, end: tomorrowEnd } = computeTomorrowUtcWindow(now);
+	const todayStart = startOfDay(now, 'Europe/Berlin');
+	const { start: tomorrowStart, end: tomorrowEnd } = computeTomorrowUtcWindow(now, 'Europe/Berlin');
 	const occurrence = (startsAt: string, endsAt: string | null, allDay = false) => ({
 		startsAt,
 		endsAt,
 		allDay,
 	});
 	const classify = (value: ReturnType<typeof occurrence>) =>
-		reminderCopyForOccurrence(value, now, todayStart, tomorrowStart, tomorrowEnd);
+		reminderCopyForOccurrence(value, now, todayStart, tomorrowStart, tomorrowEnd, 'Europe/Berlin');
 
 	assert.equal(
 		classify(occurrence('2026-03-29T11:00:00.000Z', '2026-03-29T12:00:00.000Z')),
@@ -475,17 +490,37 @@ test('today reminder selection keeps current all-day spans and excludes stale ev
 		'today',
 	);
 	assert.equal(
-		classify(occurrence('2026-03-27T23:00:00.000Z', '2026-03-28T23:00:00.000Z', true)),
+		classify(occurrence('2026-03-28T00:00:00.000Z', '2026-03-29T00:00:00.000Z', true)),
 		'today',
 	);
 	assert.equal(
-		classify(occurrence('2026-03-26T23:00:00.000Z', '2026-03-27T23:00:00.000Z', true)),
+		classify(occurrence('2026-03-27T00:00:00.000Z', '2026-03-28T00:00:00.000Z', true)),
 		null,
 	);
 	assert.equal(
 		classify(occurrence('2026-03-29T22:30:00.000Z', '2026-03-29T23:30:00.000Z')),
 		'tomorrow',
 	);
+});
+
+test('an all-day event is announced on the flat\u2019s day before, also west of Greenwich', () => {
+	const zone = 'America/Los_Angeles';
+	// 08:00 on 1 July in Los Angeles; the event of 2 July starts at 17:00 there on the 1st.
+	const now = new Date('2026-07-01T15:00:00.000Z');
+	const { start, end } = computeTomorrowUtcWindow(now, zone);
+	const classify = (day: string) =>
+		reminderCopyForOccurrence(
+			{ startsAt: `${day}T00:00:00.000Z`, endsAt: null, allDay: true },
+			now,
+			startOfDay(now, zone),
+			start,
+			end,
+			zone,
+		);
+	assert.equal(classify('2026-06-30'), null);
+	assert.equal(classify('2026-07-01'), 'today');
+	assert.equal(classify('2026-07-02'), 'tomorrow');
+	assert.equal(classify('2026-07-03'), null);
 });
 
 test('a yearly 29 February event falls on 28 February in common years', () => {
@@ -499,8 +534,8 @@ test('a yearly 29 February event falls on 28 February in common years', () => {
 		location: null,
 		recurrence: 'FREQ=YEARLY',
 	};
-	const starts = expandRecurrence(event, '2028-01-01', '2033-01-01').map((occurrence) =>
-		occurrence.startsAt.slice(0, 10),
+	const starts = expandRecurrence(event, '2028-01-01', '2033-01-01', 'Europe/Berlin').map(
+		(occurrence) => occurrence.startsAt.slice(0, 10),
 	);
 	assert.deepEqual(starts, ['2028-02-29', '2029-02-28', '2030-02-28', '2031-02-28', '2032-02-29']);
 });

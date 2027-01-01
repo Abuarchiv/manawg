@@ -1,3 +1,4 @@
+import { dayKeyOf } from '@/core/utils/flat-day';
 import type { ChoreOccurrence } from '@/features/events/calendar-grid';
 import type { EventInput } from '@/features/events/events';
 
@@ -39,23 +40,21 @@ export function eventToInput(event: CalendarEvent): EventInput {
 	};
 }
 
+/** The chores due from `from` to `to`; a chore is due on a day of the flat, not at an instant. */
 export function buildChoreOccurrences(
 	chores: ChoreSummary[],
 	from: Date,
 	to: Date,
+	zone: string,
 ): ChoreOccurrence[] {
-	const fromMs = from.getTime();
-	const toMs = to.getTime();
 	return chores
-		.filter((chore) => {
-			const ts = Date.parse(chore.nextDueAt);
-			return ts >= fromMs && ts <= toMs;
-		})
 		.map((chore) => ({
 			choreId: chore.id,
 			title: chore.title,
 			startsAt: chore.nextDueAt,
+			day: new Date(`${dayKeyOf(new Date(chore.nextDueAt), zone)}T00:00:00`),
 			assignedMemberId: chore.assignedMemberId ?? null,
 		}))
+		.filter(({ day }) => day >= from && day <= to)
 		.sort((a, b) => a.startsAt.localeCompare(b.startsAt));
 }

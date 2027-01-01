@@ -189,7 +189,11 @@ mock.module('@/core/db', { namedExports: { db, shoppingItems, wgMembers } });
 mock.module('@/core/guards/api-auth', { namedExports: { UUID_PATTERN: /^[0-9a-f-]{36}$/i } });
 mock.module('@/core/guards/require-wg-member', {
 	namedExports: {
-		requireWgMember: async () => ({ ok: true, wg: { id: wgId }, member: state.member }),
+		requireWgMember: async () => ({
+			ok: true,
+			wg: { id: wgId, timeZone: 'Europe/Berlin' },
+			member: state.member,
+		}),
 	},
 });
 mock.module('@/core/infra/observability', {

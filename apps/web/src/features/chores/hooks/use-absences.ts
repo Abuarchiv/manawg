@@ -9,7 +9,7 @@ import {
 import { apiFetch } from '@/core/infra/api-client';
 import { discardQueuedEntry, enqueueOfflineAction } from '@/core/offline/offline-client';
 import { createQueuedAbsence, isQueuedCreateId } from '@/core/offline/offline-queue';
-import { endOfBerlinDay, instantAtBerlinWallTime } from '@/core/utils/berlin-day';
+import { dayKeyOf, endOfDay, instantAtWallTimeOrAfterGap, toDayKey } from '@/core/utils/flat-day';
 import { type AbsenceInput, isAbsencePeriodValid } from '@/features/chores/absence';
 import { absenceSaveErrorMessage } from '@/features/chores/chore-errors';
 import { pendingKeys } from '@/features/chores/pending-keys';
@@ -18,12 +18,29 @@ import type { ChorePageContext } from './chore-page-context';
 import type { QueueEdit } from './use-chore-create';
 
 /** Absence form fields; they live in the same draft as the chore. */
-export function useAbsenceFormState(initialMemberId: string) {
+export function useAbsenceFormState(
+	initialMemberId: string,
+	zone: string,
+	/** The saved absence a form changes. */
+	saved?: AbsenceInput,
+) {
 	const [absenceMemberId, setAbsenceMemberId] = useState(initialMemberId);
-	const [absenceStart, setAbsenceStart] = useState('');
-	const [absenceEnd, setAbsenceEnd] = useState('');
-	const [absenceReason, setAbsenceReason] = useState('');
+	const [absenceStart, setAbsenceStart] = useState(saved ? toDayKey(saved.startDate, zone) : '');
+	const [absenceEnd, setAbsenceEnd] = useState(saved ? toDayKey(saved.endDate, zone) : '');
+	const [absenceReason, setAbsenceReason] = useState(saved?.reason ?? '');
+	const today = dayKeyOf(new Date(), zone);
 	return {
+		/** An untouched form means today; stored, that day would be a stale draft tomorrow. */
+		days:
+			absenceStart || absenceEnd
+				? { start: absenceStart, end: absenceEnd }
+				: { start: today, end: today },
+		clear: () => {
+			setAbsenceMemberId(initialMemberId);
+			setAbsenceStart('');
+			setAbsenceEnd('');
+			setAbsenceReason('');
+		},
 		absenceMemberId,
 		setAbsenceMemberId,
 		absenceStart,
@@ -35,6 +52,16 @@ export function useAbsenceFormState(initialMemberId: string) {
 	};
 }
 export type AbsenceFormState = ReturnType<typeof useAbsenceFormState>;
+
+/** The picked days as the API takes them; null while one is missing. */
+function readPeriod(days: { start: string; end: string }, zone: string) {
+	if (!days.start || !days.end) return null;
+	const [startDay, endDay] = [days.start, days.end].map((day) =>
+		/^\d{4}-\d{2}-\d{2}$/.test(day) ? instantAtWallTimeOrAfterGap(day, 0, zone) : null,
+	);
+	if (!startDay || !endDay || !isAbsencePeriodValid(startDay, endDay, zone)) return 'invalid';
+	return { startDate: startDay.toISOString(), endDate: endOfDay(endDay, zone).toISOString() };
+}
 
 export function useAbsences(
 	ctx: ChorePageContext,
@@ -57,9 +84,8 @@ export function useAbsences(
 		refreshCount,
 		load,
 	} = ctx;
-	const { absenceMemberId, absenceStart, absenceEnd, absenceReason } = form;
-	const { setAbsenceStart, setAbsenceEnd, setAbsenceReason } = form;
-	const { setQueueEditId, clearEditedQueueItem, editedQueueItemWasSent } = queueEdit;
+	const { absenceMemberId, absenceReason, days } = form;
+	const { setQueueEditId, clearEditedQueueItem, editedQueueItemBlock, leaveQueueEdit } = queueEdit;
 	const t = useTranslations('chores');
 	const tCommon = useTranslations('common');
 	const render = useMessage();
@@ -68,30 +94,29 @@ export function useAbsences(
 	const absenceCreateRequestRef = useRef<PendingIdempotentRequest | null>(null);
 
 	async function addAbsence(): Promise<void> {
-		if (!absenceStart || !absenceEnd) return;
-		const startDay = /^\d{4}-\d{2}-\d{2}$/.test(absenceStart)
-			? instantAtBerlinWallTime(absenceStart, 0)
-			: null;
-		const endDay = /^\d{4}-\d{2}-\d{2}$/.test(absenceEnd)
-			? instantAtBerlinWallTime(absenceEnd, 0)
-			: null;
-		if (!startDay || !endDay || !isAbsencePeriodValid(startDay, endDay)) {
+		const period = readPeriod(days, wg.timeZone);
+		if (!period) return;
+		if (period === 'invalid') {
 			setAbsenceError(t('absence.invalidRange'));
 			return;
 		}
+		const { startDate, endDate } = period;
 		// The list shows only current and future absences; a past one would seem
 		// saved and immediately vanish from view.
-		if (endOfBerlinDay(endDay) < new Date()) {
+		if (new Date(endDate) < new Date()) {
 			setAbsenceError(t('absence.endInPast'));
 			return;
 		}
 		const pendingKey = pendingKeys.ABSENCE_ADD;
 		if (isPending(pendingKey)) return;
-		if (editedQueueItemWasSent('absence.create')) {
+		const block = editedQueueItemBlock('absence.create');
+		if (block === 'unclear') {
+			setAbsenceError(render({ key: 'offline.state.reviewRequired' }));
+			return;
+		}
+		if (block) {
 			setQueueEditId(null);
-			setAbsenceStart('');
-			setAbsenceEnd('');
-			setAbsenceReason('');
+			form.clear();
 			setAbsenceError(null);
 			setActionNotice(t('offline.alreadySent'));
 			void load(false);
@@ -100,8 +125,6 @@ export function useAbsences(
 		startPending(pendingKey);
 		setAbsenceError(null);
 		setActionNotice(null);
-		const startDate = startDay.toISOString();
-		const endDate = endOfBerlinDay(endDay).toISOString();
 		const fingerprint = JSON.stringify({
 			memberId: absenceMemberId,
 			startDate,
@@ -168,9 +191,7 @@ export function useAbsences(
 						},
 						...current,
 					]);
-					setAbsenceStart('');
-					setAbsenceEnd('');
-					setAbsenceReason('');
+					form.clear();
 					setQueueEditId(null);
 					toast.success(t('absence.savedOffline'));
 					return;
@@ -179,9 +200,7 @@ export function useAbsences(
 				return;
 			}
 			absenceCreateRequestRef.current = null;
-			setAbsenceStart('');
-			setAbsenceEnd('');
-			setAbsenceReason('');
+			form.clear();
 			if (!(await clearEditedQueueItem(['absence.create']))) {
 				setAbsenceError(t('offline.onlineDraftCleanupFailed'));
 				return;
@@ -192,6 +211,44 @@ export function useAbsences(
 				toast.success(t('absence.saved'));
 			}
 			void load(false);
+		} finally {
+			endPending(pendingKey);
+		}
+	}
+
+	/** Writes the changed days and reason of a saved absence; a text when that failed. */
+	async function changeAbsence(
+		absence: AbsenceInput,
+		{ days: changed, absenceReason: reason }: AbsenceFormState,
+	): Promise<string | null> {
+		const period = readPeriod(changed, wg.timeZone);
+		if (!period || period === 'invalid') return t('absence.invalidRange');
+		// Coming home early may end it in the past; moved there as a whole it would only vanish.
+		const moved = changed.start !== toDayKey(absence.startDate, wg.timeZone);
+		if (moved && new Date(period.endDate) < new Date()) return t('absence.endInPast');
+		const pendingKey = pendingKeys.absenceChange(absence.id);
+		if (isPending(pendingKey)) return null;
+		startPending(pendingKey);
+		try {
+			const next = { ...period, reason: reason.trim() || null };
+			const result = await apiFetch<unknown>(
+				`/api/wg/${encodedShareCode}/absences/${encodeURIComponent(absence.id)}`,
+				{ method: 'PATCH', memberId: identity.memberId, body: JSON.stringify(next) },
+			);
+			if (!result.ok) {
+				if (result.status === 404 && result.error === 'absence_not_found') {
+					void load(false);
+					return t('absence.gone');
+				}
+				return render(absenceSaveErrorMessage(result.error));
+			}
+			updateAbsences((current) =>
+				current.map((each) => (each.id === absence.id ? { ...each, ...next } : each)),
+			);
+			// The question that follows says itself that the absence is saved.
+			if (!askHandover({ ...absence, ...next })) toast.success(t('absence.changed'));
+			void load(false);
+			return null;
 		} finally {
 			endPending(pendingKey);
 		}
@@ -255,9 +312,16 @@ export function useAbsences(
 
 	return {
 		addAbsence,
+		changeAbsence,
 		removeAbsence,
 		absenceError,
 		absenceListError,
 		clearAbsenceError: () => setAbsenceError(null),
+		/** Empties the form. An entry from the queue that was being changed stays as it was. */
+		cancelAbsence: () => {
+			setAbsenceError(null);
+			leaveQueueEdit('absence.create');
+			form.clear();
+		},
 	};
 }

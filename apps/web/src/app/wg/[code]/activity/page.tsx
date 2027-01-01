@@ -10,7 +10,8 @@ import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
 import { QuietCard } from '@/components/wg/QuietCard';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { activityDayRelation, activityWindowState } from '@/composition/activity';
-import { formatShortDateRange } from '@/core/utils/time';
+import { formatShortDateRange, yearIfFar } from '@/core/utils/time';
+import { weekStartOf } from '@/core/utils/week-start';
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
 import { useMessage } from '@/shared/i18n/message';
@@ -24,10 +25,6 @@ import { useActivityFeed } from './use-activity-feed';
 const PAGE_SIZE = 80;
 const MAX_ITEMS = 320;
 
-/** Days are Berlin calendar days, named in the reader's language. */
-const berlinDay = (locale: Locale, date: string, options: Intl.DateTimeFormatOptions) =>
-	dateTimeFormat(locale, { ...options, timeZone: 'Europe/Berlin' }).format(new Date(date));
-
 /** So few older entries stay in sight. */
 const ALWAYS_SHOWN = 3;
 
@@ -36,18 +33,24 @@ const countEntries = (days: readonly FeedDay[]) =>
 
 /** "Heute" and the date; a day within a week is a smaller heading. */
 function DayHead({ date, as: Heading = 'h2' }: { date: string; as?: 'h2' | 'h3' }) {
+	const { wg } = useWg();
 	const t = useTranslations('activity.page');
 	const locale = useLocale() as Locale;
-	const relation = activityDayRelation(date);
+	const relation = activityDayRelation(date, wg.timeZone);
 	const format = (options: Intl.DateTimeFormatOptions) =>
-		berlinDay(locale, `${date}T12:00:00.000Z`, options);
+		dateTimeFormat(locale, { ...options, timeZone: 'UTC' }).format(new Date(date));
 	return (
 		<Heading className="flex flex-wrap items-baseline justify-between gap-x-3">
 			<span className="inline-block first-letter:uppercase">
 				{relation ? t(relation) : format({ weekday: 'long' })}
 			</span>{' '}
 			<span className="inline-block text-meta font-normal tracking-normal text-muted-foreground first-letter:uppercase">
-				{format({ ...(relation && { weekday: 'long' }), day: 'numeric', month: 'long' })}
+				{format({
+					...(relation && { weekday: 'long' }),
+					...yearIfFar(new Date(date), new Date()),
+					day: 'numeric',
+					month: 'long',
+				})}
 			</span>
 		</Heading>
 	);
@@ -89,9 +92,17 @@ export default function ActivityPage() {
 	const chosen = items.filter(
 		(item) => (!who || item.memberId === who) && (!area || (areaOf(item) ?? 'flat') === area),
 	);
-	const days = buildFeed(chosen, items, identity.memberId, { locale, render }, query);
+	const days = buildFeed(
+		chosen,
+		items,
+		identity.memberId,
+		{ locale, render, timeZone: wg.timeZone },
+		query,
+	);
 
-	const { recent, weeks } = hasActiveFilter ? { recent: days, weeks: [] } : recentAndWeeks(days);
+	const { recent, weeks } = hasActiveFilter
+		? { recent: days, weeks: [] }
+		: recentAndWeeks(days, weekStartOf(wg));
 	const olderCount = countEntries(weeks.flatMap((week) => week.days));
 	const windowState = activityWindowState(items.length, limit, MAX_ITEMS);
 	const pending = !complete && !failed;
@@ -172,7 +183,9 @@ export default function ActivityPage() {
 									title={formatShortDateRange(
 										`${week.from}T12:00:00Z`,
 										`${week.to}T12:00:00Z`,
+										'UTC',
 										locale,
+										Boolean(yearIfFar(new Date(week.to), new Date()).year),
 									)}
 									// The last week may go on in what is not loaded, so it has no number.
 									aside={
@@ -217,7 +230,12 @@ export default function ActivityPage() {
 						{oldest && hasActiveFilter && (mayHaveMore || windowState.windowFull) && (
 							<p className="pb-5 text-meta text-muted-foreground">
 								{t('filteredWithin', {
-									date: berlinDay(locale, oldest.timestamp, { day: 'numeric', month: 'long' }),
+									date: dateTimeFormat(locale, {
+										day: 'numeric',
+										month: 'long',
+										...yearIfFar(new Date(oldest.timestamp), new Date()),
+										timeZone: wg.timeZone,
+									}).format(new Date(oldest.timestamp)),
 								})}
 							</p>
 						)}

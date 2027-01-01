@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { mock, test } from 'node:test';
 import { TransactionAbort } from '@/core/db/transaction-abort';
+import { dayKeyOf } from '@/core/utils/flat-day';
 import type { ParsedExpense } from '../import-parsers';
 
 const wgId = '22222222-2222-4222-8222-222222222222';
@@ -96,10 +97,12 @@ function runCommit(
 		rows,
 		mapping,
 		mayRecordForOthers = false,
+		timeZone = 'Europe/Berlin',
 	}: {
 		rows?: ParsedExpense[];
 		mapping?: Record<string, string>;
 		mayRecordForOthers?: boolean;
+		timeZone?: string;
 	} = {},
 ) {
 	const state = { inserted: [] as Row[], splits: [] as unknown[] };
@@ -170,7 +173,7 @@ function runCommit(
 		state,
 		commit: async () => {
 			const input = {
-				wg: { id: wgId, name: 'WG', shareCode: 'MTE8PZAT' },
+				wg: { id: wgId, name: 'WG', shareCode: 'MTE8PZAT', timeZone },
 				source: 'manual' as const,
 				importedByMemberId: memberId,
 				importedByName: 'Alice',
@@ -383,6 +386,16 @@ test('two file names mapped to one member are stored as one summed share', async
 		[1000],
 	);
 	assert.deepEqual(run.state.inserted[0]?.occurredAt, new Date(row.date));
+});
+
+test('an imported date stays the day it names far east of Greenwich', async () => {
+	const row = { ...coffee, date: '2026-03-31T12:00:00.000Z' };
+	for (const timeZone of ['Pacific/Auckland', 'Pacific/Kiritimati', 'Pacific/Pago_Pago']) {
+		const run = runCommit([], { rows: [row], timeZone });
+		await run.commit();
+		const stored = run.state.inserted[0]?.occurredAt as Date;
+		assert.equal(dayKeyOf(stored, timeZone), '2026-03-31', timeZone);
+	}
 });
 
 test('a row whose shares do not add up to the amount is rejected', async () => {

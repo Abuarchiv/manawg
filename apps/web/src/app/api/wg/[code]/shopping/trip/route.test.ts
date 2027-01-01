@@ -85,7 +85,11 @@ mock.module('@/core/guards/require-wg-member', {
 	namedExports: {
 		requireWgMember: async () =>
 			isMember
-				? { ok: true, wg: { id: wgId }, member: { memberId: 'me', name: 'Mina' } }
+				? {
+						ok: true,
+						wg: { id: wgId, timeZone: 'Europe/Berlin' },
+						member: { memberId: 'me', name: 'Mina' },
+					}
 				: { ok: false, response: Response.json({ error: 'forbidden' }, { status: 403 }) },
 	},
 });

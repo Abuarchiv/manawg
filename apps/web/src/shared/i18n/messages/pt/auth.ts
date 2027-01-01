@@ -85,6 +85,7 @@ export default {
 		pendingSignIn: 'A iniciar sessão com {provider}…',
 		pendingLink: 'A associar {provider}…',
 		linkFailed: 'Não foi possível associar a conta. Tenta novamente mais tarde.',
+		linkTaken: 'Esta conta Google já pertence a outra conta ManaWG.',
 		unreachable:
 			'O início de sessão não está disponível agora. Verifica a tua ligação e tenta novamente.',
 	},

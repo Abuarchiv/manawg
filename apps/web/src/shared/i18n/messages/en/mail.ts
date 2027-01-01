@@ -50,7 +50,7 @@ export default {
 		subject: '{name} now lives with you in {wgName}',
 		preheader: 'There are two of you now.',
 		title: '{name} now lives with you in {wgName}.',
-		body: 'From now on you can manage expenses, the cleaning plan and shopping together.',
+		body: 'From now on you can manage expenses, the cleaning rota and shopping together.',
 		button: 'Open flat',
 		footer: 'This email comes only once, when a second person joins your flat.',
 	},

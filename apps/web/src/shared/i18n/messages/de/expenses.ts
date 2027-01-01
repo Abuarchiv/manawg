@@ -76,8 +76,8 @@ export default {
 		statusOwn: 'Eigener Teil',
 		statusNone: 'Kein Anteil',
 		statusPaid: 'Bezahlt',
-		statusOffset: 'Verrechnet, nichts offen',
-		statusOpenToYou: 'Schuldet dir das noch',
+		statusOffset: 'Zählt in den Salden mit',
+		payerEdits: 'Ändern kann das nur {name}.',
 		statusOpen: 'Noch offen',
 		edit: 'Bearbeiten',
 		ask: 'Im Chat fragen',
@@ -94,6 +94,9 @@ export default {
 		deleteBody: '„{description}“ mit {amount} und den zugehörigen Anteilen wird gelöscht.',
 		markPaidTitle: 'Als bezahlt markieren?',
 		markOpenTitle: 'Wieder als offen markieren?',
+		// Below the question whether a share is paid; a recorded payment leaves the share open.
+		paidSince:
+			'{debtor, select, you {Seit dieser Ausgabe hast du {payerName} schon {amount} bezahlt.} other {Seit dieser Ausgabe hat {debtorName} dir schon {amount} bezahlt.}}',
 		markPaidBody:
 			'{amount} für „{description}“, von {debtor, select, you {dir} other {{debtorName}}} an {payer, select, you {dich} other {{payerName}}}. ManaWG überweist kein Geld.',
 		markOpenBody:
@@ -138,7 +141,7 @@ export default {
 		deleteForbidden: 'Nur wer bezahlt hat oder beteiligt ist, kann diese Ausgabe löschen.',
 		expenseGone: 'Diese Ausgabe existiert nicht mehr und wurde aus der Liste entfernt.',
 		deleted: 'Ausgabe gelöscht.',
-		paymentGone: 'Diese Zahlung existiert nicht mehr. Die Ausgabenliste wird aktualisiert.',
+		shareChanged: 'Die Ausgabe wurde inzwischen geändert. Prüfe den Betrag und versuche es erneut.',
 		settled: 'Als bezahlt markiert.',
 		reopened: 'Wieder als offen markiert.',
 		templateDeleted: 'Fixkosten gelöscht.',

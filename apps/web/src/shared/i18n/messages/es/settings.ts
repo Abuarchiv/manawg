@@ -1,5 +1,6 @@
 import type { Catalog } from '../catalog';
 import type de from '../de/settings';
+import region from './settings-region';
 
 export default {
 	title: 'Ajustes',
@@ -56,13 +57,7 @@ export default {
 			subject: 'No se ha podido cambiar el nombre del piso',
 		},
 	},
-	currency: {
-		label: 'Moneda',
-		note: 'Los importes y gastos fijos ya apuntados conservan su moneda.',
-		saved: 'Moneda guardada.',
-		adminOnly: 'Solo el admin puede cambiar la moneda.',
-		errors: { subject: 'No se ha podido guardar la moneda' },
-	},
+	...region,
 	authFailure: {
 		credentials:
 			'El correo o la contraseña no son correctos. Revisa lo que has escrito o restablece tu contraseña.',
@@ -153,7 +148,7 @@ export default {
 		createdBy: '{creator, select, former {De un antiguo miembro} other {De {name}}}',
 		usage: 'Válida hasta el {date}, {used} de {max} usos',
 		renew: 'Crear un enlace nuevo',
-		renewed: 'Enlace nuevo creado.',
+		renewed: 'Enlace nuevo creado. El anterior sigue siendo válido.',
 	},
 	members: {
 		admin: 'Admin',
@@ -286,6 +281,7 @@ export default {
 			reminders: 'Sobre importes pendientes',
 			inventory: 'Cuando algo se está acabando',
 			statementEmail: 'Una vez al mes, el día 1',
+			events: 'Normalmente, el día antes',
 		},
 		quiet: {
 			title: 'Horas de silencio',

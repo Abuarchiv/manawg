@@ -7,7 +7,8 @@ import { cn } from '@/shared/lib/cn';
 import { choreThing } from '@/shared/things';
 
 /** Opens the sheet; the tapped photo travels along. */
-export type OpenChore = (id: string, photo: HTMLElement | null) => void;
+/** `done`: the row says what was done, so the sheet does not ask for the next round. */
+export type OpenChore = (id: string, photo: HTMLElement | null, done?: boolean) => void;
 
 interface FaceProps {
 	chore: PlanChore;

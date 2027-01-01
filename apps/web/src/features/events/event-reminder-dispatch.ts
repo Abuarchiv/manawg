@@ -1,4 +1,4 @@
-import { berlinDayKey } from '@/core/utils/berlin-day';
+import { dayKeyOf } from '@/core/utils/flat-day';
 import { DEFAULT_DURATION_MS } from './event-recurrence';
 
 export const DISPATCH_BATCH_SIZE = 10;
@@ -20,19 +20,21 @@ export function reminderCopyForOccurrence(
 	todayStart: Date,
 	tomorrowStart: Date,
 	tomorrowEnd: Date,
+	zone: string,
 ): EventReminderCopy | null {
-	if (startsInReminderWindow(occurrence, tomorrowStart, tomorrowEnd)) return 'tomorrow';
-
 	const startMs = Date.parse(occurrence.startsAt);
 	if (!Number.isFinite(startMs)) return null;
 	if (occurrence.allDay) {
 		const endMs = Date.parse(occurrence.endsAt ?? occurrence.startsAt);
 		if (!Number.isFinite(endMs)) return null;
-		const today = berlinDayKey(todayStart);
-		return berlinDayKey(new Date(startMs)) <= today && berlinDayKey(new Date(endMs)) >= today
-			? 'today'
-			: null;
+		// Stored as UTC days, compared with the flat's today and tomorrow.
+		const first = new Date(startMs).toISOString().slice(0, 10);
+		const last = new Date(endMs).toISOString().slice(0, 10);
+		if (first === dayKeyOf(tomorrowStart, zone)) return 'tomorrow';
+		const today = dayKeyOf(todayStart, zone);
+		return first <= today && last >= today ? 'today' : null;
 	}
+	if (startsInReminderWindow(occurrence, tomorrowStart, tomorrowEnd)) return 'tomorrow';
 
 	const endMs = occurrence.endsAt ? Date.parse(occurrence.endsAt) : startMs + DEFAULT_DURATION_MS;
 	return startMs < tomorrowStart.getTime() && Number.isFinite(endMs) && endMs > now.getTime()

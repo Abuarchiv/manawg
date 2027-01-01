@@ -45,6 +45,7 @@ export function WgRouteErrorBoundary({ error, retry, boundary, title }: WgRouteE
 		<div
 			ref={rootRef}
 			tabIndex={-1}
+			data-install-waits
 			className={cn(
 				'min-h-[calc(100svh-env(safe-area-inset-top,0px)-var(--app-header-height,3.625rem)-var(--app-nav-height,5rem)-0.5rem)] focus:outline-none',
 				STAGE_COLUMN,

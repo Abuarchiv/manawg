@@ -11,7 +11,7 @@ import { withWgRoute } from '@/core/guards/with-wg-route';
 import { badRequest, conflict, notFound, rateLimitResponse } from '@/core/http/api-errors';
 import { parseBody } from '@/core/http/parse-body';
 import { checkRateLimit, clientIpKey, wgReadLimiter, wgWriteLimiter } from '@/core/rate-limit';
-import { berlinDayKey } from '@/core/utils/berlin-day';
+import { dayKeyOf } from '@/core/utils/flat-day';
 import {
 	eventDateTimeSchema,
 	eventDescriptionSchema,
@@ -27,6 +27,7 @@ import {
 } from '@/features/events/events';
 import { shiftedSeriesRule } from '@/features/events/recurrence-shift';
 import {
+	affectedStarts,
 	eventRelevantUntil,
 	notifyEventChange,
 } from '@/features/events/server/event-change-notification';
@@ -123,14 +124,17 @@ export const PATCH = withWgRoute<{ id: string }>('events PATCH', async (req, { c
 	if (parsed.data.title !== undefined) update.title = parsed.data.title;
 	if (parsed.data.description !== undefined) update.description = parsed.data.description;
 	const allDay = parsed.data.allDay ?? current.allDay;
-	// Turning a timed event into an all-day one without new dates keeps its Berlin dates.
+	// Turning a timed event into an all-day one without new dates keeps its dates.
 	const switchedToAllDay = allDay && !current.allDay;
-	const storedTime = (instant: Date) => eventInstant(berlinDayKey(instant), true);
+	const storedTime = (instant: Date) =>
+		eventInstant(dayKeyOf(instant, auth.wg.timeZone), true, auth.wg.timeZone);
 	if (parsed.data.startsAt !== undefined) {
-		update.startsAt = eventInstant(parsed.data.startsAt, allDay);
+		update.startsAt = eventInstant(parsed.data.startsAt, allDay, auth.wg.timeZone);
 	} else if (switchedToAllDay) update.startsAt = storedTime(current.startsAt);
 	if (parsed.data.endsAt !== undefined) {
-		update.endsAt = parsed.data.endsAt ? eventInstant(parsed.data.endsAt, allDay) : null;
+		update.endsAt = parsed.data.endsAt
+			? eventInstant(parsed.data.endsAt, allDay, auth.wg.timeZone)
+			: null;
 	} else if (switchedToAllDay && current.endsAt) update.endsAt = storedTime(current.endsAt);
 	if (parsed.data.allDay !== undefined) update.allDay = parsed.data.allDay;
 	if (parsed.data.location !== undefined) update.location = parsed.data.location;
@@ -152,6 +156,7 @@ export const PATCH = withWgRoute<{ id: string }>('events PATCH', async (req, { c
 			current.startsAt.toISOString(),
 			effectiveStartsAt,
 			allDay,
+			auth.wg.timeZone,
 			current.allDay,
 		);
 		if (!shifted || recurrenceInput !== shifted) return badRequest('recurrence_invalid');
@@ -224,8 +229,10 @@ export const PATCH = withWgRoute<{ id: string }>('events PATCH', async (req, { c
 			startsAt: row.startsAt.toISOString(),
 			allDay: row.allDay,
 			recurring: row.recurrence !== null,
-			affectedStarts:
-				row.recurrence === null ? [current.startsAt.getTime(), row.startsAt.getTime()] : [],
+			affectedStarts: [
+				...affectedStarts(current, auth.wg.timeZone),
+				...affectedStarts(row, auth.wg.timeZone),
+			],
 		});
 	}
 	return NextResponse.json({ event: serializeWgEvent(row) });
@@ -289,7 +296,7 @@ export const DELETE = withWgRoute<{ id: string }>('events DELETE', async (req, {
 			startsAt: row.startsAt.toISOString(),
 			allDay: row.allDay,
 			recurring: row.recurrence !== null,
-			affectedStarts: row.recurrence === null ? [row.startsAt.getTime()] : [],
+			affectedStarts: affectedStarts(row, auth.wg.timeZone),
 		});
 	}
 	return NextResponse.json({ deleted: true });

@@ -26,7 +26,8 @@ export function EventSheet({
 	event,
 	occurrence,
 	picture,
-	canEdit,
+	canEdit: mayEdit,
+	missing,
 	actionError,
 	finalFocus,
 	onClose,
@@ -41,6 +42,8 @@ export function EventSheet({
 	/** The tapped photo, which grows into the one of the stage. */
 	picture: HTMLElement | null;
 	canEdit: boolean;
+	/** Somebody else deleted it while the sheet was open. */
+	missing: boolean;
 	actionError: string | null;
 	/** Where focus goes once the sheet is closed. */
 	finalFocus: () => HTMLElement | boolean;
@@ -103,7 +106,10 @@ export function EventSheet({
 			? ['occurrence', 'series']
 			: ['series'];
 	const exportDate = date && (() => downloadOccurrenceIcs(date));
-	const shownError = error ?? actionError;
+	// An own deletion takes the event off the list before the server has answered.
+	const gone = missing && !busy;
+	const canEdit = mayEdit && !gone;
+	const shownError = error ?? actionError ?? (gone ? t('errors.gone') : null);
 
 	return (
 		<Drawer
@@ -158,6 +164,7 @@ export function EventSheet({
 								occurrence={date}
 								picture={picture}
 								canEdit={canEdit}
+								gone={gone}
 								error={shownError}
 								onEdit={() => {
 									setError(null);

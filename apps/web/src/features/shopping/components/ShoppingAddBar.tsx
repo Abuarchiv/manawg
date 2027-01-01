@@ -28,7 +28,8 @@ export const ShoppingAddBar = memo(function ShoppingAddBar({
 	invalid,
 }: {
 	value: string;
-	onChange: (value: string) => void;
+	/** `asOne`: the commas in the text do not separate items. */
+	onChange: (value: string, asOne?: boolean) => void;
 	onSubmit: () => void;
 	/** True when the pasted text was taken as a list; the field then stays as it is. */
 	onPasteList: (text: string) => boolean;

@@ -67,7 +67,7 @@ export default {
 		copy: 'Copier',
 		copied: 'Message copié.',
 		copyFailed: 'La copie n’a pas fonctionné. Réessaie.',
-		reuse: 'Réutiliser…',
+		reuse: 'Ajouter ailleurs…',
 		editDraft: 'Continuer la modification',
 		edit: 'Modifier',
 		delete: 'Supprimer',
@@ -109,7 +109,8 @@ export default {
 		deleteConfirm: 'Supprimer maintenant',
 	},
 	system: {
-		joined: '{name} a rejoint la coloc.',
+		joined:
+			'{count, plural, one {{name} a rejoint la coloc.} many {{name} ont rejoint la coloc.} other {{name} ont rejoint la coloc.}}',
 		left: '{name} a quitté la coloc.',
 		expenseCreated: '{actor} a ajouté {description} pour {amount}.',
 		expenseCreatedNoAmount: '{actor} a ajouté {description}.',

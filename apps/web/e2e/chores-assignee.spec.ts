@@ -418,6 +418,7 @@ test.describe('chore next assignee', () => {
 			.filter((member) => member.active)
 			.map(({ id, name }) => ({ id, name }));
 		const nextMember = chooseNextAvailableMember({
+			timeZone: 'Europe/Berlin',
 			members: activeMembers,
 			currentMemberId: 'anna',
 			absentMemberIds: ['ben'],
@@ -449,6 +450,7 @@ test.describe('chore next assignee', () => {
 			.filter((member) => member.active)
 			.map(({ id, name }) => ({ id, name }));
 		const nextMember = chooseNextAvailableMember({
+			timeZone: 'Europe/Berlin',
 			members: activeMembers,
 			currentMemberId: 'anna',
 			absentMemberIds: [CURRENT_MEMBER, 'anna'],
@@ -475,6 +477,7 @@ test.describe('chore next assignee', () => {
 		const members = [owner, longNext, viewer];
 		const chores = [chore('long-next', owner.id)];
 		const predicted = chooseNextAvailableMember({
+			timeZone: 'Europe/Berlin',
 			members: members.map(({ id, name }) => ({ id, name })),
 			currentMemberId: owner.id,
 			absentMemberIds: [],

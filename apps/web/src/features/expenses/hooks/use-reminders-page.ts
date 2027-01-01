@@ -193,6 +193,7 @@ export function useRemindersPage() {
 		load,
 		reminders,
 		expenses,
+		payments,
 		setPickedKey,
 		memberName,
 		rows,

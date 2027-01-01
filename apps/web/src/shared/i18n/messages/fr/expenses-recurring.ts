@@ -88,6 +88,8 @@ export default {
 		interval: '{months, plural, =1 {tous les mois} =12 {tous les ans} other {tous les # mois}}',
 		ownShare: 'Ta part\u00a0: {amount}',
 		withoutYou: 'Sans toi',
+		moveOutPauses:
+			'Ces frais fixes sont mis en pause tant que les parts ne sont pas ajustées : {names}.',
 		movedOutPaused:
 			'En pause, car un membre qui partage ces frais a quitté la coloc. Ajuste les parts, puis réactive-les.',
 		movedOutBlocked:
@@ -95,8 +97,7 @@ export default {
 		resume: 'Réactiver',
 		pause: 'Mettre en pause',
 		editLabel: 'Modifier {description}',
-		notAllowed:
-			'Seuls la personne qui a créé ces frais fixes ou un admin de la coloc peuvent les modifier, les mettre en pause ou les supprimer.',
+		notAllowed: '{names} peut les modifier, les mettre en pause ou les supprimer.',
 	},
 	detail: {
 		nextBooking: 'Prochain paiement',

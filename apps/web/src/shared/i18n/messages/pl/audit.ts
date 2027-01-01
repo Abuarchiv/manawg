@@ -7,6 +7,7 @@ const v = (you: string, other: string) => `{self, select, yes {${you}} other {${
 export default {
 	summary: '{actorName} {text}',
 	absenceCreated: { feed: `${v('dodajesz', 'dodaje')} nieobecność.` },
+	absenceUpdated: { feed: `${v('zmieniasz', 'zmienia')} nieobecność.` },
 	absenceDeleted: { feed: `${v('usuwasz', 'usuwa')} nieobecność.` },
 	announcementCommentCreated: { feed: `${v('piszesz', 'pisze')} odpowiedź.` },
 	announcementCommentUpdated: { feed: `${v('edytujesz', 'edytuje')} odpowiedź.` },
@@ -144,5 +145,6 @@ export default {
 		nextDue: 'następny termin {date}',
 		renamed: '„{before}” to teraz „{after}”',
 		currencyChanged: 'waluta {before} → {after}',
+		timeZoneChanged: 'strefa czasowa {before} → {after}',
 	},
 } satisfies Catalog<typeof de>;

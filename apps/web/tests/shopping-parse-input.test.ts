@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { splitShoppingList } from '../src/core/utils/split-shopping-list.ts';
 import { parseShoppingInput } from '../src/features/shopping/parse-shopping-input.ts';
+import { typedItems } from '../src/features/shopping/shopping-paste.ts';
 
 test('English unit words stay in the quantity', () => {
 	assert.deepEqual(parseShoppingInput('2 packs pasta', 'de'), {
@@ -237,4 +238,24 @@ test('an English "of" after a bare amount is not part of the name', () => {
 			quantity: '2',
 		});
 	}
+});
+
+test('a typed line with commas names several items, a description stays with its item', () => {
+	const items = {
+		'Eier, Butter, 2 Brote, Zahnpasta': ['Eier', 'Butter', '2 Brote', 'Zahnpasta'],
+		'Eier, Butter': ['Eier', 'Butter'],
+		'eggs, butter': ['eggs', 'butter'],
+		'1,5 l Milch': ['1,5 l Milch'],
+		'Milch, laktosefrei': ['Milch, laktosefrei'],
+		'Brot; laktosefreie Milch': ['Brot', 'laktosefreie Milch'],
+		'Eier, 10 Stück': ['Eier, 10 Stück'],
+		'Brot, 2 Milch': ['Brot', '2 Milch'],
+	};
+	for (const [text, expected] of Object.entries(items))
+		assert.deepEqual(typedItems(text, 'de'), expected);
+	assert.deepEqual(typedItems('Eggs, butter', 'en'), ['Eggs', 'butter']);
+	assert.deepEqual(parseShoppingInput('Eier, 10 Stück', 'de'), {
+		name: 'Eier',
+		quantity: '10 Stück',
+	});
 });

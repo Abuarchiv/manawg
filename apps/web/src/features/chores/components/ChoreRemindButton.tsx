@@ -53,7 +53,7 @@ export function ChoreRemindButton({
 		assignee.id === identity.memberId ||
 		chore.assigneeAbsent ||
 		isQueuedCreateId(chore.id) ||
-		getChoreStatus(chore.nextDueAt).state !== 'overdue'
+		getChoreStatus(chore.nextDueAt, wg.timeZone).state !== 'overdue'
 	) {
 		return null;
 	}

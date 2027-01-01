@@ -200,9 +200,10 @@ export function RemindButton({
 		>
 			<Button
 				type="button"
-				variant={status === 'sent' ? 'secondary' : primary ? 'default' : 'outline'}
+				variant={primary && status !== 'sent' ? 'default' : 'secondary'}
+				size={primary ? 'default' : 'lg'}
 				className={cn(
-					primary ? 'h-auto min-h-11 w-full whitespace-normal py-2' : 'h-auto whitespace-normal',
+					primary ? 'h-auto min-h-11 w-full whitespace-normal py-2' : 'px-[min(1.5rem,5vw)]',
 					className,
 				)}
 				onClick={() => void handleClick()}

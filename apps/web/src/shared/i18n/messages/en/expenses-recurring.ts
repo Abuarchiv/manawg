@@ -86,6 +86,7 @@ export default {
 		interval: '{months, plural, =1 {every month} =12 {every year} other {every # months}}',
 		ownShare: 'Your share {amount}',
 		withoutYou: 'Without you',
+		moveOutPauses: 'These fixed costs pause until you adjust the shares: {names}.',
 		movedOutPaused:
 			'Paused because a member who shares these costs has moved out. Adjust the shares, then resume it.',
 		movedOutBlocked:
@@ -93,8 +94,7 @@ export default {
 		resume: 'Resume',
 		pause: 'Pause',
 		editLabel: 'Edit {description}',
-		notAllowed:
-			'Only the person who created this fixed cost or a flat admin can change, pause or delete it.',
+		notAllowed: '{names} can change, pause or delete it.',
 	},
 	detail: {
 		nextBooking: 'Next payment',

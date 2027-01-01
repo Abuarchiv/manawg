@@ -42,6 +42,7 @@ describe('daily overview model', () => {
 		return {
 			shareCode: 'WG/1',
 			currentMemberId: 'member-me',
+			timeZone: 'Europe/Berlin',
 			openShoppingCount: 2,
 			openShoppingTop: ['Milch'],
 			dueChores: [],
@@ -251,31 +252,16 @@ describe('daily overview model', () => {
 	});
 
 	test('the start page names the next events up to tomorrow evening, without ended ones', () => {
+		// Days and times of the device, so the cases hold in every zone the tests run in.
+		const at = (day: number, hour: number) => new Date(2026, 8, day, hour).toISOString();
 		const events = [
-			event({
-				eventId: 'tomorrow',
-				title: 'Ableser',
-				startsAt: '2026-09-07T08:00:00.000Z',
-			}),
-			event({
-				eventId: 'ended-overnight',
-				title: 'Party',
-				startsAt: '2026-09-04T20:00:00.000Z',
-				endsAt: '2026-09-05T06:00:00.000Z',
-			}),
-			event({
-				eventId: 'ongoing',
-				title: 'Wochenendgäste',
-				startsAt: '2026-09-05T20:00:00.000Z',
-				endsAt: '2026-09-06T21:00:00.000Z',
-			}),
-			event({
-				eventId: 'in-two-days',
-				title: 'Zu weit weg',
-				startsAt: '2026-09-08T08:00:00.000Z',
-			}),
+			event({ eventId: 'tomorrow', title: 'Ableser', startsAt: at(7, 10) }),
+			event({ eventId: 'ended', title: 'Party', startsAt: at(4, 22), endsAt: at(5, 8) }),
+			event({ eventId: 'ongoing', title: 'Gäste', startsAt: at(5, 22), endsAt: at(6, 23) }),
+			event({ eventId: 'in-two-days', title: 'Zu weit weg', startsAt: at(8, 0) }),
 		];
-		const rows = getNextEvents({ shareCode: 'WG/1', events, now: NOW });
+		const now = Date.parse(at(6, 9));
+		const rows = getNextEvents({ shareCode: 'WG/1', events, now });
 		assert.deepEqual(
 			rows.map((row) => row.entityId),
 			['ongoing:0', 'tomorrow:0'],
@@ -284,25 +270,52 @@ describe('daily overview model', () => {
 			key: 'home.agenda.on',
 			values: { time: { key: 'home.agenda.ongoing' } },
 		});
-		assert.equal(rows[1]?.href, '/wg/WG%2F1/chores?event=tomorrow');
-	});
-
-	test('the window of the next events follows Berlin days over DST changes', () => {
-		const hours = (iso: string) => {
-			const { from, to } = nextEventsWindow(Date.parse(iso));
-			return (to.getTime() + 1 - from.getTime()) / (60 * 60 * 1000);
-		};
-		assert.equal(hours('2026-03-29T01:30:00.000Z'), 47);
-		assert.equal(hours('2026-10-25T01:30:00.000Z'), 49);
 		assert.equal(
-			nextEventsWindow(Date.parse('2026-10-25T23:30:00.000Z')).from.toISOString(),
-			'2026-10-25T23:00:00.000Z',
+			rows[1]?.href,
+			`/wg/WG%2F1/chores?event=tomorrow&at=${encodeURIComponent(at(7, 10))}`,
 		);
 	});
 
+	test('an all-day event is loaded and named on its calendar day in every zone', () => {
+		for (const zone of ['America/New_York', 'Pacific/Honolulu', 'UTC', 'Pacific/Kiritimati']) {
+			for (const hour of [0, 12, 23]) {
+				const now = new Date(2026, 11, 29, hour, 30).getTime();
+				const { from, to } = nextEventsWindow(zone, now);
+				const days = [28, 29, 30, 31].flatMap((day) =>
+					expandRecurrence(
+						{
+							id: String(day),
+							title: 'Müll',
+							description: null,
+							startsAt: new Date(Date.UTC(2026, 11, day)).toISOString(),
+							endsAt: null,
+							allDay: true,
+							location: null,
+							recurrence: null,
+						},
+						from,
+						to,
+						zone,
+					),
+				);
+				assert.deepEqual(
+					getNextEvents({ shareCode: 'WG', events: days, now }).map(({ entityId, detail }) => [
+						entityId,
+						typeof detail === 'object' ? detail.values?.day : detail,
+					]),
+					[
+						['29:0', 'today'],
+						['30:0', 'tomorrow'],
+					],
+					`${zone} at ${hour}:30`,
+				);
+			}
+		}
+	});
+
 	test('keeps recurring events at their Berlin wall time over both DST transitions', () => {
-		const springWindow = nextEventsWindow(Date.parse('2026-03-29T01:30:00.000Z'));
-		const fallWindow = nextEventsWindow(Date.parse('2026-10-25T01:30:00.000Z'));
+		const springWindow = nextEventsWindow('Europe/Berlin', Date.parse('2026-03-29T01:30:00.000Z'));
+		const fallWindow = nextEventsWindow('Europe/Berlin', Date.parse('2026-10-25T01:30:00.000Z'));
 		const recurringEvent = (startsAt: string): EventInput => ({
 			id: 'weekly',
 			title: 'Abendessen',
@@ -319,6 +332,7 @@ describe('daily overview model', () => {
 				recurringEvent('2026-03-22T19:00:00.000Z'),
 				springWindow.from,
 				springWindow.to,
+				'Europe/Berlin',
 			)[0]?.startsAt,
 			'2026-03-29T18:00:00.000Z',
 		);
@@ -327,6 +341,7 @@ describe('daily overview model', () => {
 				recurringEvent('2026-10-18T18:00:00.000Z'),
 				fallWindow.from,
 				fallWindow.to,
+				'Europe/Berlin',
 			)[0]?.startsAt,
 			'2026-10-25T19:00:00.000Z',
 		);
@@ -340,6 +355,7 @@ describe('start overview model', () => {
 		return {
 			shareCode: 'WG/1',
 			currentMemberId: 'member-me',
+			timeZone: 'Europe/Berlin',
 			openShoppingCount: 7,
 			openShoppingTop: ['Milch', 'Brot', 'Eier'],
 			dueChores: [
@@ -544,13 +560,13 @@ describe('edge data helpers', () => {
 	test('"Gestern" is the previous Berlin day on the day after spring-forward', () => {
 		// 30.03.2026 00:30 CEST; 29.03. had only 23h, so now-24h lands on 28.03.
 		const now = Date.parse('2026-03-29T22:30:00Z');
-		const [group] = groupActivityItemsByDay([item('2026-03-29T10:00:00Z')]);
-		assert.equal(activityDayRelation(group?.date ?? '', now), 'yesterday');
+		const [group] = groupActivityItemsByDay([item('2026-03-29T10:00:00Z')], 'Europe/Berlin');
+		assert.equal(activityDayRelation(group?.date ?? '', 'Europe/Berlin', now), 'yesterday');
 	});
 
 	test('day labels do not shift for devices ahead of Berlin', () => {
 		withTz('Pacific/Kiritimati', () => {
-			const groups = groupActivityItemsByDay([item('2026-09-20T10:00:00Z')]);
+			const groups = groupActivityItemsByDay([item('2026-09-20T10:00:00Z')], 'Europe/Berlin');
 			assert.equal(groups[0]?.date, '2026-09-20');
 		});
 	});

@@ -229,7 +229,8 @@ function Conversation({
 							{state}
 						</div>
 					)}
-					<ul className="flex flex-col pt-3 empty:hidden">
+					{/* Always there, so that the first answer is read out as well. */}
+					<ul aria-live="polite" className="flex flex-col pt-3 empty:-mt-5 empty:pt-0">
 						{comments.map((comment, index) => (
 							<CommentRow
 								key={comment.id}

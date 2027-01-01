@@ -23,7 +23,10 @@ export default {
 		unsure: 'Não é certo que a mensagem tenha chegado.',
 		offline: 'Precisas de ligação para isto.',
 		failed: 'Não foi possível enviar. Tenta novamente daqui a pouco.',
-		behind: '{self, select, yes {É a tua vez de pagar.} other {É a vez de {name} pagar.}}',
+		behind:
+			'{self, select, yes {És quem mais deve: é a tua vez de pagar.} other {{name} é quem mais deve: é a sua vez de pagar.}}',
+		ask: 'Perguntar no chat',
+		askDraft: 'Vou às compras. Precisam de alguma coisa?',
 	},
 	suggestions: {
 		lowStock: 'A acabar',
@@ -39,7 +42,7 @@ export default {
 		showMore: 'Ver mais ({count, number})',
 		bought: '{count, plural, =0 {# comprados} one {# comprado} other {# comprados}}',
 		clearBought: 'Remover todos',
-		clearBoughtAria: 'Remover todos ({count, number} comprados)',
+		clearBoughtAria: 'Remover todos (comprados: {count, number})',
 	},
 	stage: {
 		count: '{count, number}',
@@ -124,6 +127,8 @@ export default {
 		duplicate: '“{name}” já está por comprar na lista.',
 		duplicateWithQuantity:
 			'“{name}” já está por comprar na lista. Toca no artigo para alterar a quantidade.',
+		onList:
+			'Já na lista: {names}.{amounts, select, yes { As novas quantidades não foram aplicadas. Toca num artigo para as alterar.} other {}}',
 		clearNotAdmin: 'Só os admins podem remover os artigos comprados para toda a casa.',
 		clearSubject: 'Não foi possível remover os artigos comprados',
 	},

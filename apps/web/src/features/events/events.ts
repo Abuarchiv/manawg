@@ -18,7 +18,7 @@ export {
 } from './event-form';
 export {
 	addYearsFromAnchor,
-	berlinCalendarDate,
+	calendarDateIn,
 	DEFAULT_DURATION_MS,
 	type EventInput,
 	type EventOccurrence,

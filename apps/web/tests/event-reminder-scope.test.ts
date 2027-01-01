@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 import { after, before, mock, test } from 'node:test';
 import pg from 'pg';
-import { nextBerlinDayStart, startOfBerlinDay } from '../src/core/utils/berlin-day.ts';
 
 // Who the event-reminder cron addresses, read from real rows: only active members of the WG that
 // owns the event, never a member who moved out or a member of another WG. Opt-in:
@@ -18,6 +17,11 @@ if (url) {
 	process.env.DATABASE_URL = url;
 	process.env.POSTGRES_URL = url;
 }
+
+// Reminders go out by day only, so the flats live where it is noon now (the signs of these zones are
+// reversed: Etc/GMT-3 is three hours ahead).
+const hoursToNoon = 12 - new Date().getUTCHours();
+const noonZone = `Etc/GMT${hoursToNoon > 0 ? '-' : '+'}${Math.abs(hoursToNoon)}`;
 
 const dispatched: { memberId: string | undefined; eventId: string }[] = [];
 mock.module('@/core/infra/cron-auth', { namedExports: { requireCronSecret: () => null } });
@@ -50,8 +54,8 @@ before(async () => {
 	const suffix = randomUUID().replaceAll('-', '');
 	for (const key of ['wgA', 'wgB'] as const) {
 		const [row] = await rows<{ id: string }>(
-			'INSERT INTO public.wgs (share_code, name) VALUES ($1, $2) RETURNING id',
-			[`${key === 'wgA' ? 'A' : 'B'}${suffix.slice(0, 7)}`, `Rem ${key} ${suffix}`],
+			'INSERT INTO public.wgs (share_code, name, time_zone) VALUES ($1, $2, $3) RETURNING id',
+			[`${key === 'wgA' ? 'A' : 'B'}${suffix.slice(0, 7)}`, `Rem ${key} ${suffix}`, noonZone],
 		);
 		ids[key] = row?.id ?? '';
 	}
@@ -72,9 +76,7 @@ before(async () => {
 	ids.anna = await member(ids.wgA, 'Anna', false);
 	ids.moved = await member(ids.wgA, 'Moved out', true);
 	ids.foreign = await member(ids.wgB, 'Foreign', false);
-	const tomorrowNoon = new Date(
-		nextBerlinDayStart(startOfBerlinDay(new Date())).getTime() + 12 * 3_600_000,
-	);
+	const tomorrowNoon = new Date(Date.now() + 24 * 3_600_000);
 	const event = async (wgId: string, title: string) =>
 		(
 			await rows<{ id: string }>(

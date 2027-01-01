@@ -75,7 +75,11 @@ mock.module('@/core/db/transaction', {
 mock.module('@/core/guards/admin', { namedExports: { isWgAdmin: async () => state.isAdmin } });
 mock.module('@/core/guards/require-wg-member', {
 	namedExports: {
-		requireWgMember: async () => ({ ok: true, wg: { id: wgId }, member: { memberId: 'm' } }),
+		requireWgMember: async () => ({
+			ok: true,
+			wg: { id: wgId, timeZone: 'Europe/Berlin' },
+			member: { memberId: 'm' },
+		}),
 	},
 });
 mock.module('@/core/idempotency-store', {

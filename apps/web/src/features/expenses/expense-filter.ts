@@ -1,5 +1,6 @@
 import type { ExpenseCategory } from '@/features/expenses/expense-categories';
 import type { Expense } from '@/features/expenses/expense-types';
+import { foldText } from '@/shared/i18n/lexicon/fold';
 
 export type ExpenseScope = 'all' | 'paid' | 'involved';
 
@@ -17,10 +18,6 @@ export function filterExpenses(
 	});
 }
 
-function fold(text: string): string {
-	return text.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase();
-}
-
 /** Free-text search over what a row shows: description, category and who paid. Every word must match. */
 export function matchesExpenseQuery(
 	expense: Expense,
@@ -28,9 +25,9 @@ export function matchesExpenseQuery(
 	payerName: (memberId: string) => string,
 	categoryLabel: (category: ExpenseCategory) => string,
 ): boolean {
-	const words = fold(query).split(/\s+/).filter(Boolean);
+	const words = foldText(query).split(/\s+/).filter(Boolean);
 	if (words.length === 0) return true;
-	const haystack = fold(
+	const haystack = foldText(
 		`${expense.description} ${categoryLabel(expense.category)} ${payerName(expense.paidByMemberId)}`,
 	);
 	return words.every((word) => haystack.includes(word));

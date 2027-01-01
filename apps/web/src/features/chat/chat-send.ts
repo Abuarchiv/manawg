@@ -65,7 +65,10 @@ function isChatMessage(value: unknown): value is ChatMessageDto {
 	);
 }
 
-function pendingChatSendIsReplaySafe(pending: PendingChatSendRequest, now = Date.now()): boolean {
+export function pendingChatSendIsReplaySafe(
+	pending: PendingChatSendRequest,
+	now = Date.now(),
+): boolean {
 	const createdAt = pending.createdAtMs;
 	return (
 		isIdempotencyKey(pending.key) &&

@@ -27,7 +27,7 @@ Turning push off on a device SHALL set a local opt-out that survives sign-out an
 
 ### Requirement: Quiet hours are explained
 
-Quiet hours SHALL explain Berlin time and urgent exceptions and SHALL reject equal start and end.
+Quiet hours SHALL follow the flat's time zone, SHALL explain urgent exceptions and SHALL reject equal start and end.
 
 #### Scenario: Equal start and end
 - **WHEN** a member picks the same hour as start and end of the quiet hours

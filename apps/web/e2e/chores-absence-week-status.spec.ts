@@ -2,6 +2,9 @@
 // Why: Cache and retry paths must not resurrect removed state.
 
 import { expect, type Page, test } from '@playwright/test';
+import { buildDraftKey } from '../src/core/offline/drafts';
+import { buildQueueEditDraft } from '../src/core/offline/queue-edit-draft';
+import { queuedActionCount } from './support/expense-idempotency';
 import {
 	dismissOnboarding,
 	FIXTURE_WG,
@@ -90,6 +93,73 @@ test.describe('chore absence cache', () => {
 		await expect(sheet.getByText('Niemand ist weg')).toBeVisible();
 	});
 
+	test('cancelling the change of an unsent absence keeps it beside the next one', async ({
+		page,
+	}) => {
+		const { shareCode, memberId } = FIXTURE_WG;
+		const chore = {
+			id: 'chore-bath',
+			title: 'Bad putzen',
+			intervalDays: 7,
+			recurrenceType: 'days',
+			nextDueAt: new Date().toISOString(),
+			assignedMemberId: null,
+			lastCompletedAt: null,
+			lastCompletedByName: null,
+			openGapCountForAssignee: 0,
+		};
+		await setupMember(page);
+		await page.route(`**/api/wg/${shareCode}/chores`, (route) =>
+			route.fulfill({ json: { chores: [chore], monthCompletions: {} } }),
+		);
+		await page.route(`**/api/wg/${shareCode}/absences`, (route) =>
+			route.request().method() === 'GET'
+				? route.fulfill({ json: { absences: [] } })
+				: route.abort(),
+		);
+		await navigateToFeature(page, `/wg/${shareCode}/chores`);
+		await dismissOnboarding(page);
+		await openAbsences(page);
+		// Its name changes with what it shows.
+		const sheet = page.getByRole('dialog');
+		const add = sheet.getByRole('button', { name: 'Abwesenheit eintragen' });
+		const save = async (reason: string) => {
+			await sheet.getByPlaceholder(/^Grund/).fill(reason);
+			await sheet.getByRole('button', { name: 'Abwesenheit speichern' }).click();
+			await expect(add).toBeVisible();
+		};
+		await add.click();
+		await save('Urlaub');
+		expect(await queuedActionCount(page, 'absence.create')).toBe(1);
+
+		// What "Edit" in the list of unsent entries leaves for the plan.
+		const queue = await page.evaluate(() => localStorage.getItem('manawg:offline-actions') ?? '[]');
+		const [queued] = JSON.parse(queue);
+		// `setupMember` empties the queue on every load.
+		await page.addInitScript((saved) => {
+			localStorage.setItem('manawg:offline-actions', saved);
+		}, queue);
+		await page.evaluate(([key, draft]) => localStorage.setItem(key, draft), [
+			buildDraftKey(shareCode, memberId, 'chore'),
+			JSON.stringify(buildQueueEditDraft(queued, 'Europe/Berlin')?.draft),
+		] as const);
+		await page.goto(`/wg/${shareCode}/chores?panel=absences`);
+		await expect(sheet.getByPlaceholder(/^Grund/)).toHaveValue('Urlaub');
+		// Opening the page tried to send it. It may be stored now, so the change stays in the form.
+		await expect
+			.poll(() => page.evaluate(() => localStorage.getItem('manawg:offline-actions')))
+			.toContain('lastAttemptAt');
+		await sheet.getByPlaceholder(/^Grund/).fill('Urlaub am Meer');
+		await sheet.getByRole('button', { name: 'Abwesenheit speichern' }).click();
+		await expect(sheet.getByText(/vielleicht schon gespeichert/)).toBeVisible();
+		await expect(sheet.getByPlaceholder(/^Grund/)).toHaveValue('Urlaub am Meer');
+		expect(await queuedActionCount(page, 'absence.create')).toBe(1);
+		await sheet.getByRole('button', { name: 'Abbrechen' }).click();
+		await add.click();
+		await save('Messe');
+		expect(await queuedActionCount(page, 'absence.create')).toBe(2);
+	});
+
 	test('an armed absence removal can be cancelled without deleting it', async ({ page }) => {
 		const shareCode = FIXTURE_WG.shareCode;
 		const memberId = FIXTURE_WG.memberId;
@@ -125,6 +195,60 @@ test.describe('chore absence cache', () => {
 		await expect(absenceRow.getByRole('button', { name: /^Wirklich entfernen\?/ })).toHaveCount(0);
 		await expect(absenceRow).toBeVisible();
 		expect(deleteCalls).toBe(0);
+	});
+
+	test('a tap on an absence changes it, and a refused change keeps what was typed', async ({
+		page,
+	}) => {
+		const shareCode = FIXTURE_WG.shareCode;
+		let absence = {
+			id: 'absence-holiday',
+			memberId: FIXTURE_WG.memberId,
+			memberName: 'Alex',
+			startDate: '2026-01-01T00:00:00.000Z',
+			endDate: '2099-12-31T00:00:00.000Z',
+			reason: 'Urlaub',
+		};
+		const sent: unknown[] = [];
+		await setupMember(page);
+		await page.route(`**/api/wg/${shareCode}/chores`, (route) =>
+			route.fulfill({ json: { chores: [], monthCompletions: {} } }),
+		);
+		await page.route(`**/api/wg/${shareCode}/absences`, (route) =>
+			route.fulfill({ json: { absences: [absence] } }),
+		);
+		await page.route(`**/api/wg/${shareCode}/absences/${absence.id}`, (route) => {
+			expect(route.request().method()).toBe('PATCH');
+			const body = route.request().postDataJSON();
+			sent.push(body);
+			if (sent.length === 1)
+				return route.fulfill({ status: 409, json: { error: 'absence_overlaps_existing' } });
+			absence = { ...absence, ...body };
+			return route.fulfill({ json: { absence } });
+		});
+
+		await navigateToFeature(page, `/wg/${shareCode}/chores`);
+		await dismissOnboarding(page);
+		await openAbsences(page);
+		const row = page.locator(`#absence-${absence.id}`);
+		await row.getByRole('button', { name: /^Abwesenheit von Alex ändern/ }).click();
+		const sheet = page.getByRole('dialog', { name: 'Abwesenheit ändern' });
+		const reason = sheet.getByPlaceholder(/^Grund/);
+		await expect(reason).toHaveValue('Urlaub');
+		await reason.fill('Zu Hause');
+		const save = sheet.getByRole('button', { name: 'Abwesenheit speichern' });
+		await save.click();
+		await expect(sheet.getByRole('alert')).toBeVisible();
+		await expect(reason).toHaveValue('Zu Hause');
+		await save.click();
+
+		await expect(row).toContainText('Zu Hause');
+		expect(sent).toHaveLength(2);
+		expect(sent[1]).toEqual({
+			startDate: '2025-12-31T23:00:00.000Z',
+			endDate: '2099-12-31T22:59:59.999Z',
+			reason: 'Zu Hause',
+		});
 	});
 
 	test('the plan, the absences and the month are headings in the page outline', async ({

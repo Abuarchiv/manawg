@@ -87,6 +87,7 @@ export default {
 		interval: '{months, plural, =1 {ogni mese} =12 {ogni anno} other {ogni # mesi}}',
 		ownShare: 'La tua quota {amount}',
 		withoutYou: 'Senza di te',
+		moveOutPauses: 'Queste spese fisse vanno in pausa finché non adeguate le quote: {names}.',
 		movedOutPaused:
 			'In pausa perché un membro che divide questi costi ha lasciato la casa. Adegua le quote, poi riattivala.',
 		movedOutBlocked:
@@ -94,8 +95,7 @@ export default {
 		resume: 'Riattiva',
 		pause: 'Pausa',
 		editLabel: 'Modifica {description}',
-		notAllowed:
-			'Solo chi ha creato questa spesa fissa o un admin della casa può modificarla, metterla in pausa o eliminarla.',
+		notAllowed: 'Per modificarla, metterla in pausa o eliminarla, chiedi a {names}.',
 	},
 	detail: {
 		nextBooking: 'Prossimo pagamento',
