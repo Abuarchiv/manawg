@@ -21,7 +21,7 @@ import {
 	syncOfflineActions,
 } from '@/core/offline/offline-client';
 import type { OfflineAction } from '@/core/offline/offline-queue';
-import { readKeptList } from '@/features/shopping/kept-list';
+import { keepListsAfterSync, readKeptList } from '@/features/shopping/kept-list';
 import { overlayQueuedShopping } from '@/features/shopping/shopping-toggle';
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
@@ -46,11 +46,17 @@ export function OfflineClient() {
 	const [status, setStatus] = useState<Status>('checking');
 	const syncAbortRef = useRef<AbortController | null>(null);
 	const refreshGenerationRef = useRef(0);
+	const localRef = useRef(false);
 
 	const refresh = useCallback(async (): Promise<Status> => {
 		const generation = ++refreshGenerationRef.current;
+		// A tick shows at once, not only after the server failed to answer again.
+		if (localRef.current) {
+			setQueue(filterOfflineActionsForAuthUser(readOfflineQueue(), getLocalAccount()));
+		}
 		const show = (next: Status, wgs: KnownWg[], entries: OfflineAction[], note?: string) => {
 			if (generation === refreshGenerationRef.current) {
+				localRef.current = next === 'offline' || next === 'unreachable';
 				setStatus(next);
 				setKnownWgs(wgs);
 				setQueue(entries);
@@ -89,12 +95,14 @@ export function OfflineClient() {
 
 	useEffect(() => {
 		void refresh();
+		const stopKeeping = keepListsAfterSync();
 		const refreshOnEvent = () => void refresh();
 		const unsubscribeConnectivity = subscribeConnectivity(refreshOnEvent);
 		window.addEventListener(OFFLINE_QUEUE_EVENT, refreshOnEvent);
 		window.addEventListener('storage', refreshOnEvent);
 		return () => {
 			syncAbortRef.current?.abort();
+			stopKeeping();
 			unsubscribeConnectivity();
 			window.removeEventListener(OFFLINE_QUEUE_EVENT, refreshOnEvent);
 			window.removeEventListener('storage', refreshOnEvent);

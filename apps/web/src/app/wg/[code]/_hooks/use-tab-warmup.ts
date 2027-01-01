@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import { cacheKey, readCachedSnapshot } from '@/core/hooks/cached-fetch-store';
 import { prefetchCachedFetch } from '@/core/hooks/use-cached-fetch';
 import type { ShoppingItem } from '@/features/shopping/components/shopping-types';
-import { keepList } from '@/features/shopping/kept-list';
+import { keepList, keepListsAfterSync } from '@/features/shopping/kept-list';
 
 /**
  * Warms the tab data in idle time: the first switch into Household/Money/Together then
@@ -12,6 +12,7 @@ import { keepList } from '@/features/shopping/kept-list';
  */
 export function useTabWarmup(wg: { id: string; shareCode: string }, memberId?: string) {
 	const { id, shareCode } = wg;
+	useEffect(keepListsAfterSync, []);
 	useEffect(() => {
 		if (!memberId) return;
 		const connection = (navigator as Navigator & { connection?: { saveData?: boolean } })

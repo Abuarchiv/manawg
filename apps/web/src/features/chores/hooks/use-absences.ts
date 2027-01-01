@@ -223,6 +223,9 @@ export function useAbsences(
 	): Promise<string | null> {
 		const period = readPeriod(changed, wg.timeZone);
 		if (!period || period === 'invalid') return t('absence.invalidRange');
+		// Coming home early may end it in the past; moved there as a whole it would only vanish.
+		const moved = changed.start !== toDayKey(absence.startDate, wg.timeZone);
+		if (moved && new Date(period.endDate) < new Date()) return t('absence.endInPast');
 		const pendingKey = pendingKeys.absenceChange(absence.id);
 		if (isPending(pendingKey)) return null;
 		startPending(pendingKey);

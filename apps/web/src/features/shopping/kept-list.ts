@@ -1,4 +1,6 @@
-import { belongsToAccount, getLocalAccount } from '@/core/auth/local-account';
+import { belongsToAccount, getKnownWgs, getLocalAccount } from '@/core/auth/local-account';
+import { apiFetch } from '@/core/infra/api-client';
+import { getSyncedCountForWg, OFFLINE_SYNCED_EVENT } from '@/core/offline/offline-client';
 import { safeLocalStorage } from '@/core/utils/browser';
 import type { ShoppingItem } from '@/features/shopping/components/shopping-types';
 
@@ -52,4 +54,22 @@ export function readKeptList(shareCode: string): KeptList | null {
 	} catch {
 		return null;
 	}
+}
+
+/** Loads a kept list again once queued entries of its flat were sent; returns the clean-up. */
+export function keepListsAfterSync(): () => void {
+	const onSynced = (event: Event) => {
+		for (const { code } of getKnownWgs()) {
+			const kept = getSyncedCountForWg(event, code) > 0 ? readKeptList(code) : null;
+			if (!kept) continue;
+			void apiFetch<{ items: ShoppingItem[] }>(`/api/wg/${encodeURIComponent(code)}/shopping`, {
+				memberId: kept.memberId,
+			}).then((result) => {
+				if (result.ok)
+					keepList({ id: kept.wgId, shareCode: code }, kept.memberId, result.data.items);
+			});
+		}
+	};
+	window.addEventListener(OFFLINE_SYNCED_EVENT, onSynced);
+	return () => window.removeEventListener(OFFLINE_SYNCED_EVENT, onSynced);
 }
