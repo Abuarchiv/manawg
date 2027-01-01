@@ -66,7 +66,7 @@ export default {
 		subject: '{wgName} aspetta ancora i tuoi coinquilini',
 		preheader: 'Con un tocco si apre WhatsApp con l’invito pronto.',
 		title: 'In {wgName} ci sei ancora solo tu.',
-		body: 'ManaWG funziona solo con i coinquilini: per spese e piano pulizie bisogna essere almeno in due. Il pulsante apre WhatsApp con un messaggio pronto e il tuo link di invito.',
+		body: 'Manda il link ai coinquilini: in due, il piano pulizie va a turni e le spese si dividono tra voi. Il pulsante apre WhatsApp con un messaggio pronto e il tuo link di invito.',
 		link: 'Preferisci Signal o l’e-mail? Invia questo link: {url}',
 		button: 'Invita su WhatsApp',
 		openFlat: 'Apri la casa',

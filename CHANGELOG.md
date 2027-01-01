@@ -10,6 +10,46 @@ settled.
 
 ### Added
 
+- Native app, with its next version:
+  - The chat is the fifth tab: write, answer, mention, react, edit, delete and report, with the
+    number of unread messages on the tab. What you write without a connection waits and goes out by
+    itself, also after a restart. Photos are shown but still sent from the web app.
+  - Chat notifications reach the phone, for every message, only for mentions or not at all, chosen
+    under "Flat and account". Earlier versions of the app are not notified about the chat.
+  - The noticeboard is on the start page: write a post, also from a template, pin, edit and remove
+    it, take on what somebody asks for, answer, and tick off what you have read. A request to
+    swap a chore hands the chore over right there. Its notifications reach the phone as well and
+    open the post.
+  - The calendar is part of the plan: events stand between the chores of their day, and "Calendar"
+    opens the month. Add, change and remove an event, a series as a whole or only one of its dates;
+    a day or time in the title is taken over. The next events are on the start page, and their
+    notifications and reminders reach the phone.
+  - Whoever goes away enters it below the plan, with the days and a reason. The app then asks who
+    takes the own chores that fall due meanwhile. A tap on an absence changes it. The plan and the
+    calendar say who is away, and a chore of somebody who is away can be taken over.
+  - A tap on the tab that is already open goes back to the top of the page, in the chat to the newest
+    message.
+  - Without a connection the app opens with the lists as they last were, also after it was closed.
+    Shopping goes on: what you tick off or add waits on the phone and is sent once there is a
+    connection. Before, the app stayed empty and every tick jumped back.
+  - Fixed costs such as rent and electricity. The money page
+    leads to them; they can be added, changed, paused and deleted, and split evenly, by weight or by
+    amount. One that is due on the start page opens from there.
+    Whoever moves in later is taken into them from one sheet, and an expense you enter every month is
+    offered as a fixed cost. On Android, marked text in a field stays readable, and buttons keep the
+    hook of a ş or ç in very large text.
+
+### Fixed
+
+- An evenly split fixed cost stays evenly split when somebody in it has moved out. The form used to
+  open with the amounts from before and the share of that person still to be given out.
+- A visit from the meter reader has its picture in French, Italian, Dutch and Polish too. Before, it
+  had none or a wrong one.
+
+## [0.8.0] - 2027-01-01
+
+### Added
+
 - A payment can cover any part of a debt. "Other amount" in the sheet takes what was handed over
   and says what stays open.
 - A chore can be entered for an earlier day, up to six days back: "Done on an earlier day" in the
@@ -41,6 +81,8 @@ settled.
 - The example amounts shown before signing in are in the visitor's currency where it is a common one.
 - After creating a flat, inviting the others is the first thing on the page, with what it brings:
   the cleaning rota alternates and expenses are split. Inviting later stays possible.
+- The second reminder email to whoever is alone in a flat names that same benefit. It no longer says
+  that expenses and the cleaning plan need two people.
 - The large invitation on the start page of a flat with one member is gone. The row "Invite
   flatmates" there shares the link with one tap, as on the lists and in the settings.
 - In a browser tab the mark is larger and plain white, so it stays clear at 16 pixels.
@@ -104,24 +146,6 @@ settled.
   - About 45 wordings in the nine languages are corrected, and the field to answer a story has a
     shorter hint that fits.
 - Native app, with its next version:
-  - The chat is the fifth tab: write, answer, mention, react, edit, delete and report, with the
-    number of unread messages on the tab. What you write without a connection waits and goes out by
-    itself, also after a restart. Photos are shown but still sent from the web app.
-  - Chat notifications reach the phone, for every message, only for mentions or not at all, chosen
-    under "Flat and account". Earlier versions of the app are not notified about the chat.
-  - The noticeboard is on the start page: write a post, also from a template, pin, edit and remove
-    it, take on what somebody asks for, answer, and tick off what you have read. A request to
-    swap a chore hands the chore over right there. Its notifications reach the phone as well and
-    open the post.
-  - The calendar is part of the plan: events stand between the chores of their day, and "Calendar"
-    opens the month. Add, change and remove an event, a series as a whole or only one of its dates;
-    a day or time in the title is taken over. The next events are on the start page, and their
-    notifications and reminders reach the phone.
-  - Whoever goes away enters it below the plan, with the days and a reason. The app then asks who
-    takes the own chores that fall due meanwhile. A tap on an absence changes it. The plan and the
-    calendar say who is away, and a chore of somebody who is away can be taken over.
-  - A tap on the tab that is already open goes back to the top of the page, in the chat to the newest
-    message.
   - Days follow the time zone of the flat.
   - The plan shows one week at a time and moves to the next or last one. What is done stays in its
     week, later rounds of a chore are shown as well, and a free day offers to add a chore for it.
@@ -133,9 +157,6 @@ settled.
     bought items at once.
   - What flatmates owe each other is folded away on the Money page, and the sheet of a flatmate shows
     what is open between the two of you.
-  - Without a connection the app opens with the lists as they last were, also after it was closed.
-    Shopping goes on: what you tick off or add waits on the phone and is sent once there is a
-    connection. Before, the app stayed empty and every tick jumped back.
   - Whoever is alone in a flat finds the invitation on the start page.
   - Closing an expense or a chore with unsaved changes asks first, also on a swipe or the back
     button.
@@ -175,14 +196,6 @@ settled.
   - With large text, who paid an expense wraps instead of running out of the screen.
   - A quick double tap opens a sheet once. The shopping item with a name that is on the list already
     marks the name, not the amount.
-- Native app, with its next version: fixed costs such as rent and electricity. The money page
-  leads to them; they can be added, changed, paused and deleted, and split evenly, by weight or by
-  amount. One that is due on the start page opens from there.
-  Whoever moves in later is taken into them from one sheet, and an expense you enter every month is
-  offered as a fixed cost. On Android, marked text in a field stays readable, and buttons keep the
-  hook of a ş or ç in very large text.
-- An evenly split fixed cost stays evenly split when somebody in it has moved out. The form used to
-  open with the amounts from before and the share of that person still to be given out.
 
 ### Fixed
 
@@ -298,8 +311,16 @@ settled.
   quota is used up. It counts in its own memory until the service answers again, instead of answering
   every request and every scheduled job with 503.
 - `/api/health` counts in memory, so a monitor that asks every minute no longer uses up that quota.
-- A visit from the meter reader has its picture in French, Italian, Dutch and Polish too. Before, it
-  had none or a wrong one.
+- Error reports (only with a Sentry DSN) no longer carry the city that Sentry looked up from the
+  address of the sender.
+
+### Self-hosting
+
+- No manual step. The update applies one database migration by itself: every flat gets a time zone,
+  existing ones Europe/Berlin.
+- The jobs for chore reminders, event reminders and fixed costs run three times a day now. The `cron`
+  service takes the new times with the update; whoever calls these addresses from a scheduler of their
+  own has to call them every eight hours, as in `apps/web/vercel.json`.
 
 ## [0.7.0] - 2026-12-28
 
@@ -1031,6 +1052,7 @@ image is listed in this file.
 
 - No manual step. The `setup` service applies all database migrations on start.
 
+[0.8.0]: https://github.com/Abuarchiv/manawg/releases/tag/v0.8.0
 [0.7.0]: https://github.com/Abuarchiv/manawg/releases/tag/v0.7.0
 [0.6.0]: https://github.com/Abuarchiv/manawg/releases/tag/v0.6.0
 [0.5.1]: https://github.com/Abuarchiv/manawg/releases/tag/v0.5.1

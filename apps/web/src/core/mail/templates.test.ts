@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { readdirSync, readFileSync } from 'node:fs';
 import test from 'node:test';
+import { serverT } from '@/core/i18n/server-t';
 import { formatMoney } from '@/core/utils/money';
 import { DEFAULT_LOCALE, htmlLang, LOCALES, type Locale } from '@/shared/i18n/locale';
 import { MAIL_DARK_STYLE, mailFontStyle, OWES, SETTLED } from './dark-mode';
@@ -460,4 +461,10 @@ test('the last solo reminder shares the invite on WhatsApp and keeps the way int
 		assert.ok(mail.text.includes(`${APP_ORIGIN}/wg/KST48210`), `${locale}: app link in the text`);
 	}
 	assert.equal(subjects.size, LOCALES.length, 'each language has its own subject');
+});
+
+test('the last solo reminder names the same benefit as the step after creating a flat', () => {
+	for (const locale of LOCALES) {
+		assert.ok(followUp(locale).text.includes(serverT(locale, 'entry')('share.why')), locale);
+	}
 });
