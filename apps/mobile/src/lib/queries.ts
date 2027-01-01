@@ -26,9 +26,9 @@ import {
 	useShownText,
 } from '~/lib/hidden-members';
 import { type Flat, useFlat } from '~/lib/session';
-import { useToday } from '~/lib/use-today';
 import { useShoppingOutbox } from '~/lib/shopping-outbox';
 import { withWaiting } from '~/lib/shopping-waiting';
+import { useToday } from '~/lib/use-today';
 
 export type Member = {
 	id: string;
