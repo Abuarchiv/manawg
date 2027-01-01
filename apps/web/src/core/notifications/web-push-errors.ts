@@ -78,3 +78,14 @@ const INVALID_SUBSCRIPTION_KEY_MESSAGE =
 export function isInvalidSubscriptionKeyError(err: unknown): boolean {
 	return err instanceof Error && INVALID_SUBSCRIPTION_KEY_MESSAGE.test(err.message);
 }
+
+/**
+ * The push service refused the server's key for this subscription: Apple with 400 and a reason, the
+ * others with 401 or 403. Either the subscription was made with another key, or the server's is wrong.
+ */
+export function isServerKeyRejection(err: unknown): boolean {
+	const statusCode = parseWebPushStatusCode(err);
+	if (statusCode === 401 || statusCode === 403) return true;
+	const body = statusCode === 400 ? (err as { body?: unknown }).body : null;
+	return typeof body === 'string' && body.includes('VapidPkHashMismatch');
+}

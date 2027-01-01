@@ -151,6 +151,8 @@ settled.
   be mistaken for the answer.
 - German: after a payment the sheet says that nothing is open "zwischen euch" (between the two of
   you). It used to sound as if the other person had no debts left at all.
+- A push subscription made with an earlier server key is removed once another device of the same
+  person got the message, instead of failing on every notification from then on.
 
 ## [0.7.0] - 2026-12-28
 
