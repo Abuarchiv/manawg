@@ -99,23 +99,16 @@ export default {
 		descriptionRoommateIn: '{name} artık evde. İlk gider veya alışverişle başla.',
 		addExpense: 'Gider ekle',
 	},
-	inviteCard: {
-		later: 'Sonra',
-		share: 'Bağlantıyı paylaş',
-		shareLabel: 'Bağlantıyı paylaş: {wgName} daveti',
-		validUntil: 'Son geçerlilik: {date}',
-		sharedOn: '{date} tarihinde paylaşıldı. Henüz katılan yok.',
+	soloInvite: {
+		text: 'Bu evde henüz yalnızsın.',
+		shopping: 'Ev arkadaşlarını davet et, onlar da listeye bir şeyler ekleyebilsin.',
+		dismiss: 'Davet ipucunu gizle',
 		shared: 'Davet paylaşıldı',
 		copied: 'Davet bağlantısı kopyalandı',
 		failed: 'Paylaşılamadı',
 		checked: 'Bağlantı kontrol edildi. Kopyalamak için tekrar dokun.',
 		fresh: 'Yeni bağlantı hazır. Paylaşmak için tekrar dokun.',
 		retry: 'Tekrar dene',
-	},
-	soloInvite: {
-		text: 'Bu evde henüz yalnızsın.',
-		shopping: 'Ev arkadaşlarını davet et, onlar da listeye bir şeyler ekleyebilsin.',
-		dismiss: 'Davet ipucunu gizle',
 	},
 	invite: {
 		shareFailed: 'Davet paylaşılamadı.',

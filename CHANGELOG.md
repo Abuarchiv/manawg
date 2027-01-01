@@ -10,6 +10,11 @@ settled.
 
 ### Changed
 
+- The example amounts shown before signing in are in the visitor's currency where it is a common one.
+- After creating a flat, inviting the others is the first thing on the page, with what it brings:
+  the cleaning rota alternates and expenses are split. Inviting later stays possible.
+- The large invitation on the start page of a flat with one member is gone. The row "Invite
+  flatmates" there shares the link with one tap, as on the lists and in the settings.
 - In a browser tab the mark is larger and plain white, so it stays clear at 16 pixels.
 - Native app 1.2.0: the Android app from manawg.com records in the currency of the flat. It
   is chosen when the flat is created; the admin changes it in the settings of the web app.
@@ -36,6 +41,8 @@ settled.
     round button, and titles keep the hook of a ş or ç.
   - With large system text, names wrap in full instead of being cut off, and figures stay centred.
   - Currencies are listed by name, not only by code.
+  - The currency suggested for a new flat follows where the phone is, as on the web. Before, a phone
+    set to American English suggested the dollar everywhere.
   - An expense in the activity opens it. Its sheet says when a share is offset by a payment or by
     other expenses, and payments stay in sight when all expenses are deleted.
   - A chore ticked off on the start page leaves it at once. Before, a second tap could tick off the
@@ -66,6 +73,13 @@ settled.
   - With large text, who paid an expense wraps instead of running out of the screen.
   - A quick double tap opens a sheet once. The shopping item with a name that is on the list already
     marks the name, not the amount.
+
+### Fixed
+
+- The currency suggested for a new flat is right on iPhones and in Safari in countries whose time
+  zone was renamed, such as India, Vietnam, Ukraine and Argentina. Before, it followed the language.
+- A push subscription made with an earlier server key is removed once another device of the same
+  person got the message, instead of failing on every notification from then on.
 
 ## [0.7.0] - 2026-12-28
 

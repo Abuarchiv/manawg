@@ -12,25 +12,6 @@ export interface CreatedInvite {
 	expiresAt: string;
 }
 
-const sharedAtKey = (memberId: string): string => `manawg:invite-shared:${memberId}`;
-
-/** Remembers on this device that the member handed an invitation on. */
-export function rememberInviteShared(memberId: string): void {
-	try {
-		localStorage.setItem(sharedAtKey(memberId), new Date().toISOString());
-	} catch {
-		// Without storage the card simply does not name the day.
-	}
-}
-
-export function inviteSharedAt(memberId: string): string | null {
-	try {
-		return localStorage.getItem(sharedAtKey(memberId));
-	} catch {
-		return null;
-	}
-}
-
 export type ShareOutcome = 'shared' | 'copied' | 'failed' | 'cancelled';
 
 const CREATE_ERRORS: Record<string, Message> = {
@@ -67,7 +48,7 @@ export async function createInvite(
 }
 
 /**
- * The invite card's link: the WG's newest invitation, or a fresh one once that is dead.
+ * The link of a WG with one member: the WG's newest invitation, or a fresh one once that is dead.
  * `invite: null` means the WG has a second active member.
  */
 export async function currentInvite(

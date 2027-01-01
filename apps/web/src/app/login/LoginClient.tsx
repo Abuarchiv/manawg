@@ -289,7 +289,7 @@ export function LoginClient({
 			lead={step === 'invite' && <p className="text-lg font-semibold">{title}</p>}
 			description={view[step].text}
 			photo={view[step].photo}
-			tall={step === 'choose' && !hasFlats}
+			tall={step === 'invite' || (step === 'choose' && !hasFlats)}
 			backHref={explorationHref()}
 			onBack={step === 'create' || step === 'join' ? () => goBack('choose') : undefined}
 			backDisabled={busy}

@@ -1,11 +1,9 @@
-import { useLocale, useTranslations } from 'next-intl';
+import { useTranslations } from 'next-intl';
 import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { CheckIcon } from '@/components/ui/icons';
-import { formatMoney } from '@/core/utils/money';
-import { DEFAULT_CURRENCY } from '@/core/validators/currencies';
-import type { Locale } from '@/shared/i18n/locale';
 import { RowPicture, RowText } from './parts';
+import { useExampleMoney } from './use-example-money';
 
 const DEBTS = [
 	['groceries', 'tote', 'Emma', 1250],
@@ -16,7 +14,7 @@ const DEBTS = [
 /** Who owes what, each with its one tap. */
 export function RemindersPreview() {
 	const t = useTranslations('entry.preview.reminders');
-	const locale = useLocale() as Locale;
+	const money = useExampleMoney();
 	const [reminded, setReminded] = useState<readonly string[]>([]);
 	return (
 		<ul className="-mx-5 flex flex-col">
@@ -28,11 +26,7 @@ export function RemindersPreview() {
 						className="@container flex min-w-0 flex-wrap items-center gap-x-3.5 gap-y-2 px-5 py-2"
 					>
 						<RowPicture thing={thing} />
-						<RowText
-							title={t('owes', { name, amount: formatMoney(cents, DEFAULT_CURRENCY, { locale }) })}
-						>
-							{t(id)}
-						</RowText>
+						<RowText title={t('owes', { name, amount: money(cents) })}>{t(id)}</RowText>
 						<Button
 							type="button"
 							variant="secondary"

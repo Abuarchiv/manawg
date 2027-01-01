@@ -67,7 +67,7 @@ async function initialize(
 
 const secret = 'private-household-content';
 // Activation and funnel steps beyond $pageview. Only invite_join_failed (a code),
-// invite_card_shared and invite_step_shared (a share method) carry a property.
+// solo_invite_shared and invite_step_shared (a share method) carry a property.
 const PRODUCT_EVENTS = [
 	'wg_created',
 	'wg_joined',
@@ -81,17 +81,13 @@ const PRODUCT_EVENTS = [
 	'first_expense_created',
 	'first_shopping_item_added',
 	'first_chore_completed',
-	'invite_card_shown',
-	'invite_card_shared',
 	'solo_invite_shared',
-	'invite_card_dismissed',
 	'invite_step_shown',
 	'invite_step_shared',
 	'invite_step_skipped',
 ];
 // The share methods each share event may report.
 const SHARE_METHODS = {
-	invite_card_shared: ['share', 'copy', 'whatsapp'],
 	solo_invite_shared: ['share', 'copy'],
 	invite_step_shared: ['share', 'copy', 'whatsapp'],
 };
