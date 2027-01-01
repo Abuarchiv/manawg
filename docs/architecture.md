@@ -404,10 +404,12 @@ with claim rows/throttle timestamps so a re-run does not notify twice.
 - **Supabase session as the only identity proof.** A second per-member token would prove
   nothing the session cookie does not; the client sends only the expected member id, which the
   server checks against the session (`core/guards/api-auth.ts`).
-- **Rate limiter never passes traffic unthrottled in production.** On Vercel a missing or failing
-  Upstash answers 503 instead of leaving share-code lookups (brute-force defense) and writes
-  unthrottled, because serverless instances cannot share memory. A standalone server counts in its
-  own memory instead (`core/rate-limit.ts`, `core/memory-rate-limit.ts`).
+- **Rate limiter never passes traffic unthrottled in production.** On Vercel a missing Upstash
+  answers 503 instead of leaving share-code lookups (brute-force defense) and writes unthrottled. A
+  standalone server counts in its own memory instead. When a configured Upstash fails (an outage, a
+  used-up monthly quota), production counts in memory as well and asks Upstash again after a minute:
+  several instances then count separately, which loosens the limits but keeps the app up. The health
+  probe always counts in memory (`core/rate-limit.ts`, `core/memory-rate-limit.ts`).
 - **Missing env does not crash boot.** A crash would take down every tenant; instead
   `instrumentation.ts` reports to Sentry and logs, and features degrade.
 - **Validation before auth in WG routes.** `withWgRoute` does not call `requireWgMember`, so

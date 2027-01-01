@@ -48,6 +48,13 @@ settled.
     a ticked shopping item are round again instead of square.
   - Screen readers say errors and results out loud.
 
+### Fixed
+
+- The app stays up while the service that counts requests (Upstash Redis) is down or its monthly
+  quota is used up. It counts in its own memory until the service answers again, instead of answering
+  every request and every scheduled job with 503.
+- `/api/health` counts in memory, so a monitor that asks every minute no longer uses up that quota.
+
 ## [0.7.0] - 2026-12-28
 
 ### Added
