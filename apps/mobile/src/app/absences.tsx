@@ -16,6 +16,7 @@ import {
 } from '~/components/ui';
 import { confirm } from '~/lib/confirm';
 import { shortRange } from '~/lib/day-label';
+import { useShownText } from '~/lib/hidden-members';
 import { useT } from '~/lib/i18n';
 import { useAbsences, useMembers } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
@@ -63,6 +64,7 @@ function List({ absences }: { absences: AbsenceInput[] }) {
 	const router = useRouter();
 	const flat = useFlat();
 	const show = useSnackbar();
+	const shown = useShownText();
 	const isAdmin = useMembers().data?.viewerIsAdmin === true;
 	const { remove, busy } = useAbsenceActions();
 	const isOpen = useIsOpen();
@@ -84,7 +86,8 @@ function List({ absences }: { absences: AbsenceInput[] }) {
 		<View>
 			<ErrorText>{error}</ErrorText>
 			{absences.map((absence) => {
-				const { id, memberName: name, startDate, endDate, reason } = absence;
+				const { id, memberId, memberName: name, startDate, endDate } = absence;
+				const reason = absence.reason && shown(memberId, absence.reason);
 				const range = shortRange(startDate, endDate, flat.timeZone);
 				const detail = reason ? t('chores.absence.rangeReason', { range, reason }) : range;
 				const mayChange = canRemoveAbsence(absence, flat.memberId, isAdmin);
