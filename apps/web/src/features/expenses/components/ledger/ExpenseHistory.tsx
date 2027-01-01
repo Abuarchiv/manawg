@@ -23,6 +23,7 @@ import { Fold } from '@/components/wg/Fold';
 import { SoloInviteRow } from '@/components/wg/SoloInviteRow';
 import { EXPENSE_CATEGORIES, type ExpenseCategory } from '@/features/expenses/expense-categories';
 import type { ExpenseScope } from '@/features/expenses/expense-filter';
+import type { ExpensePaymentInput } from '@/features/expenses/expense-payment-input';
 import type { Expense, ExpenseSplit } from '@/features/expenses/expense-types';
 import { isUnsent } from '@/features/expenses/hooks/unsent-expense';
 import type { Locale } from '@/shared/i18n/locale';
@@ -30,8 +31,9 @@ import { useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
 import { usePreload } from '@/shared/lib/use-preload';
 import { whenOnline } from '@/shared/lib/when-online';
-import { ExpenseConfirmDialog, type ExpenseQuestion } from './ExpenseConfirmDialog';
+import { ExpenseConfirmDialog } from './ExpenseConfirmDialog';
 import { ExpenseRow } from './ExpenseRow';
+import { type ExpenseQuestion, followShare } from './expense-question';
 import { LedgerSearch } from './LedgerSearch';
 import { type LedgerMonth, newestAndOlder } from './ledger-days';
 import { hideBrokenPhoto } from './photo-place';
@@ -73,6 +75,7 @@ interface ExpenseHistoryProps {
 	waitingEditIds: ReadonlySet<string>;
 	/** Open shares that other expenses and payments already balance out. */
 	offsetShares: ReadonlySet<string>;
+	payments: readonly ExpensePaymentInput[];
 	/** An expense begun earlier, above the first one. */
 	draft: ReactNode;
 	memberIds: readonly string[];
@@ -112,6 +115,7 @@ export function ExpenseHistory({
 	pendingIds,
 	waitingEditIds,
 	offsetShares,
+	payments,
 	draft,
 	memberIds,
 	memberName,
@@ -132,7 +136,9 @@ export function ExpenseHistory({
 	const [openMonths, setOpenMonths] = useState<ReadonlySet<string>>(new Set());
 	const [detail, setDetail] = useState<{ id: string; open: boolean } | null>(null);
 	const [question, setQuestion] = useState<ExpenseQuestion | null>(null);
-	const [shareError, setShareError] = useState<{ splitId: string; message: string } | null>(null);
+	const [shareError, setShareError] = useState<{ debtorMemberId: string; message: string } | null>(
+		null,
+	);
 	const lastDetail = useRef<Expense | null>(null);
 	const current = detail && expenses.find((expense) => expense.id === detail.id);
 	// A deleted expense stays readable while its sheet slides out.
@@ -352,7 +358,8 @@ export function ExpenseHistory({
 				/>
 			)}
 			<ExpenseConfirmDialog
-				question={question}
+				question={followShare(question, expenses)}
+				payments={payments}
 				memberName={memberName}
 				currentMemberId={currentMemberId}
 				finalFocus={finalFocus}
@@ -366,7 +373,9 @@ export function ExpenseHistory({
 					onToggleSettle(
 						expenseId,
 						split,
-						detail?.open ? (message) => setShareError({ splitId: split.id, message }) : undefined,
+						detail?.open
+							? (message) => setShareError({ debtorMemberId: split.debtorMemberId, message })
+							: undefined,
 					)
 				}
 			/>

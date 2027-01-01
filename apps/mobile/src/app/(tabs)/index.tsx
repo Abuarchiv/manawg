@@ -56,16 +56,17 @@ function HomePage() {
 						shareCode: flat.code,
 						currentMemberId: flat.memberId,
 						locale,
+						timeZone: flat.timeZone,
 						now,
 					}),
 					plan,
 				);
-				const told = tellActivity(data.activity);
+				const told = tellActivity(data.activity, flat.timeZone);
 				const doneToday = told.find(
 					({ kind, memberId, timestamp }) =>
 						kind === 'chore' &&
 						memberId === flat.memberId &&
-						calendarDayDistance(timestamp, now) === 0,
+						calendarDayDistance(timestamp, now, flat.timeZone) === 0,
 				)?.subjects[0];
 
 				const justDone =
@@ -78,7 +79,8 @@ function HomePage() {
 					(item) =>
 						item.kind === 'chore' && item.isPersonal && plan.some(({ id }) => id === item.entityId),
 				);
-				const isDue = (calendarDayDistance(first?.expectedNextDueAt ?? '', now) ?? 0) <= 0;
+				const isDue =
+					(calendarDayDistance(first?.expectedNextDueAt ?? '', now, flat.timeZone) ?? 0) <= 0;
 				const chore = justDone || (doneToday && !isDue) ? undefined : first;
 				const rows = items
 					.filter(
@@ -90,7 +92,7 @@ function HomePage() {
 					.sort((a, b) => Number(a.kind === 'shopping') - Number(b.kind === 'shopping'));
 				const next = plan
 					.filter(({ assignedMemberId }) => assignedMemberId === flat.memberId)
-					.filter(({ nextDueAt }) => (calendarDayDistance(nextDueAt, now) ?? 0) > 0)
+					.filter(({ nextDueAt }) => (calendarDayDistance(nextDueAt, now, flat.timeZone) ?? 0) > 0)
 					.sort((a, b) => a.nextDueAt.localeCompare(b.nextDueAt))[0];
 
 				const hasPlan = plan.length > 0;
@@ -113,7 +115,7 @@ function HomePage() {
 						authorMemberId ? [[id, authorMemberId]] : [],
 					),
 				);
-				const takeable = items.some((item) => isFreeDueChore(item));
+				const takeable = items.some((item) => isFreeDueChore(item, flat.timeZone, now));
 
 				return (
 					<>

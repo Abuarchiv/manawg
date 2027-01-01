@@ -20,7 +20,7 @@ export default {
 	},
 	debtLine:
 		'{debtorSelf, select, yes {You owe} other {{debtor} owes}} {creditorSelf, select, yes {you} other {{creditor}}}',
-	age: { since: 'since {day}', today: 'since today' },
+	age: { since: 'since {day}', today: 'since today', yesterday: 'since yesterday' },
 	reason: {
 		title: '“{title}”',
 		direct: 'For {names}',
@@ -103,8 +103,11 @@ export default {
 		restNone: '{paid, select, yes {Now} other {After this,}} nothing is open {where}',
 		recorded: 'Recorded',
 		howMuch: '{fromSelf, select, yes {How much did you pay?} other {How much did {from} pay?}}',
-		part: 'Only single expenses',
+		part: 'Only some expenses',
+		partRest: 'The other {amount} come from setting off debts within the flat.',
 		all: 'Full amount',
+		other: 'Other amount',
+		tooMuch: 'Only {amount} is open.',
 		shares: '{count, plural, one {# expense} other {# expenses}}',
 		sharesToggle:
 			'{open, select, yes {Hide} other {Show}} {count, plural, one {# expense} other {# expenses}}',

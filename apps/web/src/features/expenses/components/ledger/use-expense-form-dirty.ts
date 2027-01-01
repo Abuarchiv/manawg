@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useState } from 'react';
 import type { SplitMode } from '@/features/expenses/expense-form-draft';
 
 interface ExpenseFormDirtyInput {
@@ -18,7 +18,7 @@ interface ExpenseFormDirtyInput {
 	emptyCategory: string;
 	/** Which record the form edits; a new mode takes a new baseline. */
 	formModeKey: string;
-	/** Editing starts from the record's values, a new expense from the empty form. */
+	/** Editing and a filled-in form start from the values they open with, a new expense from the empty form. */
 	startsFromCurrentValues: boolean;
 }
 
@@ -73,12 +73,9 @@ export function useExpenseFormDirty({
 		repeatMonths: null,
 	});
 	const initialStateKey = startsFromCurrentValues ? formStateKey : emptyFormStateKey;
-	const initialFormStateRef = useRef({ formModeKey, formStateKey: initialStateKey });
+	const [initial, setInitial] = useState({ formModeKey, formStateKey: initialStateKey });
+	if (initial.formModeKey !== formModeKey)
+		setInitial({ formModeKey, formStateKey: initialStateKey });
 
-	useEffect(() => {
-		if (initialFormStateRef.current.formModeKey === formModeKey) return;
-		initialFormStateRef.current = { formModeKey, formStateKey: initialStateKey };
-	}, [formModeKey, initialStateKey]);
-
-	return initialFormStateRef.current.formStateKey !== formStateKey;
+	return initial.formStateKey !== formStateKey;
 }

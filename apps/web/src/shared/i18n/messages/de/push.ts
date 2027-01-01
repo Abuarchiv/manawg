@@ -75,7 +75,7 @@ export default {
 		body: '{actorName} hat auf der Pinnwand geantwortet: {title}',
 	},
 	announcementResolved: {
-		title: 'Pinnwand geklärt',
+		title: 'Beitrag geklärt',
 		body: '{actorName} hat einen Beitrag als geklärt markiert: {title}',
 	},
 	memberJoined: {

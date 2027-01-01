@@ -67,7 +67,15 @@ export function EventStage({
 			name={title.trim() ? person : null}
 			className={cn('mx-5 shrink-0', !title.trim() && 'bg-transparent px-0 py-0')}
 		>
-			<div ref={ref} tabIndex={-1} className={cn(LEAD_CARD, 'outline-none')}>
+			{/* biome-ignore lint/a11y/useSemanticElements: a fieldset would bring its own border and minimum width */}
+			<div
+				ref={ref}
+				role="group"
+				// Takes the focus when a template or a suggestion makes way for the title.
+				aria-label={title.trim() || undefined}
+				tabIndex={-1}
+				className={cn(LEAD_CARD, 'outline-none')}
+			>
 				{title.trim() && (
 					<LeadPhoto>
 						<span
@@ -89,9 +97,9 @@ export function EventStage({
 
 /** Lower part of an event sheet. */
 export const SHEET_BODY = '@container relative flex min-w-0 grow flex-col px-5 pt-4 pb-4';
-/** Scroll area of the sheet. */
+/** Scroll area of the sheet, with room above the panel for the thing that looks out of it. */
 export const SHEET_SCROLL =
-	'flex min-h-0 grow scroll-pb-4 flex-col overflow-y-auto overscroll-contain';
+	'-mt-3 pt-3 flex min-h-0 grow scroll-pb-4 flex-col overflow-y-auto overscroll-contain';
 /** Buttons of the sheet; the content fades out above them. */
 export const SHEET_FOOTER =
 	'relative bg-popover pt-1 before:pointer-events-none before:absolute before:inset-x-0 before:bottom-full before:h-4 before:bg-linear-to-t before:from-popover before:to-transparent';

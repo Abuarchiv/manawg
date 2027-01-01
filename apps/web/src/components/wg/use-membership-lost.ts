@@ -1,6 +1,7 @@
 'use client';
 
 import { type Dispatch, type RefObject, useEffect } from 'react';
+import { forgetWg } from '@/core/auth/local-account';
 import { fetchAccountWgs } from '@/core/infra/account-wgs';
 import { MEMBERSHIP_LOST_EVENT } from '@/core/infra/api-client';
 import type { WgAuthRef, WgSessionAction } from './wg-session-state';
@@ -30,7 +31,10 @@ export function useMembershipLost({
 			auth.current.generation += 1;
 			auth.current.syncAbort?.abort();
 			auth.current.syncAbort = null;
-			const showLost = () => dispatch({ type: 'member-lost' });
+			const showLost = () => {
+				forgetWg(decodeURIComponent(encodedShareCode));
+				dispatch({ type: 'member-lost' });
+			};
 			if (error !== 'wg_not_found') return showLost();
 			// Same WG under a new code: follow it instead of leaving a broken page.
 			dispatch({ type: 'loading' });

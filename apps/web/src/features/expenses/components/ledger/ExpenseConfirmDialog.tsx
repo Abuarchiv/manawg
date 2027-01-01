@@ -13,15 +13,14 @@ import {
 	AlertDialogTitle,
 } from '@/components/ui/alert-dialog';
 import { formatMoney } from '@/core/utils/money';
+import type { ExpensePaymentInput } from '@/features/expenses/expense-payment-input';
 import type { Expense, ExpenseSplit } from '@/features/expenses/expense-types';
-
-export type ExpenseQuestion =
-	| { kind: 'delete'; expense: Expense }
-	| { kind: 'settle'; expense: Expense; split: ExpenseSplit };
+import { type ExpenseQuestion, paidSince } from './expense-question';
 
 /** Asks before an expense is deleted or a share changes between open and paid. */
 export function ExpenseConfirmDialog({
 	question,
+	payments,
 	memberName,
 	currentMemberId,
 	finalFocus,
@@ -30,6 +29,7 @@ export function ExpenseConfirmDialog({
 	onToggleSettle,
 }: {
 	question: ExpenseQuestion | null;
+	payments: readonly ExpensePaymentInput[];
 	memberName: (id: string) => string;
 	currentMemberId: string;
 	/** Where focus goes once the dialog is gone; `true` is the element that opened it. */
@@ -49,6 +49,12 @@ export function ExpenseConfirmDialog({
 	const amount = (cents: number) => formatMoney(cents, expense.currency, { locale });
 	const isPayer = expense.paidByMemberId === currentMemberId;
 	const settled = shown.kind === 'settle' && shown.split.settledAt !== null;
+	const paid = paidSince(shown, payments);
+	const people = ({ debtorMemberId }: ExpenseSplit) => ({
+		debtor: debtorMemberId === currentMemberId ? 'you' : 'other',
+		debtorName: memberName(debtorMemberId),
+		payerName: memberName(expense.paidByMemberId),
+	});
 	return (
 		<AlertDialog open={question !== null} onOpenChange={(open) => !open && onClose()}>
 			<AlertDialogContent finalFocus={finalFocus}>
@@ -65,13 +71,16 @@ export function ExpenseConfirmDialog({
 									amount: amount(expense.amountCents),
 								})
 							: t(settled ? 'markOpenBody' : 'markPaidBody', {
-									debtor: shown.split.debtorMemberId === currentMemberId ? 'you' : 'other',
-									debtorName: memberName(shown.split.debtorMemberId),
+									...people(shown.split),
 									amount: amount(shown.split.amountCents),
 									description: expense.description,
 									payer: isPayer ? 'you' : 'other',
-									payerName: memberName(expense.paidByMemberId),
 								})}
+						{shown.kind === 'settle' && paid > 0 && (
+							<span className="mt-2 block font-semibold text-foreground">
+								{t('paidSince', { ...people(shown.split), amount: amount(paid) })}
+							</span>
+						)}
 					</AlertDialogDescription>
 				</AlertDialogHeader>
 				<AlertDialogFooter>

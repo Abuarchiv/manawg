@@ -43,14 +43,23 @@ export function useChoreEdits(
 				toast.success(t('actions.takenOver', { title: chore.title }), {
 					action: {
 						label: tShell('undo'),
-						onAction: () => void handleEdit(saved, { assignedMemberId: chore.assignedMemberId }),
+						onAction: () =>
+							void handleEdit(
+								saved,
+								{ assignedMemberId: chore.assignedMemberId },
+								chore.swapRequested,
+							),
 					},
 				}),
 		);
 	}
 
 	/** Saves the edit form; the result tells the drawer to close, rebase onto the reload or stay. */
-	async function handleEdit(chore: Chore, changes: ChoreEditChanges): Promise<ChoreEditResult> {
+	async function handleEdit(
+		chore: Chore,
+		changes: ChoreEditChanges,
+		reopenSwapRequest = false,
+	): Promise<ChoreEditResult> {
 		const assigneeName =
 			changes.assignedMemberId === undefined
 				? null
@@ -70,6 +79,7 @@ export function useChoreEdits(
 						? t('actions.assignedNotice', { assignee: assigneeName })
 						: t('actions.changesSaved'),
 				),
+			reopenSwapRequest,
 		);
 	}
 
@@ -79,6 +89,7 @@ export function useChoreEdits(
 		pendingKey: string,
 		errorMessage: (result: { error: string; status: number }) => Message,
 		announce: (saved: Chore) => void,
+		reopenSwapRequest = false,
 	): Promise<ChoreEditResult> {
 		if (isPending(pendingKey) || isStillQueued(chore)) return 'failed';
 		startPending(pendingKey);
@@ -90,9 +101,11 @@ export function useChoreEdits(
 			{
 				method: 'PATCH',
 				memberId: identity.memberId,
-				body: JSON.stringify(
-					chore.updatedAt ? { ...changes, expectedUpdatedAt: chore.updatedAt } : changes,
-				),
+				body: JSON.stringify({
+					...changes,
+					...(chore.updatedAt ? { expectedUpdatedAt: chore.updatedAt } : {}),
+					...(reopenSwapRequest ? { reopenSwapRequest } : {}),
+				}),
 			},
 		);
 

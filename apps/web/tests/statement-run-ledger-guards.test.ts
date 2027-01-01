@@ -83,7 +83,15 @@ async function setup(mailCount: number) {
 		.values(Array.from({ length: mailCount }, (_, i) => ({ wgId: wg.id, name: `M${i}` })))
 		.returning();
 	const statementFor = (monthKey: string) =>
-		buildMonthlyStatement([], [], monthKey, 'EUR', [], new Date('2026-10-02T08:00:00Z'));
+		buildMonthlyStatement(
+			[],
+			[],
+			monthKey,
+			'EUR',
+			[],
+			new Date('2026-10-02T08:00:00Z'),
+			'Europe/Berlin',
+		);
 	const recipient = (index: number, monthKey: string) => ({
 		memberId: members[index]?.id ?? '',
 		name: `M${index}`,

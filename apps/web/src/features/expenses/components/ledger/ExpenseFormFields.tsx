@@ -1,8 +1,10 @@
 import { useLocale } from 'next-intl';
 import type { RefObject } from 'react';
 import { type ActionNotice, ActionNoticeBanner } from '@/components/wg/ActionNoticeBanner';
-import type { Member } from '@/components/wg/WgContextProvider';
+import { type Member, useWg } from '@/components/wg/WgContextProvider';
 import { formatAmountInput } from '@/core/utils/amount';
+import { dayKeyOf } from '@/core/utils/flat-day';
+import { todayInputValue } from '@/core/utils/local-date';
 import type { ChangedSettledShare } from '@/features/expenses/expense-split-input';
 import type {
 	ExpenseFormField,
@@ -89,6 +91,7 @@ export function ExpenseFormFields({
 	onReloadServerVersion,
 	onKeepDraft,
 }: ExpenseFormFieldsProps) {
+	const { wg } = useWg();
 	const message = useMessage();
 	const { extras, formError } = form;
 	const { members, identityMemberId } = people;
@@ -217,7 +220,12 @@ export function ExpenseFormFields({
 					<RepeatRow
 						months={form.repeatMonths}
 						onChange={form.setRepeatMonths}
-						day={extras.occurredOn}
+						// Untouched, the flat books it now, which can be another day than on this device.
+						day={
+							extras.occurredOn === todayInputValue()
+								? dayKeyOf(new Date(), wg.timeZone)
+								: extras.occurredOn
+						}
 						disabled={saving}
 					/>
 				)}

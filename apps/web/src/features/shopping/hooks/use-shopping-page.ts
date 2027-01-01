@@ -6,6 +6,7 @@ import { hideStaleNetworkError } from '@/core/sync/collection-overlay';
 import { useSyncedCollection } from '@/core/sync/use-synced-collection';
 import type { ShoppingItem } from '@/features/shopping/components/shopping-types';
 import { useShoppingAdd } from '@/features/shopping/hooks/use-shopping-add';
+import { keepList } from '@/features/shopping/kept-list';
 import { overlayQueuedShopping } from '@/features/shopping/shopping-toggle';
 import { isTempItemId } from '@/features/shopping/shopping-view';
 import { type Message, useMessage } from '@/shared/i18n/message';
@@ -52,6 +53,7 @@ export function useShoppingPage({
 	const togglingRef = useRef(new Set<string>());
 	// Added twice: briefly highlight the existing row so the user does not have to search for it.
 	const [duplicateName, setDuplicateName] = useState<string | null>(null);
+	const [duplicate, setDuplicate] = useState<Pick<ShoppingItem, 'id' | 'quantity'> | null>(null);
 	const [flashId, setFlashId] = useState<string | null>(null);
 
 	const shopping = useSyncedCollection<ShoppingResponse, ShoppingItem>({
@@ -80,13 +82,16 @@ export function useShoppingPage({
 	const { items, commit, pending, refreshCount } = shopping;
 	const loadCollection = shopping.load;
 
+	const { id: wgId, shareCode } = wg;
 	const load = useCallback(
 		async (silent = false, afterMutation = false): Promise<void> => {
 			const result = await loadCollection({ silent, afterMutation });
 			if (result) setSettled(true);
-			if (result?.ok) void refreshInventory();
+			if (!result?.ok) return;
+			keepList({ id: wgId, shareCode }, identity.memberId, result.data.items);
+			void refreshInventory();
 		},
-		[loadCollection, refreshInventory],
+		[loadCollection, refreshInventory, wgId, shareCode, identity.memberId],
 	);
 
 	const ctx: ShoppingActionContext = {
@@ -158,11 +163,20 @@ export function useShoppingPage({
 		);
 		if (!match) return;
 		setDuplicateName(null);
+		setDuplicate({ id: match.id, quantity: match.quantity });
 		setFlashId(match.id);
 		requestAnimationFrame(() =>
 			document.getElementById(`shopping-${match.id}`)?.scrollIntoView({ block: 'center' }),
 		);
 	}, [duplicateName, items]);
+	const { clearDuplicate } = add;
+	useEffect(() => {
+		if (!duplicate) return;
+		const item = items.find(({ id }) => id === duplicate.id);
+		if (item?.boughtAt === null && item.quantity === duplicate.quantity) return;
+		setDuplicate(null);
+		clearDuplicate(item?.boughtAt === null);
+	}, [duplicate, items, clearDuplicate]);
 	useEffect(() => {
 		if (!flashId) return;
 		const timer = window.setTimeout(() => setFlashId(null), FLASH_MS);

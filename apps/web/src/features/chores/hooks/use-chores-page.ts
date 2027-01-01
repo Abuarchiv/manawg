@@ -6,6 +6,7 @@ import { countOwnDueChores } from '@/components/wg/own-due-chores';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { refreshCachedFetch } from '@/core/hooks/use-cached-fetch';
 import { usePendingSet } from '@/core/hooks/use-pending-set';
+import { weekStartOf } from '@/core/utils/week-start';
 import {
 	type AbsenceInput,
 	getAbsentAssigneeChoreIds,
@@ -13,11 +14,7 @@ import {
 } from '@/features/chores/absence';
 import type { NextAssignee } from '@/features/chores/chore-completion';
 import { buildChoreFairness, predictNextAssigneeId } from '@/features/chores/chore-fairness';
-import {
-	getChorePlanHealth,
-	getChoreStatus,
-	groupChoresForPlan,
-} from '@/features/chores/chore-status';
+import { getChorePlanHealth, groupChoresForPlan } from '@/features/chores/chore-status';
 import { planWeeks } from '@/features/chores/chore-week';
 import type { Chore, PlanChore } from '@/features/chores/components/chore-types';
 import { pendingKeys } from '@/features/chores/pending-keys';
@@ -37,8 +34,8 @@ const SCROLL_DELAY_MS = 80;
 /** How long a deep-linked row stays highlighted. */
 const FLASH_MS = 2500;
 
-function withAbsences(chores: Chore[], absences: AbsenceInput[]): PlanChore[] {
-	const absentAssigneeChoreIds = getAbsentAssigneeChoreIds(chores, absences);
+function withAbsences(chores: Chore[], absences: AbsenceInput[], zone: string): PlanChore[] {
+	const absentAssigneeChoreIds = getAbsentAssigneeChoreIds(chores, absences, zone);
 	return chores.map((chore) => ({
 		...chore,
 		assigneeAbsent: absentAssigneeChoreIds.has(chore.id),
@@ -67,7 +64,7 @@ export function useChoresPage() {
 
 	// The number on the tab reads the dashboard, which would learn of a finished chore on focus only.
 	const { memberId } = identity;
-	const ownDue = initialLoading ? null : countOwnDueChores(items, memberId);
+	const ownDue = initialLoading ? null : countOwnDueChores(items, memberId, wg.timeZone);
 	const shownDueRef = useRef(ownDue);
 	useEffect(() => {
 		if (shownDueRef.current !== null && ownDue !== null && shownDueRef.current !== ownDue)
@@ -100,13 +97,14 @@ export function useChoresPage() {
 		refreshCount: data.refreshCount,
 	};
 
-	const absentMemberIds = getAbsentMemberIds(absences);
+	const absentMemberIds = getAbsentMemberIds(absences, wg.timeZone);
 	const fairness = buildChoreFairness({
 		members: activeMembers.map((member) => ({ id: member.id, name: member.name })),
 		chores: items,
 		absentMemberIds,
+		timeZone: wg.timeZone,
 	});
-	const absenceForm = useAbsenceFormState(identity.memberId);
+	const absenceForm = useAbsenceFormState(identity.memberId, wg.timeZone);
 	const neverDone = !initialLoading && !loadError && items.every((item) => !item.lastCompletedAt);
 	const create = useChoreCreate(ctx, absenceForm, prefillTitle, neverDone);
 	const starter = useChoreStarter(ctx);
@@ -168,7 +166,10 @@ export function useChoresPage() {
 
 	const showSkeleton = initialLoading && items.length === 0;
 	const { finished } = choreActions;
-	const chores = useMemo(() => withAbsences(items, absences), [absences, items]);
+	const chores = useMemo(
+		() => withAbsences(items, absences, wg.timeZone),
+		[absences, items, wg.timeZone],
+	);
 	// A chore that was just done stays in the lists as it was, until its row has gone.
 	const listed = useMemo(
 		() =>
@@ -178,10 +179,12 @@ export function useChoresPage() {
 					...[...finished.values()].map(({ before }) => before),
 				],
 				absences,
+				wg.timeZone,
 			),
-		[absences, finished, items],
+		[absences, finished, items, wg.timeZone],
 	);
-	const overdue = listed.filter((chore) => getChoreStatus(chore.nextDueAt).state === 'overdue');
+	const choreGroups = groupChoresForPlan(listed, identity.memberId, wg.timeZone);
+	const overdue = choreGroups.find(({ key }) => key === 'overdue')?.chores ?? [];
 	// Once nothing is overdue anymore (e.g. after completing the last one) the full list returns.
 	const overdueFilter = {
 		active: overdueFilterActive && !showAllChores && overdue.length > 0,
@@ -190,7 +193,13 @@ export function useChoresPage() {
 	};
 	const nextAssigneeByChoreId = new Map<string, NextAssignee | null>(
 		items.map((chore): [string, NextAssignee | null] => {
-			const nextAssigneeId = predictNextAssigneeId(chore, items, activeMembers, absences);
+			const nextAssigneeId = predictNextAssigneeId(
+				chore,
+				items,
+				activeMembers,
+				absences,
+				wg.timeZone,
+			);
 			if (!nextAssigneeId) return [chore.id, null];
 			const isSelf = nextAssigneeId === identity.memberId;
 			return [
@@ -208,6 +217,7 @@ export function useChoresPage() {
 			pendingKeys.take(chore.id),
 			pendingKeys.edit(chore.id),
 			pendingKeys.skip(chore.id),
+			pendingKeys.undo(chore.id),
 		].some(isPending);
 
 	return {
@@ -223,8 +233,11 @@ export function useChoresPage() {
 			form: absenceForm,
 			// Editing the form dismisses the previous save error.
 			change: absenceActions.clearAbsenceError,
+			cancel: absenceActions.cancelAbsence,
 			add: absenceActions.addAbsence,
 			adding: isPending(pendingKeys.ABSENCE_ADD),
+			save: absenceActions.changeAbsence,
+			saving: (id: string) => isPending(pendingKeys.absenceChange(id)),
 			remove: absenceActions.removeAbsence,
 			removing: (id: string) => isPending(pendingKeys.absenceRemove(id)),
 			error: absenceActions.absenceError,
@@ -236,26 +249,26 @@ export function useChoresPage() {
 		actions: choreActions,
 		choreAddPending: isPending(pendingKeys.CHORE_ADD),
 		choreBusy,
-		choreGroups: groupChoresForPlan(listed, identity.memberId),
+		choreGroups,
 		chores,
 		create,
 		divide,
 		fairness,
-		health: getChorePlanHealth(items),
+		health: getChorePlanHealth(items, wg.timeZone),
 		highlightedId: flashId,
 		initialLoading,
 		isPending,
 		load: data.load,
 		loadError,
 		memberLookup,
-		monthCompletions: data.monthCompletions,
 		nextAssigneeByChoreId,
 		overdueFilter,
+		recentCompletions: data.recentCompletions,
 		refreshing: data.refreshing,
 		restart,
 		showSkeleton,
 		starter,
-		weeks: planWeeks(chores, data.weekCompletions),
+		weeks: planWeeks(chores, data.weekCompletions, wg.timeZone, undefined, weekStartOf(wg)),
 	};
 }
 

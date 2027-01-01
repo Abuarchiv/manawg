@@ -160,6 +160,13 @@ test.describe('calendar month grid and recurrence', () => {
 			.not.toBe(focusedLabel);
 		await expect(page.locator('[data-day-cell]:focus')).toHaveAttribute('tabindex', '0');
 
+		// Past the last week the arrow goes on into the next month.
+		const secondMonth = await grid.getAttribute('aria-label');
+		for (let week = 0; week < 6; week += 1) {
+			await page.locator('[data-day-cell]:focus').press('ArrowDown');
+		}
+		await expect.poll(() => grid.getAttribute('aria-label')).not.toBe(secondMonth);
+
 		for (const width of [320, 360]) {
 			await page.setViewportSize({ width, height: 812 });
 			for (const colorScheme of ['light', 'dark'] as const) {

@@ -1,5 +1,6 @@
 import type { Catalog } from '../catalog';
 import type de from '../de/settings';
+import region from './settings-region';
 
 export default {
 	title: 'Settings',
@@ -58,15 +59,7 @@ export default {
 			subject: 'The flat could not be renamed',
 		},
 	},
-	currency: {
-		label: 'Currency',
-		note: 'Amounts and fixed costs already entered keep their currency.',
-		saved: 'Currency saved.',
-		adminOnly: 'Only the admin can change the currency.',
-		errors: {
-			subject: 'Currency could not be saved',
-		},
-	},
+	...region,
 	authFailure: {
 		credentials:
 			'The email address or password is incorrect. Check what you entered or reset your password.',
@@ -155,7 +148,7 @@ export default {
 		createdBy: '{creator, select, former {From a former member} other {From {name}}}',
 		usage: 'Valid until {date}, {used} of {max} used',
 		renew: 'Create a new link',
-		renewed: 'New link created.',
+		renewed: 'New link created. The old one still works.',
 	},
 	members: {
 		admin: 'Admin',
@@ -286,6 +279,7 @@ export default {
 			reminders: 'About open amounts',
 			inventory: 'When something is running low',
 			statementEmail: 'Once a month, on the 1st',
+			events: 'Usually the day before',
 		},
 		quiet: {
 			title: 'Quiet hours',

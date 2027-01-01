@@ -473,7 +473,7 @@ period of inactivity (resume them in the dashboard). Budget about an hour for th
 | --- | --- | --- |
 | [Supabase](https://supabase.com) | PostgreSQL, Auth, image storage | yes |
 | [Vercel](https://vercel.com) | Hosting and cron jobs | yes |
-| [Upstash Redis](https://upstash.com) | Rate limiting; API routes fail closed on Vercel without it | yes |
+| [Upstash Redis](https://upstash.com) | Rate limiting; API routes fail closed on Vercel without it; while it is down the app counts in memory | yes |
 | An SMTP provider, e.g. [Resend](https://resend.com) | Sign-in codes and confirmation mails from Supabase Auth, mails sent by the app | yes |
 | Web Push keys, Sentry | Push notifications, error reporting | no |
 
@@ -598,7 +598,8 @@ Then:
 2. Add the environment variables below for **Production**.
 3. Deploy.
 
-The cron jobs in `vercel.json` run at most once a day, which the Hobby plan allows.
+Every entry under `crons` in `vercel.json` runs at most once a day, which the Hobby plan allows. The
+reminders are listed three times, so that they reach every time zone by day.
 
 #### Environment variables
 
@@ -719,8 +720,11 @@ up as `native-push` under `degradedFeatures` in `/api/health`.
 
 ## Time zone
 
-Day and month boundaries, chore due dates, recurring entries, reminders and quiet hours follow
-Europe/Berlin wall time, whatever time zone the server runs in. This is not configurable. See the
+Day and month boundaries, chore due dates, recurring entries, reminders and quiet hours follow the
+time zone of the flat, whatever zone the server runs in. It is taken from the device that creates the
+flat, and the admin can change it in the settings. Flats from before this setting stay on
+Europe/Berlin. The week begins on the day usual in the country of the flat, which is told by its
+currency and, for Europe, by its time zone. See the
 [architecture notes](architecture.md#decisions-on-trust-retention-and-exposure).
 
 ## Legal pages and support

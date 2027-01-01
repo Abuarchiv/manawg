@@ -8,9 +8,9 @@ import {
 	removeDraft,
 	writeDraft,
 } from '@/core/offline/drafts';
-import { isOfflineActionQueued, removeQueuedAction } from '@/core/offline/offline-client';
+import { queueEditBlock, removeQueuedAction } from '@/core/offline/offline-client';
 import type { OfflineActionType } from '@/core/offline/offline-queue';
-import { berlinDayKey } from '@/core/utils/berlin-day';
+import { dayKeyOf } from '@/core/utils/flat-day';
 import { getAbsentMemberIds } from '@/features/chores/absence';
 import { dueAtForDay, formDueAt } from '@/features/chores/chore-due-date';
 import { choreCreateErrorMessage } from '@/features/chores/chore-errors';
@@ -36,7 +36,9 @@ export type ChoreSuggestion = {
 export interface QueueEdit {
 	setQueueEditId: (id: string | null) => void;
 	clearEditedQueueItem: (expectedTypes?: OfflineActionType[]) => Promise<boolean>;
-	editedQueueItemWasSent: (type: OfflineActionType) => boolean;
+	editedQueueItemBlock: (type: OfflineActionType) => ReturnType<typeof queueEditBlock>;
+	/** Stops changing the entry of this type; it stays in the queue as it was. */
+	leaveQueueEdit: (type: OfflineActionType) => void;
 }
 
 /** Creating a chore: form, localStorage draft (with the absence fields), suggestions and saving. */
@@ -85,7 +87,7 @@ export function useChoreCreate(
 		resetFields,
 	} = fields;
 	// The stored field stays empty until someone picks a day, so the draft does not pin "today".
-	const firstDue = newFirstDue || (neverDone ? berlinDayKey(new Date()) : '');
+	const firstDue = newFirstDue || (neverDone ? dayKeyOf(new Date(), wg.timeZone) : '');
 	const values = { ...fields.values, dueDay: firstDue };
 	const [showForm, setShowForm] = useState(false);
 	const [pendingSuggestion, setPendingSuggestion] = useState<ChoreSuggestion | null>(null);
@@ -98,6 +100,7 @@ export function useChoreCreate(
 	const draftHydrated = useChoreDraftSync({
 		draftKey,
 		memberId: identity.memberId,
+		zone: wg.timeZone,
 		fields,
 		absenceForm,
 		queueEditId,
@@ -195,11 +198,17 @@ export function useChoreCreate(
 		return true;
 	}
 
+	function editsQueued(type: OfflineActionType): boolean {
+		return readDraft<{ queueEditType?: string }>(draftKey)?.queueEditType === type;
+	}
+
 	/** The edited queue entry may have been synced meanwhile; a new create would duplicate it. */
-	function editedQueueItemWasSent(type: OfflineActionType): boolean {
-		if (!queueEditId) return false;
-		const editType = readDraft<{ queueEditType?: string }>(draftKey)?.queueEditType;
-		return editType === type && !isOfflineActionQueued(queueEditId);
+	function editedQueueItemBlock(type: OfflineActionType): ReturnType<typeof queueEditBlock> {
+		return queueEditId !== null && editsQueued(type) ? queueEditBlock(queueEditId) : null;
+	}
+
+	function leaveQueueEdit(type: OfflineActionType): void {
+		if (editsQueued(type)) setQueueEditId(null);
 	}
 
 	/** After a save (or a queue entry that was already sent): close the empty form, drop the draft. */
@@ -214,7 +223,12 @@ export function useChoreCreate(
 		if (title.length === 0) return;
 		const pendingKey = pendingKeys.CHORE_ADD;
 		if (isPending(pendingKey)) return;
-		if (editedQueueItemWasSent('chore.create')) {
+		const block = editedQueueItemBlock('chore.create');
+		if (block === 'unclear') {
+			setActionError(render({ key: 'offline.state.reviewRequired' }));
+			return;
+		}
+		if (block) {
 			setQueueEditId(null);
 			resetFields();
 			closeSavedForm();
@@ -225,8 +239,8 @@ export function useChoreCreate(
 		}
 		let firstDueAt: string | undefined;
 		if (firstDue) {
-			const picked = dueAtForDay(firstDue);
-			if (!picked || firstDue < berlinDayKey(new Date())) {
+			const picked = dueAtForDay(firstDue, wg.timeZone);
+			if (!picked || firstDue < dayKeyOf(new Date(), wg.timeZone)) {
 				setActionError(t('create.firstDueInPast'));
 				return;
 			}
@@ -310,11 +324,16 @@ export function useChoreCreate(
 	}
 
 	/** Who is away on the day the new chore falls due, and who has the least to do of the others. */
-	const awayIds = getAbsentMemberIds(absences, formDueAt(values).getTime());
+	const awayIds = getAbsentMemberIds(
+		absences,
+		wg.timeZone,
+		formDueAt(values, wg.timeZone).getTime(),
+	);
 	const { suggestedAssignee } = buildChoreFairness({
 		members: activeMembers,
 		chores: items,
 		absentMemberIds: awayIds,
+		timeZone: wg.timeZone,
 	});
 	const suggestedId = suggestedAssignee?.id ?? '';
 	// The suggestion follows the day until the member picks someone (or nobody). A restored choice
@@ -338,6 +357,11 @@ export function useChoreCreate(
 		suggestedAssignee,
 		applyChoreSuggestion,
 		add,
-		queueEdit: { setQueueEditId, clearEditedQueueItem, editedQueueItemWasSent } satisfies QueueEdit,
+		queueEdit: {
+			setQueueEditId,
+			clearEditedQueueItem,
+			editedQueueItemBlock,
+			leaveQueueEdit,
+		} satisfies QueueEdit,
 	};
 }

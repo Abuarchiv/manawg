@@ -66,7 +66,7 @@ export default {
 		copy: 'Copiar',
 		copied: 'Mensaje copiado.',
 		copyFailed: 'No se ha podido copiar. Inténtalo de nuevo.',
-		reuse: 'Usar en otro sitio…',
+		reuse: 'Apuntar en otro sitio…',
 		editDraft: 'Seguir editando el borrador',
 		edit: 'Editar',
 		delete: 'Eliminar',
@@ -108,7 +108,8 @@ export default {
 		deleteConfirm: 'Eliminar ahora',
 	},
 	system: {
-		joined: '{name} se ha unido al piso.',
+		joined:
+			'{count, plural, one {{name} se ha unido al piso.} many {{name} se han unido al piso.} other {{name} se han unido al piso.}}',
 		left: '{name} ha dejado el piso.',
 		expenseCreated: '{actor} ha añadido {description} por {amount}.',
 		expenseCreatedNoAmount: '{actor} ha añadido {description}.',

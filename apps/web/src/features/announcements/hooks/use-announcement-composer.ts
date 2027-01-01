@@ -11,7 +11,7 @@ import { apiFetch } from '@/core/infra/api-client';
 import { buildDraftKey, readDraft, removeDraft, writeDraft } from '@/core/offline/drafts';
 import {
 	enqueueOfflineAction,
-	isOfflineActionQueued,
+	queueEditBlock,
 	removeQueuedAction,
 } from '@/core/offline/offline-client';
 import { createQueuedAnnouncement } from '@/core/offline/offline-queue';
@@ -39,7 +39,8 @@ export function useAnnouncementComposer(
 	ctx: AnnouncementPageContext,
 	scrollToAnnouncement: (id: string, behavior?: ScrollBehavior) => void,
 ) {
-	const { wg, identity, encodedShareCode, setNotice, load, refreshCount } = ctx;
+	const { wg, identity, encodedShareCode, setNotice, load, refreshCount, itemsRef, commitItems } =
+		ctx;
 	const toast = useToast();
 	const render = useMessage();
 	const searchParams = useSearchParams();
@@ -224,7 +225,12 @@ export function useAnnouncementComposer(
 		}
 		if (submittingRef.current) return;
 		// The edited queue entry may have been synced meanwhile; a new create would duplicate it.
-		if (queueEditId && !isOfflineActionQueued(queueEditId)) {
+		const block = queueEditId ? queueEditBlock(queueEditId) : null;
+		if (block === 'unclear') {
+			setError({ key: 'offline.state.reviewRequired' });
+			return;
+		}
+		if (block) {
 			setQueueEditId(null);
 			reset();
 			setComposerOpen(false);
@@ -314,7 +320,7 @@ export function useAnnouncementComposer(
 				setError(announcementCreateError(res.error));
 				return;
 			}
-			const createdAnnouncementId = res.data.announcement.id;
+			const created = res.data.announcement;
 			announcementIdempotencyKeyRef.current = null;
 			reset();
 			if (!(await clearEditedQueueItem())) {
@@ -327,7 +333,12 @@ export function useAnnouncementComposer(
 			if (warning) toast.info(render(warning));
 			else if (!appointment) toast.success(render({ key: 'pinboard.notices.published' }));
 			if (appointment) void enterAppointment(written, appointment);
-			void load().then(() => scrollToAnnouncement(createdAnnouncementId));
+			// Its author sees it at once, not as a new post of somebody; the reload fills in the rest.
+			commitItems([
+				{ ...created, reactionCounts: {}, myReactions: [], takers: [], comments: [] },
+				...itemsRef.current.filter(({ id }) => id !== created.id),
+			]);
+			void load().then(() => scrollToAnnouncement(created.id));
 		} finally {
 			submittingRef.current = false;
 			setSubmitting(false);

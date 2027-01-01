@@ -241,7 +241,7 @@ export function ExpenseSplitRow({
 												style={
 													byWeight
 														? undefined
-														: shareFieldStyle(currencySign(currency, locale).sign, 9)
+														: shareFieldStyle(currencySign(currency, locale).sign, 8)
 												}
 											/>
 											{!byWeight && (

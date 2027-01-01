@@ -15,7 +15,7 @@ Any member SHALL be able to edit a chore's title (trimmed, 1-120 characters, oth
 
 ### Requirement: Absences are respected
 
-Reminders SHALL NOT be sent to an assignee with an absence on the current Berlin day. The plan SHALL mark chores of absent assignees and offer "Übernehmen".
+Reminders SHALL NOT be sent to an assignee with an absence on the current day of the flat. The plan SHALL mark chores of absent assignees and offer "Übernehmen".
 
 #### Scenario: Assignee is absent today
 - **WHEN** the reminder run finds a due chore whose assignee is absent today

@@ -9,6 +9,7 @@ const otherId = '44444444-4444-4444-8444-444444444444';
 interface Calls {
 	set: Record<string, unknown>[];
 	resolved: string[][];
+	reopened: string[][];
 	dispatched: Record<string, unknown>[];
 	deletes: number;
 }
@@ -125,7 +126,7 @@ mock.module('@/core/guards/require-wg-member', {
 	namedExports: {
 		requireWgMember: async () => ({
 			ok: true,
-			wg: { id: wgId, name: 'WG', shareCode: 'MTE8PZAT' },
+			wg: { id: wgId, name: 'WG', shareCode: 'MTE8PZAT', timeZone: 'Europe/Berlin' },
 			member: { memberId: actorId, name: 'Alex' },
 		}),
 	},
@@ -153,6 +154,9 @@ mock.module('@/features/chores/server/resolve-swap-request', {
 		closeChoreSwapRequest: async (_tx: unknown, ...args: string[]) => {
 			calls.resolved.push(args);
 		},
+		reopenChoreSwapRequest: async (_tx: unknown, ...args: string[]) => {
+			calls.reopened.push(args);
+		},
 	},
 });
 mock.module('drizzle-orm', {
@@ -169,7 +173,7 @@ const { PATCH, DELETE } = await import('./route');
 const inHours = (hours: number) => new Date(Date.now() + hours * 3_600_000);
 
 function setup(assignedMemberId: string | null = actorId, nextDueAt = inHours(2)) {
-	calls = { set: [], resolved: [], dispatched: [], deletes: 0 };
+	calls = { set: [], resolved: [], reopened: [], dispatched: [], deletes: 0 };
 	isAdmin = true;
 	current = { assignedMemberId, nextDueAt };
 	updateMatches = true;
@@ -330,4 +334,14 @@ test('concurrent edits with the same version do not overwrite a newer edit', asy
 	const stale = await patch({ title: 'Flur putzen', expectedUpdatedAt: now.toISOString() });
 	assert.equal(stale.status, 409);
 	assert.deepEqual(await stale.json(), { error: 'chore_changed' });
+});
+
+test('undoing a take-over opens the swap request of the previous person again', async () => {
+	setup(actorId, inHours(48));
+	await patch({ assignedMemberId: otherId, reopenSwapRequest: true });
+	assert.deepEqual(calls.reopened, [[wgId, choreId, otherId, actorId]]);
+	// Only the one who had taken it over can undo that.
+	setup(null, inHours(48));
+	await patch({ assignedMemberId: otherId, reopenSwapRequest: true });
+	assert.deepEqual(calls.reopened, []);
 });

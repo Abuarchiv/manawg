@@ -64,7 +64,10 @@ export interface ReminderReason {
 	kind: 'direct' | 'mixed' | 'netted';
 }
 
-/** What an open debt is for, from the shares of the debtor that nobody has settled yet. */
+/**
+ * What an open debt is for, from the shares of the debtor that nobody has settled yet. Payments to
+ * the creditor cover the oldest of them first, as for the age of the debt.
+ */
 export function reminderReason(
 	debt: Pick<ReminderRow, 'debtorId' | 'creditorId' | 'currency' | 'amountCents'>,
 	expenses: readonly {
@@ -73,24 +76,48 @@ export function reminderReason(
 		currency: string;
 		description: string;
 		category: ExpenseCategory;
+		occurredAt: string;
 		splits: readonly { debtorMemberId: string; amountCents: number; settledAt: string | null }[];
 	}[],
+	payments: readonly ExpensePaymentInput[] = [],
 ): ReminderReason {
 	const open = expenses
 		.filter(
 			(expense) => expense.paidByMemberId !== debt.debtorId && expense.currency === debt.currency,
 		)
-		.flatMap(({ id, description, category, paidByMemberId, splits }) =>
+		.flatMap(({ id, description, category, occurredAt, paidByMemberId, splits }) =>
 			splits
 				.filter((split) => split.debtorMemberId === debt.debtorId && split.settledAt === null)
-				.map(({ amountCents: cents }) => ({ id, description, category, paidByMemberId, cents })),
+				.map(({ amountCents: cents }) => ({
+					id,
+					description,
+					category,
+					occurredAt,
+					paidByMemberId,
+					cents,
+				})),
 		)
 		.filter(({ cents }) => cents > 0)
 		.sort((a, b) => b.cents - a.cents);
-	const direct = open.filter((item) => item.paidByMemberId === debt.creditorId);
+	let paid = payments
+		.filter(
+			({ fromMemberId, toMemberId, currency }) =>
+				fromMemberId === debt.debtorId &&
+				toMemberId === debt.creditorId &&
+				currency === debt.currency,
+		)
+		.reduce((sum, { amountCents }) => sum + amountCents, 0);
+	const owed = open.filter((item) => item.paidByMemberId === debt.creditorId);
+	const covered = new Set<(typeof open)[number]>();
+	for (const item of owed.toSorted((a, b) => a.occurredAt.localeCompare(b.occurredAt))) {
+		if (paid < item.cents) break;
+		paid -= item.cents;
+		covered.add(item);
+	}
+	const direct = owed.filter((item) => !covered.has(item));
 	const directCents = direct.reduce((sum, { cents }) => sum + cents, 0);
 	return {
-		items: direct.length > 0 ? direct : open,
+		items: direct.length > 0 ? direct : open.filter((item) => !covered.has(item)),
 		kind: direct.length === 0 ? 'netted' : directCents === debt.amountCents ? 'direct' : 'mixed',
 	};
 }

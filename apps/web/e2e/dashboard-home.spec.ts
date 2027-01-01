@@ -411,11 +411,12 @@ test.describe('daily overview home', () => {
 		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}`);
 		await dismissOnboarding(page);
 		await expect.poll(() => eventRangeStarts.length).toBe(1);
-		await expect(eventRangeStarts[0]).toBe('2026-09-26T22:00:00.000Z');
+		// Two days before the day of the flat, see nextEventsWindow.
+		expect(eventRangeStarts[0]).toBe('2026-09-24T22:00:00.000Z');
 
 		await page.clock.fastForward(60_000);
 		await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
-		await expect.poll(() => eventRangeStarts.includes('2026-09-27T22:00:00.000Z')).toBe(true);
+		await expect.poll(() => eventRangeStarts.includes('2026-09-25T22:00:00.000Z')).toBe(true);
 	});
 });
 

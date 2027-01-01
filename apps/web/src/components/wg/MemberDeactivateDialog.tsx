@@ -1,6 +1,6 @@
 'use client';
 
-import { useLocale, useTranslations } from 'next-intl';
+import { useFormatter, useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import {
@@ -56,6 +56,14 @@ interface OpenBalancesResponse {
 	finalMail: boolean;
 }
 
+/** What the dialog reads of a fixed cost. */
+interface FixedCostDto {
+	description: string;
+	paidByMemberId: string;
+	pausedAt: string | null;
+	splits: { debtorMemberId: string }[];
+}
+
 interface MemberDeactivateDialogProps {
 	/** Already URL-encoded WG share code. */
 	encodedShareCode: string;
@@ -73,7 +81,8 @@ interface MemberDeactivateDialogProps {
 /**
  * Confirmation dialog for marking a member as moved out ("Auszug").
  *
- * On open it fetches the member's open balances and lists them as a warning.
+ * On open it fetches the member's open balances and lists them as a warning, and names the fixed
+ * costs that pause once somebody in them is gone and the chores nobody is on then.
  * Open balances warn but never block the move-out; moving out is reversible,
  * so it is not treated as destructive.
  */
@@ -90,9 +99,12 @@ export function MemberDeactivateDialog({
 	const tSettings = useTranslations('settings');
 	const tCommon = useTranslations('common.errors');
 	const tPerson = useTranslations('common');
+	const tFixedCosts = useTranslations('expenses-recurring.row');
+	const tChores = useTranslations('chores.row');
 	const mode = selfLeave ? 'leave' : 'moveOut';
 	const message = useMessage();
 	const locale = useLocale() as Locale;
+	const format = useFormatter();
 	// Copy that only varies by `mode` has no typed placeholders, so it goes through `Message`.
 	const byMode = (key: 'adminRequired' | 'saveFailed' | 'loadFailed' | 'confirm'): string =>
 		message({ key: `settings.deactivate.${key}`, values: { mode } });
@@ -100,6 +112,8 @@ export function MemberDeactivateDialog({
 	const [loadError, setLoadError] = useState(false);
 	const [openBalances, setOpenBalances] = useState<OpenBalanceDto[]>([]);
 	const [finalMail, setFinalMail] = useState(false);
+	const [fixedCosts, setFixedCosts] = useState<string[]>([]);
+	const [freedChores, setFreedChores] = useState<string[]>([]);
 	const [submitting, setSubmitting] = useState(false);
 	const [submitError, setSubmitError] = useState<string | null>(null);
 	const submittingRef = useRef(false);
@@ -110,11 +124,40 @@ export function MemberDeactivateDialog({
 		setLoading(true);
 		setLoadError(false);
 		async function loadOpenBalances(): Promise<void> {
-			const res = await apiFetch<OpenBalancesResponse>(
-				`/api/wg/${encodedShareCode}/members/${member.id}`,
-				{ memberId: viewerMemberId },
-			);
+			const [res, recurring, plan] = await Promise.all([
+				apiFetch<OpenBalancesResponse>(`/api/wg/${encodedShareCode}/members/${member.id}`, {
+					memberId: viewerMemberId,
+				}),
+				apiFetch<{ recurringExpenses: FixedCostDto[] }>(
+					`/api/wg/${encodedShareCode}/recurring-expenses`,
+					{ memberId: viewerMemberId },
+				),
+				apiFetch<{ chores: { title: string; assignedMemberId: string | null }[] }>(
+					`/api/wg/${encodedShareCode}/chores`,
+					{ memberId: viewerMemberId },
+				),
+			]);
 			if (cancelled) return;
+			setFixedCosts(
+				recurring.ok
+					? recurring.data.recurringExpenses
+							.filter(
+								({ pausedAt, paidByMemberId, splits }) =>
+									pausedAt === null &&
+									[paidByMemberId, ...splits.map((split) => split.debtorMemberId)].includes(
+										member.id,
+									),
+							)
+							.map(({ description }) => description)
+					: [],
+			);
+			setFreedChores(
+				plan.ok
+					? plan.data.chores
+							.filter(({ assignedMemberId }) => assignedMemberId === member.id)
+							.map(({ title }) => title)
+					: [],
+			);
 			if (res.ok) {
 				setOpenBalances(res.data.openBalances);
 				setFinalMail(res.data.finalMail);
@@ -229,6 +272,18 @@ export function MemberDeactivateDialog({
 						</>
 					)}
 
+					{!loading && fixedCosts.length > 0 && (
+						<p className="text-meta [overflow-wrap:anywhere]">
+							{tFixedCosts('moveOutPauses', {
+								names: format.list(fixedCosts, { type: 'conjunction' }),
+							})}
+						</p>
+					)}
+					{!loading && freedChores.length > 0 && (
+						<p className="text-meta [overflow-wrap:anywhere]">
+							{tChores('freed', { names: format.list(freedChores, { type: 'conjunction' }) })}
+						</p>
+					)}
 					{!loading && !loadError && finalMail && (
 						<p className="text-muted-foreground text-meta">
 							{t('finalMail', { mode, name: member.name })}

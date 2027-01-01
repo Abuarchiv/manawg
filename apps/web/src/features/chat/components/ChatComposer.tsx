@@ -158,7 +158,8 @@ export function ChatComposer({
 	}
 
 	function startMention(): void {
-		const next = `${draftRef.current}@`;
+		// Right after a letter an @ is part of an address, not a mention.
+		const next = `${draftRef.current.replace(/(\S)$/, '$1 ')}@`;
 		draftRef.current = next;
 		setDraft(next);
 		setMention(detectMention(next, next.length));
@@ -374,7 +375,11 @@ export function ChatComposer({
 							type="button"
 							// Keeps the focus, and with it the keyboard, in the field.
 							onMouseDown={(event) => event.preventDefault()}
-							onClick={submit}
+							onClick={(event) => {
+								// Reached with Tab, it has the focus and disappears with the text.
+								if (document.activeElement === event.currentTarget) textareaRef.current?.focus();
+								submit();
+							}}
 							aria-label={t('sendAria')}
 							className="size-11 shrink-0 rounded-full bg-brand p-0 text-on-brand hover:bg-brand active:bg-brand motion-safe:animate-in motion-safe:fade-in-0 motion-safe:zoom-in-50 motion-safe:[animation-duration:180ms]"
 						>

@@ -58,7 +58,10 @@ export function drawMembers(
 	const month = monthTitle(statement.monthKey, sheet.locale);
 	paragraph(
 		sheet,
-		t('document.balancesHint', { month, date: formatDayMonthYear(statement.asOf, sheet.locale) }),
+		t('document.balancesHint', {
+			month,
+			date: formatDayMonthYear(statement.asOf, statement.timeZone, sheet.locale),
+		}),
 		AMOUNT,
 	);
 	sheet.y -= 9;
@@ -219,7 +222,7 @@ export function drawCategories(sheet: Sheet, part: StatementPart, t: DocumentT):
 	}
 }
 
-export function drawItems(sheet: Sheet, part: StatementPart, t: DocumentT): void {
+export function drawItems(sheet: Sheet, part: StatementPart, timeZone: string, t: DocumentT): void {
 	if (part.items.length === 0) return;
 	const amount = (cents: number) => money(cents, sheet, part.currency);
 	const { locale } = sheet;
@@ -230,7 +233,7 @@ export function drawItems(sheet: Sheet, part: StatementPart, t: DocumentT): void
 		t('document.entriesByDate', { count: part.items.length }),
 	);
 	const right = MARGIN + CONTENT_WIDTH;
-	const day = dateTimeFormat(locale, { ...dayMonthOptions(locale), timeZone: 'Europe/Berlin' });
+	const day = dateTimeFormat(locale, { ...dayMonthOptions(locale), timeZone });
 	const gap = 12 * PX;
 	const amountWidth = Math.max(
 		measure(sheet, t('document.amount'), SMALL),

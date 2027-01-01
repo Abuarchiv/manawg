@@ -1,5 +1,5 @@
 import { todayInputValue } from '@/core/utils/local-date';
-import { parseValidDate } from '@/core/utils/time';
+import { parseValidDate, yearIfFar } from '@/core/utils/time';
 import type { ExpensePaymentInput } from '@/features/expenses/expense-payment-input';
 import type { Expense } from '@/features/expenses/expense-types';
 import { dateTimeFormat } from '@/shared/i18n/intl';
@@ -33,7 +33,7 @@ const capitalised = (text: string, locale: Locale) =>
 	text.charAt(0).toLocaleUpperCase(locale) + text.slice(1);
 
 /**
- * Name of a day: today, yesterday, else the date; the year only when it is another one. Short for
+ * Name of a day: today, yesterday, else the date; the year only where it is in doubt. Short for
  * the line of a row, otherwise with the weekday.
  */
 export function dayLabel(date: Date, now: Date, locale: Locale, short = false): Message {
@@ -45,7 +45,7 @@ export function dayLabel(date: Date, now: Date, locale: Locale, short = false): 
 		...(short ? {} : { weekday: 'long' as const }),
 		day: 'numeric',
 		month: short ? 'short' : 'long',
-		...(date.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' as const }),
+		...yearIfFar(date, now),
 	});
 	return { key: 'common.time.date', values: { date: capitalised(format.format(date), locale) } };
 }
@@ -68,7 +68,7 @@ export function ledgerMonths<T extends Dated>(
 		}
 		const format = dateTimeFormat(locale, {
 			month: 'long',
-			...(date?.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' as const }),
+			...(date && yearIfFar(date, now)),
 		});
 		months.push({
 			key,

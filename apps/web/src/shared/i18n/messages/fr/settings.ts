@@ -1,5 +1,6 @@
 import type { Catalog } from '../catalog';
 import type de from '../de/settings';
+import region from './settings-region';
 
 export default {
 	title: 'Réglages',
@@ -56,13 +57,7 @@ export default {
 			subject: 'Impossible de renommer la coloc',
 		},
 	},
-	currency: {
-		label: 'Devise',
-		note: 'Les montants et frais fixes déjà saisis gardent leur devise.',
-		saved: 'Devise enregistrée.',
-		adminOnly: 'Seul l’admin peut changer la devise.',
-		errors: { subject: 'Impossible d’enregistrer la devise' },
-	},
+	...region,
 	authFailure: {
 		credentials:
 			'L’adresse e-mail ou le mot de passe est incorrect. Vérifie ta saisie ou réinitialise ton mot de passe.',
@@ -152,7 +147,7 @@ export default {
 		createdBy: '{creator, select, former {Créée par un ancien membre} other {Créée par {name}}}',
 		usage: 'Valable jusqu’au {date}, utilisations\u00a0: {used} sur {max}',
 		renew: 'Créer un nouveau lien',
-		renewed: 'Nouveau lien créé.',
+		renewed: 'Nouveau lien créé. L’ancien reste valable.',
 	},
 	members: {
 		admin: 'Admin',
@@ -286,6 +281,7 @@ export default {
 			reminders: 'Pour les montants à régler',
 			inventory: 'Quand une réserve baisse',
 			statementEmail: 'Une fois par mois, le 1er',
+			events: 'En général la veille',
 		},
 		quiet: {
 			title: 'Heures calmes',

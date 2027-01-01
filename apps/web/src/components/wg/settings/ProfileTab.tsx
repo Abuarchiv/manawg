@@ -13,6 +13,7 @@ import { SheetBar } from '@/components/wg/SheetBar';
 import { AccountWgsSection } from '@/components/wg/settings/AccountWgsSection';
 import { FlatCurrency } from '@/components/wg/settings/FlatCurrency';
 import { FlatmatesSection } from '@/components/wg/settings/FlatmatesSection';
+import { FlatTimeZone } from '@/components/wg/settings/FlatTimeZone';
 import { RowButton, RowLink } from '@/components/wg/settings/rows';
 import type { WgSummary } from '@/components/wg/WgContextProvider';
 import { SETTINGS_TABS } from '@/core/guards/settings-tabs';
@@ -45,7 +46,7 @@ export function ProfileTab({
 	return (
 		<div className="flex flex-col gap-6">
 			<FlatmatesSection onInvite={onInvite} onOpen={onOpenMember} />
-			<FlatCurrency />
+			<AccountWgsSection wg={wg} />
 			<nav aria-label={tMore('label')} className="flex flex-col">
 				{SETTINGS_TABS.map(({ id, label, hash }) => {
 					if (id === 'profile') return null;
@@ -60,7 +61,6 @@ export function ProfileTab({
 					);
 				})}
 			</nav>
-			<AccountWgsSection wg={wg} />
 			<div className="flex flex-col">
 				<SelectRow
 					id="appearance"
@@ -77,6 +77,8 @@ export function ProfileTab({
 					))}
 				</SelectRow>
 				<LanguageSwitch variant="row" />
+				<FlatCurrency />
+				<FlatTimeZone />
 			</div>
 			<div>
 				{/* The app icon stands in for the generic download sign. */}

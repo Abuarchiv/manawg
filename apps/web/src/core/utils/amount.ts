@@ -48,6 +48,10 @@ function parsePointDecimal(text: string, digits: number): number | null {
 export function parseAmount(value: string, currency: string, locale: Locale): number | null {
 	const digits = currencyDigits(currency);
 	const text = withoutCurrency(value, currency, locale);
+	// Without decimals either mark can only group thousands, in every language.
+	if (digits === 0 && /^[1-9]\d{0,2}([.,])\d{3}(?:\1\d{3})*$/.test(text)) {
+		return smallestUnits(text.replace(/[.,]/g, ''), '', digits);
+	}
 	if (decimalSeparator(locale) === '.') return parsePointDecimal(text, digits);
 	// Space-grouped thousands: "1 234,50".
 	const joined = text.replace(

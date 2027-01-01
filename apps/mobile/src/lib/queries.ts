@@ -22,7 +22,7 @@ export type Member = {
 /** The part of the dashboard answer the start tab shows; the server type would pull in its database code. */
 export type Dashboard = Omit<
 	TodayImportantInput,
-	'shareCode' | 'currentMemberId' | 'now' | 'locale'
+	'shareCode' | 'currentMemberId' | 'now' | 'locale' | 'timeZone'
 > & {
 	activity: FeedActivityItem[];
 	/** What the flat has started with. */

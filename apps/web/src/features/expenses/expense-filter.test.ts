@@ -45,6 +45,9 @@ test('search matches description, category and payer, ignoring case and umlauts'
 	assert.equal(matchesExpenseQuery(e, 'musli', name, label), true);
 	assert.equal(matchesExpenseQuery(e, 'JURGEN woche', name, label), true);
 	assert.equal(matchesExpenseQuery(e, 'lebensmittel', name, label), true);
+	// Turkish writes the capital of ı as I, and ł is no l with a mark.
+	const heating = { ...e, description: 'Isıtma Łódź' };
+	assert.equal(matchesExpenseQuery(heating, 'ısıtma lodz', name, label), true);
 	assert.equal(matchesExpenseQuery(e, 'miete', name, label), false);
 	assert.equal(matchesExpenseQuery(e, '  ', name, label), true);
 });

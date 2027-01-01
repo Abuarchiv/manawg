@@ -99,6 +99,16 @@ export async function setup() {
 	return { A, B, code, annaId, benId };
 }
 
+/** Moves the flat to where it is noon now: reminders and charges only go out by day. */
+export async function moveToNoon(admin, code) {
+	const ahead = 12 - new Date().getUTCHours();
+	// Etc/GMT-3 is three hours ahead.
+	const moved = await call(admin, 'PATCH', `/api/wg/${code}`, {
+		timeZone: `Etc/GMT${ahead > 0 ? '-' : '+'}${Math.abs(ahead)}`,
+	});
+	expect(moved.status === 200, 'flat moved to noon', JSON.stringify(moved.body).slice(0, 200));
+}
+
 export function finish() {
 	process.stdout.write(`oks=${oks.length} bugs=${bugs.length}\n`);
 	for (const entry of bugs) process.stdout.write(`- ${entry}\n`);

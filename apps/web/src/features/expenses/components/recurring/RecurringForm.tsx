@@ -11,6 +11,7 @@ import { SelectRow } from '@/components/wg/SelectRow';
 import { SheetBar } from '@/components/wg/SheetBar';
 import { SubmitButton } from '@/components/wg/SubmitButton';
 import { useWg } from '@/components/wg/WgContextProvider';
+import { dayKeyOf } from '@/core/utils/flat-day';
 import { DescriptionField } from '@/features/expenses/components/ledger/DescriptionField';
 import { expensePicture } from '@/features/expenses/components/ledger/expense-picture';
 import { AMOUNT_ID, RecurringHead } from '@/features/expenses/components/recurring/RecurringHead';
@@ -51,6 +52,7 @@ export function RecurringForm({
 }: RecurringFormProps) {
 	const t = useTranslations('expenses-recurring.form');
 	const tModal = useTranslations('expenses-recurring.modal');
+	const tMissing = useTranslations('expenses-recurring.missing');
 	const message = useMessage();
 	const locale = useLocale();
 	const { wg, identity } = useWg();
@@ -60,10 +62,14 @@ export function RecurringForm({
 		suggestion,
 		defaultPaidByMemberId,
 		flatCurrency: wg.currency,
+		zone: wg.timeZone,
 		onSubmit,
 	});
 	const { split, intervalMonths } = form;
 	const payer = members.find((member) => member.id === form.paidByMemberId);
+	const newAmount = Boolean(
+		initial && form.amountCents && form.amountCents !== initial.amountCents,
+	);
 	// A failed attempt is history once the next one runs.
 	const footerError = form.formError ? message(form.formError) : !submitting && saveError;
 	const keyboardOpen = useKeyboardOpen();
@@ -136,14 +142,16 @@ export function RecurringForm({
 							label={initial ? t('nextDue') : t('firstDue')}
 							value={form.nextDueAt}
 							empty={t('dueEmpty')}
+							today={dayKeyOf(new Date(), wg.timeZone)}
 							onChange={form.setNextDueAt}
 							// Not disabled: WebKit would grey the date out while saving.
 							readOnly={submitting}
 							required
 							errorId={form.nextDueError ? 'recurring-next-due-error' : undefined}
 						/>
-						{(form.missedBookings > 0 || form.nextDueError) && (
+						{(newAmount || form.missedBookings > 0 || form.nextDueError) && (
 							<div className="pb-2">
+								{newAmount && <FieldDescription>{tMissing('hint')}</FieldDescription>}
 								{form.missedBookings > 0 && (
 									<FieldDescription>
 										{t('missedBookings', { count: form.missedBookings })}

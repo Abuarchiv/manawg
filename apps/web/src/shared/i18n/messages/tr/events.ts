@@ -14,7 +14,7 @@ export default {
 		loading: 'Etkinlikler yükleniyor',
 		add: 'Etkinlik ekle',
 		timeZoneNotice:
-			'Bu cihazın saat dilimi: {zone}. Saatler bu dilime göre gösterilir, tekrarlanan etkinlikler ve hatırlatmalar ise Berlin saatine göre işler.',
+			'Saatler bu cihaza göre ({zone}), tekrarlar ve hatırlatmalar eve göre ({flat}).',
 	},
 	load: {
 		events: 'Etkinlikler yüklenemedi.',
@@ -30,6 +30,7 @@ export default {
 	},
 	agenda: {
 		you: 'Sen',
+		away: '{self, select, yes {Evde değilsin} other {{name} evde değil}}',
 		done: 'Tamamlandı',
 		recurring: 'tekrarlanan',
 	},
@@ -50,6 +51,7 @@ export default {
 			'{date}{events, plural, =0 {} one {, # etkinlik} other {, # etkinlik}}{hasChores, select, yes {, temizlik çizelgesi} other {}}',
 		dayListLabel: 'Seçili günün etkinlikleri',
 		noEvents: 'Planlanan bir şey yok.',
+		expected: 'Beklenen: {chores}',
 	},
 	time: {
 		allDay: 'tüm gün',

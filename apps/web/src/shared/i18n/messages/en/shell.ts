@@ -87,7 +87,7 @@ export default {
 	create: {
 		label: 'New',
 		post: 'Post',
-		chore: 'Chore',
+		chore: 'Cleaning task',
 		event: 'Event',
 		expense: 'Expense',
 	},
@@ -158,7 +158,7 @@ export default {
 		rateLimited: 'Too many invitations at once. Try again in a moment.',
 		createFailed: 'The invitation could not be created',
 		createFailedRetry: 'The invitation could not be created. Try again.',
-		text: 'Join our flat “{wgName}” on ManaWG: {url}\nShared expenses, chore rota and shopping list. Free, no ads.\n(The link is valid for {days, plural, one {# day} other {# days}}.)',
+		text: 'Join our flat “{wgName}” on ManaWG: {url}\nShared expenses, cleaning rota and shopping list. Free, no ads.\n(The link is valid for {days, plural, one {# day} other {# days}}.)',
 	},
 	inviteMail: {
 		emailInvalid: 'That does not look like an email address.',
@@ -167,10 +167,10 @@ export default {
 		rateLimited: 'Too many invitations at once. Try again in an hour.',
 		mailUnavailable: 'The email could not be sent. Share the link instead.',
 		failed: 'That did not work. Try again.',
-		duplicate: 'This address has already received an invitation today.',
+		duplicate: 'This address has already received an invitation today. Share the link instead.',
 		unconfirmed:
 			'The invitation is probably on its way, but delivery was not confirmed. If it does not arrive, share the invite link.',
-		sent: 'Invitation is on its way.',
+		sent: 'Invitation to {email} is on its way.',
 		label: 'Invite by email',
 		placeholder: 'name@example.com',
 		sending: 'Sending invitation…',

@@ -7,6 +7,7 @@ const v = (you: string, other: string) => `{self, select, yes {${you}} other {${
 export default {
 	summary: '{actorName} {text}',
 	absenceCreated: { feed: `bir evde olmama kaydı ${v('ekledin', 'ekledi')}.` },
+	absenceUpdated: { feed: `bir evde olmama kaydını ${v('değiştirdin', 'değiştirdi')}.` },
 	absenceDeleted: { feed: `bir evde olmama kaydını ${v('sildin', 'sildi')}.` },
 	announcementCommentCreated: { feed: `bir yanıt ${v('yazdın', 'yazdı')}.` },
 	announcementCommentUpdated: { feed: `bir yanıtı ${v('güncelledin', 'güncelledi')}.` },
@@ -46,7 +47,7 @@ export default {
 		feed: `{description} giderini ${v('güncelledin', 'güncelledi')}{amountChange, select, yes { (eski tutar: {from}, yeni tutar: {to})} other {}}.`,
 	},
 	expenseDeleted: { feed: `{description} giderini ${v('kaldırdın', 'kaldırdı')}.` },
-	expenseSplitSettled: { feed: `{description} giderinde bir payı ${v('ödedin', 'ödedi')}.` },
+	expenseSplitSettled: { feed: `{description} giderinde bir payı ${v('kapattın', 'kapattı')}.` },
 	expenseSplitReopened: { feed: `{description} giderinde bir payı yeniden ${v('açtın', 'açtı')}.` },
 	expenseDebtSettled: {
 		feed: `{count, plural, one {# açık payı} other {# açık payı}} ${v('kapattın', 'kapattı')}.`,
@@ -141,5 +142,6 @@ export default {
 		nextDue: 'sonraki vade {date}',
 		renamed: '“{before}” artık “{after}” adını taşıyor',
 		currencyChanged: 'para birimi {before} → {after}',
+		timeZoneChanged: 'saat dilimi {before} → {after}',
 	},
 } satisfies Catalog<typeof de>;

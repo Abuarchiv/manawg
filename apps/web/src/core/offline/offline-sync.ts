@@ -21,6 +21,7 @@ import {
 } from './offline-queue';
 import {
 	backfillIdempotencyKey,
+	boughtTickAfterReplay,
 	createRecurringAdvanceRetry,
 	getRecurringAdvancePayload,
 	isChoreAlreadyCompleted,
@@ -228,6 +229,8 @@ async function runOfflineSync(
 			if (res.ok) {
 				recordSynced(readyAction);
 				outcomes.set(action.id, { snapshot: requestSnapshot, reviewOnEdit: true });
+				const missedTick = boughtTickAfterReplay(readyAction, res.data);
+				if (missedTick) additions.push(missedTick);
 				const recurringAdvance = getRecurringAdvancePayload(readyAction);
 				// A create response that carries the advanced template needs no follow-up.
 				const advancedByCreate =

@@ -1,3 +1,4 @@
+import { daysIntoWeek, type WeekStart } from '@/core/utils/week-start';
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import { dayMonthOptions, type Locale } from '@/shared/i18n/locale';
 import type { Message } from '@/shared/i18n/message';
@@ -10,13 +11,18 @@ import {
 } from './event-recurrence';
 
 /** Browser agenda: all-day events occupy inclusive local calendar dates, not one hour. */
-export function expandAgendaRecurrence(event: EventInput, from: Date, to: Date): EventOccurrence[] {
-	if (!event.allDay) return expandRecurrence(event, from, to);
+export function expandAgendaRecurrence(
+	event: EventInput,
+	from: Date,
+	to: Date,
+	zone: string,
+): EventOccurrence[] {
+	if (!event.allDay) return expandRecurrence(event, from, to, zone);
 	if (from.getTime() > to.getTime()) return [];
 	// Widen candidate selection for UTC dates, legacy local instants and ongoing spans.
 	const start = getCalendarDayBounds(from).start;
 	start.setTime(start.getTime() - durationMsFor(event, Date.parse(event.startsAt)));
-	return expandRecurrence(event, start, getCalendarDayBounds(to).end).filter((occurrence) => {
+	return expandRecurrence(event, start, getCalendarDayBounds(to).end, zone).filter((occurrence) => {
 		const first = eventDateForDisplay(occurrence.startsAt, true);
 		first.setHours(0, 0, 0, 0);
 		const endExclusive = eventDateForDisplay(occurrence.endsAt ?? occurrence.startsAt, true);
@@ -100,16 +106,15 @@ export function formatEventTimeOfDay(occurrence: EventOccurrence, locale: Locale
 }
 
 /**
- * Range of the visible month grid: the Monday on or before the 1st through the
- * Sunday on or after the last day. The leading/trailing days of the adjacent
+ * Range of the visible month grid: whole weeks, from the one with the 1st to the one with the last day. The leading/trailing days of the adjacent
  * months are clickable too, so their events must be loaded and expanded.
  * Includes local timed events and UTC calendar dates at either boundary.
  */
-export function getMonthBounds(reference: Date): { start: Date; end: Date } {
+export function getMonthBounds(reference: Date, weekStart?: WeekStart): { start: Date; end: Date } {
 	const year = reference.getFullYear();
 	const month = reference.getMonth();
-	const lead = (new Date(year, month, 1).getDay() + 6) % 7;
-	const trail = (7 - new Date(year, month + 1, 0).getDay()) % 7;
+	const lead = daysIntoWeek(new Date(year, month, 1).getDay(), weekStart);
+	const trail = 6 - daysIntoWeek(new Date(year, month + 1, 0).getDay(), weekStart);
 	const first = new Date(year, month, 1 - lead);
 	const next = new Date(year, month + 1, trail + 1);
 	const start = new Date(

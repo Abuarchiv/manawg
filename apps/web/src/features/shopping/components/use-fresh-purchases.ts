@@ -68,11 +68,21 @@ export function useFreshPurchases({
 		[settledKey],
 	);
 
+	const newest = doneItems.reduce(
+		(latest, { boughtAt, boughtByMemberId }) =>
+			boughtByMemberId === memberId && boughtAt && boughtAt > latest ? boughtAt : latest,
+		'',
+	);
+	// Once per visit is enough: an expense is entered on another page.
+	const [bought, setBought] = useState(newest);
+	if (!bought && newest) setBought(newest);
 	useEffect(() => {
 		const settled = read(settledKey);
 		const note = read(openedKey) ?? '';
+		// An expense may also be entered on the money page, without this offer.
 		const opened = note.slice(0, ISO_LENGTH);
-		if (!opened || (settled && settled >= opened)) {
+		const last = [opened, bought].sort().at(-1);
+		if (!last || (settled && settled >= last) || Date.parse(last) < Date.now() - WINDOW_MS) {
 			setSince(settled);
 			return;
 		}
@@ -83,21 +93,25 @@ export function useFreshPurchases({
 			{ memberId },
 		).then((res) => {
 			if (!current) return;
-			const saved =
-				res.ok &&
-				res.data.expenses.some(
-					(expense) =>
-						expense.createdAt >= opened &&
-						(expense.description === description ||
-							(expense.category === 'groceries' && expense.paidByMemberId === memberId)),
-				);
-			if (saved) settle(opened);
+			const saved = res.ok
+				? res.data.expenses
+						.filter(
+							(expense) =>
+								expense.createdAt > (settled ?? '') &&
+								((opened && expense.createdAt >= opened && expense.description === description) ||
+									(expense.category === 'groceries' && expense.paidByMemberId === memberId)),
+						)
+						.map((expense) => expense.createdAt)
+						.sort()
+						.at(-1)
+				: undefined;
+			if (saved) settle(saved);
 			else setSince(settled);
 		});
 		return () => {
 			current = false;
 		};
-	}, [memberId, openedKey, settle, settledKey, shareCode]);
+	}, [bought, memberId, openedKey, settle, settledKey, shareCode]);
 
 	const cutoff = Math.max(Date.now() - WINDOW_MS, since ? Date.parse(since) || 0 : 0);
 	const items =

@@ -52,7 +52,7 @@ const WG_ROUTES: { path: string; dialog?: string; choice?: string }[] = [
 	{ path: '/statement' },
 	{ path: '/reminders' },
 	{ path: '/import' },
-	{ path: '/chores', dialog: 'New', choice: 'Chore' },
+	{ path: '/chores', dialog: 'New', choice: 'Cleaning task' },
 	{ path: '/calendar', dialog: 'Add event' },
 	{ path: '/shopping' },
 	{ path: '/supplies', dialog: 'Add item' },

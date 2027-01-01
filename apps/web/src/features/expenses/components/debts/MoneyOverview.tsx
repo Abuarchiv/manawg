@@ -98,6 +98,7 @@ export function MoneyOverview({
 		<Button
 			variant="secondary"
 			size="lg"
+			className="px-[min(1.5rem,5vw)]"
 			render={<Link href={remindersHref} />}
 			nativeButton={false}
 		>
@@ -112,7 +113,7 @@ export function MoneyOverview({
 			<>
 				<Button
 					size="lg"
-					className="min-w-40"
+					className="min-w-28 px-[min(1.5rem,5vw)]"
 					aria-label={t('settle.buttonAria', {
 						debtor: only.fromName,
 						creditor: only.toName,

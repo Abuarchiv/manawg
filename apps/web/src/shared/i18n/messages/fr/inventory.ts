@@ -23,6 +23,7 @@ export default {
 	unit: '{unit, select, piece {{count, plural, =1 {pièce} other {pièces}}} litre {L} kilogram {kg} roll {{count, plural, =1 {rouleau} other {rouleaux}}} pack {{count, plural, =1 {paquet} other {paquets}}} other {{unit}}}',
 	list: {
 		low: 'Bientôt à court',
+		allListed: 'Tout est sur la liste',
 		movedToShelf:
 			'{count, plural, one {Bientôt à court\u00a0: {name}, désormais tout en haut.} other {# articles bientôt à court, désormais tout en haut.}}',
 		movedToRows:
@@ -42,9 +43,9 @@ export default {
 		listedBy: '{who, select, self {ajouté par toi} other {ajouté par {name}}}',
 	},
 	empty: {
-		title: 'Que faut-il toujours avoir à la maison\u00a0?',
+		title: 'Qu’avez-vous toujours à la maison\u00a0?',
 		description:
-			'Touche ce que vous avez à la maison. Quand un produit vient à manquer, il passe tout seul sur la liste de courses.',
+			'Touche tout ce que vous avez. Quand un produit vient à manquer, il passe tout seul sur la liste de courses.',
 		addAria: 'Ajouter {name}',
 		addedAria: '{name} est dans les réserves',
 		starters: {

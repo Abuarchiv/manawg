@@ -165,10 +165,10 @@ export default {
 		rateLimited: 'Aynı anda çok fazla davet. Bir saat sonra tekrar dene.',
 		mailUnavailable: 'E-posta gönderilemedi. Bunun yerine bağlantıyı paylaş.',
 		failed: 'Olmadı. Tekrar dene.',
-		duplicate: 'Bu adrese bugün zaten bir davet gönderildi.',
+		duplicate: 'Bu adrese bugün zaten bir davet gönderildi. Bunun yerine bağlantıyı paylaş.',
 		unconfirmed:
 			'Davet büyük olasılıkla yolda, ancak teslimat doğrulanmadı. Ulaşmazsa davet bağlantısını paylaş.',
-		sent: 'Davet yolda.',
+		sent: '{email} adresine davet yolda.',
 		label: 'E-postayla davet et',
 		placeholder: 'ad@ornek.com',
 		sending: 'Davet gönderiliyor…',

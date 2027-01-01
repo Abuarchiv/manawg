@@ -1,4 +1,5 @@
 import { parseAmount } from '@/core/utils/amount';
+import { yearIfFar } from '@/core/utils/time';
 import { DESCRIPTION_MAX_LENGTH } from '@/features/expenses/expense-constants';
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import { dayMonthOptions, type Locale } from '@/shared/i18n/locale';
@@ -56,10 +57,12 @@ export function receiptOutcome(
 	return { kind: receipt.amountCents ? ('matches' as const) : ('nothing' as const) };
 }
 
-/** A day of another year names it, so that it does not pass for a recent one. */
+/** A day long ago names its year, so that it does not pass for a recent one. */
 export function receiptDay(day: string, locale: Locale, now: Date): string {
-	const withYear = !day.startsWith(`${now.getFullYear()}-`);
-	return dateTimeFormat(locale, { ...dayMonthOptions(locale, withYear), timeZone: 'UTC' }).format(
-		new Date(day),
-	);
+	const date = new Date(day);
+	return dateTimeFormat(locale, {
+		...dayMonthOptions(locale),
+		...yearIfFar(date, now),
+		timeZone: 'UTC',
+	}).format(date);
 }

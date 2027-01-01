@@ -1,11 +1,19 @@
 import 'server-only';
-import { and, asc, eq, gte, inArray, lt } from 'drizzle-orm';
+import { and, asc, eq, gte, inArray, isNull, lt } from 'drizzle-orm';
 import { loadConfirmedEmails } from '@/core/auth/auth-user-emails';
-import { db, expensePayments, expenseSplits, expenses, wgMembers, wgs } from '@/core/db';
+import {
+	db,
+	expensePayments,
+	expenseSplits,
+	expenses,
+	recurringExpenses,
+	wgMembers,
+	wgs,
+} from '@/core/db';
 import { MS_PER_DAY } from '@/core/utils/time';
 import { resolveLocale } from '@/shared/i18n/locale';
 import type { ExpensePaymentInput } from '../expense-payment-input';
-import type { StatementExpense } from '../monthly-statement';
+import { LAST_STATEMENT_SEND_DAY, monthKeyOf, type StatementExpense } from '../monthly-statement';
 import {
 	planStatementMails,
 	type StatementPlan,
@@ -19,7 +27,7 @@ export interface WgStatementPlan {
 	plan: StatementPlan;
 }
 
-/** The month padded by a day on both sides, so Berlin-local month edges are never cut off. */
+/** The month padded by a day on both sides, so the month edges of every time zone are never cut off. */
 function monthWindow(monthKey: string): { from: Date; to: Date } {
 	const [year = 0, month = 1] = monthKey.split('-').map(Number);
 	return {
@@ -92,6 +100,20 @@ async function loadWgPayments(wgIds: string[]): Promise<Map<string, ExpensePayme
 	return byWg;
 }
 
+/** Fixed costs of these WGs that may belong to the month and are not booked yet. */
+async function loadUnbooked(wgIds: string[], before: Date) {
+	return db
+		.select({ wgId: recurringExpenses.wgId, nextDueAt: recurringExpenses.nextDueAt })
+		.from(recurringExpenses)
+		.where(
+			and(
+				inArray(recurringExpenses.wgId, wgIds),
+				isNull(recurringExpenses.pausedAt),
+				lt(recurringExpenses.nextDueAt, before),
+			),
+		);
+}
+
 /**
  * Statement plans for every WG that booked an expense in the month. All
  * expenses and payments of those WGs are read, because the open balances
@@ -99,6 +121,7 @@ async function loadWgPayments(wgIds: string[]): Promise<Map<string, ExpensePayme
  * looked up in Auth.
  */
 export async function loadStatementPlans(monthKey: string): Promise<WgStatementPlan[]> {
+	const now = new Date();
 	const window = monthWindow(monthKey);
 	const active = await db
 		.selectDistinct({ wgId: expenses.wgId })
@@ -109,14 +132,22 @@ export async function loadStatementPlans(monthKey: string): Promise<WgStatementP
 	const result: WgStatementPlan[] = [];
 	for (let start = 0; start < wgIds.length; start += WG_CHUNK) {
 		const chunk = wgIds.slice(start, start + WG_CHUNK);
-		const [wgRows, memberRows, expensesByWg, paymentsByWg] = await Promise.all([
+		const [wgRows, memberRows, expensesByWg, paymentsByWg, unbooked] = await Promise.all([
 			db
-				.select({ id: wgs.id, name: wgs.name, shareCode: wgs.shareCode, currency: wgs.currency })
+				.select({
+					id: wgs.id,
+					name: wgs.name,
+					shareCode: wgs.shareCode,
+					currency: wgs.currency,
+					timeZone: wgs.timeZone,
+				})
 				.from(wgs)
 				.where(inArray(wgs.id, chunk)),
 			db.select().from(wgMembers).where(inArray(wgMembers.wgId, chunk)),
 			loadWgExpenses(chunk),
 			loadWgPayments(chunk),
+			// The last run waits for nothing, so an entry that cannot be booked never holds the mail back.
+			now.getUTCDate() < LAST_STATEMENT_SEND_DAY ? loadUnbooked(chunk, window.to) : [],
 		]);
 		const wantsMail = memberRows.filter(
 			(member) => member.deactivatedAt === null && member.notifyStatementEmail && member.authUserId,
@@ -130,6 +161,13 @@ export async function loadStatementPlans(monthKey: string): Promise<WgStatementP
 			);
 		}
 		for (const wg of wgRows) {
+			// Where the month is not over yet, the run of the next day sends.
+			if (monthKeyOf(now, wg.timeZone) <= monthKey) continue;
+			// A fixed cost of the month is booked later today: the statement would miss it.
+			const incomplete = unbooked.some(
+				(row) => row.wgId === wg.id && monthKeyOf(row.nextDueAt, wg.timeZone) <= monthKey,
+			);
+			if (incomplete) continue;
 			const members: StatementWgMember[] = memberRows
 				.filter((member) => member.wgId === wg.id)
 				.map((member) => ({
@@ -148,6 +186,7 @@ export async function loadStatementPlans(monthKey: string): Promise<WgStatementP
 					expensesByWg.get(wg.id) ?? [],
 					monthKey,
 					wg.currency,
+					wg.timeZone,
 					paymentsByWg.get(wg.id) ?? [],
 				),
 			});

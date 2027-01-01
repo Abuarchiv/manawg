@@ -134,7 +134,7 @@ test.describe('device time zone notice outside Berlin', () => {
 
 	test('a device outside Berlin is told how times are read', async ({ page }) => {
 		await emptyCalendar(page);
-		await expect(page.getByText(/Dieses Gerät nutzt die Zeitzone America\/New_York/)).toBeVisible();
+		await expect(page.getByText(/Uhrzeiten nach diesem Gerät \(America\/New York\)/)).toBeVisible();
 	});
 });
 
@@ -143,6 +143,6 @@ test.describe('device time zone notice in Berlin', () => {
 
 	test('a device in Berlin sees no notice', async ({ page }) => {
 		await emptyCalendar(page);
-		await expect(page.getByText(/Dieses Gerät nutzt die Zeitzone/)).toHaveCount(0);
+		await expect(page.getByText(/Uhrzeiten nach diesem Gerät/)).toHaveCount(0);
 	});
 });

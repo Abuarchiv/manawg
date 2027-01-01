@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
 	backfillIdempotencyKey,
+	boughtTickAfterReplay,
 	editQueuedPayload,
 	getRecurringAdvancePayload,
 	isChoreAlreadyCompleted,
@@ -125,4 +126,30 @@ test('"already done" answers count only as a conflict on the matching action', (
 		isRecurringAlreadyAdvanced({ status: 400, error: 'recurring_expense_already_advanced' }),
 		false,
 	);
+});
+
+test('a tick folded into an add the server had stored already goes out on its own', () => {
+	const add = {
+		...queuedExpense,
+		id: 'shopping:1',
+		type: 'shopping.create' as const,
+		wgId: 'wg-1',
+		payload: { name: 'Milch', quantity: null, bought: true },
+	};
+	const item = { id: 'item-1', updatedAt: '2026-10-01T10:00:01.000Z', boughtAt: null };
+	const tick = boughtTickAfterReplay(add, { item });
+	assert.equal(tick?.type, 'shopping.update');
+	assert.equal(tick?.createdAt, add.createdAt);
+	assert.notEqual(tick?.idempotencyKey, add.idempotencyKey);
+	assert.deepEqual(tick?.payload, {
+		itemId: 'item-1',
+		name: 'Milch',
+		bought: true,
+		expectedUpdatedAt: item.updatedAt,
+		expectedBoughtAt: null,
+	});
+	// Stored as bought, or never ticked off: nothing is missing.
+	assert.equal(boughtTickAfterReplay(add, { item: { ...item, boughtAt: add.createdAt } }), null);
+	const open = { ...add, payload: { name: 'Milch', quantity: null } };
+	assert.equal(boughtTickAfterReplay(open, { item }), null);
 });

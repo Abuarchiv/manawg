@@ -13,7 +13,8 @@ import { createChore, type NewChore } from './create-chore';
  * is sent again unchanged with the same idempotency key.
  */
 export function useChoreStarter(ctx: ChorePageContext) {
-	const { identity, activeMembers, absences, toast, setActionError, setActionNotice, load } = ctx;
+	const { wg, identity, activeMembers, absences, toast, setActionError, setActionNotice, load } =
+		ctx;
 	const t = useTranslations('chores');
 	const render = useMessage();
 	const [ticked, setTicked] = useState<ReadonlySet<string>>(new Set());
@@ -49,6 +50,7 @@ export function useChoreStarter(ctx: ChorePageContext) {
 			created: created.size,
 			memberIds: [...memberIds.slice(own), ...memberIds.slice(0, own)],
 			absences,
+			zone: wg.timeZone,
 		});
 		let done = 0;
 		let queued = false;

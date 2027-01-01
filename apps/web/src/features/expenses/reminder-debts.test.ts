@@ -67,3 +67,15 @@ test('the reason names the open shares of the debtor, the largest first', () => 
 	assert.deepEqual(names(1500), ['direct', 'pizza', 'soap']);
 	assert.deepEqual(names(1200), ['mixed', 'pizza', 'soap']);
 });
+
+test('an expense already paid in cash is no reason for a later debt', () => {
+	const rent = expense('rent', 'anna', 'ben', 40000);
+	const pizza = {
+		...expense('pizza', 'anna', 'ben', 1000),
+		occurredAt: '2026-09-05T10:00:00.000Z',
+	};
+	const debt = { debtorId: 'ben', creditorId: 'anna', currency: 'EUR', amountCents: 1000 };
+	const cash = { fromMemberId: 'ben', toMemberId: 'anna', amountCents: 40000, currency: 'EUR' };
+	const { items, kind } = reminderReason(debt, [rent, pizza], [cash]);
+	assert.deepEqual([kind, ...items.map((item) => item.id)], ['direct', 'pizza']);
+});

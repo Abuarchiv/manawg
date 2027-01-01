@@ -1,3 +1,4 @@
+import Link from 'next/link';
 import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -5,6 +6,7 @@ import { Button } from '@/components/ui/button';
 import { CheckIcon } from '@/components/ui/icons';
 import { Spinner } from '@/components/ui/spinner';
 import { apiFetch } from '@/core/infra/api-client';
+import { leaveLineForChat } from '@/core/offline/chat-handoff';
 
 /** As long as the server does not send a second push from the same member. */
 const TOLD_MS = 2 * 60 * 60 * 1000;
@@ -92,6 +94,16 @@ export function GoingShopping({
 			>
 				{hint && t(hint)}
 			</output>
+			{hint === 'nobody' && (
+				<Button
+					variant="ghost"
+					nativeButton={false}
+					render={<Link href={`/wg/${encodeURIComponent(shareCode)}/chat`} />}
+					onClick={() => leaveLineForChat(shareCode, memberId, t('askDraft'))}
+				>
+					{t('ask')}
+				</Button>
+			)}
 		</div>
 	);
 }

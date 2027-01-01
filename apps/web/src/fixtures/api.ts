@@ -12,6 +12,7 @@ import { INVITE_VALID_DAYS, invitePath } from '@/core/utils/invite-token';
 import { isValidShareCode, normalizeShareCode } from '@/core/utils/share-code';
 import { MS_PER_DAY } from '@/core/utils/time';
 import { DEFAULT_CURRENCY } from '@/core/validators/currencies';
+import { DEFAULT_TIME_ZONE, isTimeZone } from '@/core/validators/time-zone';
 import { chatMessagesReadPayload } from '@/features/chat/chat-pure';
 import { toChatUnreadCountResponse } from '@/features/chat/chat-unread-count';
 import { groupItemsByCategory } from '@/features/inventory/inventory';
@@ -116,6 +117,7 @@ const MEMBER_READS: Record<string, MemberRead> = {
 					category: 'housing',
 					amountCents: 3290,
 					currency: fixture.currency,
+					timeZone: fixture.timeZone,
 					intervalMonths: 1,
 					nextDueAt: new Date(Date.now() - MS_PER_DAY).toISOString(),
 					lastCreatedAt: null,
@@ -186,6 +188,7 @@ function wgBootstrap(code: string): NextResponse {
 			name: fixture.name,
 			shareCode: fixture.shareCode,
 			currency: fixture.currency,
+			timeZone: fixture.timeZone,
 			createdAt: new Date().toISOString(),
 		},
 		members: fixture.members,
@@ -218,6 +221,7 @@ function accountWgs(req: NextRequest): NextResponse | null {
 						code: fixture.shareCode,
 						name: fixture.name,
 						currency: fixture.currency,
+						timeZone: fixture.timeZone,
 						memberId: first.id,
 					},
 				]
@@ -255,6 +259,7 @@ async function createWg(req: NextRequest): Promise<NextResponse | null> {
 			shareCode: E2E_CREATED_WG.shareCode,
 			name,
 			currency: typeof body.currency === 'string' ? body.currency : DEFAULT_CURRENCY,
+			timeZone: isTimeZone(body.timeZone) ? body.timeZone : DEFAULT_TIME_ZONE,
 		},
 		creator: { id: E2E_CREATED_WG.member.id, name: creatorName },
 	});

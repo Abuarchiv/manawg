@@ -31,7 +31,7 @@ export function WgHome() {
 	const tEvents = useTranslations('events');
 	const { wg, identity, members } = useWg();
 	const wgBaseHref = `/wg/${encodeURIComponent(wg.shareCode)}`;
-	const home = useHomeData(wg.shareCode, identity);
+	const home = useHomeData(wg, identity);
 	const { data, error } = home;
 	const completion = useHomeChoreCompletion({
 		wg,
@@ -46,18 +46,22 @@ export function WgHome() {
 		eventOccurrences: home.eventOccurrences,
 		agendaNow: home.agendaNow,
 		shareCode: wg.shareCode,
+		timeZone: wg.timeZone,
 		memberId: identity.memberId,
 		hiddenOccurrences: completion.hiddenOccurrences,
 		queuedOccurrences: completion.queuedOccurrences,
 	});
 
-	const told = useMemo(() => tellActivity(data?.activity ?? []), [data?.activity]);
+	const told = useMemo(
+		() => tellActivity(data?.activity ?? [], wg.timeZone),
+		[data?.activity, wg.timeZone],
+	);
 	const replies = useReplies(told, home.load);
 	const doneToday = told.find(
 		(story) =>
 			story.kind === 'chore' &&
 			story.memberId === identity.memberId &&
-			calendarDayDistance(story.timestamp, Date.now()) === 0,
+			calendarDayDistance(story.timestamp, Date.now(), wg.timeZone) === 0,
 	)?.subjects[0];
 
 	const stillAlone = Boolean(data) && members.filter((member) => member.active).length < 2;

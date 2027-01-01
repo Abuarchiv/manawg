@@ -81,7 +81,9 @@ mock.module('@/core/db/feed-audit-filter', {
 	},
 });
 mock.module('@/core/guards/require-wg-member', {
-	namedExports: { requireWgMember: async () => ({ ok: true, wg: { id: 'wg-1' } }) },
+	namedExports: {
+		requireWgMember: async () => ({ ok: true, wg: { id: 'wg-1', timeZone: 'Europe/Berlin' } }),
+	},
 });
 mock.module('@/composition/activity', {
 	namedExports: {

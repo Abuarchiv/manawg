@@ -43,6 +43,17 @@ export function eventFormValues(
 }
 
 /**
+ * The end after the start moved to `day`: as many calendar days later as before, at its own time.
+ * Counting hours would lose a day when the clocks change in between.
+ */
+export function endOnMovedDay(startsAt: string, endsAt: string, day: string): string {
+	if (!startsAt || !endsAt || !day) return endsAt;
+	const dayMs = (value: string) => Date.parse(value.slice(0, 10));
+	const end = new Date(dayMs(day) + dayMs(endsAt) - dayMs(startsAt));
+	return `${end.toISOString().slice(0, 10)}${endsAt.slice(10)}`;
+}
+
+/**
  * Moves an open form onto a newer version of the event: a field the user left as it was takes
  * the latest value, a field the user changed keeps the typed value.
  */

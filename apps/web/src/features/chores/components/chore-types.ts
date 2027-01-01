@@ -6,6 +6,7 @@ export type ScheduleMode = 'floating' | 'fixed';
 export interface Chore {
 	id: string;
 	title: string;
+	createdAt?: string;
 	/** Who wrote the title, where that is known; only the list carries it. */
 	authorMemberId?: string | null;
 	intervalDays: number;
@@ -34,6 +35,8 @@ export interface Chore {
 /** A chore as the plan shows it: the list data plus what only the client derives. */
 export interface PlanChore extends Chore {
 	assigneeAbsent?: boolean;
+	/** A round done before the last one; only the last one can be taken back. */
+	earlier?: boolean;
 }
 
 export interface ChoreCompletion {
@@ -46,6 +49,8 @@ export interface ChoreListResponse {
 	chores: Chore[];
 	/** What was done since Monday, oldest first; absent from an older server. */
 	weekCompletions?: ChoreCompletion[];
+	/** Completions per member in the last 30 days; absent from an older server. */
+	recentCompletions?: Record<string, number>;
 	/** Completions per member since the start of the month. */
 	monthCompletions?: Record<string, number>;
 }

@@ -64,7 +64,7 @@ export default {
 		copy: 'Kopieren',
 		copied: 'Nachricht kopiert.',
 		copyFailed: 'Kopieren hat nicht geklappt. Versuche es erneut.',
-		reuse: 'Weiterverwenden …',
+		reuse: 'Woanders eintragen …',
 		editDraft: 'Entwurf weiterbearbeiten',
 		edit: 'Bearbeiten',
 		delete: 'Löschen',
@@ -105,7 +105,8 @@ export default {
 		deleteConfirm: 'Jetzt löschen',
 	},
 	system: {
-		joined: '{name} ist der WG beigetreten.',
+		joined:
+			'{count, plural, one {{name} ist der WG beigetreten.} other {{name} sind der WG beigetreten.}}',
 		left: '{name} hat die WG verlassen.',
 		expenseCreated: '{actor} hat {description} für {amount} eingetragen.',
 		expenseCreatedNoAmount: '{actor} hat {description} eingetragen.',

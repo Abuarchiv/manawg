@@ -44,19 +44,25 @@ test.describe('date compatibility', () => {
 								const first = new Date(`${day}T00:00`);
 								const last = new Date(`${day}T23:59:59.999`);
 								for (const now of [first, new Date(`${day}T12:00`), last]) {
-									const occurrences = expandAgendaRecurrence(stored, now, last);
+									const occurrences = expandAgendaRecurrence(stored, now, last, 'Europe/Berlin');
 									expect(occurrences).toHaveLength(1);
 									expect(occurrences[0]?.startsAt).toBe(startsAt);
 								}
 								const tomorrow = new Date(last.getTime() + 1);
 								expect(
-									expandAgendaRecurrence(stored, tomorrow, new Date(tomorrow.getTime() + 1)),
+									expandAgendaRecurrence(
+										stored,
+										tomorrow,
+										new Date(tomorrow.getTime() + 1),
+										'Europe/Berlin',
+									),
 								).toEqual([]);
 								expect(
 									expandAgendaRecurrence(
 										stored,
 										new Date(first.getTime() - 1),
 										new Date(first.getTime() - 1),
+										'Europe/Berlin',
 									),
 								).toEqual([]);
 								const queryBounds = getCalendarDayBounds(first);
@@ -67,13 +73,19 @@ test.describe('date compatibility', () => {
 					}
 					const timed = { ...event(new Date(`${day}T08:00`).toISOString()), allDay: false };
 					expect(
-						expandAgendaRecurrence(timed, new Date(`${day}T12:00`), new Date(`${day}T23:59`)),
+						expandAgendaRecurrence(
+							timed,
+							new Date(`${day}T12:00`),
+							new Date(`${day}T23:59`),
+							'Europe/Berlin',
+						),
 					).toEqual([]);
 					const equalEnd = event(`${day}T00:00:00.000Z`, `${day}T00:00:00.000Z`);
 					const [occurrence] = expandAgendaRecurrence(
 						equalEnd,
 						new Date(`${day}T12:00`),
 						new Date(`${day}T23:59`),
+						'Europe/Berlin',
 					);
 					if (!occurrence) throw new Error('expected same-day occurrence');
 					expect(occurrence.endsAt).toBe(equalEnd.endsAt);
@@ -96,7 +108,7 @@ test.describe('calendar date and recurrence regressions', () => {
 		const previousTimezone = process.env.TZ;
 		process.env.TZ = 'Pacific/Kiritimati';
 		try {
-			const iso = inputDateToIso('2026-09-19');
+			const iso = inputDateToIso('2026-09-19', 'Europe/Berlin');
 			if (iso === null) throw new Error('expected a valid date');
 			const date = new Date(iso);
 			const parts = Object.fromEntries(
@@ -117,7 +129,7 @@ test.describe('calendar date and recurrence regressions', () => {
 	});
 
 	test('preserves date data when clearing subscriptions and editing calendar events', () => {
-		expect(inputDateToIso('')).toBeNull();
+		expect(inputDateToIso('', 'Europe/Berlin')).toBeNull();
 		expect(normalizeEventDateTime('2026-09-22T14:00', true)).toBe('2026-09-22T00:00');
 		expect(
 			validateEventForm({
@@ -166,7 +178,12 @@ test.describe('calendar date and recurrence regressions', () => {
 						location: null,
 						recurrence: null,
 					};
-					const [occurrence] = expandRecurrence(event, `${day}T00:00:00Z`, `${day}T23:59:59Z`);
+					const [occurrence] = expandRecurrence(
+						event,
+						`${day}T00:00:00Z`,
+						`${day}T23:59:59Z`,
+						'Europe/Berlin',
+					);
 					if (!occurrence) throw new Error('expected all-day occurrence');
 					expect(occurrenceToIcs(occurrence)).toContain(
 						`DTSTART;VALUE=DATE:${day.replaceAll('-', '')}\r\n`,
@@ -226,6 +243,7 @@ test.describe('calendar date and recurrence regressions', () => {
 						},
 						`${days[0]}T00:00:00Z`,
 						`${days[3]}T23:59:59Z`,
+						'Europe/Berlin',
 					);
 					expect(occurrences.map((occurrence) => occurrence.startsAt.slice(0, 10))).toEqual(days);
 					expect(
@@ -261,6 +279,7 @@ test.describe('calendar date and recurrence regressions', () => {
 				},
 				start,
 				new Date(Date.parse(start) + 5 * 24 * 60 * 60 * 1000),
+				'Europe/Berlin',
 			);
 			const wallTime = new Intl.DateTimeFormat('en-GB', {
 				timeZone: 'Europe/Berlin',

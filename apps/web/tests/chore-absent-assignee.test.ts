@@ -17,12 +17,15 @@ test('a chore due while the assignee is away is flagged, even when planned days 
 		{ id: 'other', assignedMemberId: 'ben', nextDueAt: day(4) },
 		{ id: 'nobody', assignedMemberId: null, nextDueAt: day(4) },
 	];
-	assert.deepEqual([...getAbsentAssigneeChoreIds(chores, absences, NOW)], ['during']);
+	assert.deepEqual(
+		[...getAbsentAssigneeChoreIds(chores, absences, 'Europe/Berlin', NOW)],
+		['during'],
+	);
 });
 
 test('an overdue chore is judged by today, not by its past due day', () => {
 	const chores = [{ id: 'late', assignedMemberId: 'anna', nextDueAt: day(-3) }];
 	const awayToday = [{ memberId: 'anna', startDate: day(-1), endDate: day(2) }];
-	assert.equal(getAbsentAssigneeChoreIds(chores, absences, NOW).size, 0);
-	assert.equal(getAbsentAssigneeChoreIds(chores, awayToday, NOW).size, 1);
+	assert.equal(getAbsentAssigneeChoreIds(chores, absences, 'Europe/Berlin', NOW).size, 0);
+	assert.equal(getAbsentAssigneeChoreIds(chores, awayToday, 'Europe/Berlin', NOW).size, 1);
 });

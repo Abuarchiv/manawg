@@ -166,10 +166,10 @@ export default {
 		rateLimited: 'Demasiados convites de uma vez. Tenta novamente daqui a uma hora.',
 		mailUnavailable: 'Não foi possível enviar o e-mail. Partilha antes o link.',
 		failed: 'Não resultou. Tenta novamente.',
-		duplicate: 'Este endereço já recebeu um convite hoje.',
+		duplicate: 'Este endereço já recebeu um convite hoje. Partilha antes o link.',
 		unconfirmed:
 			'O convite deve estar a caminho, mas a entrega não foi confirmada. Se não chegar, partilha o link de convite.',
-		sent: 'O convite está a caminho.',
+		sent: 'O convite para {email} está a caminho.',
 		label: 'Convidar por e-mail',
 		placeholder: 'nome@exemplo.com',
 		sending: 'A enviar o convite…',

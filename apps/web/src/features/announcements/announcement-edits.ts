@@ -61,6 +61,26 @@ export function isRestorableDraft(saved: unknown, initial: string): saved is { c
 /** How saving an edited post ended; a conflict means another change landed first and the list reloads. */
 export type AnnouncementEditResult = 'saved' | { conflict: boolean; error: Message };
 
+export type AnnouncementEditDraft = {
+	content?: string;
+	kind?: AnnouncementKind;
+	/** The post as it was when the edit began; older drafts lack it. */
+	base?: { content: string; kind: AnnouncementKind };
+};
+
+/** The form of a kept edit. `changed` when somebody else saved the post while the edit waited. */
+export function resumeAnnouncementEdit(
+	latest: Announcement,
+	draft: AnnouncementEditDraft | null,
+): { content: string; kind: AnnouncementKind; changed: boolean } {
+	const form = { content: draft?.content || latest.content, kind: draft?.kind ?? latest.kind };
+	const base = draft?.base;
+	if (!base || (base.content === latest.content && base.kind === latest.kind)) {
+		return { ...form, changed: false };
+	}
+	return { ...rebaseAnnouncementEdit({ ...latest, ...base }, latest, form), changed: true };
+}
+
 /** After a version conflict: untouched fields follow `latest`, touched fields keep what was typed. */
 export function rebaseAnnouncementEdit(
 	base: Announcement,

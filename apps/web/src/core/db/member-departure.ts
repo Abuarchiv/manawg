@@ -1,6 +1,7 @@
 import { and, eq, gte, isNull } from 'drizzle-orm';
-import { startOfBerlinDay } from '@/core/utils/berlin-day';
-import { chores, memberAbsences, wgMembers } from './schema';
+import { startOfDay } from '@/core/utils/flat-day';
+import { DEFAULT_TIME_ZONE } from '@/core/validators/time-zone';
+import { chores, memberAbsences, wgMembers, wgs } from './schema';
 import type { DbTransaction } from './transaction';
 
 /**
@@ -20,12 +21,13 @@ export async function releaseMemberChores(
 		.update(chores)
 		.set({ assignedMemberId: null, lastReminderAt: null, updatedAt: new Date() })
 		.where(and(eq(chores.wgId, wgId), eq(chores.assignedMemberId, memberId)));
+	const [wg] = await tx.select({ timeZone: wgs.timeZone }).from(wgs).where(eq(wgs.id, wgId));
 	await tx.delete(memberAbsences).where(
 		and(
 			eq(memberAbsences.wgId, wgId),
 			eq(memberAbsences.memberId, memberId),
 			// Absence days are inclusive, so one ending today still counts as ongoing.
-			gte(memberAbsences.endDate, startOfBerlinDay(new Date())),
+			gte(memberAbsences.endDate, startOfDay(new Date(), wg?.timeZone ?? DEFAULT_TIME_ZONE)),
 		),
 	);
 }

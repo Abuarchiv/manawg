@@ -13,20 +13,26 @@ import type { CalendarEntry } from '@/features/events/components/calendar-entrie
 export function CalendarDay({
 	day,
 	entries,
+	expected,
 	today,
 	failed,
 	highlightEventId,
 	action,
+	children,
 	...row
 }: CalendarRowContext & {
 	day: Date;
 	entries: CalendarEntry[];
+	/** Chores whose rhythm reaches this day after their next round. */
+	expected: string[];
 	today: Date;
 	/** Without loaded events an empty day says nothing. */
 	failed: boolean;
 	/** Event from the push link (`?highlight=`). */
 	highlightEventId: string | null;
 	action?: ReactNode;
+	/** What holds for the whole day, above its entries. */
+	children?: ReactNode;
 }) {
 	const t = useTranslations('events.month');
 	const dayText = useDayText();
@@ -44,6 +50,7 @@ export function CalendarDay({
 				<h2 className="min-w-0 first-letter:uppercase">{dayText(day)}</h2>
 				{action}
 			</div>
+			{children}
 			{entries.length > 0 ? (
 				<ul
 					key={day.getTime()}
@@ -63,7 +70,13 @@ export function CalendarDay({
 					})}
 				</ul>
 			) : (
-				!failed && <p className="py-1 text-muted-foreground">{t('noEvents')}</p>
+				!failed &&
+				expected.length === 0 && <p className="py-1 text-muted-foreground">{t('noEvents')}</p>
+			)}
+			{expected.length > 0 && (
+				<p className="py-1 text-meta text-muted-foreground">
+					{t('expected', { chores: expected.join(', ') })}
+				</p>
 			)}
 		</section>
 	);

@@ -21,7 +21,7 @@ import {
 	inviteMailLimiter,
 	inviteMailRecipientLimiter,
 } from '@/core/rate-limit';
-import { berlinDayKey } from '@/core/utils/berlin-day';
+import { dayKeyOf } from '@/core/utils/flat-day';
 
 const postSchema = z.object({
 	email: z.string().trim().toLowerCase().email().max(254),
@@ -81,7 +81,7 @@ export const POST = withWgRoute('invitations POST', async (req, { code }) => {
 	try {
 		result = await sendMail({
 			kind: 'invitation',
-			dedupeKey: `invite:${wg.id}:${emailHash}:${berlinDayKey(new Date())}`,
+			dedupeKey: `invite:${wg.id}:${emailHash}:${dayKeyOf(new Date(), wg.timeZone)}`,
 			to: parsed.data.email,
 			wgId: wg.id,
 			memberId: auth.member.memberId,

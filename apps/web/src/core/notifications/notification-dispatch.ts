@@ -1,5 +1,5 @@
 import { and, eq, inArray, isNull } from 'drizzle-orm';
-import { db, wgMembers } from '@/core/db';
+import { db, wgMembers, wgs } from '@/core/db';
 import { captureException } from '@/core/infra/observability';
 import { chatLevelAllows, isQuietHoursActive } from '@/core/notifications/notification-preferences';
 import {
@@ -10,7 +10,8 @@ import {
 	notificationPriorityForEvent,
 } from '@/core/notifications/notifications';
 import { isPushConfigured, sendPush } from '@/core/notifications/send-push';
-import { berlinWallMinutes } from '@/core/utils/berlin-day';
+import { wallMinutes } from '@/core/utils/flat-day';
+import { DEFAULT_TIME_ZONE } from '@/core/validators/time-zone';
 import { isLocale, type Locale } from '@/shared/i18n/locale';
 
 export interface DispatchInput {
@@ -102,8 +103,10 @@ export async function dispatchNotification(
 			quietStartHour: wgMembers.quietStartHour,
 			quietEndHour: wgMembers.quietEndHour,
 			locale: wgMembers.locale,
+			timeZone: wgs.timeZone,
 		})
 		.from(wgMembers)
+		.innerJoin(wgs, eq(wgMembers.wgId, wgs.id))
 		// Moved-out members never receive push, even when explicitly targeted.
 		.where(
 			input.targetMemberIds?.length
@@ -115,6 +118,7 @@ export async function dispatchNotification(
 				: and(eq(wgMembers.wgId, input.wg.id), isNull(wgMembers.deactivatedAt)),
 		);
 
+	const timeZone = rows[0]?.timeZone ?? DEFAULT_TIME_ZONE;
 	// One message per distinct recipient locale (one per language), formatted on first use.
 	const messages = new Map<Locale, NotificationMessage>();
 	const messageFor = (locale: Locale): NotificationMessage => {
@@ -124,6 +128,7 @@ export async function dispatchNotification(
 				input.event,
 				{ ...input.payload, wgName: input.wg.name },
 				locale,
+				timeZone,
 			);
 			messages.set(locale, message);
 		}
@@ -131,8 +136,8 @@ export async function dispatchNotification(
 	};
 	const category = notificationCategoryForEvent(input.event);
 	const priority = input.urgent ? 'urgent' : notificationPriorityForEvent(input.event);
-	// Quiet hours are WG-local and use the Berlin zone, never the host process timezone.
-	const currentHour = Math.floor(berlinWallMinutes(new Date()) / 60);
+	// Quiet hours follow the clock of the flat, never the host process timezone.
+	const currentHour = Math.floor(wallMinutes(new Date(), timeZone) / 60);
 
 	const targetMembers = rows
 		.filter((member) => member.id !== input.excludeMemberId)

@@ -1,9 +1,4 @@
-import {
-	berlinDayKey,
-	nextBerlinDayStart,
-	prevBerlinDayStart,
-	startOfBerlinDay,
-} from '@/core/utils/berlin-day';
+import { dayKeyOf, nextDayStart, prevDayStart, startOfDay } from '@/core/utils/flat-day';
 import { normalizeCurrency } from '@/core/utils/money';
 import { DEFAULT_CURRENCY } from '@/core/validators/currencies';
 
@@ -29,19 +24,19 @@ export interface DashboardSpendSummary {
 	monthSpendByCurrency: CurrencyTotals;
 }
 
-function berlinDaysAgoStart(todayStart: Date, daysAgo: number): Date {
+function daysAgoStart(todayStart: Date, daysAgo: number, zone: string): Date {
 	let day = todayStart;
-	for (let i = 0; i < daysAgo; i++) day = prevBerlinDayStart(day);
+	for (let i = 0; i < daysAgo; i++) day = prevDayStart(day, zone);
 	return day;
 }
 
-/** The oldest Berlin day the spend widgets look at; rows before it only feed the all-time total. */
-export function dashboardSpendSince(now = new Date()): Date {
-	return berlinDaysAgoStart(startOfBerlinDay(now), Math.max(SPARKLINE_DAYS - 1, MONTH_DAYS - 1));
+/** The oldest day the spend widgets look at; rows before it only feed the all-time total. */
+export function dashboardSpendSince(zone: string, now = new Date()): Date {
+	return daysAgoStart(startOfDay(now, zone), Math.max(SPARKLINE_DAYS, MONTH_DAYS) - 1, zone);
 }
 
 /**
- * `expenses` only has to cover the days since `dashboardSpendSince(now)`; `allTimeTotals`
+ * `expenses` only has to cover the days since `dashboardSpendSince(zone, now)`; `allTimeTotals`
  * (per currency) replaces summing the whole history and defaults to the rows given.
  */
 export function summarizeDashboardSpend(
@@ -50,18 +45,19 @@ export function summarizeDashboardSpend(
 		currency?: string;
 		occurredAt: Date | string;
 	}>,
+	zone: string,
 	now = new Date(),
 	allTimeTotals?: ReadonlyArray<{ currency?: string; totalCents: number }>,
 ): DashboardSpendSummary {
-	const todayStart = startOfBerlinDay(now);
-	const sparklineStart = berlinDaysAgoStart(todayStart, SPARKLINE_DAYS - 1);
-	const weekStart = berlinDaysAgoStart(todayStart, 6);
-	const monthStart = berlinDaysAgoStart(todayStart, MONTH_DAYS - 1);
+	const todayStart = startOfDay(now, zone);
+	const sparklineStart = daysAgoStart(todayStart, SPARKLINE_DAYS - 1, zone);
+	const weekStart = daysAgoStart(todayStart, 6, zone);
+	const monthStart = daysAgoStart(todayStart, MONTH_DAYS - 1, zone);
 	const spendBuckets = new Map<string, CurrencyTotals>();
 	let bucketDay = sparklineStart;
 	for (let i = 0; i < SPARKLINE_DAYS; i++) {
-		spendBuckets.set(berlinDayKey(bucketDay), {});
-		bucketDay = nextBerlinDayStart(bucketDay);
+		spendBuckets.set(dayKeyOf(bucketDay, zone), {});
+		bucketDay = nextDayStart(bucketDay, zone);
 	}
 	const totalSpendByCurrency: CurrencyTotals = {};
 	const weekSpendByCurrency: CurrencyTotals = {};
@@ -78,7 +74,7 @@ export function summarizeDashboardSpend(
 			addCurrencyTotal(weekSpendByCurrency, currency, expense.amountCents);
 		if (occurredAt >= monthStart)
 			addCurrencyTotal(monthSpendByCurrency, currency, expense.amountCents);
-		const bucket = spendBuckets.get(berlinDayKey(occurredAt));
+		const bucket = spendBuckets.get(dayKeyOf(occurredAt, zone));
 		if (bucket) addCurrencyTotal(bucket, currency, expense.amountCents);
 	}
 	const spendByDay: DaySpend[] = Array.from(spendBuckets.entries()).flatMap(([date, totals]) => {

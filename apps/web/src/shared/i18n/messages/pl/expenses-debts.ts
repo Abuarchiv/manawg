@@ -20,12 +20,12 @@ export default {
 	},
 	debtLine:
 		'{debtorSelf, select, yes {Masz dług u: {creditor}} other {{creditorSelf, select, yes {{debtor} ma u ciebie dług} other {{debtor} ma dług u: {creditor}}}}}',
-	age: { since: 'od {day}', today: 'od dzisiaj' },
+	age: { since: 'od {day}', today: 'od dzisiaj', yesterday: 'od wczoraj' },
 	reason: {
 		title: '„{title}”',
 		direct: 'Dla: {names}',
-		mixed: 'Dla: {names}, po kompensacie z innymi wydatkami',
-		netted: 'Z kompensaty wszystkich otwartych wydatków mieszkania',
+		mixed: 'Dla: {names}, po przeliczeniu z innymi wydatkami',
+		netted: 'Z przeliczenia wszystkich otwartych wydatków mieszkania',
 		more: '{count, plural, one {jeszcze #} few {jeszcze #} many {jeszcze #} other {jeszcze #}}',
 	},
 	remind: {
@@ -75,7 +75,7 @@ export default {
 		gets: '{self, select, yes {dostajesz} other {dostaje}} {amount}',
 		owes: '{self, select, yes {oddajesz} other {oddaje}} {amount}',
 		settled: 'rozliczone',
-		others: 'Otwarte u innych osób',
+		others: 'Między pozostałymi',
 		statement: 'Bilans',
 	},
 	settle: {
@@ -103,8 +103,11 @@ export default {
 		restNone: '{paid, select, yes {Teraz} other {Potem}} nic nie zostaje do zapłaty {where}',
 		recorded: 'Zapisane',
 		howMuch: '{fromSelf, select, yes {Ile płacisz?} other {Ile płaci {from}?}}',
-		part: 'Tylko pojedyncze wydatki',
+		part: 'Tylko część wydatków',
+		partRest: 'Pozostałe {amount} wynika z przeliczenia długów w mieszkaniu.',
 		all: 'Cała kwota',
+		other: 'Inna kwota',
+		tooMuch: 'Do zapłaty jest tylko {amount}.',
 		shares: '{count, plural, one {# wydatek} few {# wydatki} many {# wydatków} other {# wydatku}}',
 		sharesToggle:
 			'{open, select, yes {Ukryj} other {Pokaż}} {count, plural, one {# wydatek} few {# wydatki} many {# wydatków} other {# wydatku}}',

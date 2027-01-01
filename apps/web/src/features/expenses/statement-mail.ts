@@ -102,7 +102,7 @@ function buildView(input: StatementMailInput, locale: Locale): StatementView {
 			expenseCount: part.items.length,
 		})),
 		currency: statement.currency,
-		asOf: formatDayMonthYear(statement.asOf, locale),
+		asOf: formatDayMonthYear(statement.asOf, statement.timeZone, locale),
 		balances,
 	};
 }

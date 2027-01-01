@@ -23,7 +23,7 @@ import {
 	recurringSplitSchema,
 } from '@/features/expenses/expense-schemas';
 import { checkPaidByGuard } from '@/features/expenses/paid-by-guard';
-import { berlinNoonOf, serializeRecurringExpense } from '@/features/expenses/recurring-expenses';
+import { noonOf, serializeRecurringExpense } from '@/features/expenses/recurring-expenses';
 import {
 	expenseCategorySchema,
 	expenseCategoryValueSchema,
@@ -177,8 +177,8 @@ export const POST = withWgRoute('recurring-expenses POST', async (req, { code })
 						amountCents: input.amountCents,
 						currency: input.currency ?? wg.currency,
 						intervalMonths: input.intervalMonths,
-						nextDueAt: berlinNoonOf(input.nextDueAt),
-						anchorAt: berlinNoonOf(input.anchorAt ?? input.nextDueAt),
+						nextDueAt: noonOf(input.nextDueAt, wg.timeZone),
+						anchorAt: noonOf(input.anchorAt ?? input.nextDueAt, wg.timeZone),
 						splitsJson: JSON.stringify(input.splits),
 					})
 					.returning();
@@ -260,7 +260,7 @@ export const PATCH = withWgRoute('recurring-expenses PATCH', async (req, { code 
 		.limit(1);
 	const template = rows[0];
 	if (!template) return notFound('recurring_expense_not_found');
-	const caller = { wgId: wg.id, member: auth.member };
+	const caller = { wgId: wg.id, timeZone: wg.timeZone, member: auth.member };
 	return isTemplateUpdate
 		? editRecurringTemplate(caller, template, edit)
 		: advanceRecurringTemplate(caller, template, edit.expectedNextDueAt);
@@ -277,5 +277,8 @@ export const DELETE = withWgRoute('recurring-expenses DELETE', async (req, { cod
 	);
 	if (limited) return limited;
 
-	return deleteRecurringTemplate({ wgId: wg.id, member: auth.member }, parsed.data.id);
+	return deleteRecurringTemplate(
+		{ wgId: wg.id, timeZone: wg.timeZone, member: auth.member },
+		parsed.data.id,
+	);
 });

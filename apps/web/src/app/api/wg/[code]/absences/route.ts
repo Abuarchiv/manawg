@@ -1,4 +1,4 @@
-import { and, asc, eq, gte, isNull, lte, sql } from 'drizzle-orm';
+import { and, asc, eq, gte, isNull } from 'drizzle-orm';
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { recordAuditEvent } from '@/core/audit';
@@ -12,10 +12,14 @@ import { badRequest, conflict, rateLimitResponse, serverError } from '@/core/htt
 import { parseBody } from '@/core/http/parse-body';
 import { readIdempotencyKey } from '@/core/idempotency-store';
 import { checkRateLimit, wgWriteLimiter } from '@/core/rate-limit';
-import { berlinDayKey, endOfBerlinDay, startOfBerlinDay } from '@/core/utils/berlin-day';
-import { ABSENCE_REASON_MAX } from '@/features/chores/chore-limits';
+import { startOfDay } from '@/core/utils/flat-day';
+import {
+	ABSENCE_FIELD_ERRORS,
+	absencePeriodFields,
+	isPeriodOrdered,
+	lockAndFindOverlap,
+} from '@/features/chores/server/absence-write';
 import { withExpensePaymentLock } from '@/features/expenses/server/expense-payments';
-import { isYearInRange } from '@/shared/lib/limits';
 
 type AbsenceCreateResponseBody = {
 	absence: {
@@ -33,18 +37,7 @@ const absenceCreateCodec = bodyCodec(
 		body !== null && typeof body === 'object' && 'absence' in body,
 );
 
-// Years outside the supported range would make the Berlin-day math throw.
-const absenceDateSchema = z
-	.string()
-	.datetime({ offset: true })
-	.refine((value) => isYearInRange(new Date(value)));
-
-const createAbsenceSchema = z.object({
-	memberId: z.string().uuid(),
-	startDate: absenceDateSchema,
-	endDate: absenceDateSchema,
-	reason: z.string().trim().max(ABSENCE_REASON_MAX).optional().nullable(),
-});
+const createAbsenceSchema = z.object({ memberId: z.string().uuid(), ...absencePeriodFields });
 
 export const GET = withWgRoute('absences GET', async (req, { code }) => {
 	const auth = await requireWgMember(req, code);
@@ -64,7 +57,7 @@ export const GET = withWgRoute('absences GET', async (req, { code }) => {
 		.where(
 			and(
 				eq(memberAbsences.wgId, wg.id),
-				gte(memberAbsences.endDate, startOfBerlinDay(new Date())),
+				gte(memberAbsences.endDate, startOfDay(new Date(), wg.timeZone)),
 			),
 		)
 		.orderBy(asc(memberAbsences.startDate));
@@ -80,21 +73,17 @@ export const GET = withWgRoute('absences GET', async (req, { code }) => {
 
 export const POST = withWgRoute('absences POST', async (req, { code }) => {
 	const parsed = await parseBody(req, createAbsenceSchema, {
-		fieldErrors: {
-			memberId: 'member_id_invalid',
-			startDate: 'date_range_invalid',
-			endDate: 'date_range_invalid',
-			reason: 'reason_invalid',
-		},
+		fieldErrors: { memberId: 'member_id_invalid', ...ABSENCE_FIELD_ERRORS },
 	});
 	if (!parsed.ok) return parsed.response;
 	const startDate = new Date(parsed.data.startDate);
 	const endDate = new Date(parsed.data.endDate);
-	if (endDate.getTime() < startDate.getTime()) return badRequest('date_range_invalid');
-	if (berlinDayKey(endDate) < berlinDayKey(startDate)) return badRequest('date_range_invalid');
 	const auth = await requireWgMember(req, code);
 	if (!auth.ok) return auth.response;
 	const wg = auth.wg;
+	if (!isPeriodOrdered(startDate, endDate, wg.timeZone)) {
+		return badRequest('date_range_invalid');
+	}
 	const absentMemberId = parsed.data.memberId;
 
 	const createAbsence = () =>
@@ -141,22 +130,7 @@ export const POST = withWgRoute('absences POST', async (req, { code }) => {
 					.limit(1)
 					.for('share');
 				if (stillActive.length === 0) return rejectWrite(badRequest('member_not_in_wg'));
-				await tx.execute(
-					sql`select pg_advisory_xact_lock(hashtext(${`absence:${wg.id}:${absentMemberId}`}))`,
-				);
-				const overlappingAbsence = await tx
-					.select({ id: memberAbsences.id })
-					.from(memberAbsences)
-					.where(
-						and(
-							eq(memberAbsences.wgId, wg.id),
-							eq(memberAbsences.memberId, absentMemberId),
-							lte(memberAbsences.startDate, endOfBerlinDay(endDate)),
-							gte(memberAbsences.endDate, startOfBerlinDay(startDate)),
-						),
-					)
-					.limit(1);
-				if (overlappingAbsence.length > 0) {
+				if (await lockAndFindOverlap(tx, { wg, memberId: absentMemberId, startDate, endDate })) {
 					return rejectWrite(conflict('absence_overlaps_existing', 'absence_overlaps_existing'));
 				}
 				const [created] = await tx

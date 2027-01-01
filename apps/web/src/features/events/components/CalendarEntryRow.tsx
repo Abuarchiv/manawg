@@ -38,7 +38,8 @@ export interface CalendarRowContext {
 	checkOff: (chore: ChoreOccurrence) => CheckOff | null;
 }
 
-const ROW =
+/** One line of a day; the whole of it can be tapped. */
+export const CALENDAR_ROW =
 	'flex min-h-13 w-full min-w-0 items-center gap-x-3 gap-y-1 rounded-xl py-1.5 text-left outline-none focus-visible:ring-3 focus-visible:ring-ring motion-safe:transition-transform motion-safe:duration-150 motion-safe:active:scale-[0.97]';
 
 /**
@@ -114,7 +115,7 @@ export function CalendarEntryRow({
 				type="button"
 				tabIndex={0}
 				onClick={(event) => onSelect(entry.occurrence, event.currentTarget.querySelector('img'))}
-				className={ROW}
+				className={CALENDAR_ROW}
 			>
 				{content}
 			</button>
@@ -123,7 +124,7 @@ export function CalendarEntryRow({
 	const link = (
 		<Link
 			href={`${wgBaseHref}/chores?chore=${encodeURIComponent(entry.chore.choreId)}`}
-			className={ROW}
+			className={CALENDAR_ROW}
 		>
 			{content}
 		</Link>

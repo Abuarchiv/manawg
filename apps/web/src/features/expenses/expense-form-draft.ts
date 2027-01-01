@@ -61,6 +61,7 @@ export type ExpenseDraft = {
 	queueEditType?: OfflineActionType;
 	recurringIntervalMonths?: number;
 	recurringNextDueAt?: string;
+	recurringAnchorAt?: string;
 };
 
 export type ExpenseEditReference = Pick<Expense, 'id' | 'updatedAt'> & {

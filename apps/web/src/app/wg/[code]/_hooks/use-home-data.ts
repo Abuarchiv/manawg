@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import type { WgSummary } from '@/components/wg/WgContextProvider';
 import type { DashboardData } from '@/composition/dashboard-data';
 import { nextEventsWindow } from '@/composition/dashboard-insights';
 import { wgLoadError } from '@/core/guards/load-errors';
@@ -8,27 +9,34 @@ import { useCachedFetch } from '@/core/hooks/use-cached-fetch';
 import { subscribeVisibility, useOnlineStatus } from '@/core/hooks/use-online-status';
 import { getSyncedCountForWg, OFFLINE_SYNCED_EVENT } from '@/core/offline/offline-client';
 import { useWgChange } from '@/core/sync/wg-changes';
-import { berlinDayKey } from '@/core/utils/berlin-day';
+import { dayKeyOf, instantOfDay } from '@/core/utils/flat-day';
 import { expandRecurrence, type SerializedWgEvent } from '@/features/events/events';
 import { useMessage } from '@/shared/i18n/message';
+
+/** How often an event may turn to "ongoing" or leave the page while nobody touches it. */
+const AGENDA_TICK_MS = 30_000;
 
 interface HomeDataIdentity {
 	memberId: string;
 }
 
 /**
- * Reads for the start page: the dashboard and the events of today and tomorrow. Both refresh every
- * 30 s while visible, on focus, after an offline sync, and the days move at Berlin midnight.
+ * Reads for the start page: the dashboard and the events of today and tomorrow. Both refresh when
+ * the flat changes, on focus and after an offline sync. The clock of the events runs on without a
+ * read, and the days move at the flat's midnight.
  */
-export function useHomeData(shareCode: string, identity: HomeDataIdentity) {
+export function useHomeData(
+	{ shareCode, timeZone }: Pick<WgSummary, 'shareCode' | 'timeZone'>,
+	identity: HomeDataIdentity,
+) {
 	const online = useOnlineStatus();
 	const message = useMessage();
-	const [berlinTodayKey, setBerlinTodayKey] = useState(() => berlinDayKey(new Date()));
+	const [todayKey, setTodayKey] = useState(() => dayKeyOf(new Date(), timeZone));
 	const [agendaNow, setAgendaNow] = useState(() => Date.now());
 	const encodedShareCode = encodeURIComponent(shareCode);
 	const eventDays = useMemo(
-		() => nextEventsWindow(Date.parse(`${berlinTodayKey}T12:00:00.000Z`)),
-		[berlinTodayKey],
+		() => nextEventsWindow(timeZone, instantOfDay(todayKey, timeZone)?.getTime()),
+		[todayKey, timeZone],
 	);
 	const auth = { memberId: identity.memberId };
 	const dashboardRead = useCachedFetch<DashboardData>(
@@ -49,19 +57,28 @@ export function useHomeData(shareCode: string, identity: HomeDataIdentity) {
 	const eventOccurrences = useMemo(
 		() =>
 			(eventRead.data?.events ?? []).flatMap((event) =>
-				expandRecurrence(event, eventDays.from, eventDays.to),
+				expandRecurrence(event, eventDays.from, eventDays.to, timeZone),
 			),
-		[eventRead.data, eventDays],
+		[eventRead.data, eventDays, timeZone],
 	);
 
 	const load = useCallback(() => {
 		const now = Date.now();
 		setAgendaNow(now);
-		const nextTodayKey = berlinDayKey(new Date(now));
-		if (nextTodayKey !== berlinTodayKey) setBerlinTodayKey(nextTodayKey);
+		const nextTodayKey = dayKeyOf(new Date(now), timeZone);
+		if (nextTodayKey !== todayKey) setTodayKey(nextTodayKey);
 		else void eventRead.refresh();
 		void dashboardRead.refresh();
-	}, [berlinTodayKey, dashboardRead.refresh, eventRead.refresh]);
+	}, [todayKey, timeZone, dashboardRead.refresh, eventRead.refresh]);
+
+	useEffect(() => {
+		const timer = window.setInterval(() => {
+			if (document.hidden) return;
+			if (dayKeyOf(new Date(), timeZone) === todayKey) setAgendaNow(Date.now());
+			else load();
+		}, AGENDA_TICK_MS);
+		return () => window.clearInterval(timer);
+	}, [todayKey, timeZone, load]);
 
 	useWgChange('data', load, {
 		isStale: () => dashboardRead.error !== undefined || eventRead.error !== undefined,

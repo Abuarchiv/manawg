@@ -13,6 +13,7 @@ import {
 import { MoreIcon, PencilIcon, TrashIcon } from '@/components/ui/icons';
 import { Spinner } from '@/components/ui/spinner';
 import { PersonThing } from '@/components/wg/PersonThing';
+import { useWg } from '@/components/wg/WgContextProvider';
 import { formatMoney } from '@/core/utils/money';
 import { parseTimestamp } from '@/core/utils/time';
 import type { RecurringExpense } from '@/features/expenses/expense-types';
@@ -57,6 +58,7 @@ export function RecurringTemplateItem({
 	onEdit,
 	onRequestDelete,
 }: RecurringTemplateItemProps) {
+	const { wg } = useWg();
 	const locale = useLocale();
 	const t = useTranslations('expenses.recurring');
 	const money = (cents: number) => formatMoney(cents, item.currency, { locale });
@@ -148,7 +150,7 @@ export function RecurringTemplateItem({
 							: t('due', {
 									payer: item.paidByMemberId === currentMemberId ? 'you' : 'other',
 									name: payer,
-									date: recurringDay(item.nextDueAt, item.intervalMonths, locale),
+									date: recurringDay(item.nextDueAt, item.intervalMonths, wg.timeZone, locale),
 								})}
 					</span>
 					{hint && <span className="text-meta text-muted-foreground">{hint}</span>}

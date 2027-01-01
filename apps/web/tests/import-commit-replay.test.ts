@@ -156,7 +156,7 @@ const { commitImport: commit } = await import('../src/features/expenses/server/i
 
 function input(count = 1, skip = true) {
 	return {
-		wg: { id: 'wg', name: 'WG', shareCode: 'MTE8PZAT' },
+		wg: { id: 'wg', name: 'WG', shareCode: 'MTE8PZAT', timeZone: 'Europe/Berlin' },
 		source: 'splitwise_csv' as const,
 		importedByMemberId: 'member',
 		importedByName: 'Member',

@@ -81,6 +81,7 @@ export default {
 		pendingSignIn: 'Anmeldung bei {provider} wird gestartet…',
 		pendingLink: 'Verknüpfung mit {provider} wird gestartet…',
 		linkFailed: 'Das Konto konnte nicht verknüpft werden. Bitte versuche es später erneut.',
+		linkTaken: 'Dieses Google-Konto gehört schon zu einem anderen ManaWG-Konto.',
 		unreachable:
 			'Die Anmeldung ist gerade nicht erreichbar. Bitte prüfe deine Verbindung und versuche es erneut.',
 	},

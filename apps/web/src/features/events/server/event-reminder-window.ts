@@ -1,12 +1,12 @@
 import 'server-only';
 import { and, eq, gt, gte, isNotNull, isNull, lte, or } from 'drizzle-orm';
 import { wgEvents } from '@/core/db/schema';
-import { berlinDayKey, nextBerlinDayStart, startOfBerlinDay } from '@/core/utils/berlin-day';
+import { nextDayStart, startOfDay } from '@/core/utils/flat-day';
 import { addMonthsFromAnchor, MS_PER_DAY } from '@/core/utils/time';
 import {
 	addYearsFromAnchor,
 	BYDAY_TO_INDEX,
-	berlinCalendarDate,
+	calendarDateIn,
 	DEFAULT_DURATION_MS,
 	EVENTS_LIST_LIMIT,
 	eventDateForDisplay,
@@ -29,6 +29,9 @@ interface EventWindowCursor {
 	startsAt: Date;
 	id: string;
 }
+
+/** Raw starts are UTC midnights standing for a calendar day. */
+const utcDay = (ms: number) => new Date(ms).toISOString().slice(0, 10);
 
 type ParsedRecurrenceRule = NonNullable<ReturnType<typeof parseRecurrenceRule>>;
 
@@ -143,8 +146,9 @@ function lastTimedRecurrenceIndexAtOrBefore(
 	recurrenceAnchor: Date,
 	rule: ParsedRecurrenceRule,
 	untilMs: number,
+	zone: string,
 ): number {
-	const untilDate = berlinCalendarDate(new Date(untilMs));
+	const untilDate = calendarDateIn(new Date(untilMs), zone);
 	const index = lastRecurrenceIndexAtOrBefore(
 		recurrenceAnchor,
 		rule,
@@ -154,7 +158,7 @@ function lastTimedRecurrenceIndexAtOrBefore(
 
 	const rawStart = recurrenceRawStartAtIndex(recurrenceAnchor, rule, index);
 	if (rawStart === null) return -1;
-	const wallStart = timedRecurrenceStart(new Date(anchorMs), berlinDayKey(new Date(rawStart)));
+	const wallStart = timedRecurrenceStart(new Date(anchorMs), utcDay(rawStart), zone);
 	const occurrenceMs = wallStart?.getTime() ?? anchorMs + rawStart - recurrenceAnchor.getTime();
 	if (occurrenceMs <= untilMs) return index;
 
@@ -164,17 +168,18 @@ function lastTimedRecurrenceIndexAtOrBefore(
 function lastRecurrenceStartMs(
 	candidate: EventWindowCandidate,
 	rule: ParsedRecurrenceRule,
+	zone: string,
 ): number | null {
 	const anchorMs = candidate.startsAt.getTime();
 	if (!Number.isFinite(anchorMs)) return null;
 	const anchor = new Date(anchorMs);
-	const recurrenceAnchor = candidate.allDay ? anchor : berlinCalendarDate(anchor);
+	const recurrenceAnchor = candidate.allDay ? anchor : calendarDateIn(anchor, zone);
 	let lastIndex = rule.count === undefined ? null : rule.count - 1;
 	if (rule.until !== undefined) {
 		const untilMs = Date.parse(rule.until);
 		const untilIndex = candidate.allDay
 			? lastRecurrenceIndexAtOrBefore(recurrenceAnchor, rule, untilMs)
-			: lastTimedRecurrenceIndexAtOrBefore(anchorMs, recurrenceAnchor, rule, untilMs);
+			: lastTimedRecurrenceIndexAtOrBefore(anchorMs, recurrenceAnchor, rule, untilMs, zone);
 		lastIndex = lastIndex === null ? untilIndex : Math.min(lastIndex, untilIndex);
 	}
 	if (lastIndex === null || lastIndex < 0) return lastIndex;
@@ -183,7 +188,7 @@ function lastRecurrenceStartMs(
 	if (candidate.allDay) return rawStart;
 	const rawYear = new Date(rawStart).getUTCFullYear();
 	if (rawYear < 1000 || rawYear >= 9999) return null;
-	const wallAligned = timedRecurrenceStart(anchor, berlinDayKey(new Date(rawStart)));
+	const wallAligned = timedRecurrenceStart(anchor, utcDay(rawStart), zone);
 	return (wallAligned ?? new Date(anchorMs + rawStart - recurrenceAnchor.getTime())).getTime();
 }
 
@@ -195,11 +200,15 @@ function durationMs(candidate: EventWindowCandidate, rootStartMs: number): numbe
 	return endMs <= rootStartMs ? DEFAULT_DURATION_MS : endMs - rootStartMs;
 }
 
-function isExpiredFiniteRecurrence(candidate: EventWindowCandidate, from: Date): boolean {
+function isExpiredFiniteRecurrence(
+	candidate: EventWindowCandidate,
+	from: Date,
+	zone: string,
+): boolean {
 	if (!candidate.recurrence) return false;
 	const rule = parseRecurrenceRule(candidate.recurrence);
 	if (!rule || (rule.count === undefined && rule.until === undefined)) return false;
-	const lastStartMs = lastRecurrenceStartMs(candidate, rule);
+	const lastStartMs = lastRecurrenceStartMs(candidate, rule, zone);
 	if (lastStartMs === null) return false;
 	if (lastStartMs < 0) return true;
 	const duration = durationMs(candidate, candidate.startsAt.getTime());
@@ -220,6 +229,7 @@ export async function withEventWindowCandidates<
 	TResult,
 >(
 	from: Date | null,
+	zone: string,
 	fetchPage: (cursor: EventWindowCursor | null, limit: number) => Promise<readonly T[]>,
 	onOverflow: () => TOverflowResult | Promise<TOverflowResult>,
 	processRows: (rows: readonly T[]) => TResult | Promise<TResult>,
@@ -236,7 +246,7 @@ export async function withEventWindowCandidates<
 		scanned += page.length;
 
 		for (const candidate of page) {
-			if (from && isExpiredFiniteRecurrence(candidate, from)) continue;
+			if (from && isExpiredFiniteRecurrence(candidate, from, zone)) continue;
 			rows.push(candidate);
 			if (rows.length > EVENTS_LIST_LIMIT) return onOverflow();
 		}
@@ -259,6 +269,7 @@ export async function withEventWindowCandidates<
  */
 export async function forEachEventWindowPage<T extends EventWindowCandidate>(
 	from: Date | null,
+	zone: string,
 	fetchPage: (cursor: EventWindowCursor | null, limit: number) => Promise<readonly T[]>,
 	onPage: (rows: readonly T[]) => Promise<boolean>,
 ): Promise<boolean> {
@@ -267,7 +278,7 @@ export async function forEachEventWindowPage<T extends EventWindowCandidate>(
 		const page = await fetchPage(cursor, EVENT_WINDOW_PAGE_SIZE);
 		const last = page.at(-1);
 		if (!last) return true;
-		const rows = from ? page.filter((c) => !isExpiredFiniteRecurrence(c, from)) : page;
+		const rows = from ? page.filter((c) => !isExpiredFiniteRecurrence(c, from, zone)) : page;
 		if (!(await onPage(rows))) return false;
 		if (page.length < EVENT_WINDOW_PAGE_SIZE) return true;
 		cursor = { startsAt: last.startsAt, id: last.id };
@@ -296,14 +307,9 @@ export function buildEventsWindowFilter(from: Date | null, to: Date | null) {
 	);
 }
 
-/**
- * "Tomorrow" in Europe/Berlin, the timezone users schedule events in. A UTC
- * day boundary misclassifies events between 00:00 and 02:00 Berlin time
- * (CET is UTC+1, CEST UTC+2), reminding a day early or late.
- */
-export function computeTomorrowUtcWindow(now: Date): { start: Date; end: Date } {
-	const todayStart = startOfBerlinDay(now);
-	const start = nextBerlinDayStart(todayStart);
-	const end = new Date(nextBerlinDayStart(start).getTime() - 1);
+/** "Tomorrow" in the flat's zone; a UTC day would remind a day early or late around midnight. */
+export function computeTomorrowUtcWindow(now: Date, zone: string): { start: Date; end: Date } {
+	const start = nextDayStart(startOfDay(now, zone), zone);
+	const end = new Date(nextDayStart(start, zone).getTime() - 1);
 	return { start, end };
 }

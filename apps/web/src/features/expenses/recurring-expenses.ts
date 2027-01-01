@@ -1,10 +1,5 @@
 import type { recurringExpenses } from '@/core/db';
-import {
-	berlinDayKey,
-	instantAtBerlinWallTime,
-	nextBerlinDayStart,
-	startOfBerlinDay,
-} from '@/core/utils/berlin-day';
+import { dayKeyOf, instantOfDay, nextDayStart, startOfDay } from '@/core/utils/flat-day';
 import { addMonthsFromAnchor, parseTimestamp } from '@/core/utils/time';
 import { checkPaidByGuard } from '@/features/expenses/paid-by-guard';
 import { SHARE_WEIGHT_MAX, SHARE_WEIGHT_MIN } from '@/features/expenses/share-weights';
@@ -13,22 +8,22 @@ import { validateSplits } from '@/features/expenses/split-math';
 export { addMonthsFromAnchor };
 
 /**
- * A due or anchor instant moved to noon of its Berlin calendar day, as the web form sends it.
- * The cron steps due dates on the UTC day, so an API client's Berlin midnight (the previous UTC
- * day) would otherwise drift off the intended day and skip a month.
+ * A due or anchor instant moved to noon of its calendar day in the flat, as the web form sends it.
+ * The cron steps due dates on the UTC day, so an API client's local midnight (the previous UTC
+ * day) would otherwise drift off the intended day and skip a month; see `instantOfDay`.
  */
-export function berlinNoonOf(value: string | Date): Date {
+export function noonOf(value: string | Date, zone: string): Date {
 	const instant = new Date(value);
-	return instantAtBerlinWallTime(berlinDayKey(instant), 720) ?? instant;
+	return instantOfDay(dayKeyOf(instant, zone), zone) ?? instant;
 }
 
 /**
- * Exclusive upper bound of what a booking run at `now` books: Berlin midnight after today. Due
- * dates sit at Berlin noon, which is later than the daily run (06:10 UTC), so comparing the due
+ * Exclusive upper bound of what a booking run at `now` books: the flat's midnight after today.
+ * Due dates sit around noon, which can be later than the daily run (06:10 UTC), so comparing the due
  * instant with `now` would leave a template due today for the next day's run.
  */
-export function recurringBookingBound(now: Date): Date {
-	return nextBerlinDayStart(startOfBerlinDay(now));
+export function recurringBookingBound(now: Date, zone: string): Date {
+	return nextDayStart(startOfDay(now, zone), zone);
 }
 
 /** A due date may lie at most a year back, so a monthly template catches up 13 times at most. */
@@ -195,11 +190,12 @@ export function previewNextOccurrences(input: RecurringPreviewInput, count: numb
 
 /**
  * How many bookings the next daily run catches up for a template whose due date lies in the
- * past or today (Berlin day); 0 when the date is later.
+ * past or today (day of the flat); 0 when the date is later.
  */
 export function countMissedOccurrences(
 	nextDueAtIso: string,
 	intervalMonths: number,
+	zone: string,
 	now = new Date(),
 	anchorAt?: string,
 ): number {
@@ -207,7 +203,7 @@ export function countMissedOccurrences(
 	if (Number.isNaN(start.getTime())) return 0;
 	const months = Math.max(1, Math.floor(intervalMonths));
 	const anchorDay = new Date(anchorAt ?? nextDueAtIso).getUTCDate();
-	const bound = recurringBookingBound(now).getTime();
+	const bound = recurringBookingBound(now, zone).getTime();
 	let missed = 0;
 	let due = start;
 	while (due.getTime() < bound && missed < MAX_CATCH_UP_OCCURRENCES) {

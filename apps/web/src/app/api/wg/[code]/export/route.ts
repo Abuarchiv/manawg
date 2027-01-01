@@ -122,8 +122,9 @@ function csvExportResponse(
 	section: ExportSectionKey,
 	rows: Array<Record<string, unknown>>,
 	locale: Locale,
+	timeZone: string,
 ): NextResponse {
-	return new NextResponse(toCsv(rows, getExportSectionHeaders(section), locale), {
+	return new NextResponse(toCsv(rows, getExportSectionHeaders(section), locale, timeZone), {
 		headers: {
 			'content-type': 'text/csv; charset=utf-8',
 			'content-disposition': `attachment; filename="${shareCode}-${section}.csv"`,
@@ -168,10 +169,11 @@ export const GET = withWgRoute('export GET', async (req, { code }) => {
 				page,
 				async () => toMemberById(await fetchMemberRows(wg.id)),
 				locale,
+				wg.timeZone,
 			);
 			const settled = await settleSection(section, loaders[section]);
 			if (!settled.ok) return serverError(null, `export_section_failed:${section}`);
-			return csvExportResponse(wg.shareCode, section, settled.value, locale);
+			return csvExportResponse(wg.shareCode, section, settled.value, locale, wg.timeZone);
 		}
 
 		const parsedSections = parseRequestedSections(req);
@@ -205,6 +207,7 @@ export const GET = withWgRoute('export GET', async (req, { code }) => {
 				return memberById;
 			},
 			requestLocale(req),
+			wg.timeZone,
 		);
 
 		const failedSections: string[] = [];

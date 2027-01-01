@@ -7,7 +7,7 @@ Mail each active member one monthly statement per WG that matches the in-app sta
 
 ### Requirement: Monthly statement is mailed once per member, WG and month
 
-On Berlin day 1 of a month the system SHALL send each eligible member one statement mail per WG for the previous Berlin calendar month, and SHALL never send a second mail for the same member and month.
+On day 1 of a month in the flat's time zone the system SHALL send each eligible member one statement mail per WG for the previous calendar month there, and SHALL never send a second mail for the same member and month.
 
 #### Scenario: Normal month
 - **WHEN** WG Kastanienallee has 47 expenses in September and Lina took part

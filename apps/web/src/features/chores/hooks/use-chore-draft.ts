@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { isEmptyModuleDraft, readDraft, writeDraft } from '@/core/offline/drafts';
-import { toBerlinDayKey } from '@/core/utils/berlin-day';
+import { dayKeyOf, toDayKey } from '@/core/utils/flat-day';
 import type { ChoreEditForm } from '@/features/chores/chore-edit';
 import type { RecurrenceType, ScheduleMode } from '@/features/chores/components/chore-types';
 import type { AbsenceFormState } from './use-absences';
@@ -103,6 +103,8 @@ type StoredChoreDraft = {
 interface ChoreDraftSyncInput {
 	draftKey: string;
 	memberId: string;
+	/** The flat's zone, in which stored absence days are read. */
+	zone: string;
 	fields: ChoreFormFields;
 	absenceForm: AbsenceFormState;
 	queueEditId: string | null;
@@ -117,6 +119,7 @@ interface ChoreDraftSyncInput {
 export function useChoreDraftSync({
 	draftKey,
 	memberId,
+	zone,
 	fields,
 	absenceForm,
 	queueEditId,
@@ -185,14 +188,19 @@ export function useChoreDraftSync({
 		if (typeof draft.assignedMemberId === 'string') setNewAssigned(draft.assignedMemberId);
 		if (draft.firstDueDay) setNewFirstDue(draft.firstDueDay);
 		if (draft.absenceMemberId) setAbsenceMemberId(draft.absenceMemberId);
-		if (draft.absenceStartDate) setAbsenceStart(toBerlinDayKey(draft.absenceStartDate));
-		if (draft.absenceEndDate) setAbsenceEnd(toBerlinDayKey(draft.absenceEndDate));
+		const absenceEndDay = draft.absenceEndDate ? toDayKey(draft.absenceEndDate, zone) : '';
+		// Days that are over cannot be saved any more; the form starts with today instead.
+		if (draft.queueEditId || !absenceEndDay || absenceEndDay >= dayKeyOf(new Date(), zone)) {
+			if (draft.absenceStartDate) setAbsenceStart(toDayKey(draft.absenceStartDate, zone));
+			setAbsenceEnd(absenceEndDay);
+		}
 		if (draft.absenceReason !== undefined) setAbsenceReason(draft.absenceReason);
 		if (draft.queueEditId) setQueueEditId(draft.queueEditId);
 		setDraftHydrated(true);
 	}, [
 		draftKey,
 		memberId,
+		zone,
 		setNewFirstDue,
 		setNewScheduleMode,
 		setNewNotes,

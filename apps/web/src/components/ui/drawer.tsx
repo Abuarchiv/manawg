@@ -119,7 +119,21 @@ function DrawerSwipeHandle({ className, ...props }: React.ComponentProps<'div'>)
 	);
 }
 
-function DrawerContent({ className, children, ...props }: DrawerPrimitive.Popup.Props) {
+type FinalFocus = DrawerPrimitive.Popup.Props['finalFocus'];
+
+/**
+ * A sheet that says itself where the focus goes would take it out of the sheet it made way for: it
+ * is gone only after that one has opened.
+ */
+function unlessMovedOn(finalFocus: FinalFocus): FinalFocus {
+	if (typeof finalFocus !== 'function') return finalFocus;
+	return (closeType) =>
+		document.activeElement?.closest('[data-slot="drawer-popup"][data-open]')
+			? false
+			: finalFocus(closeType);
+}
+
+function DrawerContent({ className, children, finalFocus, ...props }: DrawerPrimitive.Popup.Props) {
 	const { hasSnapPoints, modal, showSwipeHandle, swipeDirection } = useDrawer();
 	const swipeAxis = swipeDirection === 'down' || swipeDirection === 'up' ? 'y' : 'x';
 
@@ -165,6 +179,7 @@ function DrawerContent({ className, children, ...props }: DrawerPrimitive.Popup.
 							'data-[swipe-axis=y]:mx-0 data-[swipe-axis=y]:w-auto data-[swipe-axis=y]:max-w-none',
 							className,
 						)}
+						finalFocus={unlessMovedOn(finalFocus)}
 						{...props}
 					>
 						{showSwipeHandle && <DrawerSwipeHandle />}

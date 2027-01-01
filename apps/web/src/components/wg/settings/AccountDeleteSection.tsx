@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useTranslations } from 'next-intl';
+import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useRef, useState } from 'react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import {
@@ -29,6 +29,7 @@ export function AccountDeleteSection({ row = false }: { row?: boolean }) {
 	const t = useTranslations('settings.accountDelete');
 	const common = useTranslations('common');
 	const actions = useTranslations('settings.actions');
+	const locale = useLocale();
 	const confirmWord = t('confirmWord');
 	const signInAgain = t('signInAgain');
 	const [stage, setStage] = useState<'idle' | 'confirm' | 'pending'>('idle');
@@ -172,7 +173,8 @@ export function AccountDeleteSection({ row = false }: { row?: boolean }) {
 							type="text"
 							value={confirmText}
 							onChange={(e) => {
-								setConfirmText(e.target.value.toUpperCase());
+								// Turkish has its own capital i, and the word contains it.
+								setConfirmText(e.target.value.toLocaleUpperCase(locale));
 								setError(null);
 							}}
 							aria-describedby="delete-account-confirm-hint"

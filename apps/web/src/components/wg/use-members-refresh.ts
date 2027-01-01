@@ -120,8 +120,9 @@ export function useMembersPolling(
 	memberId: string | null,
 	baseline: WgChangeVersions | null,
 	refreshMembers: () => Promise<void>,
+	onTimeZone: (timeZone: string) => void,
 ): void {
-	useWgChangesPoll(encodedShareCode, memberId, baseline);
+	useWgChangesPoll(encodedShareCode, memberId, baseline, onTimeZone);
 	// A failed roster read retries with its own backoff (useMembersRefresh).
 	useWgChange('members', () => void refreshMembers(), { enabled: memberId !== null });
 }

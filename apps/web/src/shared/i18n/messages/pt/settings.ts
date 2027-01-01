@@ -1,5 +1,6 @@
 import type { Catalog } from '../catalog';
 import type de from '../de/settings';
+import region from './settings-region';
 
 export default {
 	title: 'Definições',
@@ -58,15 +59,7 @@ export default {
 			subject: 'Não foi possível mudar o nome da casa',
 		},
 	},
-	currency: {
-		label: 'Moeda',
-		note: 'Os valores e as despesas fixas já registados mantêm a sua moeda.',
-		saved: 'Moeda guardada.',
-		adminOnly: 'Só o admin pode mudar a moeda.',
-		errors: {
-			subject: 'Não foi possível guardar a moeda',
-		},
-	},
+	...region,
 	authFailure: {
 		credentials:
 			'O e-mail ou a palavra-passe estão incorretos. Verifica o que escreveste ou repõe a palavra-passe.',
@@ -155,7 +148,7 @@ export default {
 		createdBy: '{creator, select, former {De um antigo membro} other {De {name}}}',
 		usage: 'Válido até {date}, {used} de {max} utilizados',
 		renew: 'Criar um link novo',
-		renewed: 'Link novo criado.',
+		renewed: 'Link novo criado. O anterior continua válido.',
 	},
 	members: {
 		admin: 'Admin',
@@ -286,6 +279,7 @@ export default {
 			reminders: 'De valores por pagar',
 			inventory: 'Quando algo está a acabar',
 			statementEmail: 'Uma vez por mês, no dia 1',
+			events: 'Normalmente, no dia anterior',
 		},
 		quiet: {
 			title: 'Horas de silêncio',
@@ -391,7 +385,7 @@ export default {
 			'{mode, select, leave {Passa primeiro a função de admin; depois podes sair da casa. Para terminares sessão apenas neste dispositivo, usa “Terminar sessão” acima.} other {Só um admin o pode fazer, e um admin tem de passar a função antes de sair.}}',
 		saveFailed:
 			'{mode, select, leave {Não foi possível sair, continuas na casa. Tenta novamente.} other {Não foi possível guardar a saída. Tenta novamente.}}',
-		cancelLeaveLabel: 'Cancelar: sair da casa',
+		cancelLeaveLabel: 'Cancelar a saída da casa',
 		confirmLeaveLabel: 'Sair: sair da casa',
 		confirm: '{mode, select, leave {Sair} other {Sim, saiu}}',
 	},

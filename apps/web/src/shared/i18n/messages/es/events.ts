@@ -14,7 +14,7 @@ export default {
 		loading: 'Cargando eventos',
 		add: 'Añadir evento',
 		timeZoneNotice:
-			'Este dispositivo usa la zona horaria {zone}. Las horas se muestran en esa zona, mientras que los eventos recurrentes y los recordatorios siguen la hora de Berlín.',
+			'Horas según este dispositivo ({zone}), repeticiones y recordatorios según el piso ({flat}).',
 	},
 	load: {
 		events: 'No se han podido cargar los eventos.',
@@ -30,6 +30,7 @@ export default {
 	},
 	agenda: {
 		you: 'Tú',
+		away: '{self, select, yes {Estás fuera} other {{name} está fuera}}',
 		done: 'Hecho',
 		recurring: 'recurrente',
 	},
@@ -50,6 +51,7 @@ export default {
 			'{date}{events, plural, =0 {} one {, # evento} other {, # eventos}}{hasChores, select, yes {, plan de limpieza} other {}}',
 		dayListLabel: 'Eventos del día seleccionado',
 		noEvents: 'Nada previsto.',
+		expected: 'Previsto: {chores}',
 	},
 	time: {
 		allDay: 'todo el día',
@@ -117,7 +119,7 @@ export default {
 	edit: {
 		titleEvent: 'Evento',
 		titleEdit: 'Editar evento',
-		readOnly: 'Solo quien creó el evento y los administradores del piso pueden modificarlo.',
+		readOnly: 'Solo quien creó el evento y los admins del piso pueden modificarlo.',
 		wholeSeries: 'Los cambios se aplican a toda la serie.',
 		saveFailed: 'No se ha podido guardar el evento. Inténtalo de nuevo.',
 		deleteFailed: 'No se ha podido eliminar el evento. Inténtalo de nuevo.',
@@ -151,7 +153,7 @@ export default {
 		deleteSubject: 'No se ha podido eliminar el evento',
 		changeSubject: 'No se ha podido modificar el evento',
 		sentence: '{subject}.',
-		notAllowed: 'Solo los administradores del piso y quien creó el evento pueden hacerlo.',
+		notAllowed: 'Solo los admins del piso y quien creó el evento pueden hacerlo.',
 		eventChanged: 'El evento ha cambiado entretanto. Ábrelo de nuevo.',
 		eventChangedEdit:
 			'El evento ha cambiado entretanto. Se ha cargado la versión actual y se conserva lo que habías escrito. Revísalo y vuelve a guardar.',

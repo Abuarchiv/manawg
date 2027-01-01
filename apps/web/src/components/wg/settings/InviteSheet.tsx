@@ -26,13 +26,12 @@ import type { Locale } from '@/shared/i18n/locale';
 import { useMessage } from '@/shared/i18n/message';
 
 const QR_SIZE = 156;
-const MAX_FACES = 5;
 
-export function inviteDate(expiresAt: string, locale: Locale): string {
+export function inviteDate(expiresAt: string, locale: Locale, timeZone: string): string {
 	return dateTimeFormat(locale, {
 		day: 'numeric',
 		month: 'long',
-		timeZone: 'Europe/Berlin',
+		timeZone,
 	}).format(new Date(expiresAt));
 }
 
@@ -92,13 +91,13 @@ function InviteTicket({ link }: { link: InviteLink }) {
 						<p className="text-[clamp(min(1.0625rem,12cqw),7cqw,1.5rem)] font-cut text-balance hyphens-auto [overflow-wrap:anywhere]">
 							{wg.name}
 						</p>
-						<div aria-hidden className="flex">
-							{flatmates.slice(0, MAX_FACES).map((member) => (
+						<div aria-hidden className="flex flex-wrap gap-y-1 pl-2">
+							{flatmates.map((member) => (
 								<MemberAvatar
 									key={member.id}
 									name={member.name}
 									size={32}
-									className="-ml-2 border-2 border-secondary first:ml-0"
+									className="-ml-2 border-2 border-secondary"
 								/>
 							))}
 						</div>
@@ -115,7 +114,7 @@ function InviteTicket({ link }: { link: InviteLink }) {
 									<QRCode value={invite.url} size={QR_SIZE} level="M" />
 								</div>
 								<p className="text-center text-meta font-medium">
-									{t('validUntil', { date: inviteDate(invite.expiresAt, locale) })}
+									{t('validUntil', { date: inviteDate(invite.expiresAt, locale, wg.timeZone) })}
 								</p>
 							</>
 						) : error ? (

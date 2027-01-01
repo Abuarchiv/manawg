@@ -23,13 +23,12 @@ import {
 	timePart,
 } from '@/features/events/components/TimeFields';
 import type { EventFormError } from '@/features/events/components/use-event-form';
-import type { EventFormValues } from '@/features/events/event-form-values';
+import { type EventFormValues, endOnMovedDay } from '@/features/events/event-form-values';
 import {
 	EVENT_DESCRIPTION_MAX,
 	EVENT_LOCATION_MAX,
 	EVENT_TITLE_MAX,
 } from '@/features/events/event-limits';
-import { toDatetimeLocalValue } from '@/features/events/events';
 import { cn } from '@/shared/lib/cn';
 
 /** Free text; the placeholder names it and it grows with what is written. */
@@ -89,7 +88,6 @@ export function EventForm({
 	idPrefix,
 	values,
 	onChange,
-	startOn = (day) => `${day}T${timePart(values.startsAt) || EVENING}`,
 	error,
 	serverError,
 	busy,
@@ -107,8 +105,6 @@ export function EventForm({
 	idPrefix: string;
 	values: EventFormValues;
 	onChange: (patch: Partial<EventFormValues>) => void;
-	/** The start on another day; a new event suggests another time there. */
-	startOn?: (day: string) => string;
 	error: EventFormError | null;
 	serverError: string | null;
 	busy: boolean;
@@ -147,12 +143,10 @@ export function EventForm({
 	};
 
 	function changeDay(day: string): void {
-		const next = day && startOn(day);
-		// The end keeps its distance to the start.
-		const end = Date.parse(endsAt) + Date.parse(next) - Date.parse(startsAt);
+		// The time that shows stays.
 		onChange({
-			startsAt: next,
-			...(end ? { endsAt: toDatetimeLocalValue(new Date(end)) } : {}),
+			startsAt: day && `${day}T${timePart(startsAt) || EVENING}`,
+			endsAt: endOnMovedDay(startsAt, endsAt, day),
 		});
 	}
 

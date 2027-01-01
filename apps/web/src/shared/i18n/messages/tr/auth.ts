@@ -81,6 +81,7 @@ export default {
 		pendingSignIn: '{provider} ile giriş başlatılıyor…',
 		pendingLink: '{provider} hesabı bağlanıyor…',
 		linkFailed: 'Hesap bağlanamadı. Daha sonra tekrar dene.',
+		linkTaken: 'Bu Google hesabı zaten başka bir ManaWG hesabına ait.',
 		unreachable: 'Giriş şu anda kullanılamıyor. Bağlantını kontrol edip tekrar dene.',
 	},
 	prompt: { noAccount: 'Henüz hesabın yok mu?', create: 'Hesap oluştur' },

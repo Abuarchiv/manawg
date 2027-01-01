@@ -26,21 +26,30 @@ const LEGACY_ROW = {
 };
 
 test('a row with its parameters renders in the reader locale with the reader own verb form', () => {
-	assert.deepEqual(auditActivitySentence(NEW_ROW, 'Anna', serverRenderContext('en')), {
-		text: 'bought Brot.',
-	});
-	assert.deepEqual(auditActivitySentence(NEW_ROW, 'Anna', serverRenderContext('de')), {
-		text: 'hat Brot gekauft.',
-		selfText: 'hast Brot gekauft.',
-	});
+	assert.deepEqual(
+		auditActivitySentence(NEW_ROW, 'Anna', serverRenderContext('en', 'Europe/Berlin')),
+		{
+			text: 'bought Brot.',
+		},
+	);
+	assert.deepEqual(
+		auditActivitySentence(NEW_ROW, 'Anna', serverRenderContext('de', 'Europe/Berlin')),
+		{
+			text: 'hat Brot gekauft.',
+			selfText: 'hast Brot gekauft.',
+		},
+	);
 });
 
 test('a row written before the parameters shows its stored German sentence in every locale', () => {
 	for (const locale of LOCALES) {
-		assert.deepEqual(auditActivitySentence(LEGACY_ROW, 'Anna', serverRenderContext(locale)), {
-			text: 'hat Bad erledigt.',
-			selfText: 'hast Bad erledigt.',
-		});
+		assert.deepEqual(
+			auditActivitySentence(LEGACY_ROW, 'Anna', serverRenderContext(locale, 'Europe/Berlin')),
+			{
+				text: 'hat Bad erledigt.',
+				selfText: 'hast Bad erledigt.',
+			},
+		);
 	}
 });
 
@@ -50,9 +59,12 @@ test('passive sentences and calls without a translator keep the stored summary',
 		summary: 'Fixkosten-Buchung Miete wurde automatisch eingetragen.',
 		metadataJson: JSON.stringify({ description: 'Miete' }),
 	};
-	assert.deepEqual(auditActivitySentence(passive, 'System', serverRenderContext('en')), {
-		text: 'Miete was added automatically from fixed costs.',
-	});
+	assert.deepEqual(
+		auditActivitySentence(passive, 'System', serverRenderContext('en', 'Europe/Berlin')),
+		{
+			text: 'Miete was added automatically from fixed costs.',
+		},
+	);
 	assert.deepEqual(auditActivitySentence(NEW_ROW, 'Anna'), {
 		text: 'hat Brot gekauft.',
 		selfText: 'hast Brot gekauft.',
@@ -65,10 +77,13 @@ test('an automatic pause shows only the template name as its detail', () => {
 		summary: 'Fixkosten-Vorlage Miete wurde automatisch pausiert.',
 		metadataJson: JSON.stringify({ description: 'Miete' }),
 	};
-	assert.deepEqual(auditActivitySentence(row, 'System', serverRenderContext('en')), {
-		text: 'Fixed-cost template Miete was paused automatically.',
-	});
-	assert.equal(auditDetail(row.metadataJson, serverRenderContext('en')), 'Miete');
+	assert.deepEqual(
+		auditActivitySentence(row, 'System', serverRenderContext('en', 'Europe/Berlin')),
+		{
+			text: 'Fixed-cost template Miete was paused automatically.',
+		},
+	);
+	assert.equal(auditDetail(row.metadataJson, serverRenderContext('en', 'Europe/Berlin')), 'Miete');
 });
 
 test('the timeline renders audit rows, system rows and details per locale', () => {
@@ -99,12 +114,15 @@ test('the timeline renders audit rows, system rows and details per locale', () =
 			},
 		],
 	};
-	const [german, system] = buildActivityTimeline(input, serverRenderContext('de'));
+	const [german, system] = buildActivityTimeline(input, serverRenderContext('de', 'Europe/Berlin'));
 	assert.equal(german?.text, 'hat Brot gekauft.');
 	assert.equal(german?.selfText, 'hast Brot gekauft.');
 	assert.equal(german?.detail, 'mit Bild');
 	assert.equal(system?.memberName, 'System');
-	const [english, englishSystem] = buildActivityTimeline(input, serverRenderContext('en'));
+	const [english, englishSystem] = buildActivityTimeline(
+		input,
+		serverRenderContext('en', 'Europe/Berlin'),
+	);
 	assert.equal(english?.text, 'bought Brot.');
 	assert.equal(english?.selfText, undefined);
 	assert.equal(english?.detail, 'with image');
@@ -113,7 +131,7 @@ test('the timeline renders audit rows, system rows and details per locale', () =
 });
 
 test('the split count detail pluralises in German', () => {
-	const de = serverRenderContext('de');
+	const de = serverRenderContext('de', 'Europe/Berlin');
 	assert.equal(auditDetail(JSON.stringify({ splitCount: 1 }), de), 'aufgeteilt auf 1 Person');
 	assert.equal(auditDetail(JSON.stringify({ splitCount: 3 }), de), 'aufgeteilt auf 3 Personen');
 });

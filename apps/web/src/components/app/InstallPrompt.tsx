@@ -39,6 +39,8 @@ const DISMISS_COOLDOWN_MS = 14 * 24 * 60 * 60 * 1000;
 const SHOW_DELAY_MS = 1200;
 /** Gap in px between the prompt and the content that ends above it. */
 const PROMPT_GAP_PX = 6;
+/** One request at a time: the welcome of a new flat and an error page have a main button of their own. */
+const WAITS = '[html:has([data-install-waits])_&]:hidden';
 
 function dismissedRecently(): boolean {
 	const at = Number(safeLocalStorage()?.getItem(DISMISSED_KEY));
@@ -171,6 +173,7 @@ export function InstallPrompt() {
 				className={cn(
 					'pointer-events-none fixed inset-x-0 bottom-0 z-20 mx-auto max-w-[var(--app-frame-width)] animate-in fade-in duration-300',
 					toastOpen && 'invisible',
+					WAITS,
 				)}
 				style={{
 					height: 'calc(var(--app-nav-height, 5rem) + var(--install-prompt-space, 0px))',
@@ -183,6 +186,7 @@ export function InstallPrompt() {
 				className={cn(
 					'fixed inset-x-0 z-40 mx-auto w-[calc(100%-1.5rem)] max-w-[calc(var(--app-frame-width)-1.5rem)] animate-in fade-in slide-in-from-bottom-4 duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]',
 					toastOpen && 'invisible',
+					WAITS,
 				)}
 				// Use the measured BottomNav height so wrapped labels and zoomed text leave room.
 				style={{ bottom: `calc(var(--app-nav-height, 5rem) + ${PROMPT_GAP_PX}px)` }}

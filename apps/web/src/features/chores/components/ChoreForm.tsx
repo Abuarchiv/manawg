@@ -4,8 +4,9 @@ import { useTranslations } from 'next-intl';
 import type { ReactNode, RefObject } from 'react';
 import { Drawer, DrawerContent } from '@/components/ui/drawer';
 import { SheetBar } from '@/components/wg/SheetBar';
+import { useWg } from '@/components/wg/WgContextProvider';
 import { useDayText } from '@/core/hooks/use-day-text';
-import { berlinDayKey } from '@/core/utils/berlin-day';
+import { dayKeyOf } from '@/core/utils/flat-day';
 import { formDueAt } from '@/features/chores/chore-due-date';
 import type { ChoreEditForm } from '@/features/chores/chore-edit';
 import { ChoreFields } from '@/features/chores/components/ChoreFields';
@@ -38,8 +39,10 @@ export function ChoreForm({
 	onSubmit: () => void;
 	children?: ReactNode;
 }) {
+	const { wg } = useWg();
 	const t = useTranslations('chores.form');
-	const dayText = useDayText();
+	const today = dayKeyOf(new Date(), wg.timeZone);
+	const dayText = useDayText(today);
 	return (
 		<Drawer
 			open={open}
@@ -66,10 +69,14 @@ export function ChoreForm({
 						onChange={onChange}
 						members={members}
 						awayIds={awayIds}
+						who={t('firstAssigned')}
 						due={{
 							label: t('firstDue'),
-							empty: dayText(formDueAt(values), 'short'),
-							min: berlinDayKey(new Date()),
+							empty: dayText(
+								new Date(`${dayKeyOf(formDueAt(values, wg.timeZone), wg.timeZone)}T12:00`),
+								'short',
+							),
+							min: today,
 						}}
 						pending={pending}
 					/>

@@ -4,7 +4,7 @@ import type de from '../de/expenses-recurring';
 export default {
 	page: {
 		title: 'Gastos fijos',
-		counter: '{active, number} activos, {total, number} en total',
+		counter: 'Activos: {active, number}, en total: {total, number}',
 		perMonth: 'Al mes',
 		add: 'Añadir gasto fijo',
 		skeletonLabel: 'Cargando gastos fijos',
@@ -87,6 +87,7 @@ export default {
 		interval: '{months, plural, =1 {cada mes} =12 {cada año} other {cada # meses}}',
 		ownShare: 'Tu parte {amount}',
 		withoutYou: 'Sin ti',
+		moveOutPauses: 'Estos gastos fijos se pausan hasta que ajustéis las partes: {names}.',
 		movedOutPaused:
 			'Pausado porque se ha mudado un miembro que comparte estos gastos. Ajusta las partes y reanúdalo.',
 		movedOutBlocked:
@@ -94,8 +95,7 @@ export default {
 		resume: 'Reanudar',
 		pause: 'Pausar',
 		editLabel: 'Editar {description}',
-		notAllowed:
-			'Solo quien creó este gasto fijo o un administrador del piso puede modificarlo, pausarlo o eliminarlo.',
+		notAllowed: '{names} puede modificarlo, pausarlo o eliminarlo.',
 	},
 	detail: {
 		nextBooking: 'Próximo pago',
@@ -168,7 +168,7 @@ export default {
 		action: 'No se ha podido guardar el cambio',
 		delete: 'No se ha podido eliminar el gasto fijo',
 		actionFallback: '{subject}. Inténtalo de nuevo en un momento.',
-		notOwner: 'Solo quien creó este gasto fijo o un administrador del piso puede hacerlo.',
+		notOwner: 'Solo quien creó este gasto fijo o un admin del piso puede hacerlo.',
 		gone: 'Este gasto fijo ya no existe. Recarga la lista.',
 		currencyFixed: 'La moneda de un gasto fijo no se puede cambiar. Elimínalo y crea uno nuevo.',
 		invalidRequest: 'La solicitud no era válida.',

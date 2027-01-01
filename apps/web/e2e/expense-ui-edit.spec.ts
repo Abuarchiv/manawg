@@ -480,6 +480,11 @@ test.describe('expense edit payer', () => {
 		await editExpense(page, other.description);
 		await description.fill('Zweite geändert');
 		await keep();
+		// Looking at a kept edit does not throw it away.
+		await page.getByRole('button', { name: /^Zweite geändert/ }).click();
+		await expect(description).toHaveValue('Zweite geändert');
+		await form.getByRole('button', { name: 'Schließen' }).click();
+		await expect(form).toBeHidden();
 
 		await page.goto(`/wg/${SHARE_CODE}/expenses?new=1`);
 		await expect(form.getByRole('heading', { name: 'Neue Ausgabe' })).toBeVisible();

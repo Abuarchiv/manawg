@@ -22,7 +22,10 @@ export default {
 		unsure: 'Non è certo che il messaggio sia arrivato.',
 		offline: 'Per questo serve la connessione.',
 		failed: 'Invio non riuscito. Riprova tra un momento.',
-		behind: '{self, select, yes {Tocca a te pagare.} other {Tocca a {name} pagare.}}',
+		behind:
+			'{self, select, yes {Hai il debito più alto: tocca a te pagare.} other {{name} ha il debito più alto: tocca a {name} pagare.}}',
+		ask: 'Chiedi in chat',
+		askDraft: 'Vado a fare la spesa. Vi serve qualcosa?',
 	},
 	suggestions: {
 		lowStock: 'In esaurimento',
@@ -38,7 +41,7 @@ export default {
 		showMore: 'Mostra altro ({count, number})',
 		bought: '{count, plural, one {# comprato} other {# comprati}}',
 		clearBought: 'Rimuovi tutti',
-		clearBoughtAria: 'Rimuovi tutti ({count, number} comprati)',
+		clearBoughtAria: 'Rimuovi tutti (comprati: {count, number})',
 	},
 	stage: {
 		count: '{count, number}',
@@ -122,6 +125,8 @@ export default {
 		duplicate: '«{name}» è già in lista tra le cose da comprare.',
 		duplicateWithQuantity:
 			'«{name}» è già in lista tra le cose da comprare. Tocca l’articolo per cambiare la quantità.',
+		onList:
+			'Già in lista: {names}.{amounts, select, yes { Le nuove quantità non sono state applicate. Tocca un articolo per cambiarle.} other {}}',
 		clearNotAdmin: 'Solo gli admin possono rimuovere gli articoli comprati per tutta la casa.',
 		clearSubject: 'Impossibile rimuovere gli articoli comprati',
 	},

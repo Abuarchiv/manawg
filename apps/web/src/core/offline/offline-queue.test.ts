@@ -41,6 +41,20 @@ test('queued chore completion preserves the original due and assignee occurrence
 		completedAt: expected.expectedNextDueAt,
 	});
 
+	// Entered today for two days ago: only the completion moves back. An older entry
+	// time would let the queue expire the action early.
+	const now = Date.parse('2026-09-29T18:00:00.000Z');
+	const earlier = createQueuedChoreCompletion({
+		shareCode,
+		memberId,
+		choreId: '11111111-1111-4111-8111-111111111111',
+		...expected,
+		completedAt: Date.parse(expected.expectedNextDueAt),
+		now,
+	});
+	assert.equal(earlier.createdAt, new Date(now).toISOString());
+	assert.equal(getOfflineActionRequest(earlier).body.completedAt, expected.expectedNextDueAt);
+
 	const legacy = {
 		id: 'legacy',
 		type: 'chore.complete',

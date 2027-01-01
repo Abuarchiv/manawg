@@ -51,7 +51,7 @@ Start SHALL show "Für dich" with the current member's own chores, personal pend
 
 ### Requirement: Start lists only the next events
 
-Start SHALL list at most two events that are not over, up to the end of tomorrow in Europe/Berlin. It SHALL NOT list other members' chores.
+Start SHALL list at most two events that are not over, up to the end of tomorrow in the flat's time zone. It SHALL NOT list other members' chores.
 
 #### Scenario: An event is further away
 - **WHEN** the next event is the day after tomorrow or later
@@ -99,7 +99,7 @@ Changed views SHALL work at 320px and 390px in light and dark mode, retain at le
 
 ### Requirement: Own later chores are not listed as due
 
-An own chore that is four or more days away SHALL NOT be listed as a row on Start. When the top of Start shows the quiet strip instead of a chore, the strip SHALL name the member's next chore and its day. Overdue status SHALL be derived from the Europe/Berlin calendar day.
+An own chore that is four or more days away SHALL NOT be listed as a row on Start. When the top of Start shows the quiet strip instead of a chore, the strip SHALL name the member's next chore and its day. Overdue status SHALL be derived from the calendar day in the flat's time zone.
 
 #### Scenario: Own chore next week
 - **WHEN** a member's only chore is due in five days and no unassigned chore is due
