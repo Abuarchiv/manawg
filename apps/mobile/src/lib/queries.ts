@@ -27,6 +27,8 @@ import {
 } from '~/lib/hidden-members';
 import { type Flat, useFlat } from '~/lib/session';
 import { useToday } from '~/lib/use-today';
+import { useShoppingOutbox } from '~/lib/shopping-outbox';
+import { withWaiting } from '~/lib/shopping-waiting';
 
 export type Member = {
 	id: string;
@@ -60,6 +62,9 @@ export const queryClient = new QueryClient({
 		},
 	},
 });
+
+// A flat that is not open keeps its lists: there may be no connection when it is opened again.
+queryClient.setQueryDefaults(['flat'], { gcTime: Number.POSITIVE_INFINITY });
 
 if (Platform.OS !== 'web') {
 	AppState.addEventListener('change', (status) => focusManager.setFocused(status === 'active'));
@@ -99,8 +104,15 @@ function useFlatQuery<T>(
 }
 
 export const useDashboard = () => useFlatQuery<Dashboard>('dashboard');
-export const useShopping = (enabled = true) =>
-	useFlatQuery<{ items: ShoppingItem[] }>('shopping', { enabled });
+
+/** The list with the changes of this phone that are still on their way to the server. */
+export function useShopping(enabled = true) {
+	const { waiting } = useShoppingOutbox(useFlat().memberId);
+	return useFlatQuery<{ items: ShoppingItem[] }>('shopping', {
+		enabled,
+		select: (data) => ({ ...data, items: withWaiting(data.items, waiting) }),
+	});
+}
 
 /** Who is away now or later, whoever leaves first on top, like `useChores`. */
 export function useAbsences() {

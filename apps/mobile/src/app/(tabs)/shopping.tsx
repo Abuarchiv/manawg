@@ -22,9 +22,10 @@ import { useT } from '~/lib/i18n';
 import { openReport } from '~/lib/open-report';
 import { useMembers, useShopping } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
+import { useShoppingOutbox } from '~/lib/shopping-outbox';
 import { FACE, TOUCH, useColors } from '~/lib/theme';
 import { useFreshPurchases } from '~/lib/use-fresh-purchases';
-import { isPendingItem, useShoppingActions } from '~/lib/use-shopping-actions';
+import { useShoppingActions } from '~/lib/use-shopping-actions';
 
 /** The bought rows are not virtualised, so they come in steps. */
 const BOUGHT_STEP = 20;
@@ -45,7 +46,7 @@ function ShoppingPage() {
 	const flat = useFlat();
 	const shopping = useShopping();
 	const members = useMembers();
-	const { add, toggle, remove, clearBought, clearing, busyIds, settlingIds, rowKey } =
+	const { add, toggle, remove, clearBought, clearing, isBusy, settlingIds, rowKey } =
 		useShoppingActions();
 	const shown = useShownText();
 	const items = shopping.data?.items ?? [];
@@ -69,14 +70,15 @@ function ShoppingPage() {
 			name: shown(item.addedByMemberId, item.name),
 			quantity: item.quantity && shown(item.addedByMemberId, item.quantity),
 		},
-		busy: busyIds.has(item.id) || isPendingItem(item),
+		busy: isBusy(item),
 		removable: item.addedByMemberId === flat.memberId || members.data?.viewerIsAdmin === true,
-		onToggle: () => void toggle(item),
+		onToggle: () => toggle(item),
 		onRemove: () => void remove(item),
 		onReport:
 			item.addedByMemberId === flat.memberId ? undefined : () => openReport('shopping', item.id),
 	});
 	const purchases = useFreshPurchases(bought);
+	const { waiting } = useShoppingOutbox(flat.memberId);
 
 	// A new item goes to the end of the grid: while someone types it comes into view above the
 	// field, as on the web.
@@ -113,6 +115,17 @@ function ShoppingPage() {
 				>
 					{() => (
 						<LayoutAnimationConfig skipEntering>
+							{waiting.some((entry) => entry.tried) ? (
+								<Typography
+									variant="meta"
+									color="mutedForeground"
+									accessibilityLiveRegion="polite"
+									// Close to the line about the connection, which it belongs to.
+									style={shopping.error ? { marginTop: -12 } : null}
+								>
+									{t('offline.copy.remaining', { count: waiting.length })}
+								</Typography>
+							) : null}
 							{open.length > 0 ? (
 								<Moving
 									onLayout={({ nativeEvent: { layout } }) => {

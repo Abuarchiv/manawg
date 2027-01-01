@@ -13,6 +13,7 @@ import { useT } from '~/lib/i18n';
 import { openReport } from '~/lib/open-report';
 import { useMembers, useShopping } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
+import { useShoppingOutbox } from '~/lib/shopping-outbox';
 import { useIsOpen } from '~/lib/use-is-open';
 import { useShoppingActions } from '~/lib/use-shopping-actions';
 
@@ -22,7 +23,9 @@ export default function ItemSheet() {
 	const t = useT();
 	const shopping = useShopping();
 	const shownText = useShownText();
-	const found = shopping.data?.items.find((item) => item.id === id);
+	// An item opened before it reached the server has an id of its own by now.
+	const { firstIds } = useShoppingOutbox(useFlat().memberId);
+	const found = shopping.data?.items.find((item) => item.id === id || firstIds.get(item.id) === id);
 	// Stays on the sheet while it slides away after the item has left the list.
 	const [shown, setShown] = useState(found);
 	if (found && found !== shown) setShown(found);

@@ -134,6 +134,9 @@ settled.
     bought items at once.
   - What flatmates owe each other is folded away on the Money page, and the sheet of a flatmate shows
     what is open between the two of you.
+  - Without a connection the app opens with the lists as they last were, also after it was closed.
+    Shopping goes on: what you tick off or add waits on the phone and is sent once there is a
+    connection. Before, the app stayed empty and every tick jumped back.
   - Whoever is alone in a flat finds the invitation on the start page.
   - Closing an expense or a chore with unsaved changes asks first, also on a swipe or the back
     button.

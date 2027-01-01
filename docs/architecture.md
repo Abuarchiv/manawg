@@ -237,6 +237,11 @@ Keeping the key on 429 is safe because no route stores a 429 as a replayable res
   `replay-retention.ts`) are not resent automatically and need manual review in settings.
   Edited actions, missing local images and some server errors also require review.
 
+The native app has a smaller one of its own in `apps/mobile/src/lib`: `shopping-outbox.ts` keeps
+added and ticked shopping items on the phone under the same kind of key, and `use-send-shopping.ts`
+sends them in order. `kept-state.ts` stores the flats and the last answer of each list, and removes
+them when the person signs out.
+
 ## Client data sync
 
 `core/sync/use-synced-collection.ts` keeps one server collection in sync on the client. It owns
