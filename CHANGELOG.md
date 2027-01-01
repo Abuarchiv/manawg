@@ -142,6 +142,8 @@ settled.
 - Marking an expense as paid names what has been paid to the same person since, because a recorded
   payment leaves the single expense open and the money could be counted twice.
 - The link of a request to swap a chore opens the chore with its button to take it over.
+- After an invitation by email the address is named. If it already had one today, the sheet says to
+  share the link instead. The card on the start page then names the day, as it did for its own link.
 - Moving somebody out says which fixed costs pause because of it. A due fixed cost with somebody who
   moved out opens its own page, which says what to do, instead of an expense that cannot be saved.
 - The first visit to the chat starts at the first message since you moved in, with the line above

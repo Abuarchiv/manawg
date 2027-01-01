@@ -168,10 +168,11 @@ export default {
 		rateLimited: 'Te veel uitnodigingen tegelijk. Probeer het over een uur opnieuw.',
 		mailUnavailable: 'De e-mail kon niet worden verzonden. Deel in plaats daarvan de link.',
 		failed: 'Dat is niet gelukt. Probeer het opnieuw.',
-		duplicate: 'Dit adres heeft vandaag al een uitnodiging ontvangen.',
+		duplicate:
+			'Dit adres heeft vandaag al een uitnodiging ontvangen. Deel in plaats daarvan de link.',
 		unconfirmed:
 			'De uitnodiging is waarschijnlijk onderweg, maar de bezorging is niet bevestigd. Komt ze niet aan, deel dan de uitnodigingslink.',
-		sent: 'De uitnodiging is onderweg.',
+		sent: 'De uitnodiging aan {email} is onderweg.',
 		label: 'Uitnodigen per e-mail',
 		placeholder: 'naam@voorbeeld.nl',
 		sending: 'Uitnodiging versturen…',

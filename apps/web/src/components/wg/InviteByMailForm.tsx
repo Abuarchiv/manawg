@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
+import { rememberInviteShared } from '@/components/wg/invite-share';
 import { NETWORK_ERROR_CODE } from '@/core/http/error-codes';
 import { apiFetch } from '@/core/infra/api-client';
 import { cn } from '@/shared/lib/cn';
@@ -71,6 +72,7 @@ export function InviteByMailForm({ shareCode, memberId, onSent }: Props) {
 			return;
 		}
 		setEmail('');
+		if (res.data.status !== 'duplicate') rememberInviteShared(memberId);
 		onSent?.();
 		setMessage({
 			tone: 'ok',
@@ -79,7 +81,7 @@ export function InviteByMailForm({ shareCode, memberId, onSent }: Props) {
 					? t('duplicate')
 					: res.data.status === 'unconfirmed'
 						? t('unconfirmed')
-						: t('sent'),
+						: t('sent', { email: email.trim() }),
 		});
 	}
 
@@ -130,7 +132,7 @@ export function InviteByMailForm({ shareCode, memberId, onSent }: Props) {
 				aria-live="polite"
 				className={cn(
 					// Two lines at once: a message then takes the place of the hint without moving the sheet.
-					'min-h-[2lh] px-5 text-meta text-balance text-muted-foreground',
+					'min-h-[2lh] px-5 text-meta text-balance [overflow-wrap:anywhere] text-muted-foreground',
 					message?.tone === 'error' && 'text-destructive-text',
 					message?.tone === 'ok' && 'text-foreground',
 				)}

@@ -10,7 +10,12 @@ import { Skeleton } from '@/components/ui/skeleton';
 import { useToast } from '@/components/ui/Toast';
 import { FormDisclosure } from '@/components/wg/FormDisclosure';
 import { InviteByMailForm } from '@/components/wg/InviteByMailForm';
-import { type CreatedInvite, inviteShareMessage, shareInvite } from '@/components/wg/invite-share';
+import {
+	type CreatedInvite,
+	inviteShareMessage,
+	rememberInviteShared,
+	shareInvite,
+} from '@/components/wg/invite-share';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { SheetBar } from '@/components/wg/SheetBar';
 import {
@@ -67,12 +72,14 @@ function InviteTicket({ link }: { link: InviteLink }) {
 
 	async function share({ url, expiresAt }: CreatedInvite): Promise<void> {
 		const outcome = await shareInvite(render(inviteShareMessage(wg.name, url, expiresAt)));
+		if (outcome === 'shared' || outcome === 'copied') rememberInviteShared(identity.memberId);
 		if (outcome === 'copied') toast.success(t('shared'));
 		if (outcome === 'failed') toast.error(t('shareFailed'));
 	}
 
 	async function copy({ id, url }: CreatedInvite): Promise<void> {
 		if (await copyText(url)) {
+			rememberInviteShared(identity.memberId);
 			setCopiedId(id);
 			toast.success(t('copied'));
 		} else toast.error(t('copyFailed'));

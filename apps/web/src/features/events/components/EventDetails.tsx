@@ -50,7 +50,7 @@ export function EventDetails({
 	picture: HTMLElement | null;
 	/** The API lets only its creator and WG admins change an event. */
 	canEdit: boolean;
-	/** It no longer exists, so nothing can be done with it. */
+	/** Somebody deleted it just now: to read, with nothing left to do. */
 	gone: boolean;
 	error: string | null;
 	onEdit: () => void;
