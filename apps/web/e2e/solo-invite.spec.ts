@@ -641,6 +641,13 @@ test.describe('Start page', () => {
 	});
 
 	test('with a flatmate the welcome names them and leads to the first entry', async ({ page }) => {
+		// A time of day, as earlier versions stored it for a flat with one member, does not hide it.
+		await page.addInitScript(
+			(key) => {
+				if (localStorage.getItem(key) === null) localStorage.setItem(key, String(Date.now()));
+			},
+			`manawg:start-welcome-dismissed:${E2E_EXISTING_WG.id}:${FIXTURE_WG.memberId}`,
+		);
 		await mockEmptyLists(page, DUO_BASE);
 		await open(page, FIXTURE_WG.shareCode);
 		await expect(

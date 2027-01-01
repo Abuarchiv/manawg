@@ -203,7 +203,7 @@ export default {
 		failedBadge: 'Não foi possível partilhar. Copia antes o link.',
 		toFlat: 'Ir para a tua casa',
 		inviteLater: 'Convidar mais tarde',
-		why: 'Envia o link aos teus colegas de casa: a dois, a escala de limpezas vai rodando e as despesas são divididas entre vocês.',
+		why: 'Envia o link aos teus colegas de casa: a dois, a escala de limpezas alterna entre vocês e as despesas são divididas.',
 		copyLinkShort: 'Copiar link',
 		qr: 'Código QR',
 		qrTitle: 'Lê o código para entrar',

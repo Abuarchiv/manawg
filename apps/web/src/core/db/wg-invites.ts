@@ -93,7 +93,7 @@ export type SoloInvite =
 /**
  * The invite row of a WG with exactly one active member: its newest invitation, or a fresh one
  * (same defaults as the invite screen) once that one has expired, been used up or revoked. Runs
- * behind the WG row lock, so two tabs opening the card at once create one link, not two.
+ * behind the WG row lock, so two tabs showing the row at once create one link, not two.
  */
 export async function currentSoloInvite(wgId: string, memberId: string): Promise<SoloInvite> {
 	return withTransaction(async (tx) => {

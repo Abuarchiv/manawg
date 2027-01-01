@@ -194,7 +194,7 @@ export default {
 		failedBadge: 'Nie udało się udostępnić. Zamiast tego skopiuj link.',
 		toFlat: 'Do mieszkania',
 		inviteLater: 'Zaproś później',
-		why: 'Wyślij współlokatorom link: razem sprzątacie na zmianę według grafiku, a wydatki dzielą się między was.',
+		why: 'Wyślij współlokatorom link: sprzątacie wtedy na zmianę według grafiku, a wydatki dzielicie między siebie.',
 		copyLinkShort: 'Kopiuj link',
 		qr: 'Kod QR',
 		qrTitle: 'Zeskanuj, aby dołączyć',

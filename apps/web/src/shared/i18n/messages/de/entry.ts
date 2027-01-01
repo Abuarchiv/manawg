@@ -192,7 +192,7 @@ export default {
 		failedBadge: 'Teilen fehlgeschlagen. Kopiere stattdessen den Link.',
 		toFlat: 'Zur WG',
 		inviteLater: 'Später einladen',
-		why: 'Schick deinen Mitbewohnern den Link: Zu zweit wechselt sich der Putzplan ab und die Kasse teilt eure Ausgaben auf.',
+		why: 'Schick deinen Mitbewohnern den Link: Zu zweit wechselt ihr euch im Putzplan ab und teilt eure Ausgaben auf.',
 		copyLinkShort: 'Link kopieren',
 		qr: 'QR-Code',
 		qrTitle: 'Zum Beitreten scannen',

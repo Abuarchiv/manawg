@@ -200,7 +200,7 @@ export default {
 		failedBadge: 'Delen is mislukt. Kopieer in plaats daarvan de link.',
 		toFlat: 'Naar je huis',
 		inviteLater: 'Later uitnodigen',
-		why: 'Stuur je huisgenoten de link: met z’n tweeën wisselen jullie elkaar af in het schoonmaakrooster en worden jullie uitgaven verdeeld.',
+		why: 'Stuur je huisgenoten de link: met z’n tweeën wisselen jullie elkaar af met schoonmaken en worden jullie uitgaven verdeeld.',
 		copyLinkShort: 'Link kopiëren',
 		qr: 'QR-code',
 		qrTitle: 'Scan om deel te nemen',
