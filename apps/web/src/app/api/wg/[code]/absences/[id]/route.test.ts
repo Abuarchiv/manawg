@@ -44,6 +44,7 @@ mock.module('@/core/db', {
 		},
 	},
 });
+mock.module('@/core/db/transaction', { namedExports: { withTransaction: async () => undefined } });
 // The guard keeps its rule: the owner or a WG admin passes, anyone else is refused.
 mock.module('@/core/guards/admin', {
 	namedExports: {
