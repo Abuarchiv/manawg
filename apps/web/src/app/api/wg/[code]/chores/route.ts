@@ -25,6 +25,7 @@ import { checkRateLimit, wgWriteLimiter } from '@/core/rate-limit';
 import { persistWarningOrDrop } from '@/core/replay-warning';
 import { dayKeyOf, instantAtWallTimeOrAfterGap } from '@/core/utils/flat-day';
 import { MS_PER_DAY } from '@/core/utils/time';
+import { weekStartOf } from '@/core/utils/week-start';
 import { isRecurringAnchorAllowed } from '@/core/validators/recurring-due-date';
 import { computeOpenGapsByMember } from '@/features/chores/chore-fairness';
 import {
@@ -107,8 +108,9 @@ export const GET = withWgRoute('chores GET', async (req, { code }) => {
 	const today = dayKeyOf(new Date(now), timeZone);
 	const startOf = (day: string) => instantAtWallTimeOrAfterGap(day, 0, timeZone) ?? new Date(now);
 	const monthStart = startOf(`${today.slice(0, 7)}-01`);
-	const monday = new Date(Date.parse(`${today}T12:00:00Z`) - weekdayIndex(today) * MS_PER_DAY);
-	const weekStart = startOf(monday.toISOString().slice(0, 10));
+	const daysBefore = weekdayIndex(today, weekStartOf(auth.wg));
+	const firstDay = new Date(Date.parse(`${today}T12:00:00Z`) - daysBefore * MS_PER_DAY);
+	const weekStart = startOf(firstDay.toISOString().slice(0, 10));
 	// Only the latest completion per chore, this week's completions and this month's per-member
 	// counts are returned, so load exactly that instead of the full history. The
 	// (chore_id, completed_at) index serves the DISTINCT ON; counts keep the

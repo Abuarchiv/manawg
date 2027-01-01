@@ -6,6 +6,7 @@ import { countOwnDueChores } from '@/components/wg/own-due-chores';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { refreshCachedFetch } from '@/core/hooks/use-cached-fetch';
 import { usePendingSet } from '@/core/hooks/use-pending-set';
+import { weekStartOf } from '@/core/utils/week-start';
 import {
 	type AbsenceInput,
 	getAbsentAssigneeChoreIds,
@@ -268,7 +269,7 @@ export function useChoresPage() {
 		restart,
 		showSkeleton,
 		starter,
-		weeks: planWeeks(chores, data.weekCompletions, wg.timeZone),
+		weeks: planWeeks(chores, data.weekCompletions, wg.timeZone, undefined, weekStartOf(wg)),
 	};
 }
 

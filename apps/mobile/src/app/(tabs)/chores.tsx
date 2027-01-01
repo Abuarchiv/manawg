@@ -3,6 +3,7 @@ import { type ReactNode, useState } from 'react';
 import { View } from 'react-native';
 import { LayoutAnimationConfig } from 'react-native-reanimated';
 import { dayKeyOf } from '@/core/utils/flat-day';
+import { weekStartOf } from '@/core/utils/week-start';
 import { dueAtForDay, dueDayKey } from '@/features/chores/chore-due-date';
 import {
 	calendarDayDistance,
@@ -66,6 +67,7 @@ export default function Chores() {
 		chores.data?.weekCompletions,
 		flat.timeZone,
 		today,
+		weekStartOf(flat),
 	);
 	const week = turned ? nextWeek : thisWeek;
 	const picked = week.find(({ key }) => key === day);

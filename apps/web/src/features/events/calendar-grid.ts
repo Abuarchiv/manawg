@@ -1,3 +1,4 @@
+import { daysIntoWeek, type WeekStart } from '@/core/utils/week-start';
 import { type EventOccurrence, eventOverlapsCalendarDay } from '@/features/events/events';
 
 /** A chore due date shown in the month grid like an event dot. */
@@ -30,15 +31,6 @@ function endOfMonth(date: Date): Date {
 	return new Date(date.getFullYear(), date.getMonth() + 1, 0);
 }
 
-function startOfWeekMonday(date: Date): Date {
-	const copy = new Date(date);
-	const dow = copy.getDay();
-	const diff = dow === 0 ? -6 : 1 - dow;
-	copy.setDate(copy.getDate() + diff);
-	copy.setHours(0, 0, 0, 0);
-	return copy;
-}
-
 export function sameDay(a: Date, b: Date): boolean {
 	return (
 		a.getFullYear() === b.getFullYear() &&
@@ -51,12 +43,13 @@ export function buildDays(
 	month: Date,
 	occurrences: EventOccurrence[],
 	choresByDay: Map<string, ChoreOccurrence[]>,
+	weekStart?: WeekStart,
 ): DayCell[] {
 	const first = startOfMonth(month);
 	const last = endOfMonth(month);
-	const gridStart = startOfWeekMonday(first);
 	const days: DayCell[] = [];
-	const cursor = new Date(gridStart);
+	const cursor = new Date(first);
+	cursor.setDate(1 - daysIntoWeek(first.getDay(), weekStart));
 	while (cursor <= last || days.length % 7 !== 0 || days.length === 0) {
 		const dayDate = new Date(cursor);
 		const dayOcc = occurrences.filter((occ) => eventOverlapsCalendarDay(occ, dayDate));

@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { weekStartOf } from '../src/core/utils/week-start';
 import { planWeeks, weekdayIndex } from '../src/features/chores/chore-week';
 
 const chore = (id: string, nextDueAt: string, lastCompletedAt: string | null = null) => ({
@@ -23,6 +24,22 @@ test('the calendar runs from Monday to Sunday over two weeks, across the year', 
 		],
 	);
 	assert.equal(weekdayIndex('2026-12-27'), 6);
+});
+
+test('the week begins on the day usual in the country of the flat', () => {
+	const week = (currency: string, timeZone: string) =>
+		planWeeks(
+			[],
+			[],
+			timeZone,
+			Date.parse('2027-01-02T12:00:00Z'),
+			weekStartOf({ currency, timeZone }),
+		)[0]?.map(({ key }) => key);
+	assert.equal(week('USD', 'America/New_York')?.[0], '2026-12-27');
+	assert.equal(week('EGP', 'Africa/Cairo')?.[0], '2027-01-02');
+	assert.equal(week('GBP', 'Europe/London')?.[0], '2026-12-28');
+	assert.equal(week('USD', 'Europe/Berlin')?.[0], '2026-12-28');
+	assert.equal(week('AUD', 'Australia/Sydney')?.[0], '2026-12-28');
 });
 
 test('a chore stands on its Berlin due day and on the day it was last done', () => {

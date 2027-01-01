@@ -108,7 +108,6 @@ export const metadata: Metadata = {
 		description: metaDescription,
 		images: ['/opengraph-image'],
 	},
-	manifest: '/manifest.webmanifest',
 	icons: {
 		icon: [
 			{ url: '/favicon.svg?v=7', type: 'image/svg+xml' },
@@ -165,6 +164,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 				<meta name="apple-mobile-web-app-status-bar-style" content="default" />
 				<meta name="apple-mobile-web-app-title" content="ManaWG" />
 				<link rel="apple-touch-icon" href="/apple-touch-icon.png?v=6" />
+				{/* With cookies, so that its shortcuts are in the chosen language; the metadata field sends none. */}
+				<link rel="manifest" href="/manifest.webmanifest" crossOrigin="use-credentials" />
 				{/* Catch the beforeinstallprompt event before React mounts: the browser fires it only once.
 				    A plain inline script, because next/script beforeInteractive waits for the runtime chunks. */}
 				<script
