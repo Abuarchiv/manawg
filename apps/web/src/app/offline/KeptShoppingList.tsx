@@ -5,8 +5,8 @@ import { useState } from 'react';
 import { Checkbox } from '@/components/ui/checkbox';
 import { SectionHead } from '@/components/wg/SectionHead';
 import {
-	discardQueuedEntry,
 	enqueueOfflineAction,
+	removeQueuedAction,
 	updateOfflineQueue,
 } from '@/core/offline/offline-client';
 import { createQueuedShoppingUpdate, type OfflineAction } from '@/core/offline/offline-queue';
@@ -47,12 +47,13 @@ export function KeptShoppingList({
 	const target = { shareCode, memberId: kept.memberId };
 
 	async function save(item: ShoppingItem, bought: boolean): Promise<boolean> {
-		if (entryOf(item, queue)?.type === 'shopping.create') {
+		const entry = entryOf(item, queue);
+		if (entry?.type === 'shopping.create') {
 			return updateOfflineQueue((actions) =>
 				withQueuedCreateBought(actions, { ...target, itemId: item.id }, bought),
 			);
 		}
-		if (!bought) return (await discardQueuedEntry(shareCode, item.id)) !== 'storage_blocked';
+		if (!bought) return !entry || removeQueuedAction(entry.id);
 		const update = createQueuedShoppingUpdate({
 			wgId: kept.wgId,
 			...target,
