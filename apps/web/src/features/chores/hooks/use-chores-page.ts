@@ -235,6 +235,8 @@ export function useChoresPage() {
 			cancel: absenceActions.cancelAbsence,
 			add: absenceActions.addAbsence,
 			adding: isPending(pendingKeys.ABSENCE_ADD),
+			save: absenceActions.changeAbsence,
+			saving: (id: string) => isPending(pendingKeys.absenceChange(id)),
 			remove: absenceActions.removeAbsence,
 			removing: (id: string) => isPending(pendingKeys.absenceRemove(id)),
 			error: absenceActions.absenceError,

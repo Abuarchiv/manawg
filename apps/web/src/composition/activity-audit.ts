@@ -43,6 +43,7 @@ const CHANGES: Readonly<Record<string, ActivityChange>> = {
 	'announcement.comment.created': 'answered',
 	'announcement.comment.updated': 'answerEdited',
 	'announcement.comment.deleted': 'answerDeleted',
+	'absence.updated': 'edited',
 	'absence.deleted': 'deleted',
 	'shopping.updated': 'edited',
 	'shopping.reopened': 'relisted',

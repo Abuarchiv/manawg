@@ -218,6 +218,9 @@ export default {
 	absence: {
 		title: 'Evde olmayanlar',
 		add: 'Evde olmama kaydı ekle',
+		change: 'Evde olmama kaydını değiştir',
+		changeAria: '{name} için evde olmama kaydını değiştir ({range})',
+		changed: 'Evde olmama kaydı değiştirildi.',
 		more: '{count, plural, one { ve # kişi daha} other { ve # kişi daha}}',
 		emptyTitle: 'Herkes evde',
 		explain: 'Evde olmayanlara o süre boyunca yeni görev verilmez.',

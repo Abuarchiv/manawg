@@ -21,8 +21,11 @@ import {
 	syncOfflineActions,
 } from '@/core/offline/offline-client';
 import type { OfflineAction } from '@/core/offline/offline-queue';
+import { readKeptList } from '@/features/shopping/kept-list';
+import { overlayQueuedShopping } from '@/features/shopping/shopping-toggle';
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
+import { entryOf, KeptShoppingList } from './KeptShoppingList';
 import { getAccountMemberships } from './offline-page-helpers';
 import { UnsentEntries } from './UnsentEntries';
 
@@ -151,6 +154,21 @@ export function OfflineClient() {
 		(latest, wg) => (!latest || wg.lastVisitedAt > latest.lastVisitedAt ? wg : latest),
 		null,
 	);
+	// Online the flat itself is one tap away.
+	const local = status === 'offline' || status === 'unreachable';
+	const kept = local && lastWg ? readKeptList(lastWg.code) : null;
+	const keptItems =
+		kept && lastWg
+			? overlayQueuedShopping(kept.items, queue, {
+					shareCode: lastWg.code,
+					memberId: kept.memberId,
+				})
+			: [];
+	// The list shows its own entries where they belong, except those that need a decision.
+	const inList = new Set(keptItems.map((item) => entryOf(item, queue)));
+	const waitingElsewhere = queue.filter(
+		(entry) => needsManualOfflineResolution(entry) || !inList.has(entry),
+	);
 	const checking = rechecking || status === 'checking';
 	const title = t(`title.${status}`);
 	// While something waits online, the list says it.
@@ -167,9 +185,18 @@ export function OfflineClient() {
 			photo="lyre"
 			tall
 		>
-			{waiting && (
+			{kept && lastWg && keptItems.length > 0 && (
+				<KeptShoppingList
+					shareCode={lastWg.code}
+					kept={kept}
+					items={keptItems}
+					queue={queue}
+					onFailed={() => setNotice(t('tickFailed'))}
+				/>
+			)}
+			{waitingElsewhere.length > 0 && (
 				<UnsentEntries
-					entries={queue}
+					entries={waitingElsewhere}
 					editHref={online && queuedWg ? wgHref(queuedWg.code, '/settings#data') : null}
 					onDiscardFailed={() => setNotice(t('discardFailed'))}
 				/>

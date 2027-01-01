@@ -9,9 +9,6 @@ const ownerId = '44444444-4444-4444-8444-444444444444';
 const memberAbsences = { id: 'id', wgId: 'wgId', memberId: 'memberId' };
 const state = { absenceOwnerId: ownerId, isAdmin: false, deletes: 0, audits: 0 };
 
-mock.module('drizzle-orm', {
-	namedExports: { and: (...parts: unknown[]) => parts, eq: (...parts: unknown[]) => parts },
-});
 mock.module('@/core/audit', {
 	namedExports: {
 		recordAuditEvent: async () => {

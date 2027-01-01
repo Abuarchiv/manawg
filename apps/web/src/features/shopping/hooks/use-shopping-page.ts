@@ -6,6 +6,7 @@ import { hideStaleNetworkError } from '@/core/sync/collection-overlay';
 import { useSyncedCollection } from '@/core/sync/use-synced-collection';
 import type { ShoppingItem } from '@/features/shopping/components/shopping-types';
 import { useShoppingAdd } from '@/features/shopping/hooks/use-shopping-add';
+import { keepList } from '@/features/shopping/kept-list';
 import { overlayQueuedShopping } from '@/features/shopping/shopping-toggle';
 import { isTempItemId } from '@/features/shopping/shopping-view';
 import { type Message, useMessage } from '@/shared/i18n/message';
@@ -81,13 +82,16 @@ export function useShoppingPage({
 	const { items, commit, pending, refreshCount } = shopping;
 	const loadCollection = shopping.load;
 
+	const { id: wgId, shareCode } = wg;
 	const load = useCallback(
 		async (silent = false, afterMutation = false): Promise<void> => {
 			const result = await loadCollection({ silent, afterMutation });
 			if (result) setSettled(true);
-			if (result?.ok) void refreshInventory();
+			if (!result?.ok) return;
+			keepList({ id: wgId, shareCode }, identity.memberId, result.data.items);
+			void refreshInventory();
 		},
-		[loadCollection, refreshInventory],
+		[loadCollection, refreshInventory, wgId, shareCode, identity.memberId],
 	);
 
 	const ctx: ShoppingActionContext = {

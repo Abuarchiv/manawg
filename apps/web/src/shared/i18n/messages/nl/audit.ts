@@ -8,6 +8,7 @@ const have = v('hebt', 'heeft');
 export default {
 	summary: '{actorName} {text}',
 	absenceCreated: { feed: `${have} een afwezigheid ingevoerd.` },
+	absenceUpdated: { feed: `${have} een afwezigheid gewijzigd.` },
 	absenceDeleted: { feed: `${have} een afwezigheid verwijderd.` },
 	announcementCommentCreated: { feed: `${have} een antwoord geschreven.` },
 	announcementCommentUpdated: { feed: `${have} een antwoord bewerkt.` },

@@ -216,6 +216,9 @@ export default {
 	absence: {
 		title: 'Time away',
 		add: 'Add time away',
+		change: 'Change time away',
+		changeAria: 'Change time away for {name} ({range})',
+		changed: 'Time away changed.',
 		more: '{count, plural, one { and # more} other { and # more}}',
 		emptyTitle: 'Nobody is away',
 		explain: 'People who are away get no new tasks during that time.',

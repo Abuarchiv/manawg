@@ -219,6 +219,9 @@ export default {
 	absence: {
 		title: 'Nieobecności',
 		add: 'Dodaj nieobecność',
+		change: 'Zmień nieobecność',
+		changeAria: 'Zmień nieobecność: {name} ({range})',
+		changed: 'Zmieniono nieobecność.',
 		more: '{count, plural, one { i jeszcze #} few { i jeszcze #} many { i jeszcze #} other { i jeszcze #}}',
 		emptyTitle: 'Wszyscy są na miejscu',
 		explain: 'Osoby poza domem nie dostają w tym czasie nowych zadań.',

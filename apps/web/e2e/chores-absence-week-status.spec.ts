@@ -197,6 +197,60 @@ test.describe('chore absence cache', () => {
 		expect(deleteCalls).toBe(0);
 	});
 
+	test('a tap on an absence changes it, and a refused change keeps what was typed', async ({
+		page,
+	}) => {
+		const shareCode = FIXTURE_WG.shareCode;
+		let absence = {
+			id: 'absence-holiday',
+			memberId: FIXTURE_WG.memberId,
+			memberName: 'Alex',
+			startDate: '2026-01-01T00:00:00.000Z',
+			endDate: '2099-12-31T00:00:00.000Z',
+			reason: 'Urlaub',
+		};
+		const sent: unknown[] = [];
+		await setupMember(page);
+		await page.route(`**/api/wg/${shareCode}/chores`, (route) =>
+			route.fulfill({ json: { chores: [], monthCompletions: {} } }),
+		);
+		await page.route(`**/api/wg/${shareCode}/absences`, (route) =>
+			route.fulfill({ json: { absences: [absence] } }),
+		);
+		await page.route(`**/api/wg/${shareCode}/absences/${absence.id}`, (route) => {
+			expect(route.request().method()).toBe('PATCH');
+			const body = route.request().postDataJSON();
+			sent.push(body);
+			if (sent.length === 1)
+				return route.fulfill({ status: 409, json: { error: 'absence_overlaps_existing' } });
+			absence = { ...absence, ...body };
+			return route.fulfill({ json: { absence } });
+		});
+
+		await navigateToFeature(page, `/wg/${shareCode}/chores`);
+		await dismissOnboarding(page);
+		await openAbsences(page);
+		const row = page.locator(`#absence-${absence.id}`);
+		await row.getByRole('button', { name: /^Abwesenheit von Alex ändern/ }).click();
+		const sheet = page.getByRole('dialog', { name: 'Abwesenheit ändern' });
+		const reason = sheet.getByPlaceholder(/^Grund/);
+		await expect(reason).toHaveValue('Urlaub');
+		await reason.fill('Zu Hause');
+		const save = sheet.getByRole('button', { name: 'Abwesenheit speichern' });
+		await save.click();
+		await expect(sheet.getByRole('alert')).toBeVisible();
+		await expect(reason).toHaveValue('Zu Hause');
+		await save.click();
+
+		await expect(row).toContainText('Zu Hause');
+		expect(sent).toHaveLength(2);
+		expect(sent[1]).toEqual({
+			startDate: '2025-12-31T23:00:00.000Z',
+			endDate: '2099-12-31T22:59:59.999Z',
+			reason: 'Zu Hause',
+		});
+	});
+
 	test('the plan, the absences and the month are headings in the page outline', async ({
 		page,
 	}) => {

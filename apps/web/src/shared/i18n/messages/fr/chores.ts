@@ -222,6 +222,9 @@ export default {
 	absence: {
 		title: 'Absences',
 		add: 'Ajouter une absence',
+		change: 'Modifier l’absence',
+		changeAria: 'Modifier l’absence de {name} ({range})',
+		changed: 'Absence modifiée.',
 		more: '{count, plural, one { et # autre} other { et # autres}}',
 		emptyTitle: 'Tout le monde est là',
 		explain: 'Une personne absente ne reçoit pas de nouvelles tâches pendant ce temps.',

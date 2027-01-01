@@ -217,6 +217,9 @@ export default {
 	absence: {
 		title: 'Abwesenheiten',
 		add: 'Abwesenheit eintragen',
+		change: 'Abwesenheit ändern',
+		changeAria: 'Abwesenheit von {name} ändern ({range})',
+		changed: 'Abwesenheit geändert.',
 		more: '{count, plural, one { und # weitere} other { und # weitere}}',
 		emptyTitle: 'Niemand ist weg',
 		explain: 'Wer weg ist, bekommt in der Zeit keine neuen Aufgaben.',

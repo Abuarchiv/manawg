@@ -10,6 +10,7 @@ type Case = [eventType: string, metadata: Record<string, unknown>, summary: stri
 /** German summaries as stored in the summary column. */
 const GERMAN_SUMMARIES: Case[] = [
 	['absence.created', {}, 'Anna hat eine Abwesenheit eingetragen.'],
+	['absence.updated', {}, 'Anna hat eine Abwesenheit geändert.'],
 	['absence.deleted', {}, 'Anna hat eine Abwesenheit entfernt.'],
 	['announcement.comment.created', {}, 'Anna hat eine Antwort geschrieben.'],
 	['announcement.comment.updated', {}, 'Anna hat eine Antwort bearbeitet.'],

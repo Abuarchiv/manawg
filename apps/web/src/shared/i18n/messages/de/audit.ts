@@ -3,6 +3,7 @@ export default {
 	absenceCreated: {
 		feed: '{self, select, yes {hast} other {hat}} eine Abwesenheit eingetragen.',
 	},
+	absenceUpdated: { feed: '{self, select, yes {hast} other {hat}} eine Abwesenheit geändert.' },
 	absenceDeleted: {
 		feed: '{self, select, yes {hast} other {hat}} eine Abwesenheit entfernt.',
 	},

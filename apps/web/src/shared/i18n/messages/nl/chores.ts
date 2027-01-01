@@ -222,6 +222,9 @@ export default {
 	absence: {
 		title: 'Afwezigheid',
 		add: 'Afwezigheid invoeren',
+		change: 'Afwezigheid wijzigen',
+		changeAria: 'Afwezigheid van {name} wijzigen ({range})',
+		changed: 'Afwezigheid gewijzigd.',
 		more: '{count, plural, one { en nog #} other { en nog #}}',
 		emptyTitle: 'Niemand is weg',
 		explain: 'Wie weg is, krijgt in die periode geen nieuwe taken.',

@@ -8,6 +8,7 @@ export const pendingKeys = {
 	/** Confirmed by the server; the row still shows its check before the plan moves on. */
 	completed: (choreId: string): string => `${choreId}:completed`,
 	absenceRemove: (absenceId: string): string => `absence:${absenceId}:remove`,
+	absenceChange: (absenceId: string): string => `absence:${absenceId}:change`,
 	ABSENCE_ADD: 'absence:add',
 	CHORE_ADD: 'chore:add',
 } as const;

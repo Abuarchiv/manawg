@@ -7,6 +7,7 @@ const same = (sentence: string) => `{self, select, yes {${sentence}} other {${se
 export default {
 	summary: '{actorName} {text}',
 	absenceCreated: { feed: same('added time away.') },
+	absenceUpdated: { feed: same('changed time away.') },
 	absenceDeleted: { feed: same('removed time away.') },
 	announcementCommentCreated: { feed: same('wrote a reply.') },
 	announcementCommentUpdated: { feed: same('updated a reply.') },

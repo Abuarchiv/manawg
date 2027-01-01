@@ -318,6 +318,7 @@ function SheetBody({
 						id="chore-done-day"
 						label={t('doneOn')}
 						value={doneDay}
+						today={today}
 						empty={t('today', { date: shortDay(new Date().toISOString(), locale, wg.timeZone) })}
 						min={first}
 						max={today}

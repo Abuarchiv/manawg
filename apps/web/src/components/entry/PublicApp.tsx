@@ -29,6 +29,7 @@ import { buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { NavItem } from '@/components/wg/NavItem';
 import { StageSheet } from '@/components/wg/Stage';
+import { getLocalAccount } from '@/core/auth/local-account';
 import { invitePath, isInviteToken } from '@/core/utils/invite-token';
 import { cn } from '@/shared/lib/cn';
 
@@ -36,6 +37,9 @@ import { cn } from '@/shared/lib/cn';
 const startStage = (room: string): CSSProperties => ({
 	minHeight: `calc(100svh - ${room} - var(--install-prompt-space, 0px))`,
 });
+
+const canOpenOfflinePage = (): boolean =>
+	!navigator.onLine && Boolean(navigator.serviceWorker?.controller && getLocalAccount());
 
 export function PublicApp({ activeModule }: { activeModule?: string }) {
 	const module = activeModule && isPublicModuleSlug(activeModule) ? activeModule : null;
@@ -113,6 +117,13 @@ function PublicAppContent({ module }: { module: PublicModuleSlug | null }) {
 	useEffect(() => {
 		if (enterHref) router.replace(enterHref);
 	}, [enterHref, router]);
+	// The app was started without reception: the offline page shows what this device still knows. Only
+	// the worker can answer that page then, and only for an account this device has seen.
+	const startedOffline =
+		membershipState === 'error' && !module && !inviteToken && canOpenOfflinePage();
+	useEffect(() => {
+		if (startedOffline) window.location.replace('/offline');
+	}, [startedOffline]);
 
 	// On the home the list of WGs is already on the sheet, and the main action below already offers
 	// the same to signed-in users without a WG.
@@ -131,7 +142,7 @@ function PublicAppContent({ module }: { module: PublicModuleSlug | null }) {
 		),
 	};
 
-	if (!module && (checkingSession || enterHref)) return <EntryLoading />;
+	if (!module && (checkingSession || enterHref || startedOffline)) return <EntryLoading />;
 
 	const loadFailed = membershipState === 'error' || (retried && membershipState === 'loading');
 	const offersStart = Boolean(inviteToken) || !(loadFailed || membershipState === 'member-list');

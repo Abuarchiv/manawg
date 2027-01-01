@@ -7,6 +7,7 @@ const v = (you: string, other: string) => `{self, select, yes {${you}} other {${
 export default {
 	summary: '{actorName} {text}',
 	absenceCreated: { feed: `bir evde olmama kaydı ${v('ekledin', 'ekledi')}.` },
+	absenceUpdated: { feed: `bir evde olmama kaydını ${v('değiştirdin', 'değiştirdi')}.` },
 	absenceDeleted: { feed: `bir evde olmama kaydını ${v('sildin', 'sildi')}.` },
 	announcementCommentCreated: { feed: `bir yanıt ${v('yazdın', 'yazdı')}.` },
 	announcementCommentUpdated: { feed: `bir yanıtı ${v('güncelledin', 'güncelledi')}.` },

@@ -22,6 +22,9 @@ settled.
   written, you only send them.
 - The calendar shows who is away on the chosen day. A tap leads to the absences.
 - Before someone moves out, the app names the chores nobody is on afterwards.
+- An absence can be changed: a tap on it opens its days again.
+- The shopping list is there without a connection. The offline page shows it as this device saw it
+  last, and what is ticked off there is sent later.
 - A post with a line like "Password: …" offers to copy only the password.
 - A chore can come round every 2, 10 or 21 days and every 2 months.
 - A flat has its own time zone. It is taken from the device that creates the flat, and the admin can

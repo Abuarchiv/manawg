@@ -9,7 +9,7 @@ import {
 import { apiFetch } from '@/core/infra/api-client';
 import { discardQueuedEntry, enqueueOfflineAction } from '@/core/offline/offline-client';
 import { createQueuedAbsence, isQueuedCreateId } from '@/core/offline/offline-queue';
-import { dayKeyOf, endOfDay, instantAtWallTimeOrAfterGap } from '@/core/utils/flat-day';
+import { dayKeyOf, endOfDay, instantAtWallTimeOrAfterGap, toDayKey } from '@/core/utils/flat-day';
 import { type AbsenceInput, isAbsencePeriodValid } from '@/features/chores/absence';
 import { absenceSaveErrorMessage } from '@/features/chores/chore-errors';
 import { pendingKeys } from '@/features/chores/pending-keys';
@@ -18,11 +18,16 @@ import type { ChorePageContext } from './chore-page-context';
 import type { QueueEdit } from './use-chore-create';
 
 /** Absence form fields; they live in the same draft as the chore. */
-export function useAbsenceFormState(initialMemberId: string, zone: string) {
+export function useAbsenceFormState(
+	initialMemberId: string,
+	zone: string,
+	/** The saved absence a form changes. */
+	saved?: AbsenceInput,
+) {
 	const [absenceMemberId, setAbsenceMemberId] = useState(initialMemberId);
-	const [absenceStart, setAbsenceStart] = useState('');
-	const [absenceEnd, setAbsenceEnd] = useState('');
-	const [absenceReason, setAbsenceReason] = useState('');
+	const [absenceStart, setAbsenceStart] = useState(saved ? toDayKey(saved.startDate, zone) : '');
+	const [absenceEnd, setAbsenceEnd] = useState(saved ? toDayKey(saved.endDate, zone) : '');
+	const [absenceReason, setAbsenceReason] = useState(saved?.reason ?? '');
 	const today = dayKeyOf(new Date(), zone);
 	return {
 		/** An untouched form means today; stored, that day would be a stale draft tomorrow. */
@@ -47,6 +52,16 @@ export function useAbsenceFormState(initialMemberId: string, zone: string) {
 	};
 }
 export type AbsenceFormState = ReturnType<typeof useAbsenceFormState>;
+
+/** The picked days as the API takes them; null while one is missing. */
+function readPeriod(days: { start: string; end: string }, zone: string) {
+	if (!days.start || !days.end) return null;
+	const [startDay, endDay] = [days.start, days.end].map((day) =>
+		/^\d{4}-\d{2}-\d{2}$/.test(day) ? instantAtWallTimeOrAfterGap(day, 0, zone) : null,
+	);
+	if (!startDay || !endDay || !isAbsencePeriodValid(startDay, endDay, zone)) return 'invalid';
+	return { startDate: startDay.toISOString(), endDate: endOfDay(endDay, zone).toISOString() };
+}
 
 export function useAbsences(
 	ctx: ChorePageContext,
@@ -79,20 +94,16 @@ export function useAbsences(
 	const absenceCreateRequestRef = useRef<PendingIdempotentRequest | null>(null);
 
 	async function addAbsence(): Promise<void> {
-		if (!days.start || !days.end) return;
-		const startDay = /^\d{4}-\d{2}-\d{2}$/.test(days.start)
-			? instantAtWallTimeOrAfterGap(days.start, 0, wg.timeZone)
-			: null;
-		const endDay = /^\d{4}-\d{2}-\d{2}$/.test(days.end)
-			? instantAtWallTimeOrAfterGap(days.end, 0, wg.timeZone)
-			: null;
-		if (!startDay || !endDay || !isAbsencePeriodValid(startDay, endDay, wg.timeZone)) {
+		const period = readPeriod(days, wg.timeZone);
+		if (!period) return;
+		if (period === 'invalid') {
 			setAbsenceError(t('absence.invalidRange'));
 			return;
 		}
+		const { startDate, endDate } = period;
 		// The list shows only current and future absences; a past one would seem
 		// saved and immediately vanish from view.
-		if (endOfDay(endDay, wg.timeZone) < new Date()) {
+		if (new Date(endDate) < new Date()) {
 			setAbsenceError(t('absence.endInPast'));
 			return;
 		}
@@ -114,8 +125,6 @@ export function useAbsences(
 		startPending(pendingKey);
 		setAbsenceError(null);
 		setActionNotice(null);
-		const startDate = startDay.toISOString();
-		const endDate = endOfDay(endDay, wg.timeZone).toISOString();
 		const fingerprint = JSON.stringify({
 			memberId: absenceMemberId,
 			startDate,
@@ -207,6 +216,41 @@ export function useAbsences(
 		}
 	}
 
+	/** Writes the changed days and reason of a saved absence; a text when that failed. */
+	async function changeAbsence(
+		absence: AbsenceInput,
+		{ days: changed, absenceReason: reason }: AbsenceFormState,
+	): Promise<string | null> {
+		const period = readPeriod(changed, wg.timeZone);
+		if (!period || period === 'invalid') return t('absence.invalidRange');
+		const pendingKey = pendingKeys.absenceChange(absence.id);
+		if (isPending(pendingKey)) return null;
+		startPending(pendingKey);
+		try {
+			const next = { ...period, reason: reason.trim() || null };
+			const result = await apiFetch<unknown>(
+				`/api/wg/${encodedShareCode}/absences/${encodeURIComponent(absence.id)}`,
+				{ method: 'PATCH', memberId: identity.memberId, body: JSON.stringify(next) },
+			);
+			if (!result.ok) {
+				if (result.status === 404 && result.error === 'absence_not_found') {
+					void load(false);
+					return t('absence.gone');
+				}
+				return render(absenceSaveErrorMessage(result.error));
+			}
+			updateAbsences((current) =>
+				current.map((each) => (each.id === absence.id ? { ...each, ...next } : each)),
+			);
+			// The question that follows says itself that the absence is saved.
+			if (!askHandover({ ...absence, ...next })) toast.success(t('absence.changed'));
+			void load(false);
+			return null;
+		} finally {
+			endPending(pendingKey);
+		}
+	}
+
 	async function removeAbsence(id: string): Promise<void> {
 		const pendingKey = pendingKeys.absenceRemove(id);
 		if (isPending(pendingKey)) return;
@@ -265,6 +309,7 @@ export function useAbsences(
 
 	return {
 		addAbsence,
+		changeAbsence,
 		removeAbsence,
 		absenceError,
 		absenceListError,

@@ -1,25 +1,36 @@
 'use client';
 
 import { useEffect } from 'react';
+import { cacheKey, readCachedSnapshot } from '@/core/hooks/cached-fetch-store';
 import { prefetchCachedFetch } from '@/core/hooks/use-cached-fetch';
+import type { ShoppingItem } from '@/features/shopping/components/shopping-types';
+import { keepList } from '@/features/shopping/kept-list';
 
 /**
  * Warms the tab data in idle time: the first switch into Household/Money/Together then
  * renders from the useCachedFetch cache instead of starting its fetch after the page JS.
  */
-export function useTabWarmup(encodedShareCode: string, memberId?: string) {
+export function useTabWarmup(wg: { id: string; shareCode: string }, memberId?: string) {
+	const { id, shareCode } = wg;
 	useEffect(() => {
 		if (!memberId) return;
 		const connection = (navigator as Navigator & { connection?: { saveData?: boolean } })
 			.connection;
 		if (connection?.saveData) return;
-		const base = `/api/wg/${encodedShareCode}`;
+		const base = `/api/wg/${encodeURIComponent(shareCode)}`;
 		const options = { memberId };
 		const warm = () => {
+			// Kept for the offline page, so the list is there in the shop without having been opened.
+			const shopping = `${base}/shopping`;
+			void prefetchCachedFetch<{ items: ShoppingItem[] }>(shopping, options).then(() => {
+				const { data } = readCachedSnapshot<{ items: ShoppingItem[] }>(
+					cacheKey(shopping, memberId),
+				);
+				if (data) keepList({ id, shareCode }, memberId, data.items);
+			});
 			for (const path of [
 				'chores',
 				'absences',
-				'shopping',
 				'expenses',
 				'recurring-expenses',
 				'announcements',
@@ -46,5 +57,5 @@ export function useTabWarmup(encodedShareCode: string, memberId?: string) {
 			if (idle) window.cancelIdleCallback(handle);
 			else window.clearTimeout(handle);
 		};
-	}, [encodedShareCode, memberId]);
+	}, [id, shareCode, memberId]);
 }
