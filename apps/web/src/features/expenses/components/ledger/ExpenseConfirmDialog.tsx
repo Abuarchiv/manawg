@@ -14,10 +14,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { formatMoney } from '@/core/utils/money';
 import type { Expense, ExpenseSplit } from '@/features/expenses/expense-types';
-
-export type ExpenseQuestion =
-	| { kind: 'delete'; expense: Expense }
-	| { kind: 'settle'; expense: Expense; split: ExpenseSplit };
+import type { ExpenseQuestion } from './expense-question';
 
 /** Asks before an expense is deleted or a share changes between open and paid. */
 export function ExpenseConfirmDialog({

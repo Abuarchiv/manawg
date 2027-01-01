@@ -121,6 +121,8 @@ settled.
 
 - After a reload in the shop, what you ticked off still waits at the input to become an expense. An
   expense entered on the Money page puts it away as well, so nobody pays twice.
+- While an expense is being marked as paid, the question follows a change of its amount instead of
+  ending without a word. An open event says so once somebody else has deleted it.
 - Moving somebody out says which fixed costs pause because of it. A due fixed cost with somebody who
   moved out opens its own page, which says what to do, instead of an expense that cannot be saved.
 - The first visit to the chat starts at the first message since you moved in, with the line above

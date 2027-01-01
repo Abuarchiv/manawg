@@ -30,8 +30,9 @@ import { useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
 import { usePreload } from '@/shared/lib/use-preload';
 import { whenOnline } from '@/shared/lib/when-online';
-import { ExpenseConfirmDialog, type ExpenseQuestion } from './ExpenseConfirmDialog';
+import { ExpenseConfirmDialog } from './ExpenseConfirmDialog';
 import { ExpenseRow } from './ExpenseRow';
+import { type ExpenseQuestion, followShare } from './expense-question';
 import { LedgerSearch } from './LedgerSearch';
 import { type LedgerMonth, newestAndOlder } from './ledger-days';
 import { hideBrokenPhoto } from './photo-place';
@@ -132,7 +133,9 @@ export function ExpenseHistory({
 	const [openMonths, setOpenMonths] = useState<ReadonlySet<string>>(new Set());
 	const [detail, setDetail] = useState<{ id: string; open: boolean } | null>(null);
 	const [question, setQuestion] = useState<ExpenseQuestion | null>(null);
-	const [shareError, setShareError] = useState<{ splitId: string; message: string } | null>(null);
+	const [shareError, setShareError] = useState<{ debtorMemberId: string; message: string } | null>(
+		null,
+	);
 	const lastDetail = useRef<Expense | null>(null);
 	const current = detail && expenses.find((expense) => expense.id === detail.id);
 	// A deleted expense stays readable while its sheet slides out.
@@ -352,7 +355,7 @@ export function ExpenseHistory({
 				/>
 			)}
 			<ExpenseConfirmDialog
-				question={question}
+				question={followShare(question, expenses)}
 				memberName={memberName}
 				currentMemberId={currentMemberId}
 				finalFocus={finalFocus}
@@ -366,7 +369,9 @@ export function ExpenseHistory({
 					onToggleSettle(
 						expenseId,
 						split,
-						detail?.open ? (message) => setShareError({ splitId: split.id, message }) : undefined,
+						detail?.open
+							? (message) => setShareError({ debtorMemberId: split.debtorMemberId, message })
+							: undefined,
 					)
 				}
 			/>

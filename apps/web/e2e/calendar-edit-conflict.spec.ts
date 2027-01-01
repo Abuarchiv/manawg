@@ -87,4 +87,26 @@ test.describe('calendar edit conflict', () => {
 		});
 		await expect(drawer).toBeHidden();
 	});
+
+	test('an open event says so once somebody else has deleted it', async ({ page }) => {
+		const event = meeting();
+		let events = [event];
+		await setupMember(page);
+		await mockUnreadCount(page, BASE);
+		await page.route(`**${BASE}/events*`, (route) =>
+			route.request().method() === 'GET' ? route.fulfill({ json: { events } }) : route.fallback(),
+		);
+		await page.route(`**${BASE}/chores*`, (route) => route.fulfill({ json: { chores: [] } }));
+		await navigateToFeature(page, `/wg/${FIXTURE_WG.shareCode}/calendar`);
+		await dismissOnboarding(page);
+		await pickCalendarDay(page, event.startsAt);
+		await page.getByRole('button', { name: 'WG-Meeting' }).first().click();
+		const drawer = page.getByRole('dialog');
+		await expect(drawer.getByRole('button', { name: 'Bearbeiten', exact: true })).toBeVisible();
+
+		events = [];
+		await page.evaluate(() => globalThis.dispatchEvent(new Event('online')));
+		await expect(drawer.getByRole('alert')).toHaveText('Der Termin existiert nicht mehr.');
+		await expect(drawer.getByRole('button', { name: 'Bearbeiten', exact: true })).toBeHidden();
+	});
 });
