@@ -34,6 +34,9 @@ jobs:
         env:
           BUILD_NUMBER: ${{ inputs.build_number }}
           EXPO_NO_TELEMETRY: "1"
+          # Both are optional and public in every build; without them the app reports nothing.
+          EXPO_PUBLIC_POSTHOG_KEY: ${{ vars.EXPO_PUBLIC_POSTHOG_KEY }}
+          EXPO_PUBLIC_SENTRY_DSN: ${{ vars.EXPO_PUBLIC_SENTRY_DSN }}
           GOOGLE_SERVICES: ${{ secrets.GOOGLE_SERVICES_JSON }}
         run: |
           # Without the Firebase file the app builds, but gets no push.
@@ -50,5 +53,12 @@ jobs:
         with:
           name: manawg-apk
           path: apps/mobile/android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 7
+      # Its own artifact, so that the one with the APK holds a single file.
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: manawg-source-map
+          path: apps/mobile/android/app/build/generated/sourcemaps/react/release/index.android.bundle.map
           if-no-files-found: error
           retention-days: 7
