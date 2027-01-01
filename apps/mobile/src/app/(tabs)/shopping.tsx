@@ -116,7 +116,13 @@ function ShoppingPage() {
 					{() => (
 						<LayoutAnimationConfig skipEntering>
 							{waiting.some((entry) => entry.tried) ? (
-								<Typography variant="meta" color="mutedForeground" accessibilityLiveRegion="polite">
+								<Typography
+									variant="meta"
+									color="mutedForeground"
+									accessibilityLiveRegion="polite"
+									// Close to the line about the connection, which it belongs to.
+									style={shopping.error ? { marginTop: -12 } : null}
+								>
 									{t('offline.copy.remaining', { count: waiting.length })}
 								</Typography>
 							) : null}
