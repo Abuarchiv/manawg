@@ -357,7 +357,13 @@ mock.module('@/core/guards/require-wg-member', {
 	namedExports: {
 		requireWgMember: async () => ({
 			ok: true,
-			wg: { id: wgId, name: 'WG', shareCode: 'MTE8PZAT', currency: 'EUR' },
+			wg: {
+				id: wgId,
+				name: 'WG',
+				shareCode: 'MTE8PZAT',
+				currency: 'EUR',
+				timeZone: 'Europe/Berlin',
+			},
 			member: {
 				memberId: state.memberId,
 				name: state.memberId === firstMemberId ? 'First' : 'Second',

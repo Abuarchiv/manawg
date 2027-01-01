@@ -119,8 +119,8 @@ export function InviteCard({ onLater }: { onLater: () => void }) {
 				{!shared && invite && (
 					<p>
 						{sharedAt
-							? t('sharedOn', { date: dayLabel(sharedAt, locale) })
-							: t('validUntil', { date: dayLabel(invite.expiresAt, locale) })}
+							? t('sharedOn', { date: dayLabel(sharedAt, locale, wg.timeZone) })
+							: t('validUntil', { date: dayLabel(invite.expiresAt, locale, wg.timeZone) })}
 					</p>
 				)}
 			</div>

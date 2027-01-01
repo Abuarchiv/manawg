@@ -3,6 +3,7 @@ import { useLocale, useTranslations } from 'next-intl';
 import type { ReactNode } from 'react';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { PersonThing } from '@/components/wg/PersonThing';
+import { useWg } from '@/components/wg/WgContextProvider';
 import { formatMoney } from '@/core/utils/money';
 import { DEFAULT_CURRENCY } from '@/core/validators/currencies';
 import { dateTimeFormat, listFormat } from '@/shared/i18n/intl';
@@ -26,6 +27,7 @@ export function FeedRow({
 }) {
 	const t = useTranslations('activity.feed');
 	const locale = useLocale() as Locale;
+	const { wg } = useWg();
 	const { item, area, text, name, thing, deed, steps, joined } = entry;
 	const { kind } = item;
 	// The app pauses a fixed cost by itself: the thing stands where otherwise a face is.
@@ -63,7 +65,7 @@ export function FeedRow({
 		dateTimeFormat(locale, {
 			hour: '2-digit',
 			minute: '2-digit',
-			timeZone: 'Europe/Berlin',
+			timeZone: wg.timeZone,
 		}).format(new Date(iso));
 	const place = area && t(`place.${area}`);
 

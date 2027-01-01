@@ -26,6 +26,7 @@ const now = Date.parse('2026-09-23T12:00:00.000Z');
 
 test('fairness counts each assignee-wide overdue total once', () => {
 	const fairness = buildChoreFairness({
+		timeZone: 'Europe/Berlin',
 		members: [
 			{ id: 'alice', name: 'Alice' },
 			{ id: 'bob', name: 'Bob' },
@@ -64,6 +65,7 @@ test('fairness counts each assignee-wide overdue total once', () => {
 
 test('offline chores with zero gaps do not hide another chore gaps for that assignee', () => {
 	const fairness = buildChoreFairness({
+		timeZone: 'Europe/Berlin',
 		members: [{ id: 'alice', name: 'Alice' }],
 		chores: [
 			{
@@ -95,6 +97,7 @@ test('offline chores with zero gaps do not hide another chore gaps for that assi
 
 test('score-aware rotation skips the just-completed assignee when another member is available', () => {
 	const nextMember = chooseNextAvailableMember({
+		timeZone: 'Europe/Berlin',
 		members: [
 			{ id: 'alice', name: 'Alice' },
 			{ id: 'bob', name: 'Bob' },
@@ -169,11 +172,15 @@ test('switching from days to months anchors the month cycle at the current due d
 test('absence end date includes the selected Berlin calendar day', () => {
 	const absence = [{ memberId: 'alice', startDate: '2026-09-24', endDate: '2026-09-24' }];
 	assert.equal(
-		getAbsentMemberIds(absence, Date.parse('2026-09-24T18:00:00+02:00')).includes('alice'),
+		getAbsentMemberIds(absence, 'Europe/Berlin', Date.parse('2026-09-24T18:00:00+02:00')).includes(
+			'alice',
+		),
 		true,
 	);
 	assert.equal(
-		getAbsentMemberIds(absence, Date.parse('2026-09-25T00:00:00+02:00')).includes('alice'),
+		getAbsentMemberIds(absence, 'Europe/Berlin', Date.parse('2026-09-25T00:00:00+02:00')).includes(
+			'alice',
+		),
 		false,
 	);
 });
@@ -189,14 +196,18 @@ test('absence dates use Berlin days across daylight saving and travel', () => {
 		},
 	];
 	assert.equal(
-		getAbsentMemberIds(absence, Date.parse('2026-03-29T00:00:00+01:00')).includes('alice'),
+		getAbsentMemberIds(absence, 'Europe/Berlin', Date.parse('2026-03-29T00:00:00+01:00')).includes(
+			'alice',
+		),
 		true,
 	);
 	assert.equal(
-		getAbsentMemberIds(absence, Date.parse('2026-03-30T00:00:00+02:00')).includes('alice'),
+		getAbsentMemberIds(absence, 'Europe/Berlin', Date.parse('2026-03-30T00:00:00+02:00')).includes(
+			'alice',
+		),
 		false,
 	);
-	assert.equal(formatShortDateRange(startDate, endDate), '29.\u00a0März');
+	assert.equal(formatShortDateRange(startDate, endDate, 'Europe/Berlin'), '29.\u00a0März');
 });
 
 test('next-assignee prediction uses the month-end anchor like the server', () => {
@@ -226,18 +237,23 @@ test('next-assignee prediction uses the month-end anchor like the server', () =>
 			new Date(chore.nextDueAt),
 			1,
 			new Date(),
+			'Europe/Berlin',
 			'months',
 			new Date(anchorAt),
 		);
 		const expected = chooseNextAvailableMember({
+			timeZone: 'Europe/Berlin',
 			members,
 			currentMemberId: 'A',
-			absentMemberIds: getAbsentMemberIds(absences, serverDue.getTime()),
+			absentMemberIds: getAbsentMemberIds(absences, 'Europe/Berlin', serverDue.getTime()),
 			chores: [chore],
 		});
 		assert.equal(expected, 'C');
-		assert.equal(predictNextAssigneeId({ ...chore, anchorAt }, [chore], members, absences), 'C');
-		const withoutAnchor = predictNextAssigneeId(chore, [chore], members, absences);
+		assert.equal(
+			predictNextAssigneeId({ ...chore, anchorAt }, [chore], members, absences, 'Europe/Berlin'),
+			'C',
+		);
+		const withoutAnchor = predictNextAssigneeId(chore, [chore], members, absences, 'Europe/Berlin');
 		assert.ok(members.some((member) => member.id === withoutAnchor));
 	} finally {
 		mock.timers.reset();
@@ -258,12 +274,13 @@ test('the optimistic next due date keeps the month-end anchor like the complete 
 			new Date(chore.nextDueAt),
 			1,
 			new Date(),
+			'Europe/Berlin',
 			'months',
 			new Date(chore.anchorAt),
 		);
 		assert.equal(serverDue.toISOString().slice(0, 10), '2026-03-31');
-		assert.equal(predictNextDueAt(chore)?.getTime(), serverDue.getTime());
-		assert.equal(predictNextDueAt({ ...chore, nextDueAt: 'not a date' }), null);
+		assert.equal(predictNextDueAt(chore, 'Europe/Berlin')?.getTime(), serverDue.getTime());
+		assert.equal(predictNextDueAt({ ...chore, nextDueAt: 'not a date' }, 'Europe/Berlin'), null);
 	} finally {
 		mock.timers.reset();
 	}

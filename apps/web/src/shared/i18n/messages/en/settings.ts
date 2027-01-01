@@ -1,5 +1,6 @@
 import type { Catalog } from '../catalog';
 import type de from '../de/settings';
+import region from './settings-region';
 
 export default {
 	title: 'Settings',
@@ -58,15 +59,7 @@ export default {
 			subject: 'The flat could not be renamed',
 		},
 	},
-	currency: {
-		label: 'Currency',
-		note: 'Amounts and fixed costs already entered keep their currency.',
-		saved: 'Currency saved.',
-		adminOnly: 'Only the admin can change the currency.',
-		errors: {
-			subject: 'Currency could not be saved',
-		},
-	},
+	...region,
 	authFailure: {
 		credentials:
 			'The email address or password is incorrect. Check what you entered or reset your password.',

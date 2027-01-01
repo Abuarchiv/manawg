@@ -364,7 +364,7 @@ test('a split by shares refuses unreadable or missing weights and ignores moved-
 });
 
 test('a queued recurring template keeps its shares when its draft is edited and re-saved', async () => {
-	const { buildQueueEditDraft } = await import('@/core/offline/drafts');
+	const { buildQueueEditDraft } = await import('@/core/offline/queue-edit-draft');
 	const { buildShareSplits, validateSplits } = await import('./split-math');
 	const queued = buildShareSplits(
 		3000,
@@ -374,11 +374,14 @@ test('a queued recurring template keeps its shares when its draft is edited and 
 		],
 		0,
 	);
-	const draft = buildQueueEditDraft({
-		id: 'recurring:CODE:1:internet',
-		type: 'recurring.create',
-		payload: { description: 'Internet', amountCents: 3000, splits: queued },
-	} as never)?.draft;
+	const draft = buildQueueEditDraft(
+		{
+			id: 'recurring:CODE:1:internet',
+			type: 'recurring.create',
+			payload: { description: 'Internet', amountCents: 3000, splits: queued },
+		} as never,
+		'Europe/Berlin',
+	)?.draft;
 	assert.equal(draft?.splitMode, 'shares');
 	assert.deepEqual(draft?.manualSplits, { a: '2', b: '1' });
 

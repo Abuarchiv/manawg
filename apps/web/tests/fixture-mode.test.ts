@@ -162,6 +162,7 @@ test('fixture WG create answers valid bodies and leaves the rest to the route', 
 			shareCode: E2E_CREATED_WG.shareCode,
 			name: 'Neue WG',
 			currency: 'EUR',
+			timeZone: 'Europe/Berlin',
 		},
 		creator: { id: E2E_CREATED_WG.member.id, name: 'Alex' },
 	});

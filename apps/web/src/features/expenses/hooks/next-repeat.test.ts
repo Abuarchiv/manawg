@@ -3,7 +3,8 @@ import test from 'node:test';
 import { nextRepeat } from './next-repeat';
 
 const today = new Date('2026-03-31T10:00:00.000Z');
-const due = (day: string, months: number) => nextRepeat(day, months, today).nextDueAt.slice(0, 10);
+const due = (day: string, months: number) =>
+	nextRepeat(day, months, 'Europe/Berlin', today).nextDueAt.slice(0, 10);
 
 test('an expense repeats one interval after its day, and never today or earlier', () => {
 	assert.equal(due('2026-03-31', 1), '2026-04-30');
@@ -14,7 +15,10 @@ test('an expense repeats one interval after its day, and never today or earlier'
 });
 
 test('the start day stays the anchor while the server accepts it', () => {
-	assert.equal(nextRepeat('2026-01-31', 1, today).anchorAt.slice(0, 10), '2026-01-31');
-	const old = nextRepeat('2023-01-31', 1, today);
+	assert.equal(
+		nextRepeat('2026-01-31', 1, 'Europe/Berlin', today).anchorAt.slice(0, 10),
+		'2026-01-31',
+	);
+	const old = nextRepeat('2023-01-31', 1, 'Europe/Berlin', today);
 	assert.equal(old.anchorAt, old.nextDueAt);
 });

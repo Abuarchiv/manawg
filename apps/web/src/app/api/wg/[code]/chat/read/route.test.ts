@@ -42,7 +42,11 @@ mock.module('@/core/db', { namedExports: { db, wgChatMessages, wgChatReads } });
 mock.module('@/core/guards/api-auth', { namedExports: { UUID_PATTERN: /^[0-9a-f-]{36}$/i } });
 mock.module('@/core/guards/require-wg-member', {
 	namedExports: {
-		requireWgMember: async () => ({ ok: true, wg: { id: wgId }, member: { memberId } }),
+		requireWgMember: async () => ({
+			ok: true,
+			wg: { id: wgId, timeZone: 'Europe/Berlin' },
+			member: { memberId },
+		}),
 	},
 });
 mock.module('@/core/rate-limit', {

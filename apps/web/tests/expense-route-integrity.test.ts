@@ -194,7 +194,7 @@ test('split settle authenticates before lookup and scopes expenses to the WG', a
 	} as never;
 	env.requireWgMember = async () =>
 		authorized
-			? { ok: true, wg: { id: WG_ID }, member: { memberId: CALLER_ID } }
+			? { ok: true, wg: { id: WG_ID, timeZone: 'Europe/Berlin' }, member: { memberId: CALLER_ID } }
 			: { ok: false, response: Response.json({ error: 'unauthorized' }, { status: 401 }) };
 	const request = () => jsonRequest('POST', { settled: true });
 	for (const id of [EXPENSE_ID, PAYER_ID]) {

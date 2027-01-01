@@ -10,9 +10,9 @@ import { formatMoney } from '@/core/utils/money';
 import { RollingAmount } from '@/features/expenses/components/ledger/RollingAmount';
 import type { Expense } from '@/features/expenses/expense-types';
 import {
-	berlinMonthKey,
 	isEmptyMonth,
 	type MonthlyStatement,
+	monthKeyOf,
 	type StatementPart,
 } from '@/features/expenses/monthly-statement';
 import { StatementOpen } from './StatementOpen';
@@ -82,7 +82,10 @@ export function StatementView({
 							thing="piggy"
 							title={t('empty', {
 								month,
-								current: monthKey === berlinMonthKey(new Date(statement.asOf)) ? 'yes' : 'no',
+								current:
+									monthKey === monthKeyOf(new Date(statement.asOf), statement.timeZone)
+										? 'yes'
+										: 'no',
 							})}
 						/>
 					</div>

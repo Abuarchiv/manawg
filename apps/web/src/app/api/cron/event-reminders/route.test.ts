@@ -155,6 +155,9 @@ const db = {
 	}),
 };
 
+mock.module('@/core/db/flat-time-zones', {
+	namedExports: { flatTimeZones: async () => ['Europe/Berlin'], isReminderTime: () => true },
+});
 mock.module('@/core/db', {
 	namedExports: { db, idempotencyResponses, pushSubscriptions, wgEvents, wgMembers, wgs },
 });
@@ -190,6 +193,7 @@ mock.module('@/features/events/server/event-reminder-window', {
 		},
 		forEachEventWindowPage: async (
 			_from: unknown,
+			_zone: string,
 			fetchPage: (cursor: null, size: number) => Promise<unknown>,
 			onPage: (rows: unknown) => Promise<boolean>,
 		) => onPage(await fetchPage(null, 500)),

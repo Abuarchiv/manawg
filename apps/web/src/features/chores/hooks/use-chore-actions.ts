@@ -86,13 +86,14 @@ export function useChoreActions(ctx: ChorePageContext) {
 
 	/** The chore stays in the plan offline: move it to its next date and assignee locally. */
 	function advanceLocally(previousChore: Chore): void {
-		const localNextDueAt = predictNextDueAt(previousChore);
+		const localNextDueAt = predictNextDueAt(previousChore, wg.timeZone);
 		// Without a valid date there is nothing to move; the row stays as it was.
 		if (!localNextDueAt) return;
 		const localNextAssignee = chooseNextAvailableMember({
+			timeZone: wg.timeZone,
 			members: activeMembers,
 			currentMemberId: previousChore.assignedMemberId,
-			absentMemberIds: getAbsentMemberIds(absences, localNextDueAt.getTime()),
+			absentMemberIds: getAbsentMemberIds(absences, wg.timeZone, localNextDueAt.getTime()),
 			chores: items,
 		});
 		updateChores((current) => [
@@ -123,7 +124,7 @@ export function useChoreActions(ctx: ChorePageContext) {
 		// showed what is being completed; every other one completes at once and offers an undo.
 		if (
 			!leaveSheet &&
-			getChoreStatus(chore.nextDueAt).action === 'catchUp' &&
+			getChoreStatus(chore.nextDueAt, wg.timeZone).action === 'catchUp' &&
 			completeConfirmId !== chore.id
 		) {
 			setActionError(null);
@@ -182,6 +183,7 @@ export function useChoreActions(ctx: ChorePageContext) {
 				const name = members.find((member) => member.id === id)?.name;
 				return name === undefined ? undefined : { name, isSelf: false };
 			},
+			wg.timeZone,
 			locale,
 		);
 		const message = render(feedback.message);

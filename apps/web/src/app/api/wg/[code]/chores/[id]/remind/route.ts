@@ -16,7 +16,7 @@ import {
 import { dispatchNotificationSafely } from '@/core/notifications/notification-dispatch';
 import { isQuietHoursActive } from '@/core/notifications/notification-preferences';
 import { checkRateLimit, reminderSendLimiter } from '@/core/rate-limit';
-import { berlinDayKey, berlinWallMinutes } from '@/core/utils/berlin-day';
+import { dayKeyOf, wallMinutes } from '@/core/utils/flat-day';
 import { getAbsentMemberIds } from '@/features/chores/absence';
 import { getChoreStatus } from '@/features/chores/chore-status';
 
@@ -51,7 +51,7 @@ export const POST = withWgRoute<{ id: string }>('chores remind', async (req, { c
 		const assigneeId = chore.assignedMemberId;
 		if (assigneeId === member.memberId) return { stop: badRequest('own_chore') };
 		const nextDueAt = chore.nextDueAt.toISOString();
-		if (getChoreStatus(nextDueAt).state !== 'overdue') {
+		if (getChoreStatus(nextDueAt, wg.timeZone).state !== 'overdue') {
 			return { stop: conflict('chore_not_overdue', 'chore_not_overdue') };
 		}
 		const unavailable = () => ({
@@ -84,6 +84,7 @@ export const POST = withWgRoute<{ id: string }>('chores remind', async (req, { c
 				startDate: absence.startDate.toISOString(),
 				endDate: absence.endDate.toISOString(),
 			})),
+			wg.timeZone,
 		);
 		if (away.length > 0) return unavailable();
 		if (!assignee.notifyChores) {
@@ -92,7 +93,7 @@ export const POST = withWgRoute<{ id: string }>('chores remind', async (req, { c
 		if (!assignee.pushOptIn) {
 			return { stop: conflict('assignee_no_push', 'assignee_no_push') };
 		}
-		const hour = Math.floor(berlinWallMinutes(new Date()) / 60);
+		const hour = Math.floor(wallMinutes(new Date(), wg.timeZone) / 60);
 		if (isQuietHoursActive(hour, assignee.quietStartHour, assignee.quietEndHour)) {
 			return { stop: conflict('assignee_quiet_hours', 'assignee_quiet_hours') };
 		}
@@ -106,7 +107,7 @@ export const POST = withWgRoute<{ id: string }>('chores remind', async (req, { c
 	};
 
 	const scope = `chore-reminder:${wg.id}:${id}`;
-	const key = berlinDayKey(new Date());
+	const key = dayKeyOf(new Date(), wg.timeZone);
 	const result = await withIdempotentWrite(
 		{
 			scope,

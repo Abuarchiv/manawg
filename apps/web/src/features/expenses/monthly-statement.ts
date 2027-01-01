@@ -1,8 +1,14 @@
-import { berlinDayKey } from '@/core/utils/berlin-day';
+import { dayKeyOf } from '@/core/utils/flat-day';
 import { normalizeCurrency } from '@/core/utils/money';
 import { computeNetBalances, type SimplifiedDebt, simplifyDebts } from './debt-reduction';
 import { EXPENSE_CATEGORIES, type ExpenseCategory } from './expense-categories';
 import type { ExpensePaymentInput } from './expense-payment-input';
+
+/**
+ * Day 1 sends; days 2-5 retry what failed or was deferred by the provider quota, and serve flats
+ * whose month or bookings were not finished before.
+ */
+export const LAST_STATEMENT_SEND_DAY = 5;
 
 export interface StatementExpense {
 	id: string;
@@ -66,6 +72,8 @@ export interface StatementPart {
 
 export interface MonthlyStatement {
 	monthKey: string;
+	/** The flat's; every day of the statement is one of its calendar. */
+	timeZone: string;
 	/** The flat's currency; a settled status shows zero in it. */
 	currency: string;
 	/**
@@ -85,9 +93,9 @@ export interface MonthlyStatement {
 	asOf: string;
 }
 
-/** Berlin calendar month (YYYY-MM) of an instant. */
-export function berlinMonthKey(date: Date): string {
-	return berlinDayKey(date).slice(0, 7);
+/** Calendar month (YYYY-MM) of an instant in the zone. */
+export function monthKeyOf(date: Date, zone: string): string {
+	return dayKeyOf(date, zone).slice(0, 7);
 }
 
 /** YYYY-MM shifted by whole months. */
@@ -192,11 +200,12 @@ export function buildMonthlyStatement(
 	currency: string,
 	payments: readonly ExpensePaymentInput[],
 	asOf: Date,
+	zone: string,
 ): MonthlyStatement {
 	const flatFirst = (a: string, b: string) =>
 		Number(b === currency) - Number(a === currency) || a.localeCompare(b);
 	const inMonth = expenses
-		.filter((expense) => berlinMonthKey(new Date(expense.occurredAt)) === monthKey)
+		.filter((expense) => monthKeyOf(new Date(expense.occurredAt), zone) === monthKey)
 		.sort((a, b) => a.occurredAt.localeCompare(b.occurredAt));
 
 	const balances = computeNetBalances(
@@ -230,6 +239,7 @@ export function buildMonthlyStatement(
 
 	return {
 		monthKey,
+		timeZone: zone,
 		currency,
 		parts,
 		people: members

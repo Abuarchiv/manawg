@@ -15,6 +15,7 @@ const part = (
 
 const statement: MonthlyStatement = {
 	monthKey: '2026-09',
+	timeZone: 'Europe/Berlin',
 	currency: 'EUR',
 	settled: false,
 	asOf: '2026-10-02T08:00:00Z',

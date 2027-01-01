@@ -8,6 +8,7 @@ import { notificationWarningMessage } from '@/core/notifications/notification-wa
 import { enqueueOfflineAction } from '@/core/offline/offline-client';
 import { resolveSubmitImage } from '@/core/offline/resolve-submit-image';
 import { parseAmount } from '@/core/utils/amount';
+import { dayKeyOf } from '@/core/utils/flat-day';
 import {
 	inputDateOrToday,
 	inputDateToIso,
@@ -192,7 +193,9 @@ export function useExpenseSubmit(
 						...(expectedRecurringUpdatedAt ? { expectedRecurringUpdatedAt } : {}),
 					}
 				: {};
-		const occurredAt = occurredOn !== shownDay ? inputDateToIso(occurredOn) : null;
+		const occurredAt = occurredOn !== shownDay ? inputDateToIso(occurredOn, wg.timeZone) : null;
+		// The day the flat books it on, which can differ from the day on this device.
+		const bookedAt = new Date(occurredAt ?? previousExpense?.occurredAt ?? Date.now());
 		const requestBody = {
 			...(occurredAt ? { occurredAt } : {}),
 			paidByMemberId,
@@ -295,7 +298,7 @@ export function useExpenseSubmit(
 					return;
 				}
 				if (!isEdit) form.rememberCategory(form.category);
-				const repeated = await repeatExpense(amountCents, occurredOn);
+				const repeated = await repeatExpense(amountCents, dayKeyOf(bookedAt, wg.timeZone));
 				form.resetForm();
 				form.setShowForm(false);
 				finishSubmitting();
@@ -355,7 +358,7 @@ export function useExpenseSubmit(
 		}
 		// An edit says nothing about what the flat books next.
 		if (!isEdit) form.rememberCategory(form.category);
-		const repeated = await repeatExpense(amountCents, occurredOn);
+		const repeated = await repeatExpense(amountCents, dayKeyOf(bookedAt, wg.timeZone));
 		form.resetForm();
 		if (repeated === false) {
 			notify.warning(t({ key: 'expenses-form.notices.repeatFailed' }));

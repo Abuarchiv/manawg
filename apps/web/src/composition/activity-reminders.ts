@@ -37,12 +37,13 @@ export const REMINDER_ANNOUNCEMENT_KINDS = ['question', 'problem', 'request'] as
 
 export function getActivityReminders(
 	input: ActivityReminderInput,
+	zone: string,
 	now = Date.now(),
 ): ActivityReminder[] {
 	const reminders: Array<{ item: ActivityReminder; priority: number; ageDays: number }> = [];
 
 	for (const chore of input.dueChores) {
-		const status = getChoreStatus(chore.nextDueAt, now);
+		const status = getChoreStatus(chore.nextDueAt, zone, now);
 		if (!status.escalated) continue;
 		reminders.push({
 			priority: 0,

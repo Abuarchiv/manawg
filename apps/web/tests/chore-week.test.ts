@@ -14,7 +14,7 @@ const chore = (id: string, nextDueAt: string, lastCompletedAt: string | null = n
 
 test('the calendar runs from Monday to Sunday over two weeks, across the year', () => {
 	// Sunday evening in Berlin is still part of the running week.
-	const weeks = planWeeks([], [], Date.parse('2026-12-27T23:30:00+01:00'));
+	const weeks = planWeeks([], [], 'Europe/Berlin', Date.parse('2026-12-27T23:30:00+01:00'));
 	assert.deepEqual(
 		weeks.map((week) => [week[0]?.key, week[6]?.key]),
 		[
@@ -32,6 +32,7 @@ test('a chore stands on its Berlin due day and on the day it was last done', () 
 			chore('unreadable', 'not-a-date'),
 		],
 		[],
+		'Europe/Berlin',
 		Date.parse('2026-12-23T12:00:00+01:00'),
 	);
 	assert.deepEqual(
@@ -59,6 +60,7 @@ test('a daily chore keeps the check on every day it was done', () => {
 			// Still the 22nd in Berlin.
 			done('2026-12-22T22:30:00.000Z', 'Jonas'),
 		],
+		'Europe/Berlin',
 		Date.parse('2026-12-23T20:00:00+01:00'),
 	);
 	assert.deepEqual(
@@ -88,6 +90,7 @@ test('only the last completion can wait for the server, earlier days are saved',
 				completedByName: 'Lena',
 			},
 		],
+		'Europe/Berlin',
 		Date.parse('2026-12-23T20:00:00+01:00'),
 	);
 	assert.deepEqual(
@@ -111,6 +114,7 @@ test('later rounds follow the rhythm, a late chore counts from today', () => {
 			chore('once', '2026-12-24T12:00:00+01:00'),
 		],
 		[],
+		'Europe/Berlin',
 		Date.parse('2026-12-23T12:00:00+01:00'),
 	);
 	assert.deepEqual(

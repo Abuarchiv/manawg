@@ -18,6 +18,6 @@ export const GET = withWgRoute('dashboard GET', async (req, { code }) => {
 	);
 	if (limit) return limit;
 
-	const data = await loadDashboardData(auth.wg.id, auth.member.memberId, code);
+	const data = await loadDashboardData(auth.wg, auth.member.memberId, code);
 	return NextResponse.json(data);
 });

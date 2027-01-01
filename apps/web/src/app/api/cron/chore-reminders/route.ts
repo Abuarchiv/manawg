@@ -10,22 +10,18 @@ import {
 	wgMembers,
 	wgs,
 } from '@/core/db';
+import { flatTimeZones, isReminderTime } from '@/core/db/flat-time-zones';
 import { requireCronSecret } from '@/core/infra/cron-auth';
 import { captureException, withCronLogging } from '@/core/infra/observability';
 import { dispatchNotification } from '@/core/notifications/notification-dispatch';
-import {
-	endOfBerlinDay,
-	nextBerlinDayStart,
-	prevBerlinDayStart,
-	startOfBerlinDay,
-} from '@/core/utils/berlin-day';
+import { endOfDay, nextDayStart, prevDayStart, startOfDay } from '@/core/utils/flat-day';
 import { MS_PER_DAY, MS_PER_HOUR } from '@/core/utils/time';
 import { DISPATCH_BATCH_SIZE } from '@/features/events/event-reminder-dispatch';
 
-// Minimum gap between reminders for one chore. The cron runs daily at 08:00; 18 h keeps a
-// manual replay, retry or clock drift from firing twice on the same day without depending on
-// calendar-day (TZ/DST) maths.
-const REMINDER_THROTTLE_MS = 18 * 60 * 60 * 1000;
+// Minimum gap between reminders for one chore. Each flat is reminded once a day, within
+// eight hours; 12 h keeps a manual replay, retry or clock drift from firing twice on the same day.
+// Not longer: where the clocks go forward, two days' runs can lie 16 h apart.
+const REMINDER_THROTTLE_MS = 12 * 60 * 60 * 1000;
 const REMINDER_CLAIM_SCOPE = 'chore-reminders';
 // Per-run cap; throttled chores are excluded in SQL, so a larger backlog is
 // drained by the following runs instead of being loaded in one go.
@@ -135,178 +131,192 @@ export const GET = withCronLogging(
 		if (denied) return denied;
 
 		const now = new Date();
-		// "Today" by the Berlin wall clock, not the UTC day the server runs in;
-		// otherwise chores due "today" and completions since midnight are judged
-		// against a day that starts 1-2 hours late for every member.
-		const startOfDay = startOfBerlinDay(now);
-		const endOfDay = endOfBerlinDay(now);
-		// Members who chose the day-before heads-up also see chores due tomorrow.
-		const endOfTomorrow = endOfBerlinDay(nextBerlinDayStart(startOfDay));
-		const throttleCutoff = new Date(now.getTime() - REMINDER_THROTTLE_MS);
-		// A chore is reminded on its due day and the day after (and the day before, if the assignee
-		// asked for it), once more a week after the due day, then the push stays silent; it remains
-		// in "For you" and in the plan. This also bounds the candidate queries.
-		const lookbackStart = prevBerlinDayStart(startOfDay);
-		// Noon keeps whole-day steps on the intended Berlin day across a DST change.
-		const daysAgo = (days: number) =>
-			new Date(startOfDay.getTime() - days * MS_PER_DAY + 12 * MS_PER_HOUR);
-		// Day 7, or day 8 when that run could not deliver. A reminder stamped five days or more
-		// after the due date was this follow-up, so it goes out once.
-		const weekOverdue = and(
-			gte(chores.nextDueAt, startOfBerlinDay(daysAgo(8))),
-			lte(chores.nextDueAt, endOfBerlinDay(daysAgo(7))),
-			or(
-				isNull(chores.lastReminderAt),
-				sql`${chores.lastReminderAt} < ${chores.nextDueAt} + interval '5 days'`,
-			),
-		);
-
-		const due = await db
-			.select({
-				id: chores.id,
-				title: chores.title,
-				nextDueAt: chores.nextDueAt,
-				assignedMemberId: chores.assignedMemberId,
-				wgId: wgs.id,
-				wgName: wgs.name,
-				shareCode: wgs.shareCode,
-			})
-			.from(chores)
-			.innerJoin(wgs, eq(chores.wgId, wgs.id))
-			.innerJoin(wgMembers, eq(chores.assignedMemberId, wgMembers.id))
-			.where(
-				and(
-					or(
-						lte(chores.nextDueAt, endOfDay),
-						and(gte(wgMembers.choreReminderLeadDays, 1), lte(chores.nextDueAt, endOfTomorrow)),
-					),
-					// An absence skips the chore on every run while it lasts, so the lookback
-					// also reaches back to the end of the assignee's last absence.
-					or(
-						gte(chores.nextDueAt, lookbackStart),
-						weekOverdue,
-						sql`exists (select 1 from ${memberAbsences} a where a.member_id = ${chores.assignedMemberId} and a.start_date <= ${endOfDay} and a.end_date >= ${lookbackStart})`,
-					),
-					isNotNull(chores.assignedMemberId),
-					or(isNull(chores.lastReminderAt), lte(chores.lastReminderAt, throttleCutoff)),
-					// Moved-out assignees are skipped entirely; the rotation
-					// handles reassignment, this only guards stale reminders.
-					isNull(wgMembers.deactivatedAt),
-					// Only chores that can actually be delivered are candidates: an
-					// assignee without push (opt-out, chores muted, no subscription)
-					// never gets lastReminderAt stamped and would otherwise occupy
-					// the NULLS FIRST front of the capped window forever. Mirrors
-					// the eligibility checks in dispatchNotification.
-					eq(wgMembers.pushOptIn, true),
-					eq(wgMembers.notifyChores, true),
-					sql`exists (select 1 from ${pushSubscriptions} where ${pushSubscriptions.memberId} = ${wgMembers.id})`,
-					// Absent assignees keep the chore (the rotation only moves it on
-					// completion) but get no push; the plan flags it for housemates.
-					sql`not exists (select 1 from ${memberAbsences} where ${memberAbsences.memberId} = ${chores.assignedMemberId} and ${memberAbsences.startDate} <= ${endOfDay} and ${memberAbsences.endDate} >= ${startOfDay})`,
-				),
-			)
-			// Rotate the capped window across daily runs: never-reminded chores
-			// first, then the ones reminded longest ago, so a backlog above the
-			// cap cannot keep the same oldest rows in front forever.
-			.orderBy(sql`${chores.lastReminderAt} asc nulls first`, asc(chores.nextDueAt), asc(chores.id))
-			.limit(REMINDER_CANDIDATE_LIMIT);
-
-		// Nobody is answerable for these, so they are announced to the whole WG, on the same days as
-		// assigned chores.
-		const unassigned = await db
-			.select({
-				id: chores.id,
-				title: chores.title,
-				nextDueAt: chores.nextDueAt,
-				assignedMemberId: chores.assignedMemberId,
-				wgId: wgs.id,
-				wgName: wgs.name,
-				shareCode: wgs.shareCode,
-			})
-			.from(chores)
-			.innerJoin(wgs, eq(chores.wgId, wgs.id))
-			.where(
-				and(
-					or(gte(chores.nextDueAt, lookbackStart), weekOverdue),
-					lte(chores.nextDueAt, endOfDay),
-					isNull(chores.assignedMemberId),
-					or(isNull(chores.lastReminderAt), lte(chores.lastReminderAt, throttleCutoff)),
-					// Only chores somebody can be told about, as in the assigned query; otherwise
-					// undeliverable ones keep the front of the capped window forever.
-					sql`exists (select 1 from ${wgMembers} wm where wm.wg_id = ${chores.wgId}
-						and wm.deactivated_at is null and wm.push_opt_in and wm.notify_chores
-						and exists (select 1 from ${pushSubscriptions} where ${pushSubscriptions.memberId} = wm.id))`,
-				),
-			)
-			.orderBy(sql`${chores.lastReminderAt} asc nulls first`, asc(chores.nextDueAt), asc(chores.id))
-			.limit(UNASSIGNED_CANDIDATE_LIMIT);
-		due.push(...unassigned);
-
-		if (due.length === 0) return NextResponse.json({ ok: true, sent: 0 });
-
-		const completions = await db
-			.select({ choreId: choreCompletions.choreId })
-			.from(choreCompletions)
-			.where(
-				and(
-					inArray(
-						choreCompletions.choreId,
-						due.map((item) => item.id),
-					),
-					gte(choreCompletions.completedAt, startOfDay),
-				),
-			);
-		const completedToday = new Set(completions.map((item) => item.choreId));
-		const pending = due.filter((item) => !completedToday.has(item.id));
-
-		// One push per recipient and day: a member's due chores (or a WG's unassigned ones) are
-		// bundled. Claims stay per chore, so a replay or retry never reminds a chore twice.
-		// Bundles are claimed and dispatched in fixed-size batches so a large backlog never
-		// opens hundreds of concurrent DB claims and push requests at once.
-		const bundles = bundleByRecipient(pending);
-		const sentChoreIds: string[] = [];
-		const failedClaimKeys: string[] = [];
+		let sent = 0;
 		let failed = 0;
-		for (let index = 0; index < bundles.length; index += DISPATCH_BATCH_SIZE) {
-			await Promise.all(
-				bundles.slice(index, index + DISPATCH_BATCH_SIZE).map(async (bundle) => {
-					const claims = await Promise.all(
-						bundle.chores.map(async (chore) => ({
-							chore,
-							claimKey: await claimReminderDispatch(chore.id, startOfDay, now),
-						})),
-					);
-					const claimed = claims.flatMap(({ chore, claimKey }) =>
-						claimKey ? [{ chore, claimKey }] : [],
-					);
-					if (claimed.length === 0) return;
-					const dispatched = await dispatchBundle(
-						bundle,
-						claimed.map(({ chore }) => chore),
-					);
-					// Only stamp chores whose dispatch actually delivered at least one
-					// push; a fulfilled promise with sent: 0 (e.g. no VAPID keys) would
-					// otherwise silently swallow the reminder until the throttle window
-					// passes. Failed pushes release their claim and retry next run.
-					if (dispatched.sent > 0) {
-						sentChoreIds.push(...claimed.map(({ chore }) => chore.id));
-					} else {
-						failedClaimKeys.push(...claimed.map(({ claimKey }) => claimKey));
-						if (dispatched.failures.length > 0) failed += 1;
-					}
-				}),
-			);
-		}
-
-		await Promise.all(failedClaimKeys.map((key) => releaseReminderDispatchClaim(key)));
-		if (sentChoreIds.length > 0) {
-			await db.update(chores).set({ lastReminderAt: now }).where(inArray(chores.id, sentChoreIds));
+		for (const zone of await flatTimeZones()) {
+			if (!isReminderTime(zone, now)) continue;
+			const result = await remindFlatsIn(zone, now);
+			sent += result.sent;
+			failed += result.failed;
 		}
 
 		// A 503 keeps a failed dispatch visible in the cron log instead of reporting success.
 		return NextResponse.json(
-			{ ok: failed === 0, sent: sentChoreIds.length, ...(failed > 0 ? { failed } : {}) },
+			{ ok: failed === 0, sent, ...(failed > 0 ? { failed } : {}) },
 			{ status: failed === 0 ? 200 : 503 },
 		);
 	},
 );
+
+async function remindFlatsIn(zone: string, now: Date): Promise<{ sent: number; failed: number }> {
+	// "Today" by the clock of the flats, not the UTC day the server runs in; otherwise chores
+	// due "today" and completions since midnight are judged against a shifted day.
+	const todayStart = startOfDay(now, zone);
+	const todayEnd = endOfDay(now, zone);
+	// Members who chose the day-before heads-up also see chores due tomorrow.
+	const endOfTomorrow = endOfDay(nextDayStart(todayStart, zone), zone);
+	const throttleCutoff = new Date(now.getTime() - REMINDER_THROTTLE_MS);
+	// A chore is reminded on its due day and the day after (and the day before, if the assignee
+	// asked for it), once more a week after the due day, then the push stays silent; it remains
+	// in "For you" and in the plan. This also bounds the candidate queries.
+	const lookbackStart = prevDayStart(todayStart, zone);
+	// Noon keeps whole-day steps on the intended day across a DST change.
+	const daysAgo = (days: number) =>
+		new Date(todayStart.getTime() - days * MS_PER_DAY + 12 * MS_PER_HOUR);
+	// Day 7, or day 8 when that run could not deliver. A reminder stamped five days or more
+	// after the due date was this follow-up, so it goes out once.
+	const weekOverdue = and(
+		gte(chores.nextDueAt, startOfDay(daysAgo(8), zone)),
+		lte(chores.nextDueAt, endOfDay(daysAgo(7), zone)),
+		or(
+			isNull(chores.lastReminderAt),
+			sql`${chores.lastReminderAt} < ${chores.nextDueAt} + interval '5 days'`,
+		),
+	);
+
+	const due = await db
+		.select({
+			id: chores.id,
+			title: chores.title,
+			nextDueAt: chores.nextDueAt,
+			assignedMemberId: chores.assignedMemberId,
+			wgId: wgs.id,
+			wgName: wgs.name,
+			shareCode: wgs.shareCode,
+		})
+		.from(chores)
+		.innerJoin(wgs, eq(chores.wgId, wgs.id))
+		.innerJoin(wgMembers, eq(chores.assignedMemberId, wgMembers.id))
+		.where(
+			and(
+				eq(wgs.timeZone, zone),
+				or(
+					lte(chores.nextDueAt, todayEnd),
+					and(gte(wgMembers.choreReminderLeadDays, 1), lte(chores.nextDueAt, endOfTomorrow)),
+				),
+				// An absence skips the chore on every run while it lasts, so the lookback
+				// also reaches back to the end of the assignee's last absence.
+				or(
+					gte(chores.nextDueAt, lookbackStart),
+					weekOverdue,
+					sql`exists (select 1 from ${memberAbsences} a where a.member_id = ${chores.assignedMemberId} and a.start_date <= ${todayEnd} and a.end_date >= ${lookbackStart})`,
+				),
+				isNotNull(chores.assignedMemberId),
+				or(isNull(chores.lastReminderAt), lte(chores.lastReminderAt, throttleCutoff)),
+				// Moved-out assignees are skipped entirely; the rotation
+				// handles reassignment, this only guards stale reminders.
+				isNull(wgMembers.deactivatedAt),
+				// Only chores that can actually be delivered are candidates: an
+				// assignee without push (opt-out, chores muted, no subscription)
+				// never gets lastReminderAt stamped and would otherwise occupy
+				// the NULLS FIRST front of the capped window forever. Mirrors
+				// the eligibility checks in dispatchNotification.
+				eq(wgMembers.pushOptIn, true),
+				eq(wgMembers.notifyChores, true),
+				sql`exists (select 1 from ${pushSubscriptions} where ${pushSubscriptions.memberId} = ${wgMembers.id})`,
+				// Absent assignees keep the chore (the rotation only moves it on
+				// completion) but get no push; the plan flags it for housemates.
+				sql`not exists (select 1 from ${memberAbsences} where ${memberAbsences.memberId} = ${chores.assignedMemberId} and ${memberAbsences.startDate} <= ${todayEnd} and ${memberAbsences.endDate} >= ${todayStart})`,
+			),
+		)
+		// Rotate the capped window across daily runs: never-reminded chores
+		// first, then the ones reminded longest ago, so a backlog above the
+		// cap cannot keep the same oldest rows in front forever.
+		.orderBy(sql`${chores.lastReminderAt} asc nulls first`, asc(chores.nextDueAt), asc(chores.id))
+		.limit(REMINDER_CANDIDATE_LIMIT);
+
+	// Nobody is answerable for these, so they are announced to the whole WG, on the same days as
+	// assigned chores.
+	const unassigned = await db
+		.select({
+			id: chores.id,
+			title: chores.title,
+			nextDueAt: chores.nextDueAt,
+			assignedMemberId: chores.assignedMemberId,
+			wgId: wgs.id,
+			wgName: wgs.name,
+			shareCode: wgs.shareCode,
+		})
+		.from(chores)
+		.innerJoin(wgs, eq(chores.wgId, wgs.id))
+		.where(
+			and(
+				eq(wgs.timeZone, zone),
+				or(gte(chores.nextDueAt, lookbackStart), weekOverdue),
+				lte(chores.nextDueAt, todayEnd),
+				isNull(chores.assignedMemberId),
+				or(isNull(chores.lastReminderAt), lte(chores.lastReminderAt, throttleCutoff)),
+				// Only chores somebody can be told about, as in the assigned query; otherwise
+				// undeliverable ones keep the front of the capped window forever.
+				sql`exists (select 1 from ${wgMembers} wm where wm.wg_id = ${chores.wgId}
+						and wm.deactivated_at is null and wm.push_opt_in and wm.notify_chores
+						and exists (select 1 from ${pushSubscriptions} where ${pushSubscriptions.memberId} = wm.id))`,
+			),
+		)
+		.orderBy(sql`${chores.lastReminderAt} asc nulls first`, asc(chores.nextDueAt), asc(chores.id))
+		.limit(UNASSIGNED_CANDIDATE_LIMIT);
+	due.push(...unassigned);
+
+	if (due.length === 0) return { sent: 0, failed: 0 };
+
+	const completions = await db
+		.select({ choreId: choreCompletions.choreId })
+		.from(choreCompletions)
+		.where(
+			and(
+				inArray(
+					choreCompletions.choreId,
+					due.map((item) => item.id),
+				),
+				gte(choreCompletions.completedAt, todayStart),
+			),
+		);
+	const completedToday = new Set(completions.map((item) => item.choreId));
+	const pending = due.filter((item) => !completedToday.has(item.id));
+
+	// One push per recipient and day: a member's due chores (or a WG's unassigned ones) are
+	// bundled. Claims stay per chore, so a replay or retry never reminds a chore twice.
+	// Bundles are claimed and dispatched in fixed-size batches so a large backlog never
+	// opens hundreds of concurrent DB claims and push requests at once.
+	const bundles = bundleByRecipient(pending);
+	const sentChoreIds: string[] = [];
+	const failedClaimKeys: string[] = [];
+	let failed = 0;
+	for (let index = 0; index < bundles.length; index += DISPATCH_BATCH_SIZE) {
+		await Promise.all(
+			bundles.slice(index, index + DISPATCH_BATCH_SIZE).map(async (bundle) => {
+				const claims = await Promise.all(
+					bundle.chores.map(async (chore) => ({
+						chore,
+						claimKey: await claimReminderDispatch(chore.id, todayStart, now),
+					})),
+				);
+				const claimed = claims.flatMap(({ chore, claimKey }) =>
+					claimKey ? [{ chore, claimKey }] : [],
+				);
+				if (claimed.length === 0) return;
+				const dispatched = await dispatchBundle(
+					bundle,
+					claimed.map(({ chore }) => chore),
+				);
+				// Only stamp chores whose dispatch actually delivered at least one
+				// push; a fulfilled promise with sent: 0 (e.g. no VAPID keys) would
+				// otherwise silently swallow the reminder until the throttle window
+				// passes. Failed pushes release their claim and retry next run.
+				if (dispatched.sent > 0) {
+					sentChoreIds.push(...claimed.map(({ chore }) => chore.id));
+				} else {
+					failedClaimKeys.push(...claimed.map(({ claimKey }) => claimKey));
+					if (dispatched.failures.length > 0) failed += 1;
+				}
+			}),
+		);
+	}
+
+	await Promise.all(failedClaimKeys.map((key) => releaseReminderDispatchClaim(key)));
+	if (sentChoreIds.length > 0) {
+		await db.update(chores).set({ lastReminderAt: now }).where(inArray(chores.id, sentChoreIds));
+	}
+
+	return { sent: sentChoreIds.length, failed };
+}

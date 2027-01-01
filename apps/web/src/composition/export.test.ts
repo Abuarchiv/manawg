@@ -57,12 +57,12 @@ test('the German CSV keeps the semicolon separator and the decimal comma', () =>
 		'﻿id;description;category;amount;currency;paidBy;paidByMemberId;imageUrl;occurredAt;splits\n' +
 			'e1;Reis, Bohnen;groceries;-1234,56;EUR;Anna;m1;;2026-03-30 12:30;"Ben: 60,00; Cem: 0,05"',
 	);
-	assert.equal(toCsv([ROW], HEADERS, 'de'), toCsv([ROW], HEADERS));
+	assert.equal(toCsv([ROW], HEADERS, 'de', 'Europe/Berlin'), toCsv([ROW], HEADERS));
 });
 
 test('the English CSV separates with a comma and writes a decimal point', () => {
 	assert.equal(
-		toCsv([ROW], HEADERS, 'en'),
+		toCsv([ROW], HEADERS, 'en', 'Europe/Berlin'),
 		'﻿id,description,category,amount,currency,paidBy,paidByMemberId,imageUrl,occurredAt,splits\n' +
 			'e1,"Reis, Bohnen",groceries,-1234.56,EUR,Anna,m1,,2026-03-30 12:30,Ben: 60.00; Cem: 0.05',
 	);
@@ -70,8 +70,8 @@ test('the English CSV separates with a comma and writes a decimal point', () => 
 
 test('a cell holding the separator is quoted in its own locale only', () => {
 	const rows = [{ name: 'a;b', other: 'c,d', quote: 'say "hi"' }];
-	assert.equal(toCsv(rows, [], 'de'), '﻿name;other;quote\n"a;b";c,d;"say ""hi"""');
-	assert.equal(toCsv(rows, [], 'en'), '﻿name,other,quote\na;b,"c,d","say ""hi"""');
+	assert.equal(toCsv(rows, [], 'de', 'Europe/Berlin'), '﻿name;other;quote\n"a;b";c,d;"say ""hi"""');
+	assert.equal(toCsv(rows, [], 'en', 'Europe/Berlin'), '﻿name,other,quote\na;b,"c,d","say ""hi"""');
 });
 
 test('the summary lists every section with its count', () => {
@@ -135,6 +135,7 @@ function localizedRows(locale: 'de' | 'en') {
 			],
 			NAMES,
 			locale,
+			'Europe/Berlin',
 		).map((row) => row.summary),
 	};
 }
@@ -190,8 +191,14 @@ test('the inventory export names unit and category in the reader language', () =
 test('CSV writes fractional numbers with the locale decimal mark', () => {
 	const headers = ['name', 'quantity', 'threshold'];
 	const rows = [{ name: 'Milk', quantity: 1.5, threshold: 3 }];
-	assert.equal(toCsv(rows, headers, 'de'), '\uFEFFname;quantity;threshold\nMilk;1,5;3');
-	assert.equal(toCsv(rows, headers, 'en'), '\uFEFFname,quantity,threshold\nMilk,1.5,3');
+	assert.equal(
+		toCsv(rows, headers, 'de', 'Europe/Berlin'),
+		'\uFEFFname;quantity;threshold\nMilk;1,5;3',
+	);
+	assert.equal(
+		toCsv(rows, headers, 'en', 'Europe/Berlin'),
+		'\uFEFFname,quantity,threshold\nMilk,1.5,3',
+	);
 });
 
 test('the members export carries role and move-out date', () => {
@@ -214,7 +221,7 @@ test('the members export carries role and move-out date', () => {
 	);
 	const headers = getExportSectionHeaders('members');
 	assert.equal(
-		toCsv(rows, headers, 'en'),
+		toCsv(rows, headers, 'en', 'Europe/Berlin'),
 		'\uFEFFid,name,role,createdAt,deactivatedAt\nm1,Anna,admin,2026-03-30 12:30,\nm2,Dora,member,2026-03-30 12:30,2026-09-01 10:00',
 	);
 });
@@ -300,7 +307,7 @@ test('a pinned, resolved announcement keeps both dates and the resolver name', (
 		],
 	);
 	assert.equal(
-		toCsv(rows, headers, 'en').split('\n')[1],
+		toCsv(rows, headers, 'en', 'Europe/Berlin').split('\n')[1],
 		'a1,Heizung,issue,resolved,Anna,,2026-09-01 10:00,2026-09-02 10:00,Ben,2026-03-30 12:30',
 	);
 });
@@ -313,7 +320,7 @@ test("CSV amounts carry the decimals of each row's currency", () => {
 		{ amountCents: 1250, currency: 'CHF', splits: [] },
 	];
 	assert.equal(
-		toCsv(rows, headers, 'en'),
+		toCsv(rows, headers, 'en', 'Europe/Berlin'),
 		'\uFEFFamount,currency,splits\n1200,JPY,Ben: 600\n-0.005,KWD,\n12.50,CHF,',
 	);
 });

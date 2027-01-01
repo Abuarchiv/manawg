@@ -8,6 +8,7 @@ import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { PersonThing } from '@/components/wg/PersonThing';
 import { SwipeRow } from '@/components/wg/SwipeRow';
 import { useText } from '@/components/wg/use-text';
+import { useWg } from '@/components/wg/WgContextProvider';
 import { isFreeDueChore, type TodayImportantItem } from '@/composition/dashboard-insights';
 import { formatMoney, normalizeCurrency } from '@/core/utils/money';
 import { completeTriggerLabel, getChoreStatus } from '@/features/chores/chore-status';
@@ -71,12 +72,13 @@ export function TodayRow({
 	item: TodayImportantItem;
 	completion: HomeChoreCompletion;
 }) {
+	const { wg } = useWg();
 	const tStage = useTranslations('home.stage');
 	const text = useText();
 	const locale = useLocale() as Locale;
 	const title = text(item.title);
 	const checkable = item.kind === 'chore' && item.isPersonal && Boolean(item.entityId);
-	const action = getChoreStatus(item.expectedNextDueAt ?? '').action;
+	const action = getChoreStatus(item.expectedNextDueAt ?? '', wg.timeZone).action;
 	const pending = completion.pendingChoreId === item.entityId;
 	const checked = checkable && completion.checkedChoreId === item.entityId;
 
@@ -112,7 +114,7 @@ export function TodayRow({
 						</span>
 					</span>
 				</Link>
-				{isFreeDueChore(item) && <TakeOverButton item={item} title={title} />}
+				{isFreeDueChore(item, wg.timeZone) && <TakeOverButton item={item} title={title} />}
 				{checkable && (
 					<>
 						<Button

@@ -8,14 +8,29 @@ settled.
 
 ## [Unreleased]
 
+### Added
+
+- A flat has its own time zone. It is taken from the device that creates the flat, and the admin can
+  change it in the settings. What is due today, when a month ends, quiet hours and reminders follow
+  it; reminders go out and fixed costs are booked between 8:00 and 16:00 there. Existing flats stay on Europe/Berlin.
+  Native apps up to 1.2.0 still count days in Berlin time, so update them in other zones. On a
+  self-hosted instance the update migrates the database by itself.
+
+### Fixed
+
+- The currency suggested for a new flat is right on iPhones and in Safari in countries whose time
+  zone was renamed, such as India, Vietnam, Ukraine and Argentina. Before, it followed the language.
+
 ### Changed
 
+- The example amounts shown before signing in are in the visitor's currency where it is a common one.
 - In a browser tab the mark is larger and plain white, so it stays clear at 16 pixels.
 - Native app 1.2.0: the Android app from manawg.com records in the currency of the flat. It
   is chosen when the flat is created; the admin changes it in the settings of the web app.
   Earlier versions record in euros only, so they now ask for the update before they go on.
 - Dark mode is chosen in one row of the settings, like the language, instead of from three pictures.
 - Native app, with its next version:
+  - Days follow the time zone of the flat.
   - The plan shows one week at a time and moves to the next or last one. What is done stays in its
     week, later rounds of a chore are shown as well, and a free day offers to add a chore for it.
   - A chore nobody is on has "Take over" on the start page and in the plan, with a way to undo it.
@@ -33,6 +48,8 @@ settled.
     round button, and titles keep the hook of a ş or ç.
   - With large system text, names wrap in full instead of being cut off, and figures stay centred.
   - Currencies are listed by name, not only by code.
+  - The currency suggested for a new flat follows where the phone is, as on the web. Before, a phone
+    set to American English suggested the dollar everywhere.
   - An expense in the activity opens it. Its sheet says when a share is offset by a payment or by
     other expenses, and payments stay in sight when all expenses are deleted.
   - A chore ticked off on the start page leaves it at once. Before, a second tap could tick off the

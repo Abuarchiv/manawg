@@ -15,22 +15,31 @@ describe('chore status', () => {
 	test('uses Berlin calendar days instead of rounding elapsed hours', () => {
 		const now = Date.parse('2026-09-05T15:30:00+02:00');
 
-		assert.partialDeepStrictEqual(getChoreStatus('2026-09-06T00:10:00+02:00', now), {
-			state: 'planned',
-			label: { key: 'chores.status.tomorrow' },
-		});
-		assert.partialDeepStrictEqual(getChoreStatus('2026-09-04T00:10:00+02:00', now), {
-			state: 'overdue',
-			overdueDays: 1,
-			label: { key: 'chores.status.overdue', values: { days: 1 } },
-		});
+		assert.partialDeepStrictEqual(
+			getChoreStatus('2026-09-06T00:10:00+02:00', 'Europe/Berlin', now),
+			{
+				state: 'planned',
+				label: { key: 'chores.status.tomorrow' },
+			},
+		);
+		assert.partialDeepStrictEqual(
+			getChoreStatus('2026-09-04T00:10:00+02:00', 'Europe/Berlin', now),
+			{
+				state: 'overdue',
+				overdueDays: 1,
+				label: { key: 'chores.status.overdue', values: { days: 1 } },
+			},
+		);
 	});
 
 	test('escalates a chore from its second overdue day', () => {
 		const now = Date.parse('2026-09-05T12:00:00+02:00');
 
-		assert.equal(getChoreStatus('2026-09-04T12:00:00+02:00', now).escalated, false);
-		assert.equal(getChoreStatus('2026-09-03T12:00:00+02:00', now).escalated, true);
+		assert.equal(
+			getChoreStatus('2026-09-04T12:00:00+02:00', 'Europe/Berlin', now).escalated,
+			false,
+		);
+		assert.equal(getChoreStatus('2026-09-03T12:00:00+02:00', 'Europe/Berlin', now).escalated, true);
 	});
 
 	test('groups chores by the calendar-day thresholds of the plan', () => {
@@ -50,6 +59,7 @@ describe('chore status', () => {
 				chore('other-invalid', 'other', 'not-a-date'),
 			],
 			'me',
+			'Europe/Berlin',
 			now,
 		);
 
@@ -93,6 +103,7 @@ describe('chore recurring retry and fairness', () => {
 
 	test('uses the API-repeated open-gap total once for an assignee', () => {
 		const fairness = buildChoreFairness({
+			timeZone: 'Europe/Berlin',
 			members: [{ id: 'member-1', name: 'Abu' }],
 			chores: [
 				{
@@ -118,6 +129,7 @@ test("a flatmate's overdue chore is listed as still open, not as upcoming", () =
 	const groups = groupChoresForPlan(
 		[{ id: 'c1', assignedMemberId: 'other', nextDueAt: '2026-09-04T12:00:00+02:00' }],
 		'me',
+		'Europe/Berlin',
 		now,
 	);
 	assert.deepEqual(
@@ -130,9 +142,18 @@ test('a chore is offered to the others when nobody is on it', () => {
 	const now = Date.parse('2026-09-05T12:00:00+02:00');
 	const planned = { assignedMemberId: 'other', nextDueAt: '2026-09-06T12:00:00+02:00' };
 	const late = { ...planned, nextDueAt: '2026-09-04T12:00:00+02:00' };
-	assert.equal(needsSomeone(planned, 'me', now), false);
-	assert.equal(needsSomeone(late, 'me', now), true);
-	assert.equal(needsSomeone({ ...planned, assigneeAbsent: true }, 'me', now), true);
-	assert.equal(needsSomeone({ ...planned, assignedMemberId: null }, 'me', now), true);
-	assert.equal(needsSomeone({ ...late, assignedMemberId: 'me' }, 'me', now), false);
+	assert.equal(needsSomeone(planned, 'me', 'Europe/Berlin', now), false);
+	assert.equal(needsSomeone(late, 'me', 'Europe/Berlin', now), true);
+	assert.equal(
+		needsSomeone({ ...planned, assigneeAbsent: true }, 'me', 'Europe/Berlin', now),
+		true,
+	);
+	assert.equal(
+		needsSomeone({ ...planned, assignedMemberId: null }, 'me', 'Europe/Berlin', now),
+		true,
+	);
+	assert.equal(
+		needsSomeone({ ...late, assignedMemberId: 'me' }, 'me', 'Europe/Berlin', now),
+		false,
+	);
 });

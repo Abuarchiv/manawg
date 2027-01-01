@@ -77,44 +77,41 @@ export function relativeTimeMessage(iso: string, now = Date.now(), locale: Local
 }
 
 /**
- * `timeZone: 'Europe/Berlin'` for dates that are Berlin calendar days (chore due
- * dates, absences): a device in New York must show the same day the status
+ * Pass the flat's `timeZone` for dates that are its calendar days (chore due
+ * dates, absences): a device elsewhere must show the same day the status
  * label ("morgen", "heute fällig") was computed for.
  */
-export function formatShortDate(
-	iso: string,
-	timeZone?: 'Europe/Berlin',
-	locale: Locale = 'de',
-): string {
+export function formatShortDate(iso: string, timeZone?: string, locale: Locale = 'de'): string {
 	const date = parseValidDate(iso);
 	if (!date) return STANDALONE[locale].time.unknownDate;
 	return dateTimeFormat(locale, { ...dayMonthOptions(locale), timeZone }).format(date);
 }
 
-/** Berlin calendar day with year ("06.10.2026"), for due dates; see `formatShortDate`. */
-export function formatDayMonthYear(iso: string, locale: Locale = 'de'): string {
+/** The flat's calendar day with year ("06.10.2026"), for due dates; see `formatShortDate`. */
+export function formatDayMonthYear(iso: string, timeZone: string, locale: Locale = 'de'): string {
 	const date = parseValidDate(iso);
 	if (!date) return STANDALONE[locale].time.unknownDate;
 	return dateTimeFormat(locale, {
 		...dayMonthOptions(locale, true),
-		timeZone: 'Europe/Berlin',
+		timeZone,
 	}).format(date);
 }
 
 /**
- * Absence range in words ("28. bis 30. Dez."): Berlin days, see `formatShortDate`. A month both ends
+ * Absence range in words ("28. bis 30. Dez."): the flat's days, see `formatShortDate`. A month both ends
  * share prints once, a single day too; the years only where the range crosses into the next one.
  */
 export function formatShortDateRange(
 	startIso: string,
 	endIso: string,
+	timeZone: string,
 	locale: Locale = 'de',
 ): string {
 	const start = parseValidDate(startIso);
 	const end = parseValidDate(endIso);
 	if (!start || !end) return STANDALONE[locale].time.unknownDate;
-	const day = { day: 'numeric', month: 'short', timeZone: 'Europe/Berlin' } as const;
-	const year = dateTimeFormat(locale, { year: 'numeric', timeZone: 'Europe/Berlin' });
+	const day = { day: 'numeric', month: 'short', timeZone } as const;
+	const year = dateTimeFormat(locale, { year: 'numeric', timeZone });
 	const crossesYears = year.format(start) !== year.format(end);
 	return (
 		dateTimeFormat(locale, crossesYears ? { ...day, year: 'numeric' } : day)

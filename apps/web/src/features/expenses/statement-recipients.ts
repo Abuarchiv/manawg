@@ -65,10 +65,19 @@ export function planStatementMails(
 	expenses: readonly StatementExpense[],
 	monthKey: string,
 	currency: string,
+	zone: string,
 	payments: readonly ExpensePaymentInput[] = [],
 	asOf: Date = new Date(),
 ): StatementPlan {
-	const statement = buildMonthlyStatement(expenses, members, monthKey, currency, payments, asOf);
+	const statement = buildMonthlyStatement(
+		expenses,
+		members,
+		monthKey,
+		currency,
+		payments,
+		asOf,
+		zone,
+	);
 	const plan: StatementPlan = { recipients: [], skipped: [] };
 	if (isEmptyMonth(statement)) return plan;
 

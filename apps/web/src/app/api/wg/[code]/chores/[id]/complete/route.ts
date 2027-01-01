@@ -119,7 +119,7 @@ export const POST = withWgRoute<{ id: string }>(
 							await checkRateLimit(wgWriteLimiter, `chore:${c.wgId}:${completedBy}`),
 						);
 						if (limited) return { stop: limited };
-						return { input: await planAdvance(c, occurrence.tapAt) };
+						return { input: await planAdvance(c, occurrence.tapAt, auth.wg.timeZone) };
 					},
 				},
 				(tx, plan: CompletionPlan) => {

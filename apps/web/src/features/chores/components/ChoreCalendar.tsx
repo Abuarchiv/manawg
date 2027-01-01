@@ -119,7 +119,7 @@ function WeekDays({
 				const noon = `${day.key}T12:00:00Z`;
 				const active = day.key === current;
 				const today = day.key === todayKey;
-				const label = longDay(noon, locale);
+				const label = longDay(noon, locale, 'UTC');
 				return (
 					<li key={day.key} className="relative min-w-0">
 						<button
@@ -141,7 +141,7 @@ function WeekDays({
 							)}
 						>
 							<span className="text-xs font-medium text-muted-foreground">
-								{shortWeekday(new Date(noon), locale, 'Europe/Berlin')}
+								{shortWeekday(new Date(noon), locale, 'UTC')}
 							</span>
 							<span
 								className={cn(
@@ -218,7 +218,7 @@ export function ChoreCalendar({
 								<p className="-ml-0.5 text-body font-semibold">
 									{week[3] &&
 										capitalised(
-											formatDay(`${week[3].key}T12:00:00Z`, locale, {
+											formatDay(`${week[3].key}T12:00:00Z`, locale, 'UTC', {
 												month: 'long',
 												year: 'numeric',
 											}),

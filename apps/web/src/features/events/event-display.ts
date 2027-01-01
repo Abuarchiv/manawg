@@ -10,13 +10,18 @@ import {
 } from './event-recurrence';
 
 /** Browser agenda: all-day events occupy inclusive local calendar dates, not one hour. */
-export function expandAgendaRecurrence(event: EventInput, from: Date, to: Date): EventOccurrence[] {
-	if (!event.allDay) return expandRecurrence(event, from, to);
+export function expandAgendaRecurrence(
+	event: EventInput,
+	from: Date,
+	to: Date,
+	zone: string,
+): EventOccurrence[] {
+	if (!event.allDay) return expandRecurrence(event, from, to, zone);
 	if (from.getTime() > to.getTime()) return [];
 	// Widen candidate selection for UTC dates, legacy local instants and ongoing spans.
 	const start = getCalendarDayBounds(from).start;
 	start.setTime(start.getTime() - durationMsFor(event, Date.parse(event.startsAt)));
-	return expandRecurrence(event, start, getCalendarDayBounds(to).end).filter((occurrence) => {
+	return expandRecurrence(event, start, getCalendarDayBounds(to).end, zone).filter((occurrence) => {
 		const first = eventDateForDisplay(occurrence.startsAt, true);
 		first.setHours(0, 0, 0, 0);
 		const endExclusive = eventDateForDisplay(occurrence.endsAt ?? occurrence.startsAt, true);

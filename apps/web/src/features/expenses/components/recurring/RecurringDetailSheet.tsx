@@ -56,11 +56,11 @@ export function RecurringDetailSheet({
 	const t = useTranslations('expenses-recurring');
 	const locale = useLocale();
 	const format = useFormatter();
-	const { identity, isAdmin, members: housemates } = useWg();
+	const { wg, identity, isAdmin, members: housemates } = useWg();
 	const { description, amountCents, currency, intervalMonths, nextDueAt, anchorAt } =
 		recurringExpense;
 	const money = (cents: number) => formatMoney(cents, currency, { locale });
-	const status = recurringStatus(recurringExpense, members);
+	const status = recurringStatus(recurringExpense, members, wg.timeZone);
 	const paused = status === 'paused' || status === 'pausedMovedOut';
 	const canManage = canManageRecurringTemplate(recurringExpense, identity.memberId, isAdmin);
 	const nameOf = (id: string) =>
@@ -146,7 +146,7 @@ export function RecurringDetailSheet({
 						</DetailRow>
 						{booking && (
 							<DetailRow label={t('detail.nextBooking')}>
-								{recurringDay(booking.toISOString(), intervalMonths, locale)}
+								{recurringDay(booking.toISOString(), intervalMonths, wg.timeZone, locale)}
 							</DetailRow>
 						)}
 						{intervalMonths > 1 && !paused && (

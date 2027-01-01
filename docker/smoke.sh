@@ -123,7 +123,7 @@ status=$(curl -sS -o /dev/null -w '%{http_code}' "$image")
 
 step "cron routes"
 secret=$(get CRON_SECRET)
-for route in $(jq -r '.crons[].path' apps/web/vercel.json); do
+for route in $(jq -r '[.crons[].path] | unique[]' apps/web/vercel.json); do
 	status=$(curl -sS -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $secret" "$app$route")
 	[ "$status" = 200 ] || fail "$route answered $status"
 done

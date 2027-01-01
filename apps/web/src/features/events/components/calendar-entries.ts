@@ -26,18 +26,13 @@ export function calendarEntries(
 			allDay: occurrence.allDay,
 			occurrence,
 		})),
-		...chores.map((chore) => {
-			// A chore is due on a day, not at a time.
-			const day = new Date(chore.startsAt);
-			day.setHours(0, 0, 0, 0);
-			return {
-				kind: 'chore' as const,
-				key: `chore-${chore.choreId}-${chore.startsAt}`,
-				startsAt: day.toISOString(),
-				allDay: false,
-				chore,
-			};
-		}),
+		...chores.map((chore) => ({
+			kind: 'chore' as const,
+			key: `chore-${chore.choreId}-${chore.startsAt}`,
+			startsAt: chore.day.toISOString(),
+			allDay: false,
+			chore,
+		})),
 	]);
 }
 

@@ -44,8 +44,8 @@ export function useReplies(told: readonly Story[], reload: () => void) {
 	});
 	useWgChange('chat', () => void chat.refresh());
 	const fromChat = useMemo(
-		() => chatAnswers(chat.data?.messages ?? [], members, told),
-		[chat.data, members, told],
+		() => chatAnswers(chat.data?.messages ?? [], members, told, wg.timeZone),
+		[chat.data, members, told, wg.timeZone],
 	);
 
 	// A post shares its draft with the thread on the pinboard.

@@ -11,7 +11,7 @@ export default {
 		loading: 'Termine werden geladen',
 		add: 'Termin hinzufügen',
 		timeZoneNotice:
-			'Dieses Gerät nutzt die Zeitzone {zone}. Uhrzeiten erscheinen in dieser Zeit, Wiederholungen und Erinnerungen folgen der Berliner Zeit.',
+			'Uhrzeiten nach diesem Gerät ({zone}), Serien und Erinnerungen nach der WG ({flat}).',
 	},
 	load: {
 		events: 'Termine konnten nicht geladen werden.',

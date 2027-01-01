@@ -56,7 +56,7 @@ export async function createChore(
 	const now = new Date();
 	const nextDueAt =
 		firstDueAt ??
-		computeNextDueAt(now, chore.intervalDays, now, chore.recurrenceType).toISOString();
+		computeNextDueAt(now, chore.intervalDays, now, wg.timeZone, chore.recurrenceType).toISOString();
 	const queued = createQueuedChore({
 		wgId: wg.id,
 		shareCode: wg.shareCode,

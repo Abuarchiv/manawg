@@ -120,7 +120,7 @@ test('writeExpense still books for active members', { skip }, async () => {
 test('writeImport refuses a mapped member who moved out and writes nothing', { skip }, async () => {
 	await withWg(async ({ database, wgId, active, movedOut }) => {
 		const input = {
-			wg: { id: wgId, name: 'WG', shareCode: 'ABCDEFGH' },
+			wg: { id: wgId, name: 'WG', shareCode: 'ABCDEFGH', timeZone: 'Europe/Berlin' },
 			source: 'splitwise_csv' as const,
 			importedByMemberId: active,
 			importedByName: 'Active',

@@ -144,5 +144,6 @@ export default {
 		nextDue: 'następny termin {date}',
 		renamed: '„{before}” to teraz „{after}”',
 		currencyChanged: 'waluta {before} → {after}',
+		timeZoneChanged: 'strefa czasowa {before} → {after}',
 	},
 } satisfies Catalog<typeof de>;

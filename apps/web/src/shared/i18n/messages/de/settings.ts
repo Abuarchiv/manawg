@@ -1,3 +1,5 @@
+import region from './settings-region';
+
 export default {
 	title: 'Einstellungen',
 	more: {
@@ -55,15 +57,7 @@ export default {
 			subject: 'WG konnte nicht umbenannt werden',
 		},
 	},
-	currency: {
-		label: 'Währung',
-		note: 'Eingetragene Beträge und Fixkosten behalten ihre Währung.',
-		saved: 'Währung gespeichert.',
-		adminOnly: 'Nur der Admin kann die Währung ändern.',
-		errors: {
-			subject: 'Währung nicht gespeichert',
-		},
-	},
+	...region,
 	authFailure: {
 		credentials:
 			'E-Mail oder Passwort stimmt nicht. Prüfe deine Eingabe oder setze dein Passwort zurück.',

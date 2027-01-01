@@ -223,5 +223,6 @@ export default {
 		nextDue: 'nächste Fälligkeit {date}',
 		renamed: '„{before}“ heißt jetzt „{after}“',
 		currencyChanged: 'Währung {before} → {after}',
+		timeZoneChanged: 'Zeitzone {before} → {after}',
 	},
 } as const;

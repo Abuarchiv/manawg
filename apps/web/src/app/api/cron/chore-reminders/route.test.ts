@@ -134,6 +134,9 @@ const db = {
 	},
 };
 
+mock.module('@/core/db/flat-time-zones', {
+	namedExports: { flatTimeZones: async () => ['Europe/Berlin'], isReminderTime: () => true },
+});
 mock.module('@/core/db', {
 	namedExports: {
 		choreCompletions,
@@ -404,7 +407,7 @@ test('only a completion since Berlin midnight and a reminder within 18 hours sup
 	);
 	const cutoff = (throttle?.args as Op[] | undefined)?.find((inner) => inner.operator === 'lte');
 	assert.ok(cutoff, 'the throttle compares lastReminderAt with a cutoff');
-	assert.equal((cutoff.args[1] as Date).toISOString(), '2026-09-24T12:00:00.000Z');
+	assert.equal((cutoff.args[1] as Date).toISOString(), '2026-09-24T18:00:00.000Z');
 });
 
 test('chores due later today are candidates up to the end of the Berlin day', async (t) => {

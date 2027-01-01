@@ -19,9 +19,9 @@ import {
 import type { ExpensePaymentInput } from '@/features/expenses/expense-payment-input';
 import type { Expense } from '@/features/expenses/expense-types';
 import {
-	berlinMonthKey,
 	buildMonthlyStatement,
 	isEmptyMonth,
+	monthKeyOf,
 	shiftMonthKey,
 } from '@/features/expenses/monthly-statement';
 import { cn } from '@/shared/lib/cn';
@@ -35,15 +35,15 @@ export default function StatementPage() {
 	const router = useRouter();
 	const searchParams = useSearchParams();
 	const wgBaseHref = `/wg/${encodeURIComponent(wg.shareCode)}`;
-	const currentMonth = berlinMonthKey(new Date());
+	const currentMonth = monthKeyOf(new Date(), wg.timeZone);
 	const param = searchParams.get('month') ?? '';
 	const { data, error, isFetching, refresh } = useCachedFetch<{
 		expenses: Expense[];
 		payments?: ExpensePaymentInput[];
 	}>(`/api/wg/${encodeURIComponent(wg.shareCode)}/expenses`, { memberId: identity.memberId });
 	const { first, initial } = useMemo(
-		() => statementMonths(data?.expenses ?? [], currentMonth),
-		[data, currentMonth],
+		() => statementMonths(data?.expenses ?? [], currentMonth, wg.timeZone),
+		[data, currentMonth, wg.timeZone],
 	);
 	const monthKey = MONTH_PARAM.test(param) && param <= currentMonth ? param : initial;
 	const statement = useMemo(
@@ -56,9 +56,10 @@ export default function StatementPage() {
 						wg.currency,
 						data.payments ?? [],
 						new Date(),
+						wg.timeZone,
 					)
 				: null,
-		[data, members, monthKey, wg.currency],
+		[data, members, monthKey, wg.currency, wg.timeZone],
 	);
 
 	// Paper is light: print with light tokens even when the app runs dark.

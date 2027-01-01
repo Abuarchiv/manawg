@@ -24,6 +24,7 @@ const starts = (recurrence: string) =>
 		{ ...weekly, recurrence },
 		'2026-10-01T00:00:00.000Z',
 		'2026-10-31T00:00:00.000Z',
+		'Europe/Berlin',
 	).map((occurrence) => occurrence.startsAt);
 
 test('a removed occurrence disappears from the series and the others stay', () => {
@@ -122,6 +123,7 @@ test('a weekly weekday series with a long interval still reaches a window just b
 		{ ...weekly, recurrence: 'FREQ=WEEKLY;BYDAY=MO,WE;INTERVAL=100' },
 		'2028-08-28T00:00:00.000Z',
 		'2028-09-10T00:00:00.000Z',
+		'Europe/Berlin',
 	);
 	assert.deepEqual(
 		occurrences.map((occurrence) => occurrence.startsAt.slice(0, 10)),

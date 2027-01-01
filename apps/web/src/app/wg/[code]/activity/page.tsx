@@ -24,10 +24,6 @@ import { useActivityFeed } from './use-activity-feed';
 const PAGE_SIZE = 80;
 const MAX_ITEMS = 320;
 
-/** Days are Berlin calendar days, named in the reader's language. */
-const berlinDay = (locale: Locale, date: string, options: Intl.DateTimeFormatOptions) =>
-	dateTimeFormat(locale, { ...options, timeZone: 'Europe/Berlin' }).format(new Date(date));
-
 /** So few older entries stay in sight. */
 const ALWAYS_SHOWN = 3;
 
@@ -36,11 +32,12 @@ const countEntries = (days: readonly FeedDay[]) =>
 
 /** "Heute" and the date; a day within a week is a smaller heading. */
 function DayHead({ date, as: Heading = 'h2' }: { date: string; as?: 'h2' | 'h3' }) {
+	const { wg } = useWg();
 	const t = useTranslations('activity.page');
 	const locale = useLocale() as Locale;
-	const relation = activityDayRelation(date);
+	const relation = activityDayRelation(date, wg.timeZone);
 	const format = (options: Intl.DateTimeFormatOptions) =>
-		berlinDay(locale, `${date}T12:00:00.000Z`, options);
+		dateTimeFormat(locale, { ...options, timeZone: 'UTC' }).format(new Date(date));
 	return (
 		<Heading className="flex flex-wrap items-baseline justify-between gap-x-3">
 			<span className="inline-block first-letter:uppercase">
@@ -89,7 +86,13 @@ export default function ActivityPage() {
 	const chosen = items.filter(
 		(item) => (!who || item.memberId === who) && (!area || (areaOf(item) ?? 'flat') === area),
 	);
-	const days = buildFeed(chosen, items, identity.memberId, { locale, render }, query);
+	const days = buildFeed(
+		chosen,
+		items,
+		identity.memberId,
+		{ locale, render, timeZone: wg.timeZone },
+		query,
+	);
 
 	const { recent, weeks } = hasActiveFilter ? { recent: days, weeks: [] } : recentAndWeeks(days);
 	const olderCount = countEntries(weeks.flatMap((week) => week.days));
@@ -172,6 +175,7 @@ export default function ActivityPage() {
 									title={formatShortDateRange(
 										`${week.from}T12:00:00Z`,
 										`${week.to}T12:00:00Z`,
+										'UTC',
 										locale,
 									)}
 									// The last week may go on in what is not loaded, so it has no number.
@@ -217,7 +221,11 @@ export default function ActivityPage() {
 						{oldest && hasActiveFilter && (mayHaveMore || windowState.windowFull) && (
 							<p className="pb-5 text-meta text-muted-foreground">
 								{t('filteredWithin', {
-									date: berlinDay(locale, oldest.timestamp, { day: 'numeric', month: 'long' }),
+									date: dateTimeFormat(locale, {
+										day: 'numeric',
+										month: 'long',
+										timeZone: wg.timeZone,
+									}).format(new Date(oldest.timestamp)),
 								})}
 							</p>
 						)}

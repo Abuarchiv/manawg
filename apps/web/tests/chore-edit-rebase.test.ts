@@ -36,7 +36,7 @@ const untouched = {
 };
 
 test('untouched chore fields follow the latest version', () => {
-	assert.deepEqual(rebaseChoreEdit(base, latest, untouched), {
+	assert.deepEqual(rebaseChoreEdit(base, latest, untouched, 'Europe/Berlin'), {
 		title: 'Restmuell',
 		assigned: 'm2',
 		dueDay: '2026-10-12',
@@ -50,7 +50,7 @@ test('untouched chore fields follow the latest version', () => {
 
 test('touched chore fields keep what was typed', () => {
 	const typed = { ...untouched, title: 'Bad putzen', assigned: '', interval: 1 };
-	const rebased = rebaseChoreEdit(base, latest, typed);
+	const rebased = rebaseChoreEdit(base, latest, typed, 'Europe/Berlin');
 	assert.equal(rebased.title, 'Bad putzen');
 	assert.equal(rebased.assigned, '');
 	assert.equal(rebased.interval, 1);
@@ -58,25 +58,30 @@ test('touched chore fields keep what was typed', () => {
 });
 
 test('an untouched title with surrounding whitespace follows latest', () => {
-	const rebased = rebaseChoreEdit(base, latest, { ...untouched, title: 'Muell ' });
+	const rebased = rebaseChoreEdit(base, latest, { ...untouched, title: 'Muell ' }, 'Europe/Berlin');
 	assert.equal(rebased.title, 'Restmuell');
 });
 
 test('an unassigned chore rebases onto the latest assignee or stays unassigned', () => {
 	const unassigned: Chore = { ...base, assignedMemberId: null };
 	const form = { ...untouched, assigned: '' };
-	assert.equal(rebaseChoreEdit(unassigned, latest, form).assigned, 'm2');
+	assert.equal(rebaseChoreEdit(unassigned, latest, form, 'Europe/Berlin').assigned, 'm2');
 	const latestUnassigned: Chore = { ...latest, assignedMemberId: null };
-	assert.equal(rebaseChoreEdit(unassigned, latestUnassigned, form).assigned, '');
-	assert.equal(rebaseChoreEdit(base, latestUnassigned, untouched).assigned, '');
+	assert.equal(rebaseChoreEdit(unassigned, latestUnassigned, form, 'Europe/Berlin').assigned, '');
+	assert.equal(rebaseChoreEdit(base, latestUnassigned, untouched, 'Europe/Berlin').assigned, '');
 });
 
 test('an untouched rhythm follows latest recurrenceType', () => {
 	const latestMonthly: Chore = { ...latest, recurrenceType: 'months', intervalDays: 1 };
-	const rebased = rebaseChoreEdit(base, latestMonthly, untouched);
+	const rebased = rebaseChoreEdit(base, latestMonthly, untouched, 'Europe/Berlin');
 	assert.equal(rebased.recurrenceType, 'months');
 	assert.equal(rebased.interval, 1);
-	const typed = rebaseChoreEdit(base, latest, { ...untouched, recurrenceType: 'months' });
+	const typed = rebaseChoreEdit(
+		base,
+		latest,
+		{ ...untouched, recurrenceType: 'months' },
+		'Europe/Berlin',
+	);
 	assert.equal(typed.recurrenceType, 'months');
 	assert.equal(typed.interval, 7);
 });

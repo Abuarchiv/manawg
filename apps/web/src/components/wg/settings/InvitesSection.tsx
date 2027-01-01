@@ -97,7 +97,7 @@ export function InvitesSection({
 								</>
 							}
 							detail={t('usage', {
-								date: inviteDate(invite.expiresAt, locale),
+								date: inviteDate(invite.expiresAt, locale, wg.timeZone),
 								used: String(invite.useCount),
 								max: String(invite.maxUses),
 							})}

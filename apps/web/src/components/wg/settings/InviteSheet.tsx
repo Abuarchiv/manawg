@@ -28,11 +28,11 @@ import { useMessage } from '@/shared/i18n/message';
 const QR_SIZE = 156;
 const MAX_FACES = 5;
 
-export function inviteDate(expiresAt: string, locale: Locale): string {
+export function inviteDate(expiresAt: string, locale: Locale, timeZone: string): string {
 	return dateTimeFormat(locale, {
 		day: 'numeric',
 		month: 'long',
-		timeZone: 'Europe/Berlin',
+		timeZone,
 	}).format(new Date(expiresAt));
 }
 
@@ -115,7 +115,7 @@ function InviteTicket({ link }: { link: InviteLink }) {
 									<QRCode value={invite.url} size={QR_SIZE} level="M" />
 								</div>
 								<p className="text-center text-meta font-medium">
-									{t('validUntil', { date: inviteDate(invite.expiresAt, locale) })}
+									{t('validUntil', { date: inviteDate(invite.expiresAt, locale, wg.timeZone) })}
 								</p>
 							</>
 						) : error ? (

@@ -11,6 +11,7 @@ import { SelectRow } from '@/components/wg/SelectRow';
 import { SheetBar } from '@/components/wg/SheetBar';
 import { SubmitButton } from '@/components/wg/SubmitButton';
 import { useWg } from '@/components/wg/WgContextProvider';
+import { dayKeyOf } from '@/core/utils/flat-day';
 import { DescriptionField } from '@/features/expenses/components/ledger/DescriptionField';
 import { expensePicture } from '@/features/expenses/components/ledger/expense-picture';
 import { AMOUNT_ID, RecurringHead } from '@/features/expenses/components/recurring/RecurringHead';
@@ -60,6 +61,7 @@ export function RecurringForm({
 		suggestion,
 		defaultPaidByMemberId,
 		flatCurrency: wg.currency,
+		zone: wg.timeZone,
 		onSubmit,
 	});
 	const { split, intervalMonths } = form;
@@ -136,6 +138,7 @@ export function RecurringForm({
 							label={initial ? t('nextDue') : t('firstDue')}
 							value={form.nextDueAt}
 							empty={t('dueEmpty')}
+							today={dayKeyOf(new Date(), wg.timeZone)}
 							onChange={form.setNextDueAt}
 							// Not disabled: WebKit would grey the date out while saving.
 							readOnly={submitting}

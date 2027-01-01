@@ -92,6 +92,7 @@ export function buildDueChores(
 	}>,
 	memberById: Map<string, { name: string; color: string | null }>,
 	now: Date,
+	zone: string,
 ): ChoreDue[] {
 	return choreRows
 		.map((c) => {
@@ -105,21 +106,21 @@ export function buildDueChores(
 				nextDueAt: c.nextDueAt.toISOString(),
 				...(c.updatedAt && { updatedAt: c.updatedAt.toISOString() }),
 				// Calendar-day based like the chore pages: due earlier today is not a gap yet.
-				overdue: getChoreStatus(c.nextDueAt.toISOString(), now.getTime()).state === 'overdue',
+				overdue: getChoreStatus(c.nextDueAt.toISOString(), zone, now.getTime()).state === 'overdue',
 			};
 		})
 		.sort((a, b) => a.nextDueAt.localeCompare(b.nextDueAt));
 }
 
 export async function loadDashboardData(
-	wgId: string,
+	{ id: wgId, timeZone: zone }: { id: string; timeZone: string },
 	currentMemberId?: string | null,
 	shareCode = '',
 ): Promise<DashboardData> {
 	const now = new Date();
 
 	const [primary, secondary] = await Promise.all([
-		loadPrimaryRows(wgId, dashboardSpendSince(now)),
+		loadPrimaryRows(wgId, dashboardSpendSince(zone, now)),
 		loadSecondaryRows(wgId, currentMemberId),
 	]);
 	const {
@@ -139,14 +140,14 @@ export async function loadDashboardData(
 
 	const balances = computeMemberBalances(memberRows, payerTotals, openDebts, paymentRows);
 
-	const spendSummary = summarizeDashboardSpend(spendRows, now, payerTotals);
+	const spendSummary = summarizeDashboardSpend(spendRows, zone, now, payerTotals);
 
 	const openShoppingTop = openShopping
 		.slice(0, 8)
 		// Several names fill the line; how much of each is on the list itself.
 		.map((s) => (s.quantity && openShopping.length === 1 ? `${s.name} (${s.quantity})` : s.name));
 
-	const dueChores = buildDueChores(choreRows, memberById, now);
+	const dueChores = buildDueChores(choreRows, memberById, now, zone);
 
 	const {
 		myOpenAnnouncements,
@@ -180,6 +181,7 @@ export async function loadDashboardData(
 			startDate: item.startDate.toISOString(),
 			endDate: item.endDate.toISOString(),
 		})),
+		zone,
 		now.getTime(),
 	);
 	const currentAbsenceByMember = getCurrentAbsenceRowsByMember(absenceRows, now.getTime());

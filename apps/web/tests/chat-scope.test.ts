@@ -16,7 +16,7 @@ if (url) {
 }
 
 const caller = { memberId: '', name: 'Caller' };
-const wg = { id: '', name: 'Chat A', shareCode: 'MTE8PZAT' };
+const wg = { id: '', name: 'Chat A', shareCode: 'MTE8PZAT', timeZone: 'Europe/Berlin' };
 const dispatched: Record<string, unknown>[] = [];
 mock.module('@/core/guards/require-wg-member', {
 	namedExports: { requireWgMember: async () => ({ ok: true, wg, member: caller }) },

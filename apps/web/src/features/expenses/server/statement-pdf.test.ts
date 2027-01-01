@@ -37,6 +37,7 @@ function statement(overrides: Partial<MonthlyStatement> & Partial<Part> = {}): M
 	} = overrides;
 	return {
 		monthKey: '2026-09',
+		timeZone: 'Europe/Berlin',
 		currency,
 		parts: [{ currency, totalCents, items, categories, members }],
 		people: members.map(({ id, name }) => ({ id, name })),

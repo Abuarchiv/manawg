@@ -10,11 +10,14 @@ import type { ChorePageContext } from './chore-page-context';
 
 /** Gives everything overdue new dates, after showing them. */
 export function useChoreRestart(ctx: ChorePageContext) {
-	const { identity, items, encodedShareCode, load } = ctx;
+	const { wg, identity, items, encodedShareCode, load } = ctx;
 	const toast = useToast();
 	const t = useTranslations('chores.restart');
 	const render = useMessage();
-	const proposal = planRestart(items.filter((chore) => !isQueuedCreateId(chore.id)));
+	const proposal = planRestart(
+		items.filter((chore) => !isQueuedCreateId(chore.id)),
+		wg.timeZone,
+	);
 	// What the sheet shows stays as it was opened; the server skips what changed since.
 	const [shown, setShown] = useState<NonNullable<typeof proposal>>([]);
 	const [open, setOpen] = useState(false);

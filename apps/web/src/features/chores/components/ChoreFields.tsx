@@ -8,6 +8,8 @@ import { DayRow } from '@/components/wg/DayRow';
 import { FormDisclosure } from '@/components/wg/FormDisclosure';
 import { LEAD_CARD, LeadPhoto, PersonPanel } from '@/components/wg/lead-card';
 import { SelectRow } from '@/components/wg/SelectRow';
+import { useWg } from '@/components/wg/WgContextProvider';
+import { dayKeyOf } from '@/core/utils/flat-day';
 import type { ChoreEditForm } from '@/features/chores/chore-edit';
 import { CHORE_NOTES_MAX, CHORE_TITLE_MAX } from '@/features/chores/chore-limits';
 import { hyphenated, titleFit } from '@/features/chores/components/ChoreFace';
@@ -62,6 +64,7 @@ export function ChoreFields({
 	due,
 	pending,
 }: ChoreFieldsProps) {
+	const { wg } = useWg();
 	const locale = useLocale() as Locale;
 	const t = useTranslations('chores.form');
 	const tDetails = useTranslations('chores.details');
@@ -159,6 +162,7 @@ export function ChoreFields({
 					value={values.dueDay}
 					empty={due.empty}
 					min={due.min}
+					today={dayKeyOf(new Date(), wg.timeZone)}
 					disabled={pending}
 					onChange={(dueDay) => onChange({ dueDay })}
 				/>
