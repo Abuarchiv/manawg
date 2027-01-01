@@ -16,6 +16,7 @@ import {
 import type { NotificationEvent } from '@/core/notifications/notifications';
 import {
 	isInvalidSubscriptionKeyError,
+	isServerKeyRejection,
 	isTransientWebPushError,
 	parseWebPushStatusCode,
 } from '@/core/notifications/web-push-errors';
@@ -209,22 +210,40 @@ export async function sendPush(
 	// the follow-up pushOptIn check race against deletions that had not
 	// committed yet.
 	const staleSubscriptionIds: string[] = [];
+	const refused: { sub: PushSubscription; err: unknown }[] = [];
+	const reachedServices = new Set<string>();
 	await Promise.allSettled(
 		subs.map(async (sub) => {
 			try {
 				const delivery = await deliver(sub);
-				if (delivery === 'sent') sent += 1;
+				if (delivery === 'sent') {
+					sent += 1;
+					if (!isNative(sub)) reachedServices.add(new URL(sub.endpoint).origin);
+				}
 				if (delivery === 'gone') staleSubscriptionIds.push(sub.id);
 			} catch (err) {
-				failures.push(err);
-				const way = isNative(sub) ? sub.transport : 'web';
-				logApiError(
-					`[notifications] ${way} push failed status:${parseWebPushStatusCode(err) || 'none'}`,
-					err,
-				);
+				refused.push({ sub, err });
 			}
 		}),
 	);
+	for (const { sub, err } of refused) {
+		// The same service took the current key for another device, so this subscription belongs to
+		// a replaced one. Without that proof the server's own key may be wrong, and nothing is removed.
+		if (
+			!isNative(sub) &&
+			isServerKeyRejection(err) &&
+			reachedServices.has(new URL(sub.endpoint).origin)
+		) {
+			staleSubscriptionIds.push(sub.id);
+			continue;
+		}
+		failures.push(err);
+		const way = isNative(sub) ? sub.transport : 'web';
+		logApiError(
+			`[notifications] ${way} push failed status:${parseWebPushStatusCode(err) || 'none'}`,
+			err,
+		);
+	}
 	if (staleSubscriptionIds.length > 0) await forgetDevices(memberId, staleSubscriptionIds);
 	return { sent, failures };
 }

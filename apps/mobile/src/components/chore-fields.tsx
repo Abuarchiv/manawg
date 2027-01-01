@@ -9,6 +9,7 @@ import {
 	StarterPicker,
 } from '~/components/chore-form';
 import { Fold } from '~/components/section-head';
+import { useSnackbar } from '~/components/snackbar';
 import { ErrorText, Labelled } from '~/components/ui';
 import { TEXT_BLOCKED_CODE } from '~/lib/api-errors';
 import type { Cadence } from '~/lib/chore-text';
@@ -18,6 +19,7 @@ import { useT } from '~/lib/i18n';
 import { usePeople } from '~/lib/people';
 import { useAbsences } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
+import { useIsOpen } from '~/lib/use-is-open';
 import { useToday } from '~/lib/use-today';
 
 export type ChoreValues = {
@@ -45,9 +47,12 @@ const PART_OF_CODE: Record<string, Part> = {
 export function useChoreProblem() {
 	const [problem, setProblem] = useState<{ part: Part; text: string } | null>(null);
 	const titleField = useRef<TextInputInstance>(null);
+	const show = useSnackbar();
+	const isOpen = useIsOpen();
 
 	function fail(part: Part, text: string) {
 		errorFeedback();
+		if (!isOpen()) return show({ text });
 		setProblem({ part, text });
 		// Focus also scrolls the field into view.
 		if (part === 'title') titleField.current?.focus();

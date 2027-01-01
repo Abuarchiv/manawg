@@ -75,7 +75,7 @@ export function PaymentRow({ payment }: { payment: ExpensePaymentInput }) {
 		);
 	return (
 		<Row
-			label={[t('expenses-debts.cash.title'), line, amount].join(', ')}
+			label={[t('expenses-debts.cash.title'), line, amount, day].filter(Boolean).join(', ')}
 			onPress={() =>
 				Alert.alert(
 					t('expenses-debts.cash.voidTitle'),

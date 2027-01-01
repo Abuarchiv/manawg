@@ -48,7 +48,7 @@ export default function Expenses() {
 			queries={[expenses, members]}
 			loadError={{ key: 'common.loadError.lead.expenses' }}
 			skeleton={<ExpensesSkeleton />}
-			main={{ label: t('expenses.page.add'), onPress: () => router.push('/new-expense') }}
+			main={{ label: t('expenses.page.add'), onPress: () => router.navigate('/new-expense') }}
 		>
 			{() =>
 				// Payments stay when their expenses are deleted, and so does what they leave open.

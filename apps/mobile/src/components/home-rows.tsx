@@ -99,7 +99,7 @@ function TodayRow({
 		item.kind === 'chore'
 			? () =>
 					chore
-						? router.push({ pathname: '/chore/[id]', params: { id: chore.id } })
+						? router.navigate({ pathname: '/chore/[id]', params: { id: chore.id } })
 						: router.navigate('/chores')
 			: item.kind === 'shopping'
 				? () => router.navigate('/shopping')
@@ -310,22 +310,20 @@ export function FeedRows({ stories }: { stories: Story[] }) {
 					// Several things of a hidden person read the same.
 					const subjects = listFormat(locale).format([...new Set(story.subjects)]);
 					const did = t(`home.feed.did.${story.kind}` as MessageKey, { self: own ? 'yes' : 'no' });
+					const detail = `${who} ${did}, ${t(relativeTimeMessage(story.timestamp, now, locale))}`;
+					const amount =
+						story.amountCents === undefined
+							? null
+							: formatMoney(story.amountCents, normalizeCurrency(story.currency), { locale });
 					return (
 						<Row
 							key={`${story.memberId}:${story.timestamp}`}
 							onPress={() => router.navigate(entry ?? FEED_PLACE[story.kind])}
-							label={`${subjects}, ${who} ${did}`}
+							label={[subjects, detail, amount].filter(Boolean).join(', ')}
 						>
 							<PersonThing things={storyThings(story)} name={story.memberName} />
-							<RowWords
-								title={subjects}
-								detail={`${who} ${did}, ${t(relativeTimeMessage(story.timestamp, now, locale))}`}
-							/>
-							{story.amountCents === undefined ? null : (
-								<Typography variant="amount">
-									{formatMoney(story.amountCents, normalizeCurrency(story.currency), { locale })}
-								</Typography>
-							)}
+							<RowWords title={subjects} detail={detail} />
+							{amount === null ? null : <Typography variant="amount">{amount}</Typography>}
 						</Row>
 					);
 				})}

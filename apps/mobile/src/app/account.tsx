@@ -137,7 +137,7 @@ function OwnPanel() {
 	return (
 		<Tappable
 			accessibilityRole="button"
-			onPress={() => router.push(`/member/${me.id}`)}
+			onPress={() => router.navigate(`/member/${me.id}`)}
 			scale={0.98}
 		>
 			{panel}
@@ -184,7 +184,7 @@ function Flatmates() {
 						<Tappable
 							key={member.id}
 							accessibilityRole="button"
-							onPress={() => router.push(`/member/${member.id}`)}
+							onPress={() => router.navigate(`/member/${member.id}`)}
 							style={{ flex: 1, minWidth: 68, alignItems: 'center', gap: 6, padding: 4 }}
 						>
 							<MemberAvatar name={member.name} size={FACE.strip} />

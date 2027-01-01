@@ -44,7 +44,7 @@ export function usePushTap(): void {
 		if (route === '/chat') {
 			router.dismissTo({ pathname: '/chat', params: message ? { message } : {} });
 		} else if (!entry || changedFlat.current) router.dismissTo(entry ? '/' : route);
-		if (entry) router.push(route);
+		if (entry) router.navigate(route);
 		changedFlat.current = false;
 		setTarget(null);
 	}, [target, state, openFlat, router, queryClient]);

@@ -225,6 +225,13 @@ sign-out, the registration does not.
 The app compares its version with `minAppVersion` of `/api/health` and goes on without an answer.
 `latestAndroidVersion` is the newest APK people can download: an older Android app shows a row on the
 start page that leads to it. Raise `LATEST_ANDROID_VERSION` in the same file after publishing one.
+
+The workflow "Android" (`.github/workflows/android.yml`) builds that APK. Start it by hand with a build
+number higher than the last one. The file it leaves carries the public debug signature: sign it with
+`apksigner` and your own release key before you publish it, since Android installs an update only over an
+app with the same signature. The key stays off GitHub. For push, store the content of your
+`google-services.json` as the repository secret `GOOGLE_SERVICES_JSON`.
+
 `api()` refuses to send insults to a flat (`src/lib/text-filter.ts`) with the code `text_blocked`, and
 whom somebody hides is kept on the phone only (`src/lib/hidden-members.ts`). `useChores()` and
 `useExpenses()` answer with those texts replaced already; any other text of a member goes through

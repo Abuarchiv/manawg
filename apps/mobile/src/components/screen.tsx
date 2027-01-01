@@ -150,7 +150,7 @@ export function OwnFace() {
 		<Tappable
 			accessibilityRole="button"
 			accessibilityLabel={t('shell.header.settingsLabel')}
-			onPress={() => router.push('/account')}
+			onPress={() => router.navigate('/account')}
 			style={{ width: TOUCH, height: TOUCH, alignItems: 'center', justifyContent: 'center' }}
 		>
 			<MemberAvatar name={name} size={36} />
