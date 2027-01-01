@@ -8,7 +8,7 @@ overrides:
   css-select@<7.0.0: 7.0.0
   css-what@<8.1.0: 8.1.0
   domutils@<4.1.0: 4.1.0
-  minimatch@<11.0.10: 11.0.10
+  minimatch@<11.0.25: 11.0.25
   node-forge@<1.5.0: 1.5.0
   plist@<5.0.1: 5.0.1
 
@@ -2205,8 +2205,8 @@ packages:
     resolution: {integrity: sha512-jf84uxzwiuiIVKiOLpfYk7N46TSy8ubTonmneY9vrpHNAnp0QBt2BxWV9dO3/j+BoVAb+a5G6YDPW3M5HOdMWQ==}
     engines: {node: '>=4'}
 
-  minimatch@11.0.10:
-    resolution: {integrity: sha512-L3/cjhQ5E6lft0VCp/2mO3Ic74RnutKy3rz7iGwp/6w1hKcO262g2rbfacFyw6eBig5OdI0nu5PpuA0/WQs9Tw==}
+  minimatch@11.0.25:
+    resolution: {integrity: sha512-Oru0C4Ixg+f5WOkcNlaA3a3ZSsLFuCcAlQ0WLA38XtPK55REJF5HwH2nU/c2uCwdDf4vpzrXsYQ/Bx4oigVlVA==}
     engines: {node: 20 || >=22}
 
   ms@2.0.0:
@@ -3505,7 +3505,7 @@ snapshots:
       chalk: 4.1.2
       debug: 4.4.3
       ignore: 5.3.2
-      minimatch: 11.0.10
+      minimatch: 11.0.25
       resolve-from: 5.0.0
       semver: 7.8.6
     transitivePeerDependencies:
@@ -5443,7 +5443,7 @@ snapshots:
 
   mimic-fn@1.2.0: {}
 
-  minimatch@11.0.10:
+  minimatch@11.0.25:
     dependencies:
       '@isaacs/nonrecursive-glob-match': 1.1.13
       brace-expansion: 5.1.6
