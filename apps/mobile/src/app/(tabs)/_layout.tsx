@@ -4,6 +4,7 @@ import { useT } from '~/lib/i18n';
 import { useChores } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
 import { FONT, useColors } from '~/lib/theme';
+import { useSendShopping } from '~/lib/use-send-shopping';
 
 /**
  * Icons of `NavItem` in the web app (`scripts/generate-tab-icons.mjs`): outlined at rest, filled
@@ -49,6 +50,7 @@ export default function TabsLayout() {
 	const colors = useColors();
 	const flat = useFlat();
 	const chores = useChores();
+	useSendShopping();
 	const due = countOwnDueChores(chores.data?.chores ?? [], flat.memberId);
 	return (
 		<NativeTabs

@@ -10,6 +10,8 @@ import type { ShoppingItem } from '@/features/shopping/components/shopping-types
 import { ApiError, api } from '~/lib/api';
 import { useShownChore, useShownExpense } from '~/lib/hidden-members';
 import { type Flat, useFlat } from '~/lib/session';
+import { useShoppingOutbox } from '~/lib/shopping-outbox';
+import { withWaiting } from '~/lib/shopping-waiting';
 
 export type Member = {
 	id: string;
@@ -81,8 +83,15 @@ function useFlatQuery<T>(
 }
 
 export const useDashboard = () => useFlatQuery<Dashboard>('dashboard');
-export const useShopping = (enabled = true) =>
-	useFlatQuery<{ items: ShoppingItem[] }>('shopping', { enabled });
+
+/** The list with the changes of this phone that are still on their way to the server. */
+export function useShopping(enabled = true) {
+	const { waiting } = useShoppingOutbox(useFlat().memberId);
+	return useFlatQuery<{ items: ShoppingItem[] }>('shopping', {
+		enabled,
+		select: (data) => ({ ...data, items: withWaiting(data.items, waiting) }),
+	});
+}
 
 /** The plan as it is to be shown; the cache keeps the texts of hidden members as they are. */
 export function useChores() {

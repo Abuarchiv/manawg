@@ -13,8 +13,10 @@ import {
 import { AppState } from 'react-native';
 import { normalizeCurrency } from '@/core/utils/money';
 import { ApiError, api, setAccessHandlers } from '~/lib/api';
+import { forgetKeptState, keepAnswers, keepFlats, readKeptState } from '~/lib/kept-state';
 import { forgetLocale } from '~/lib/locale-sync';
 import { forgetPush, pushToken } from '~/lib/push';
+import { loadWaiting, setWaiting } from '~/lib/shopping-outbox';
 
 export type Flat = {
 	id: string;
@@ -88,6 +90,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 			generation.current += 1;
 			opening.current = 0;
 			queryClient.clear();
+			void forgetKeptState();
 			void forgetPush(silence);
 			void forgetLocale();
 			setState({ status: 'signedOut' });
@@ -114,6 +117,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 					: (flats.find((item) => item.code === code) ??
 						(flats.length === 1 ? flats[0] : undefined));
 				if (flat) void AsyncStorage.setItem(LAST_FLAT_KEY, flat.code);
+				void keepFlats(flats);
 				setState((previous) => {
 					const lostFlat =
 						stays && !flat
@@ -183,6 +187,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 			const next = (here && found) ?? null;
 			if (next) void AsyncStorage.setItem(LAST_FLAT_KEY, next.code);
 			else void AsyncStorage.removeItem(LAST_FLAT_KEY);
+			if (flats) void keepFlats(flats);
 			setState((previous) =>
 				previous.status === 'signedIn'
 					? {
@@ -205,6 +210,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 			body: pushEndpoint ? { pushEndpoint } : {},
 		});
 		await AsyncStorage.removeItem(LAST_FLAT_KEY);
+		setWaiting(() => []);
 		endSession(pushRemoved === false);
 	}, [endSession]);
 
@@ -214,6 +220,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 		});
 		// The answer took the session cookies back, so there is nothing left to sign out of.
 		void AsyncStorage.removeItem(LAST_FLAT_KEY);
+		setWaiting(() => []);
 		endSession();
 		return status;
 	}, [endSession]);
@@ -223,8 +230,24 @@ export function SessionProvider({ children }: { children: ReactNode }) {
 			sessionEnded: () => endSession(true),
 			membershipLost: (memberId) => void leaveFlat(memberId),
 		});
-		void refresh();
-	}, [endSession, leaveFlat, refresh]);
+		const start = async () => {
+			const [kept, code] = await Promise.all([
+				readKeptState(queryClient),
+				AsyncStorage.getItem(LAST_FLAT_KEY).catch(() => null),
+				loadWaiting(),
+			]);
+			const flat = kept.find((item) => item.code === code);
+			if (flat) {
+				// At once, so that the answer below finds the flat open.
+				open.current = flat;
+				signedIn.current = true;
+				setState({ status: 'signedIn', flats: kept, flat });
+			}
+			await refresh();
+		};
+		void start();
+		return keepAnswers(queryClient);
+	}, [endSession, leaveFlat, refresh, queryClient]);
 
 	// The admin may change the flat's currency on another device, and new entries are sent with it;
 	// the list of flats may have grown in the browser.

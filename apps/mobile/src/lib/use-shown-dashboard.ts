@@ -1,17 +1,32 @@
 import { useHiddenMembers, useShownText } from '~/lib/hidden-members';
 import { type Dashboard, useChores, useShopping } from '~/lib/queries';
+import { useFlat } from '~/lib/session';
+import { useShoppingOutbox } from '~/lib/shopping-outbox';
 
 /**
  * The dashboard without the texts of hidden members. Its shopping names and chores come without the
  * person who wrote them, so the lists themselves are read to tell; until those are there, all of
  * them stay covered.
  */
-export function useShownDashboard(dashboard: Dashboard | undefined): Dashboard | undefined {
+export function useShownDashboard(answer: Dashboard | undefined): Dashboard | undefined {
 	const { hidden } = useHiddenMembers();
 	const shown = useShownText();
 	const hiding = hidden.size > 0;
-	const { data: shopping } = useShopping(hiding);
+	const sending = useShoppingOutbox(useFlat().memberId).waiting.length > 0;
+	const { data: shopping } = useShopping(hiding || sending);
 	const { data: plan } = useChores();
+	// What this phone has ticked or added is not in the server's answer until it was sent.
+	const open = sending ? shopping?.items.filter((item) => !item.boughtAt) : undefined;
+	const dashboard =
+		answer && open
+			? {
+					...answer,
+					openShoppingCount: open.length,
+					openShoppingTop: open.map(({ name, quantity }) =>
+						quantity ? `${name} (${quantity})` : name,
+					),
+				}
+			: answer;
 	if (!dashboard || !hiding) return dashboard;
 
 	const authors = new Map<string, string>();

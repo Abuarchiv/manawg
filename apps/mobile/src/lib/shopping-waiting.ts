@@ -1,0 +1,107 @@
+import { shouldReleaseIdempotencyKey } from '@/core/http/idempotency-key';
+import type { ShoppingItem } from '@/features/shopping/components/shopping-types';
+import { ApiError } from '~/lib/api-errors';
+
+/** A change to the shopping list the server has not confirmed yet. */
+export type Waiting = {
+	/** Idempotency key: a repeat after a lost answer is not stored twice. */
+	key: string;
+	memberId: string;
+} & (
+	| {
+			kind: 'add';
+			name: string;
+			quantity: string | null;
+			createdAt: string;
+			/** Set when it was ticked before it reached the server. */
+			boughtAt: string | null;
+	  }
+	| {
+			kind: 'tick';
+			/** As the server had it, so it can tell that somebody else changed the item meanwhile. */
+			item: ShoppingItem;
+			/** Null puts a bought item back on the list. */
+			boughtAt: string | null;
+	  }
+);
+
+const PREFIX = 'waiting:';
+
+/** The id of an item until the server has given it one. */
+export const waitingId = (key: string) => PREFIX + key;
+export const isWaitingId = (id: string) => id.startsWith(PREFIX);
+
+/** The id of the item a change is about. */
+export const targetOf = (entry: Waiting) =>
+	entry.kind === 'add' ? waitingId(entry.key) : entry.item.id;
+
+/** The list as it is once everything that waits has been sent. */
+export function withWaiting(items: ShoppingItem[], waiting: readonly Waiting[]): ShoppingItem[] {
+	if (waiting.length === 0) return items;
+	const byTarget = new Map(waiting.map((entry) => [targetOf(entry), entry]));
+	const buyer = (entry: Waiting) => ({
+		boughtAt: entry.boughtAt,
+		boughtByMemberId: entry.boughtAt ? entry.memberId : null,
+	});
+	return [
+		...items.map((item) => {
+			const entry = byTarget.get(item.id);
+			// Somebody else has done the same meanwhile: it stays theirs, as on the server.
+			if (!entry || Boolean(item.boughtAt) === Boolean(entry.boughtAt)) return item;
+			return { ...item, ...buyer(entry) };
+		}),
+		...waiting.flatMap((entry) =>
+			entry.kind === 'add'
+				? [
+						{
+							id: waitingId(entry.key),
+							addedByMemberId: entry.memberId,
+							name: entry.name,
+							quantity: entry.quantity,
+							createdAt: entry.createdAt,
+							...buyer(entry),
+						},
+					]
+				: [],
+		),
+	];
+}
+
+/**
+ * Ticks an item or puts it back. A second tap on a change that still waits takes it back; should its
+ * lost answer have been a yes, the next look at the list shows that.
+ */
+export function toggleWaiting(
+	waiting: readonly Waiting[],
+	item: ShoppingItem,
+	{ key, memberId, now }: { key: string; memberId: string; now: string },
+): Waiting[] {
+	const entry = waiting.find((other) => targetOf(other) === item.id);
+	if (entry?.kind === 'tick') return waiting.filter((other) => other !== entry);
+	if (entry) {
+		return waiting.map((other) =>
+			other === entry ? { ...entry, boughtAt: entry.boughtAt ? null : now } : other,
+		);
+	}
+	return [...waiting, { kind: 'tick', key, memberId, item, boughtAt: item.boughtAt ? null : now }];
+}
+
+/** An item that was ticked while it waited is on the list now, and its tick still has to follow. */
+export function tickAfterAdd(entry: Waiting, item: ShoppingItem, key: string): Waiting[] {
+	if (!entry.boughtAt || item.boughtAt) return [];
+	return [{ kind: 'tick', key, memberId: entry.memberId, item, boughtAt: entry.boughtAt }];
+}
+
+/**
+ * What a failed attempt means: `offline` when nothing else gets through either, `later` when only this
+ * change has to wait, `refused` when the server has said no and will say so again.
+ */
+export function outcomeOf(error: unknown): 'offline' | 'later' | 'refused' {
+	if (!(error instanceof ApiError)) return 'later';
+	const { status, code } = error;
+	// The sign-in page of a public Wi-Fi answers as well, but without a code of the server.
+	if (status === 0 || status === 429 || code.startsWith('http_')) return 'offline';
+	// Signed out, or signed in as somebody else: it waits for its member.
+	if (status === 401 || code === 'member_context_changed') return 'offline';
+	return shouldReleaseIdempotencyKey(status, code) ? 'refused' : 'later';
+}
