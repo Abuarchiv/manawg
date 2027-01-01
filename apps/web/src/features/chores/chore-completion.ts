@@ -1,7 +1,12 @@
 import { isReadOnlyMode, isSessionExpired } from '@/core/http/error-codes';
 import { createIdempotencyKey, shouldReleaseIdempotencyKey } from '@/core/http/idempotency-key';
 import { apiFetch } from '@/core/infra/api-client';
-import { enqueueOfflineAction, updateOfflineQueue } from '@/core/offline/offline-client';
+import {
+	enqueueOfflineAction,
+	readOfflineQueue,
+	updateOfflineQueue,
+} from '@/core/offline/offline-client';
+import { holdsServerReview } from '@/core/offline/offline-failure-copy';
 import { createQueuedChoreCompletion } from '@/core/offline/offline-queue';
 import { formatShortDate, parseTimestamp } from '@/core/utils/time';
 import type { Locale } from '@/shared/i18n/locale';
@@ -72,6 +77,17 @@ export async function submitChoreCompletion(
 	chore: ChoreOccurrence,
 	doneAt?: number,
 ): Promise<ChoreCompletionOutcome> {
+	// Ticked off offline on another page already: once is enough, also before the queue is sent.
+	const waiting = readOfflineQueue().find(
+		(action) =>
+			action.type === 'chore.complete' &&
+			action.shareCode === ctx.shareCode &&
+			action.memberId === ctx.memberId &&
+			action.payload.choreId === chore.id &&
+			action.payload.expectedNextDueAt === chore.nextDueAt &&
+			!holdsServerReview(action),
+	);
+	if (waiting) return { kind: 'queued', queuedActionId: waiting.id };
 	const requestKey = completionRequestKey(chore);
 	const idempotencyKey = ctx.keys.get(requestKey) ?? createIdempotencyKey();
 	if (!idempotencyKey) return { kind: 'key_unavailable' };

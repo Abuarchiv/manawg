@@ -131,6 +131,7 @@ export default {
 		assigneeAwayShort: '{name} fora',
 		away: 'Fora nessa data',
 		free: 'Sem responsável',
+		freed: 'Tarefas que ficam sem responsável: {names}.',
 		freeSince: '{kind, select, other {Sem responsável desde\u00a0{day}}}',
 		since: '{kind, select, other {desde {day}}}',
 		expected: 'Previsto, {cadence}',

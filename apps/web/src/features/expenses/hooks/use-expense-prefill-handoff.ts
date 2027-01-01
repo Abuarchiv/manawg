@@ -57,7 +57,7 @@ export function useExpensePrefillHandoff({
 	locale,
 }: PrefillHandoffOptions): void {
 	const router = useRouter();
-	const { shareCode } = useWg().wg;
+	const { shareCode, timeZone } = useWg().wg;
 	const appliedPrefillRef = useRef<string | null>(null);
 	const appliedRecurringRef = useRef<string | null>(null);
 	const { description, amount, paidBy, category, categoryHint } = params;
@@ -103,12 +103,21 @@ export function useExpensePrefillHandoff({
 		const template = recurringExpenses.find((item) => item.id === recurringId);
 		if (!template) return;
 		appliedRecurringRef.current = recurringId;
-		const status = recurringStatus(template, members);
+		const status = recurringStatus(template, members, timeZone);
 		// Somebody in it moved out: its own page says that the shares have to change first.
 		if (status === 'notBooked' || status === 'pausedMovedOut')
 			router.replace(
 				`/wg/${encodeURIComponent(shareCode)}/recurring?highlight=${encodeURIComponent(recurringId)}`,
 			);
 		else suggestPrefill(recurringTemplateSuggestion(template, locale));
-	}, [suggestPrefill, router, shareCode, members, recurringExpenses, recurringId, locale]);
+	}, [
+		suggestPrefill,
+		router,
+		shareCode,
+		members,
+		recurringExpenses,
+		recurringId,
+		locale,
+		timeZone,
+	]);
 }

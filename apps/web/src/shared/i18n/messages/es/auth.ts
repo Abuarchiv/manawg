@@ -83,6 +83,7 @@ export default {
 		pendingSignIn: 'Iniciando sesión con {provider}…',
 		pendingLink: 'Vinculando {provider}…',
 		linkFailed: 'No se pudo vincular la cuenta. Inténtalo más tarde.',
+		linkTaken: 'Esta cuenta de Google ya pertenece a otra cuenta de ManaWG.',
 		unreachable:
 			'El inicio de sesión no está disponible ahora mismo. Comprueba tu conexión e inténtalo de nuevo.',
 	},

@@ -82,6 +82,7 @@ export default {
 		pendingSignIn: 'Starting sign-in with {provider}…',
 		pendingLink: 'Linking {provider}…',
 		linkFailed: 'The account could not be linked. Try again later.',
+		linkTaken: 'This Google account already belongs to another ManaWG account.',
 		unreachable: 'Sign-in is not available right now. Check your connection and try again.',
 	},
 	prompt: { noAccount: 'No account yet?', create: 'Create account' },

@@ -103,7 +103,7 @@ export function useChoresPage() {
 		absentMemberIds,
 		timeZone: wg.timeZone,
 	});
-	const absenceForm = useAbsenceFormState(identity.memberId);
+	const absenceForm = useAbsenceFormState(identity.memberId, wg.timeZone);
 	const neverDone = !initialLoading && !loadError && items.every((item) => !item.lastCompletedAt);
 	const create = useChoreCreate(ctx, absenceForm, prefillTitle, neverDone);
 	const starter = useChoreStarter(ctx);
@@ -232,6 +232,7 @@ export function useChoresPage() {
 			form: absenceForm,
 			// Editing the form dismisses the previous save error.
 			change: absenceActions.clearAbsenceError,
+			cancel: absenceActions.cancelAbsence,
 			add: absenceActions.addAbsence,
 			adding: isPending(pendingKeys.ABSENCE_ADD),
 			remove: absenceActions.removeAbsence,

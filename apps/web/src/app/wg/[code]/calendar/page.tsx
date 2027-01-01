@@ -32,6 +32,7 @@ import { type EventOccurrence, eventDateForDisplay } from '@/features/events/eve
 import { useCalendarPage } from '@/features/events/hooks/use-calendar-page';
 import { haptic } from '@/shared/lib/haptics';
 import { usePageMemory } from '@/shared/lib/use-page-memory';
+import { AwayOnDay } from './AwayOnDay';
 import { useOwnChoreCompletion } from './use-own-chore-completion';
 
 const firstOfMonth = (date: Date) => new Date(date.getFullYear(), date.getMonth(), 1);
@@ -131,9 +132,9 @@ export default function CalendarPage() {
 	const expected = useMemo(
 		() =>
 			(shownKey ? (plan?.chores ?? []) : [])
-				.filter((chore) => shownKey && expectedDays(chore, shownKey).has(shownKey))
+				.filter((chore) => shownKey && expectedDays(chore, shownKey, wg.timeZone).has(shownKey))
 				.map((chore) => chore.title),
-		[plan, shownKey],
+		[plan, shownKey, wg.timeZone],
 	);
 	const isMine = (chore: ChoreOccurrence) => chore.assignedMemberId === identity.memberId;
 	/** The own chores first. */
@@ -223,7 +224,9 @@ export default function CalendarPage() {
 						highlightEventId={highlightEventId}
 						action={backToToday}
 						{...rows}
-					/>
+					>
+						<AwayOnDay day={shownDay} />
+					</CalendarDay>
 				) : (
 					backToToday
 				)}

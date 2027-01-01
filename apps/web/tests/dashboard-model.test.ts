@@ -270,7 +270,7 @@ describe('daily overview model', () => {
 			key: 'home.agenda.on',
 			values: { time: { key: 'home.agenda.ongoing' } },
 		});
-		assert.equal(rows[1]?.href, '/wg/WG%2F1/chores?event=tomorrow');
+		assert.equal(rows[1]?.href, '/wg/WG%2F1/chores?event=tomorrow&at=2026-09-07T08%3A00%3A00.000Z');
 	});
 
 	test('an all-day event is loaded and named on its calendar day in every zone', () => {

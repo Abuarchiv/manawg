@@ -87,6 +87,7 @@ export default {
 		editAria: 'Edit post: {subject}',
 		copy: 'Copy text',
 		copyAria: 'Copy text: {subject}',
+		copyPassword: 'Copy password',
 		reuse: 'Add elsewhere',
 		reuseAria: 'Add post elsewhere: {subject}',
 		copied: 'Text copied.',

@@ -32,7 +32,9 @@ const { mapExpenseRows, mapRecurringRows } = await import('./export-queries-fina
 const { mapInventoryRows, mapMemberRows, mapShoppingRows } = await import(
 	'./export-queries-household'
 );
-const { mapAnnouncementRows, mapAuditRows } = await import('./export-queries-community');
+const { mapAnnouncementRows, mapAuditRows, mapChatMessageRows } = await import(
+	'./export-queries-community'
+);
 
 const ROW = {
 	id: 'e1',
@@ -72,6 +74,44 @@ test('a cell holding the separator is quoted in its own locale only', () => {
 	const rows = [{ name: 'a;b', other: 'c,d', quote: 'say "hi"' }];
 	assert.equal(toCsv(rows, [], 'de', 'Europe/Berlin'), '﻿name;other;quote\n"a;b";c,d;"say ""hi"""');
 	assert.equal(toCsv(rows, [], 'en', 'Europe/Berlin'), '﻿name,other,quote\na;b,"c,d","say ""hi"""');
+});
+
+test('a notice of the app is written out in the chat export, a deleted message is not', () => {
+	const row = {
+		id: 'c1',
+		senderMemberId: null,
+		kind: 'system',
+		body: null,
+		systemKind: 'expense.created',
+		systemPayload: { actorName: 'Ben', description: 'Rice', amountCents: 450, currency: 'EUR' },
+		imageUrl: null,
+		replyToMessageId: null,
+		editedAt: null,
+		deletedAt: null,
+		createdAt: new Date('2026-12-01T10:00:00Z'),
+	};
+	const bodies = (...rows: object[]) =>
+		mapChatMessageRows(rows as never, new Map(), 'en', 'Europe/Berlin').map(({ body }) => body);
+	assert.deepEqual(
+		bodies(
+			row,
+			{ ...row, systemPayload: { actorName: 'Ben', description: 'Rice' } },
+			{ ...row, systemKind: 'member.joined', systemPayload: { name: 'Cem' } },
+			{ ...row, systemKind: 'member.joined', systemPayload: null },
+			{ ...row, systemKind: 'later.kind' },
+			{ ...row, deletedAt: new Date() },
+			{ ...row, systemKind: null, body: 'Hi' },
+		),
+		[
+			'Ben added Rice for €4.50.',
+			'Ben added Rice.',
+			'Cem joined the flat.',
+			'Someone joined the flat.',
+			'System message',
+			null,
+			'Hi',
+		],
+	);
 });
 
 test('the summary lists every section with its count', () => {

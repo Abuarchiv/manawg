@@ -83,6 +83,7 @@ export default {
 		pendingSignIn: 'Connexion avec {provider}…',
 		pendingLink: 'Association avec {provider}…',
 		linkFailed: 'Impossible d’associer le compte. Réessaie plus tard.',
+		linkTaken: 'Ce compte Google est déjà associé à un autre compte ManaWG.',
 		unreachable: 'La connexion est indisponible pour le moment. Vérifie ta connexion et réessaie.',
 	},
 	prompt: { noAccount: 'Pas encore de compte\u00a0?', create: 'Créer un compte' },

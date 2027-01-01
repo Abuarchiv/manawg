@@ -82,6 +82,7 @@ export default {
 		pendingSignIn: 'Inloggen met {provider} wordt gestart…',
 		pendingLink: '{provider} wordt gekoppeld…',
 		linkFailed: 'Het account kon niet worden gekoppeld. Probeer het later opnieuw.',
+		linkTaken: 'Dit Google-account hoort al bij een ander ManaWG-account.',
 		unreachable:
 			'Inloggen is nu niet beschikbaar. Controleer je verbinding en probeer het opnieuw.',
 	},

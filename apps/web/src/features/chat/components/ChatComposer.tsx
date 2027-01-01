@@ -158,7 +158,8 @@ export function ChatComposer({
 	}
 
 	function startMention(): void {
-		const next = `${draftRef.current}@`;
+		// Right after a letter an @ is part of an address, not a mention.
+		const next = `${draftRef.current.replace(/(\S)$/, '$1 ')}@`;
 		draftRef.current = next;
 		setDraft(next);
 		setMention(detectMention(next, next.length));

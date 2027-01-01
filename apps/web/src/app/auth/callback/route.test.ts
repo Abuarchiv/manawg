@@ -23,6 +23,23 @@ test('a callback without code that reports an error still lands on the error pag
 	}
 });
 
+test('a cancelled or refused Google link returns to the settings it started from', async () => {
+	const next = `next=${encodeURIComponent('/wg/ABC/settings#access')}`;
+	const settings = 'https://app.manawg.test/wg/ABC/settings';
+	for (const [error, target] of [
+		['error=access_denied', `${settings}#access`],
+		[
+			'error=server_error&error_code=identity_already_exists',
+			`${settings}?error=link_taken#access`,
+		],
+	] as const) {
+		assert.equal((await callback(`${error}&${next}`)).headers.get('location'), target);
+	}
+	// An expired link of an e-mail change comes back to the same page.
+	const expired = await callback(`error=access_denied&error_code=otp_expired&${next}`);
+	assert.match(expired.headers.get('location') ?? '', /\/login\?error=auth_callback/);
+});
+
 test('a failed link keeps the invitation reachable behind the sign-in page it came from', async () => {
 	kit.auth.exchangeCodeForSession = async () => ({
 		data: { session: null },

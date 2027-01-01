@@ -87,6 +87,7 @@ export default {
 		editAria: 'Bericht bewerken: {subject}',
 		copy: 'Tekst kopiëren',
 		copyAria: 'Tekst kopiëren: {subject}',
+		copyPassword: 'Wachtwoord kopiëren',
 		reuse: 'Elders toevoegen',
 		reuseAria: 'Bericht elders toevoegen: {subject}',
 		copied: 'Tekst gekopieerd.',

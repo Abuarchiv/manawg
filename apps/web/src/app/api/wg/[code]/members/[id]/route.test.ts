@@ -18,6 +18,7 @@ const state = {
 	activeCount: 1,
 	updates: [] as Record<string, unknown>[],
 	deletes: 0,
+	revokedInvites: 0,
 	releasedChores: 0,
 	audits: [] as { eventType: string }[],
 	moveOutMails: [] as { wgId: string; memberId: string }[],
@@ -93,13 +94,22 @@ const tx = {
 			state.deletes += 1;
 		},
 	}),
+	update: () => ({
+		set: () => ({
+			where: async () => {
+				state.revokedInvites += 1;
+			},
+		}),
+	}),
 	transaction: (work: (sp: typeof savepoint) => unknown) => work(savepoint),
 };
 
 mock.module('@/core/audit', {
 	namedExports: { recordAuditEvent: async (e: { eventType: string }) => state.audits.push(e) },
 });
-mock.module('@/core/db', { namedExports: { db, mailLog, pushSubscriptions, wgMembers, wgs } });
+mock.module('@/core/db', {
+	namedExports: { db, mailLog, pushSubscriptions, wgInvites: {}, wgMembers, wgs },
+});
 mock.module('@/core/db/account-deletion', {
 	namedExports: {
 		lockActiveAccountMember: async () => ({ id: actorId, role: state.actorRole }),
@@ -193,6 +203,7 @@ function harness({
 	state.activeCount = activeCount;
 	state.updates = [];
 	state.deletes = 0;
+	state.revokedInvites = 0;
 	state.releasedChores = 0;
 	state.audits = [];
 	state.moveOutMails = [];
@@ -248,7 +259,7 @@ test('an admin cannot move an admin out', async () => {
 	await assertRefused(await patch({ active: false }), 403, 'admin_required', state);
 });
 
-test('an admin moves a member out, which drops push subscriptions and releases chores', async () => {
+test('an admin moves a member out, which drops push subscriptions, chores and invitations', async () => {
 	const { patch, state } = harness({ actorRole: 'admin' });
 	const res = await patch({ active: false });
 	assert.equal(res.status, 200);
@@ -256,6 +267,7 @@ test('an admin moves a member out, which drops push subscriptions and releases c
 	assert.ok(state.updates[0]?.deactivatedAt instanceof Date);
 	assert.equal(state.deletes, 1);
 	assert.equal(state.releasedChores, 1);
+	assert.equal(state.revokedInvites, 1);
 	assert.equal(state.audits[0]?.eventType, 'member.deactivated');
 	assert.deepEqual(state.moveOutMails, [{ wgId, wgName: 'Kastanienallee', memberId: targetId }]);
 });

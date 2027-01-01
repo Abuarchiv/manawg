@@ -148,7 +148,10 @@ test('a chore that was just done keeps its place among those of the same day', (
 	});
 	const [first, second] = [chore('z', '2026-01-01'), chore('a', '2026-01-02')];
 	// The plan puts a finished chore back at the end of its list.
-	assert.deepEqual(groupChoresForPlan([second, first], 'me', now)[0]?.chores, [first, second]);
+	assert.deepEqual(groupChoresForPlan([second, first], 'me', 'Europe/Berlin', now)[0]?.chores, [
+		first,
+		second,
+	]);
 });
 
 test('a chore is offered to the others when nobody is on it', () => {

@@ -132,6 +132,7 @@ export default {
 		assigneeAwayShort: '{name} fuori',
 		away: 'Non ci sarà',
 		free: 'Non assegnato',
+		freed: 'Compiti che restano non assegnati: {names}.',
 		freeSince:
 			'{kind, select, weekday {Non assegnato da\u00a0{day}} other {Non assegnato dal giorno\u00a0{day}}}',
 		since: '{kind, select, weekday {da {day}} other {dal giorno {day}}}',

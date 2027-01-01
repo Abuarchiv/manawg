@@ -44,6 +44,8 @@ export function PaymentsSheet({
 				</ul>
 				{detail && (
 					<CashPaymentSheet
+						// The retry key of a failed reversal belongs to this payment only.
+						key={detail.payment.id}
 						payment={detail.payment}
 						open={detail.open}
 						currentMemberId={currentMemberId}

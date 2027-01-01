@@ -270,7 +270,7 @@ export function useChoreActions(ctx: ChorePageContext) {
 					content: t('actions.swapPost', {
 						name: identity.name,
 						title: chore.title,
-						date: longDay(chore.nextDueAt, locale),
+						date: longDay(chore.nextDueAt, locale, wg.timeZone),
 					}),
 				}),
 			},

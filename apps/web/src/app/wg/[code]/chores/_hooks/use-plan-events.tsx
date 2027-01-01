@@ -51,13 +51,17 @@ export function usePlanEvents(dayKeys: readonly string[]) {
 	const { editing, eventsById, upcomingOccurrences, selectOccurrence } = calendar;
 
 	// A link to an event opens it; one beyond the loaded days is read on its own.
-	const linkedId = useSearchParams().get('event');
+	const searchParams = useSearchParams();
+	const linkedId = searchParams.get('event');
+	/** Which date of a series is meant. */
+	const linkedStart = searchParams.get('at');
 	const openedRef = useRef<string | null>(null);
 	const { loading, openEvent } = calendar;
 	useEffect(() => {
-		if (!linkedId || loading || openedRef.current === linkedId) return;
-		openedRef.current = linkedId;
-		const linked = upcomingOccurrences.find(({ eventId }) => eventId === linkedId);
+		if (!linkedId || loading || openedRef.current === `${linkedId} ${linkedStart}`) return;
+		openedRef.current = `${linkedId} ${linkedStart}`;
+		const dates = upcomingOccurrences.filter(({ eventId }) => eventId === linkedId);
+		const linked = dates.find(({ startsAt }) => startsAt === linkedStart) ?? dates[0];
 		if (linked) selectOccurrence(linked);
 		else
 			void apiFetch<{ event: Parameters<typeof openEvent>[0] }>(
@@ -66,6 +70,7 @@ export function usePlanEvents(dayKeys: readonly string[]) {
 			).then((res) => res.ok && openEvent(res.data.event));
 	}, [
 		linkedId,
+		linkedStart,
 		loading,
 		upcomingOccurrences,
 		selectOccurrence,

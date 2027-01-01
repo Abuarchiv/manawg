@@ -9,7 +9,7 @@ import {
 import { apiFetch } from '@/core/infra/api-client';
 import { discardQueuedEntry, enqueueOfflineAction } from '@/core/offline/offline-client';
 import { createQueuedAbsence, isQueuedCreateId } from '@/core/offline/offline-queue';
-import { endOfDay, instantAtWallTimeOrAfterGap } from '@/core/utils/flat-day';
+import { dayKeyOf, endOfDay, instantAtWallTimeOrAfterGap } from '@/core/utils/flat-day';
 import { type AbsenceInput, isAbsencePeriodValid } from '@/features/chores/absence';
 import { absenceSaveErrorMessage } from '@/features/chores/chore-errors';
 import { pendingKeys } from '@/features/chores/pending-keys';
@@ -18,12 +18,24 @@ import type { ChorePageContext } from './chore-page-context';
 import type { QueueEdit } from './use-chore-create';
 
 /** Absence form fields; they live in the same draft as the chore. */
-export function useAbsenceFormState(initialMemberId: string) {
+export function useAbsenceFormState(initialMemberId: string, zone: string) {
 	const [absenceMemberId, setAbsenceMemberId] = useState(initialMemberId);
 	const [absenceStart, setAbsenceStart] = useState('');
 	const [absenceEnd, setAbsenceEnd] = useState('');
 	const [absenceReason, setAbsenceReason] = useState('');
+	const today = dayKeyOf(new Date(), zone);
 	return {
+		/** An untouched form means today; stored, that day would be a stale draft tomorrow. */
+		days:
+			absenceStart || absenceEnd
+				? { start: absenceStart, end: absenceEnd }
+				: { start: today, end: today },
+		clear: () => {
+			setAbsenceMemberId(initialMemberId);
+			setAbsenceStart('');
+			setAbsenceEnd('');
+			setAbsenceReason('');
+		},
 		absenceMemberId,
 		setAbsenceMemberId,
 		absenceStart,
@@ -57,9 +69,8 @@ export function useAbsences(
 		refreshCount,
 		load,
 	} = ctx;
-	const { absenceMemberId, absenceStart, absenceEnd, absenceReason } = form;
-	const { setAbsenceStart, setAbsenceEnd, setAbsenceReason } = form;
-	const { setQueueEditId, clearEditedQueueItem, editedQueueItemWasSent } = queueEdit;
+	const { absenceMemberId, absenceReason, days } = form;
+	const { setQueueEditId, clearEditedQueueItem, editedQueueItemBlock, leaveQueueEdit } = queueEdit;
 	const t = useTranslations('chores');
 	const tCommon = useTranslations('common');
 	const render = useMessage();
@@ -68,12 +79,12 @@ export function useAbsences(
 	const absenceCreateRequestRef = useRef<PendingIdempotentRequest | null>(null);
 
 	async function addAbsence(): Promise<void> {
-		if (!absenceStart || !absenceEnd) return;
-		const startDay = /^\d{4}-\d{2}-\d{2}$/.test(absenceStart)
-			? instantAtWallTimeOrAfterGap(absenceStart, 0, wg.timeZone)
+		if (!days.start || !days.end) return;
+		const startDay = /^\d{4}-\d{2}-\d{2}$/.test(days.start)
+			? instantAtWallTimeOrAfterGap(days.start, 0, wg.timeZone)
 			: null;
-		const endDay = /^\d{4}-\d{2}-\d{2}$/.test(absenceEnd)
-			? instantAtWallTimeOrAfterGap(absenceEnd, 0, wg.timeZone)
+		const endDay = /^\d{4}-\d{2}-\d{2}$/.test(days.end)
+			? instantAtWallTimeOrAfterGap(days.end, 0, wg.timeZone)
 			: null;
 		if (!startDay || !endDay || !isAbsencePeriodValid(startDay, endDay, wg.timeZone)) {
 			setAbsenceError(t('absence.invalidRange'));
@@ -87,11 +98,14 @@ export function useAbsences(
 		}
 		const pendingKey = pendingKeys.ABSENCE_ADD;
 		if (isPending(pendingKey)) return;
-		if (editedQueueItemWasSent('absence.create')) {
+		const block = editedQueueItemBlock('absence.create');
+		if (block === 'unclear') {
+			setAbsenceError(render({ key: 'offline.state.reviewRequired' }));
+			return;
+		}
+		if (block) {
 			setQueueEditId(null);
-			setAbsenceStart('');
-			setAbsenceEnd('');
-			setAbsenceReason('');
+			form.clear();
 			setAbsenceError(null);
 			setActionNotice(t('offline.alreadySent'));
 			void load(false);
@@ -168,9 +182,7 @@ export function useAbsences(
 						},
 						...current,
 					]);
-					setAbsenceStart('');
-					setAbsenceEnd('');
-					setAbsenceReason('');
+					form.clear();
 					setQueueEditId(null);
 					toast.success(t('absence.savedOffline'));
 					return;
@@ -179,9 +191,7 @@ export function useAbsences(
 				return;
 			}
 			absenceCreateRequestRef.current = null;
-			setAbsenceStart('');
-			setAbsenceEnd('');
-			setAbsenceReason('');
+			form.clear();
 			if (!(await clearEditedQueueItem(['absence.create']))) {
 				setAbsenceError(t('offline.onlineDraftCleanupFailed'));
 				return;
@@ -259,5 +269,11 @@ export function useAbsences(
 		absenceError,
 		absenceListError,
 		clearAbsenceError: () => setAbsenceError(null),
+		/** Empties the form. An entry from the queue that was being changed stays as it was. */
+		cancelAbsence: () => {
+			setAbsenceError(null);
+			leaveQueueEdit('absence.create');
+			form.clear();
+		},
 	};
 }

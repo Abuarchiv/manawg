@@ -82,6 +82,7 @@ export default {
 		pendingSignIn: 'Avvio dell’accesso con {provider}…',
 		pendingLink: 'Collegamento di {provider}…',
 		linkFailed: 'Impossibile collegare l’account. Riprova più tardi.',
+		linkTaken: 'Questo account Google appartiene già a un altro account ManaWG.',
 		unreachable:
 			'L’accesso non è disponibile in questo momento. Controlla la connessione e riprova.',
 	},

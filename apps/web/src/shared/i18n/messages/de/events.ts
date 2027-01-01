@@ -27,6 +27,7 @@ export default {
 	},
 	agenda: {
 		you: 'Du',
+		away: '{self, select, yes {Du bist weg} other {{name} ist weg}}',
 		done: 'Erledigt',
 		recurring: 'wiederkehrend',
 	},

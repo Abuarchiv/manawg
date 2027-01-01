@@ -133,6 +133,7 @@ export default {
 		assigneeAwayShort: '{name}, pas là',
 		away: 'Pas là ce jour-là',
 		free: 'Non attribuée',
+		freed: 'Tâches qui ne seront plus attribuées\u00a0: {names}.',
 		freeSince:
 			'{kind, select, weekday {Non attribuée depuis\u00a0{day}} other {Non attribuée depuis le\u00a0{day}}}',
 		since: '{kind, select, weekday {depuis {day}} other {depuis le {day}}}',

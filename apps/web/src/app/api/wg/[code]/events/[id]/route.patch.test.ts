@@ -135,6 +135,7 @@ mock.module('@/core/infra/observability', {
 });
 mock.module('@/features/events/server/event-change-notification', {
 	namedExports: {
+		affectedStarts: () => [],
 		eventRelevantUntil: () => Date.now(),
 		notifyEventChange: () => undefined,
 	},

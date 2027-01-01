@@ -191,7 +191,7 @@ export function useChatRoom({
 		input: ChatMessageInput,
 		pending: PendingChatSend,
 		persistPending: PersistPendingChatSend,
-	): Promise<{ id: string } | { error: Message }> {
+	): Promise<{ message: ChatMessageDto } | { error: Message }> {
 		const result = await postChatMessage(input, {
 			messagesUrl,
 			memberId: identity.memberId,
@@ -208,7 +208,16 @@ export function useChatRoom({
 							: explainChatError('send', result.error),
 			};
 		}
-		const sent = result.message;
+		const warning = deliveryWarning(result.warning, {
+			failed: 'chat.warning.deliveryFailed',
+			unknown: 'chat.warning.deliveryUnknown',
+		});
+		if (warning) toast.info(render(warning));
+		return { message: result.message };
+	}
+
+	/** Puts a delivered message into the history; the chat that sent it may be closed by now. */
+	function showSent(sent: ChatMessageDto): void {
 		markLively();
 		refresher.invalidate();
 		setMessages((prev) =>
@@ -217,12 +226,6 @@ export function useChatRoom({
 				: [...prev, sent],
 		);
 		void refresh();
-		const warning = deliveryWarning(result.warning, {
-			failed: 'chat.warning.deliveryFailed',
-			unknown: 'chat.warning.deliveryUnknown',
-		});
-		if (warning) toast.info(render(warning));
-		return { id: sent.id };
 	}
 
 	async function editMessage(messageId: string, next: string): Promise<Message | null> {
@@ -282,6 +285,7 @@ export function useChatRoom({
 		loadInitialMessages,
 		loadOlder,
 		sendMessage,
+		showSent,
 		react: reactions.react,
 		unreact: reactions.unreact,
 		editMessage,

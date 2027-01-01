@@ -34,7 +34,7 @@ export type ActivityChange =
 	| 'used'
 	| 'joined';
 
-/** Most rows the dashboard payload carries; a full list may have older rows left out. */
+/** Most purchases and most other rows of the dashboard payload; older ones are left out. */
 export const ACTIVITY_LIMIT = 24;
 
 export interface PostAnswer {

@@ -90,6 +90,7 @@ export default {
 		editAria: 'Modifier l’annonce\u00a0: {subject}',
 		copy: 'Copier le texte',
 		copyAria: 'Copier le texte\u00a0: {subject}',
+		copyPassword: 'Copier le mot de passe',
 		reuse: 'Ajouter ailleurs',
 		reuseAria: 'Ajouter l’annonce ailleurs\u00a0: {subject}',
 		copied: 'Texte copié.',

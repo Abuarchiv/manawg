@@ -14,6 +14,8 @@ export function useExpenseQueuedFields() {
 	const [queueEditType, setQueueEditType] = useState<OfflineActionType | null>(null);
 	const [recurringIntervalMonths, setRecurringIntervalMonths] = useState(1);
 	const [recurringNextDueAt, setRecurringNextDueAt] = useState<string | null>(null);
+	/** The start day of a queued fixed cost; one begun on the 31st stays on month ends. */
+	const [recurringAnchorAt, setRecurringAnchorAt] = useState<string | null>(null);
 	/** A new expense that also becomes a fixed cost; null for once only. */
 	const [repeatMonths, setRepeatMonths] = useState<number | null>(null);
 
@@ -24,16 +26,25 @@ export function useExpenseQueuedFields() {
 			queueEditType,
 			recurringIntervalMonths,
 			recurringNextDueAt,
+			recurringAnchorAt: recurringAnchorAt ?? undefined,
 			// Left out of the draft while unset: a draft without it counts as empty.
 			repeatMonths: repeatMonths ?? undefined,
 		}),
-		[queueEditId, queueEditType, recurringIntervalMonths, recurringNextDueAt, repeatMonths],
+		[
+			queueEditId,
+			queueEditType,
+			recurringIntervalMonths,
+			recurringNextDueAt,
+			recurringAnchorAt,
+			repeatMonths,
+		],
 	);
 	const clear = useCallback((): void => {
 		setQueueEditId(null);
 		setQueueEditType(null);
 		setRecurringIntervalMonths(1);
 		setRecurringNextDueAt(null);
+		setRecurringAnchorAt(null);
 		setRepeatMonths(null);
 	}, []);
 	const restore = useCallback((draft: ExpenseDraft & { repeatMonths?: unknown }): void => {
@@ -41,6 +52,7 @@ export function useExpenseQueuedFields() {
 		if (draft.queueEditType) setQueueEditType(draft.queueEditType);
 		if (draft.recurringIntervalMonths) setRecurringIntervalMonths(draft.recurringIntervalMonths);
 		if (draft.recurringNextDueAt) setRecurringNextDueAt(draft.recurringNextDueAt);
+		if (draft.recurringAnchorAt) setRecurringAnchorAt(draft.recurringAnchorAt);
 		const repeat = RECURRING_INTERVAL_OPTIONS.find(({ value }) => value === draft.repeatMonths);
 		if (repeat) setRepeatMonths(repeat.value);
 	}, []);
@@ -54,6 +66,7 @@ export function useExpenseQueuedFields() {
 		setRecurringIntervalMonths,
 		recurringNextDueAt,
 		setRecurringNextDueAt,
+		recurringAnchorAt,
 		repeatMonths,
 		setRepeatMonths,
 		draftFields,

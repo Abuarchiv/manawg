@@ -20,6 +20,9 @@ settled.
   lactose-free" stays one.
 - "I am going shopping" can ask the others in the chat what they still need. The words are already
   written, you only send them.
+- The calendar shows who is away on the chosen day. A tap leads to the absences.
+- Before someone moves out, the app names the chores nobody is on afterwards.
+- A post with a line like "Password: …" offers to copy only the password.
 - A chore can come round every 2, 10 or 21 days and every 2 months.
 - A flat has its own time zone. It is taken from the device that creates the flat, and the admin can
   change it in the settings. What is due today, when a month ends, quiet hours and reminders follow
@@ -158,6 +161,62 @@ settled.
   be mistaken for the answer.
 - German: after a payment the sheet says that nothing is open "zwischen euch" (between the two of
   you). It used to sound as if the other person had no debts left at all.
+- A notification about a reply to a pinned post no longer shows its text on the lock screen. The
+  reply may hold the new Wi-Fi password.
+- An item ticked off in the shop stays ticked off when its add had reached the server without an
+  answer.
+- A chat message is no longer dropped without a word when the same text was sent just before it.
+- An entry that may have been sent already can no longer be edited in the list of unsent entries,
+  which could book an expense twice. It can still be sent or discarded. When the first try to send
+  it fails while its form is open, the form says so and keeps what you typed.
+- "Plan again" leaves chores alone that keep their day. It used to move the day for good.
+- Undoing a take-over opens the swap request of the other person again, on the web and in the native
+  app.
+- Moving an all-day event over a clock change keeps its last day.
+- Tapping tomorrow's row of a daily event on the start page opens tomorrow, not today.
+- A fixed cost saved offline on the 31st stays on month ends when it is edited before it is sent.
+- A notification setting is saved when it is chosen again after a lost connection.
+- Whoever signs up with Google from an invitation no longer gets the mail about setting up a flat.
+- The @ button in the chat opens the list of names after a word, too.
+- Reversing a cash payment right after another reversal had failed said it was reversed, although it
+  still counted.
+- A big shopping trip no longer pushes finished chores, expenses and posts off the start page.
+- An open start page notices by itself that an event has begun or is over.
+- The reminders page no longer names an expense that was already paid in cash as the reason for a
+  debt.
+- "Add another flat" opens the choice right after joining by invitation, instead of going back to
+  the flat.
+- Switching the calendar link off or renewing it right after a failed try really does so. It could
+  say "done" while an old link still worked.
+- A supply counted up or down after a failed try is counted every time.
+- An expense edit kept for later stays kept when it is opened and closed again without a change.
+- Cancelling the change of an absence that was not sent yet leaves it as it was. The next absence
+  used to replace it.
+- The absence form always starts with today, not with the day it was last opened.
+- A suggested chore is taken over at once again after an unsent entry was changed.
+- Turkish: the account can be deleted. The word to confirm it could not be typed in small letters.
+- The chat export contains the text of the app's own notices. Those rows were empty.
+- Moving somebody out ends the invitation links they made. With one of them they could come back with
+  a second account. Links of somebody who leaves by themselves stay valid.
+- Signing out asks first when a chat message was not sent yet. It used to delete it without a word.
+- Leaving the chat during a slow send and coming back no longer offers to send the same message
+  again.
+- A chat message that waited longer than a week can be sent again after taking it back.
+- Cancelling or moving a whole series reaches people during their quiet hours when one of its dates
+  is within a day, as it does for a single event.
+- A message sent in a chat that was closed and opened again meanwhile stays in sight.
+- A kept edit of a post says when somebody else changed the post in the meantime. Saving it used to
+  replace their text without a word.
+- Taking the photo out of an unsent entry deletes it only when that change is saved.
+- A chore ticked off offline on one page and once more on another is sent once. The second one was
+  left behind as an entry to check.
+- Linking a Google account that was cancelled leads back to the settings. So does one that belongs to
+  another ManaWG account, and the settings say so. Both used to end on a page about an expired mail
+  link.
+- Native app: closing an expense or a chore while it is being saved no longer closes the page below
+  it as well, and an error is shown there.
+- Native app: every debt somebody owes you can be reminded of, not only those from a shared expense
+  between the two of you.
 
 ## [0.7.0] - 2026-12-28
 

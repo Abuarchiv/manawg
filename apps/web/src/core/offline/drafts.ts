@@ -125,6 +125,8 @@ export function isEmptyModuleDraft(
 			// An expense date alone is no content: an untouched form from yesterday is still empty.
 			// The remembered category is bookkeeping, not input.
 			(module === 'expense' && (key === 'occurredOn' || key === 'lastCategory')) ||
+			// Left behind by an edit from the queue; its id says whether one is still going on.
+			(module === 'chore' && (key === 'queueEditType' || key === 'openAbsencesPanel')) ||
 			(Object.hasOwn(known, key) && JSON.stringify(value) === JSON.stringify(known[key])),
 	);
 }

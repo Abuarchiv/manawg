@@ -4,6 +4,7 @@ import { useTranslations } from 'next-intl';
 import { useEffect, useState } from 'react';
 import { useGoogleSignIn } from '@/components/auth/google-sign-in';
 import { SocialLoginButtons, type SocialProvider } from '@/components/auth/SocialLoginButtons';
+import { Alert, AlertDescription } from '@/components/ui/alert';
 import { ThingPhoto } from '@/components/ui/thing';
 import type { OpenDebt } from '@/components/wg/MemberDeactivateDialog';
 import { AccountSignOutSection } from '@/components/wg/settings/AccountSignOutSection';
@@ -17,6 +18,7 @@ import { Group, Row, RowLink } from '@/components/wg/settings/rows';
 import type { InviteLink } from '@/components/wg/settings/use-invite-link';
 import type { Member, WgSummary } from '@/components/wg/WgContextProvider';
 import type { SessionMember } from '@/core/auth/local-account';
+import { useNewParam } from '@/shared/lib/use-new-param';
 
 interface AccessTabProps {
 	wg: WgSummary;
@@ -70,10 +72,14 @@ function usePasswordAccountEmail(): string | null {
 
 export function AccessTab({ wg, members, identity, inviteLink, debts }: AccessTabProps) {
 	const t = useTranslations('settings.accessTab');
+	const tSocial = useTranslations('auth.social');
 	const tWgs = useTranslations('settings.accountWgs');
 	const googleSignIn = useGoogleSignIn();
 	const googleLinked = useGoogleLinked();
 	const accountEmail = usePasswordAccountEmail();
+	const [linkTaken, setLinkTaken] = useState(false);
+	// What the callback reports after a try to link.
+	useNewParam((value) => setLinkTaken(value === 'link_taken'), 'error');
 	const settingsReturnPath = `/wg/${encodeURIComponent(wg.shareCode)}/settings#access`;
 
 	return (
@@ -90,11 +96,19 @@ export function AccessTab({ wg, members, identity, inviteLink, debts }: AccessTa
 					)}
 					{googleLinked && <Row label={t('google')} detail={t('googleLinked')} />}
 					{!googleLinked && googleSignIn && (
-						<div className="py-2">
+						<div className="flex flex-col gap-3 py-2">
+							{linkTaken && (
+								<Alert variant="destructive">
+									<AlertDescription>{tSocial('linkTaken')}</AlertDescription>
+								</Alert>
+							)}
 							<SocialLoginButtons
 								variant="link"
 								next={settingsReturnPath}
-								onOAuthStart={linkSocialIdentity}
+								onOAuthStart={(provider, next) => {
+									setLinkTaken(false);
+									return linkSocialIdentity(provider, next);
+								}}
 							/>
 						</div>
 					)}

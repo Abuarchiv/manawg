@@ -27,6 +27,7 @@ import {
 } from '@/features/events/events';
 import { shiftedSeriesRule } from '@/features/events/recurrence-shift';
 import {
+	affectedStarts,
 	eventRelevantUntil,
 	notifyEventChange,
 } from '@/features/events/server/event-change-notification';
@@ -228,8 +229,10 @@ export const PATCH = withWgRoute<{ id: string }>('events PATCH', async (req, { c
 			startsAt: row.startsAt.toISOString(),
 			allDay: row.allDay,
 			recurring: row.recurrence !== null,
-			affectedStarts:
-				row.recurrence === null ? [current.startsAt.getTime(), row.startsAt.getTime()] : [],
+			affectedStarts: [
+				...affectedStarts(current, auth.wg.timeZone),
+				...affectedStarts(row, auth.wg.timeZone),
+			],
 		});
 	}
 	return NextResponse.json({ event: serializeWgEvent(row) });
@@ -293,7 +296,7 @@ export const DELETE = withWgRoute<{ id: string }>('events DELETE', async (req, {
 			startsAt: row.startsAt.toISOString(),
 			allDay: row.allDay,
 			recurring: row.recurrence !== null,
-			affectedStarts: row.recurrence === null ? [row.startsAt.getTime()] : [],
+			affectedStarts: affectedStarts(row, auth.wg.timeZone),
 		});
 	}
 	return NextResponse.json({ deleted: true });

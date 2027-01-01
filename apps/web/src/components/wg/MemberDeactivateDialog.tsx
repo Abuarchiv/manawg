@@ -82,7 +82,7 @@ interface MemberDeactivateDialogProps {
  * Confirmation dialog for marking a member as moved out ("Auszug").
  *
  * On open it fetches the member's open balances and lists them as a warning, and names the fixed
- * costs that pause once somebody in them is gone.
+ * costs that pause once somebody in them is gone and the chores nobody is on then.
  * Open balances warn but never block the move-out; moving out is reversible,
  * so it is not treated as destructive.
  */
@@ -100,6 +100,7 @@ export function MemberDeactivateDialog({
 	const tCommon = useTranslations('common.errors');
 	const tPerson = useTranslations('common');
 	const tFixedCosts = useTranslations('expenses-recurring.row');
+	const tChores = useTranslations('chores.row');
 	const mode = selfLeave ? 'leave' : 'moveOut';
 	const message = useMessage();
 	const locale = useLocale() as Locale;
@@ -112,6 +113,7 @@ export function MemberDeactivateDialog({
 	const [openBalances, setOpenBalances] = useState<OpenBalanceDto[]>([]);
 	const [finalMail, setFinalMail] = useState(false);
 	const [fixedCosts, setFixedCosts] = useState<string[]>([]);
+	const [freedChores, setFreedChores] = useState<string[]>([]);
 	const [submitting, setSubmitting] = useState(false);
 	const [submitError, setSubmitError] = useState<string | null>(null);
 	const submittingRef = useRef(false);
@@ -122,12 +124,16 @@ export function MemberDeactivateDialog({
 		setLoading(true);
 		setLoadError(false);
 		async function loadOpenBalances(): Promise<void> {
-			const [res, recurring] = await Promise.all([
+			const [res, recurring, plan] = await Promise.all([
 				apiFetch<OpenBalancesResponse>(`/api/wg/${encodedShareCode}/members/${member.id}`, {
 					memberId: viewerMemberId,
 				}),
 				apiFetch<{ recurringExpenses: FixedCostDto[] }>(
 					`/api/wg/${encodedShareCode}/recurring-expenses`,
+					{ memberId: viewerMemberId },
+				),
+				apiFetch<{ chores: { title: string; assignedMemberId: string | null }[] }>(
+					`/api/wg/${encodedShareCode}/chores`,
 					{ memberId: viewerMemberId },
 				),
 			]);
@@ -143,6 +149,13 @@ export function MemberDeactivateDialog({
 									),
 							)
 							.map(({ description }) => description)
+					: [],
+			);
+			setFreedChores(
+				plan.ok
+					? plan.data.chores
+							.filter(({ assignedMemberId }) => assignedMemberId === member.id)
+							.map(({ title }) => title)
 					: [],
 			);
 			if (res.ok) {
@@ -264,6 +277,11 @@ export function MemberDeactivateDialog({
 							{tFixedCosts('moveOutPauses', {
 								names: format.list(fixedCosts, { type: 'conjunction' }),
 							})}
+						</p>
+					)}
+					{!loading && freedChores.length > 0 && (
+						<p className="text-meta [overflow-wrap:anywhere]">
+							{tChores('freed', { names: format.list(freedChores, { type: 'conjunction' }) })}
 						</p>
 					)}
 					{!loading && !loadError && finalMail && (

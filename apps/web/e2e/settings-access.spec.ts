@@ -42,6 +42,15 @@ test.describe('settings access responsive', () => {
 		await expect(page.getByRole('dialog', { name })).toBeVisible();
 	}
 
+	test('coming back from linking a Google account of somebody else says so once', async ({
+		page,
+	}) => {
+		await setupMember(page);
+		await page.goto(`/wg/${FIXTURE_WG.shareCode}/settings?error=link_taken#access`);
+		await expect(page.getByText(/Google-Konto.*ManaWG-Konto/)).toBeVisible();
+		await expect(page).not.toHaveURL(/error=/);
+	});
+
 	test('WG access controls match admin permissions and explain deactivation accurately', async ({
 		page,
 	}) => {
