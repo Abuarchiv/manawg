@@ -1,6 +1,6 @@
 import { useQuery } from '@tanstack/react-query';
 import { useLocalSearchParams, useRouter } from 'expo-router';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { ActivityIndicator } from 'react-native';
 import { type InvitePreview, isInviteToken } from '@/core/utils/invite-token';
 import type { MessageKey } from '@/shared/i18n/message';
@@ -13,6 +13,7 @@ import { shareCodeOf } from '~/lib/api-errors';
 import { useT } from '~/lib/i18n';
 import { savePendingInvite } from '~/lib/pending-invite';
 import { useSession } from '~/lib/session';
+import { trackInviteOpened } from '~/lib/telemetry';
 import { FIELD, useColors } from '~/lib/theme';
 import { useAccountName } from '~/lib/use-account-name';
 import { useJoin } from '~/lib/use-join';
@@ -28,7 +29,7 @@ function deadReason(error: unknown, signedIn: boolean): MessageKey | null {
 /** The page behind an invitation link, for everybody who opens one: guest, new account or flatmate. */
 export default function Invite() {
 	const t = useT();
-	const { token } = useLocalSearchParams<{ token: string }>();
+	const { token, returning } = useLocalSearchParams<{ token: string; returning?: string }>();
 	const { state } = useSession();
 	const router = useRouter();
 	const colors = useColors();
@@ -59,12 +60,22 @@ export default function Invite() {
 		if (opened) router.dismissTo('/');
 	}, [opened, router]);
 
+	// Once per opened link, as soon as there is something to see: not again when the check is repeated
+	// or the guest comes back from the sign-up.
+	const counted = useRef(Boolean(returning));
+	const check = signedIn ? lookup : preview;
+	const seen = !usable || check.data !== undefined || check.error !== null;
+	useEffect(() => {
+		if (!seen || counted.current) return;
+		counted.current = true;
+		trackInviteOpened();
+	}, [seen]);
+
 	function leave() {
 		if (router.canGoBack()) router.back();
 		else router.dismissTo(!signedIn ? '/sign-in' : flat ? '/' : '/flats');
 	}
 
-	const check = signedIn ? lookup : preview;
 	const dead = usable ? deadReason(check.error, signedIn) : 'entry.errors.inviteInvalid';
 	if (dead) {
 		return (

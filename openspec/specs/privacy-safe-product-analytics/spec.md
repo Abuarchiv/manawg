@@ -86,7 +86,11 @@ The app SHALL capture `signup_form_used` for the first input in a field of the s
 - **THEN** `prompt_step` `shown` is captured only once the card is visible
 
 ### Requirement: The same steps in the native app
-The native app SHALL send `signup_submitted`, `signup_confirmed`, `login_completed`, `wg_created`, `wg_joined`, `auth_failed` and `invite_join_failed` with the meaning and properties they have in the web app, and none of the other funnel events.
+The native app SHALL send `signup_submitted`, `signup_confirmed`, `login_completed`, `wg_created`, `wg_joined`, `auth_failed`, `invite_opened` and `invite_join_failed` with the meaning and properties they have in the web app, and none of the other funnel events.
+
+#### Scenario: An invitation link opens the app
+- **WHEN** the system hands an invitation link to the app and the invitation, or that it is dead, is on screen
+- **THEN** `invite_opened` is captured once without the invite token, also when the guest signs up and comes back to the invitation
 
 #### Scenario: Somebody joined before
 - **WHEN** the server answers that the person already lives in the flat and the app opens it
