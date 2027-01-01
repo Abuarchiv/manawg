@@ -3,6 +3,7 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { type KeyboardEvent, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useWg } from '@/components/wg/WgContextProvider';
+import { todayInputValue } from '@/core/utils/local-date';
 import { type WeekStart, weekStartOf } from '@/core/utils/week-start';
 import {
 	buildDays,
@@ -41,9 +42,18 @@ const runsOn = (occurrence: EventOccurrence, date: Date, days: number) =>
 
 /**
  * What the day holds: photos side by side, a dot for an event without one, then a number. An event
- * over several days is a band through them and shows its photo once a week.
+ * over several days is a band below them and shows its photo once a week. A later round of a chore
+ * is a small dot, as in the week above the plan.
  */
-function DayMarks({ day, weekStart }: { day: DayCell; weekStart: WeekStart }) {
+function DayMarks({
+	day,
+	expected,
+	weekStart,
+}: {
+	day: DayCell;
+	expected: boolean;
+	weekStart: WeekStart;
+}) {
 	const locale = useLocale() as Locale;
 	const before = day.occurrences.some((occurrence) => runsOn(occurrence, day.date, -1));
 	const after = day.occurrences.some((occurrence) => runsOn(occurrence, day.date, 1));
@@ -64,7 +74,7 @@ function DayMarks({ day, weekStart }: { day: DayCell; weekStart: WeekStart }) {
 			{(before || after) && (
 				<span
 					className={cn(
-						'absolute h-1.5 bg-[#7cc2ff]',
+						'absolute -bottom-0.5 h-1 bg-[#7cc2ff]',
 						// The border of the day's button is part of the way to the next one.
 						before ? '-left-[2px]' : 'left-1/2',
 						after ? '-right-[2px]' : 'right-1/2',
@@ -85,6 +95,7 @@ function DayMarks({ day, weekStart }: { day: DayCell; weekStart: WeekStart }) {
 			{entries.length > shown && (
 				<span className="relative pl-0.5 text-xs font-bold">+{entries.length - shown}</span>
 			)}
+			{expected && entries.length === 0 && <span className="size-1.5 rounded-full bg-current" />}
 		</span>
 	);
 }
@@ -125,6 +136,7 @@ export function CalendarMonth({
 	today,
 	occurrences,
 	choreOccurrences,
+	expected,
 	selectedDay,
 	onStep,
 	onSelectDay,
@@ -135,6 +147,8 @@ export function CalendarMonth({
 	occurrences: EventOccurrence[];
 	/** Chore due dates in the visible grid; they get a picture like events. */
 	choreOccurrences: readonly ChoreOccurrence[];
+	/** Later rounds of the chores by `YYYY-MM-DD`. */
+	expected: ReadonlyMap<string, readonly string[]>;
 	selectedDay: Date | null;
 	onStep: (months: 1 | -1) => void;
 	onSelectDay: (day: Date) => void;
@@ -150,6 +164,7 @@ export function CalendarMonth({
 		month: 'long',
 		year: 'numeric',
 	});
+	const isExpected = (day: DayCell) => expected.has(todayInputValue(day.date));
 	const days = useMemo(
 		() => buildDays(month, occurrences, groupChoresByDay(choreOccurrences), weekStart),
 		[month, occurrences, choreOccurrences, weekStart],
@@ -194,11 +209,17 @@ export function CalendarMonth({
 
 	const move = useCallback(
 		(next: number): void => {
-			if (next < 0 || next >= days.length) return;
 			shouldFocusRef.current = true;
-			setFocusedIndex(next);
+			const from = days[focusedIndex]?.date;
+			if (days[next] || !from) setFocusedIndex(next);
+			// Past the first or last week the arrows turn the page, as a tap on such a day does.
+			else {
+				onSelectDay(
+					new Date(from.getFullYear(), from.getMonth(), from.getDate() + next - focusedIndex),
+				);
+			}
 		},
-		[days.length],
+		[days, focusedIndex, onSelectDay],
 	);
 
 	const handleKeyDown = useCallback(
@@ -292,7 +313,9 @@ export function CalendarMonth({
 					<tbody>
 						{weeksOf(days).map((week, weekIndex) => {
 							// A week without entries only needs its numbers.
-							const marked = week.some((day) => day.occurrences.length + day.chores.length > 0);
+							const marked = week.some(
+								(day) => day.occurrences.length + day.chores.length > 0 || isExpected(day),
+							);
 							return (
 								<tr key={week[0]?.date.toISOString()}>
 									{week.map((day, dayIndex) => {
@@ -315,7 +338,7 @@ export function CalendarMonth({
 													aria-label={t('dayLabel', {
 														date: fullDateFormat.format(day.date),
 														events: day.occurrences.length,
-														hasChores: day.chores.length ? 'yes' : 'no',
+														hasChores: day.chores.length > 0 || isExpected(day) ? 'yes' : 'no',
 													})}
 													aria-current={isToday ? 'date' : undefined}
 													className={cn(
@@ -328,7 +351,9 @@ export function CalendarMonth({
 													)}
 												>
 													{day.date.getDate()}
-													{marked && <DayMarks day={day} weekStart={weekStart} />}
+													{marked && (
+														<DayMarks day={day} expected={isExpected(day)} weekStart={weekStart} />
+													)}
 												</button>
 											</td>
 										);

@@ -10,8 +10,7 @@ import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
 import { QuietCard } from '@/components/wg/QuietCard';
 import { useWg } from '@/components/wg/WgContextProvider';
 import { activityDayRelation, activityWindowState } from '@/composition/activity';
-import { dayKeyOf } from '@/core/utils/flat-day';
-import { formatShortDateRange } from '@/core/utils/time';
+import { formatShortDateRange, yearIfFar } from '@/core/utils/time';
 import { weekStartOf } from '@/core/utils/week-start';
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
@@ -32,19 +31,12 @@ const ALWAYS_SHOWN = 3;
 const countEntries = (days: readonly FeedDay[]) =>
 	days.reduce((sum, day) => sum + day.entries.length, 0);
 
-/** The year as a part of the date, for a day (`YYYY-MM-DD`) of another year. */
-const yearUnlessThis = (day: string, timeZone: string) =>
-	day.slice(0, 4) === dayKeyOf(new Date(), timeZone).slice(0, 4)
-		? undefined
-		: ({ year: 'numeric' } as const);
-
 /** "Heute" and the date; a day within a week is a smaller heading. */
 function DayHead({ date, as: Heading = 'h2' }: { date: string; as?: 'h2' | 'h3' }) {
 	const { wg } = useWg();
 	const t = useTranslations('activity.page');
 	const locale = useLocale() as Locale;
 	const relation = activityDayRelation(date, wg.timeZone);
-	const year = !relation && yearUnlessThis(date, wg.timeZone);
 	const format = (options: Intl.DateTimeFormatOptions) =>
 		dateTimeFormat(locale, { ...options, timeZone: 'UTC' }).format(new Date(date));
 	return (
@@ -55,7 +47,7 @@ function DayHead({ date, as: Heading = 'h2' }: { date: string; as?: 'h2' | 'h3' 
 			<span className="inline-block text-meta font-normal tracking-normal text-muted-foreground first-letter:uppercase">
 				{format({
 					...(relation && { weekday: 'long' }),
-					...year,
+					...yearIfFar(new Date(date), new Date()),
 					day: 'numeric',
 					month: 'long',
 				})}
@@ -193,7 +185,7 @@ export default function ActivityPage() {
 										`${week.to}T12:00:00Z`,
 										'UTC',
 										locale,
-										Boolean(yearUnlessThis(week.to, wg.timeZone)),
+										Boolean(yearIfFar(new Date(week.to), new Date()).year),
 									)}
 									// The last week may go on in what is not loaded, so it has no number.
 									aside={
@@ -241,10 +233,7 @@ export default function ActivityPage() {
 									date: dateTimeFormat(locale, {
 										day: 'numeric',
 										month: 'long',
-										...yearUnlessThis(
-											dayKeyOf(new Date(oldest.timestamp), wg.timeZone),
-											wg.timeZone,
-										),
+										...yearIfFar(new Date(oldest.timestamp), new Date()),
 										timeZone: wg.timeZone,
 									}).format(new Date(oldest.timestamp)),
 								})}

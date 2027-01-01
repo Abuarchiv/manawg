@@ -20,7 +20,7 @@ export default {
 	},
 	debtLine:
 		'Borçlu: {debtorSelf, select, yes {sen} other {{debtor}}}, alacaklı: {creditorSelf, select, yes {sen} other {{creditor}}}',
-	age: { since: '{day} tarihinden beri', today: 'bugünden beri' },
+	age: { since: '{day} tarihinden beri', today: 'bugünden beri', yesterday: 'dünden beri' },
 	reason: {
 		title: '“{title}”',
 		direct: '{names} için',
@@ -105,7 +105,10 @@ export default {
 		recorded: 'Kaydedildi',
 		howMuch: '{fromSelf, select, yes {Ne kadar ödedin?} other {{from} ne kadar ödedi?}}',
 		part: 'Yalnızca tek tek giderler',
+		partRest: 'Kalan {amount} evdeki borçların mahsuplaşmasından geliyor.',
 		all: 'Tamamı',
+		other: 'Başka tutar',
+		tooMuch: 'Açık olan yalnızca {amount}.',
 		shares: '{count, plural, one {# gider} other {# gider}}',
 		sharesToggle:
 			'{count, plural, one {# gideri} other {# gideri}} {open, select, yes {gizle} other {göster}}',

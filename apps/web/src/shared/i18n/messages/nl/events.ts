@@ -30,6 +30,7 @@ export default {
 	},
 	agenda: {
 		you: 'Jij',
+		away: '{self, select, yes {Je bent weg} other {{name} is weg}}',
 		done: 'Klaar',
 		recurring: 'herhaalt zich',
 	},
@@ -50,6 +51,7 @@ export default {
 			'{date}{events, plural, =0 {} one {, # afspraak} other {, # afspraken}}{hasChores, select, yes {, schoonmaakrooster} other {}}',
 		dayListLabel: 'Afspraken op de gekozen dag',
 		noEvents: 'Niets gepland.',
+		expected: 'Verwacht: {chores}',
 	},
 	time: {
 		allDay: 'hele dag',

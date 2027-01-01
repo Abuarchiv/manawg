@@ -6,6 +6,7 @@ import { ThumbAction } from '@/components/wg/ThumbAction';
 import { useStableCallback } from '@/core/hooks/use-stable-callback';
 import type { AddOutcome } from '@/features/shopping/hooks/use-shopping-add';
 import { parseShoppingInput } from '@/features/shopping/parse-shopping-input';
+import { isOnListNote } from '@/features/shopping/shopping-errors';
 import { matchNames } from '@/features/shopping/shopping-history';
 import { pasteAsText, planShoppingPaste } from '@/features/shopping/shopping-paste';
 import type { Locale } from '@/shared/i18n/locale';
@@ -84,7 +85,10 @@ export function ShoppingDock({
 	);
 	// Text already typed stays; the new text goes behind it.
 	const intoField = (text: string): void =>
-		addBar.onChange(pasteAsText([addBar.value, text].filter((part) => part.trim()).join('\n')));
+		addBar.onChange(
+			pasteAsText([addBar.value, text].filter((part) => part.trim()).join('\n')),
+			true,
+		);
 	// A text from elsewhere waits: a list is asked about, anything else replaces the field, so it
 	// does not run together with a leftover draft into one name.
 	useNewParam(
@@ -138,7 +142,10 @@ export function ShoppingDock({
 						(error) =>
 							error && (
 								<div key={error.key} className="rounded-xl bg-background shadow-float">
-									<Alert variant="destructive" id={error === addError ? ADD_ERROR_ID : undefined}>
+									<Alert
+										variant={isOnListNote(error) ? 'default' : 'destructive'}
+										id={error === addError ? ADD_ERROR_ID : undefined}
+									>
 										<AlertDescription>{render(error)}</AlertDescription>
 									</Alert>
 								</div>
@@ -167,7 +174,7 @@ export function ShoppingDock({
 							{...addBar}
 							onPasteList={pasteList}
 							inUse={inUse}
-							invalid={addError !== null}
+							invalid={addError !== null && !isOnListNote(addError)}
 						/>
 					</div>
 				</div>

@@ -27,7 +27,6 @@ export default {
 		daily: 'codziennie',
 		weekly: 'co tydzień',
 		monthly: 'co miesiąc',
-		quarterly: 'co trzy miesiące',
 		halfYearly: 'co pół roku',
 		yearly: 'co rok',
 		everyDays: 'co {count, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}}',
@@ -132,6 +131,7 @@ export default {
 		assigneeAwayShort: '{name} poza domem',
 		away: 'Wtedy poza domem',
 		free: 'Wolne',
+		freed: 'Zadania, które będą wolne: {names}.',
 		freeSince: '{kind, select, other {Wolne, termin:\u00a0{day}}}',
 		since: '{kind, select, other {termin: {day}}}',
 		expected: 'Przewidywane, {cadence}',
@@ -173,6 +173,9 @@ export default {
 		swapRequested: 'Wysłano prośbę o zamianę',
 		complete: 'Oznacz jako zrobione',
 		completeForOther: 'Zrobione przeze mnie',
+		doneEarlier: 'Zrobione wcześniej',
+		undoDone: 'Cofnij wykonanie',
+		doneOn: 'Zrobione dnia',
 		actionsAria: 'Więcej działań: {title}',
 		edit: 'Edytuj',
 		remove: 'Usuń zadanie',
@@ -188,6 +191,7 @@ export default {
 		due: 'Termin',
 		noDate: 'Wybierz dzień',
 		assigned: 'Przypisane do',
+		firstAssigned: 'Zaczyna',
 		nobody: 'Nikt',
 		saveAria: 'Zapisz zadanie',
 		saveChanges: 'Zapisz zmiany',
@@ -197,8 +201,8 @@ export default {
 		more: 'Więcej',
 		moreHint: 'Opóźnienie, nakład pracy, notatka',
 		schedule: 'Przy opóźnieniu',
-		floating: 'Przesuń dzień',
-		fixed: 'Zachowaj dzień',
+		floating: 'Przesuń termin',
+		fixed: 'Zachowaj termin',
 		effort: 'Nakład pracy',
 		effortLevel: { light: 'Mały', medium: 'Średni', heavy: 'Duży' },
 		notes: 'Co obejmuje?',
@@ -207,6 +211,7 @@ export default {
 	fairness: {
 		title: 'Podział zadań',
 		doneIn: 'Zrobione: {month}',
+		recent: 'Zrobione w ostatnich 30 dniach',
 		current:
 			'{away, select, true {poza domem} other {{count, plural, =0 {nic w planie} one {# zadanie w planie} few {# zadania w planie} many {# zadań w planie} other {# zadania w planie}}}}',
 		bestFor: 'Najlepsza osoba do nowego zadania: {who, select, self {ty} other {{name}}}',
@@ -215,6 +220,9 @@ export default {
 	absence: {
 		title: 'Nieobecności',
 		add: 'Dodaj nieobecność',
+		change: 'Zmień nieobecność',
+		changeAria: 'Zmień nieobecność: {name} ({range})',
+		changed: 'Zmieniono nieobecność.',
 		more: '{count, plural, one { i jeszcze #} few { i jeszcze #} many { i jeszcze #} other { i jeszcze #}}',
 		emptyTitle: 'Wszyscy są na miejscu',
 		explain: 'Osoby poza domem nie dostają w tym czasie nowych zadań.',
@@ -272,7 +280,7 @@ export default {
 	divide: {
 		all: '{who, select, self {Wszystkie zadania ({count, number}) są u ciebie} other {Wszystkie zadania ({count, number}) są u: {name}}}',
 		action: 'Podziel',
-		done: 'Zadania podzielone.',
+		done: 'Zadania podzielone. {changes}',
 	},
 	remind: {
 		idle: 'Przypomnij',
@@ -335,7 +343,8 @@ export default {
 	actions: {
 		stillQueued:
 			'To zadanie nadal czeka w kolejce offline i można je edytować dopiero po synchronizacji.',
-		swapPost: '{name} prosi o zamianę: „{title}”. Czy ktoś może to przejąć, czy ustalimy to razem?',
+		swapPost:
+			'{name} prosi o zamianę: „{title}” ({date}). Czy ktoś może to przejąć, czy ustalimy to razem?',
 		swapDuplicate: 'Na tablicy jest już otwarta prośba o zamianę tego zadania.',
 		swapPosted: 'Prośba o zamianę została opublikowana na tablicy.',
 		takenOver: '„{title}” to teraz twoje zadanie.',

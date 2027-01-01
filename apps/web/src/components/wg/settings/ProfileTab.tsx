@@ -46,8 +46,7 @@ export function ProfileTab({
 	return (
 		<div className="flex flex-col gap-6">
 			<FlatmatesSection onInvite={onInvite} onOpen={onOpenMember} />
-			<FlatCurrency />
-			<FlatTimeZone />
+			<AccountWgsSection wg={wg} />
 			<nav aria-label={tMore('label')} className="flex flex-col">
 				{SETTINGS_TABS.map(({ id, label, hash }) => {
 					if (id === 'profile') return null;
@@ -62,7 +61,6 @@ export function ProfileTab({
 					);
 				})}
 			</nav>
-			<AccountWgsSection wg={wg} />
 			<div className="flex flex-col">
 				<SelectRow
 					id="appearance"
@@ -79,6 +77,8 @@ export function ProfileTab({
 					))}
 				</SelectRow>
 				<LanguageSwitch variant="row" />
+				<FlatCurrency />
+				<FlatTimeZone />
 			</div>
 			<div>
 				{/* The app icon stands in for the generic download sign. */}

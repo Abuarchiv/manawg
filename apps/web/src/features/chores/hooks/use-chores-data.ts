@@ -83,7 +83,7 @@ export function useChoresData({
 
 	return {
 		items: chores.items,
-		monthCompletions: chores.data?.monthCompletions ?? NO_COMPLETIONS,
+		recentCompletions: chores.data?.recentCompletions ?? NO_COMPLETIONS,
 		weekCompletions: chores.data?.weekCompletions ?? NOTHING_DONE,
 		absences: absences.items,
 		absencesLoaded: absences.data !== undefined,

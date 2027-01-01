@@ -39,6 +39,7 @@ export function MemberPicker({
 		const strip = face?.parentElement;
 		if (!face || !strip || revealed.current) return;
 		revealed.current = true;
+		if (face.offsetLeft + face.clientWidth <= strip.clientWidth) return;
 		strip.scrollLeft = face.offsetLeft - (strip.clientWidth - face.clientWidth) / 2;
 	};
 	const options = nobody ? [...members, { id: '', name: nobody }] : members;

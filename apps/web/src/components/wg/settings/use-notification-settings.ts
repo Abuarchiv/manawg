@@ -73,7 +73,7 @@ export interface NotificationPreference {
 		| 'chat'
 		| 'events'
 		| 'statementEmail';
-	hint?: 'reminders' | 'inventory' | 'statementEmail';
+	hint?: 'reminders' | 'inventory' | 'statementEmail' | 'events';
 	/** Its photo; the pinboard has none and shows a note instead. */
 	thing: Thing | null;
 }
@@ -85,7 +85,7 @@ export const NOTIFICATION_PREFERENCES: readonly NotificationPreference[] = [
 	{ key: 'notifyExpenses', name: 'expenses', thing: 'receipt' },
 	{ key: 'notifyReminders', name: 'reminders', hint: 'reminders', thing: 'coins' },
 	{ key: 'notifyStatementEmail', name: 'statementEmail', hint: 'statementEmail', thing: 'piggy' },
-	{ key: 'notifyEvents', name: 'events', thing: 'disco' },
+	{ key: 'notifyEvents', name: 'events', hint: 'events', thing: 'disco' },
 	{ key: 'notifyAnnouncements', name: 'announcements', thing: null },
 	{ key: 'chatLevel', name: 'chat', thing: 'coffee' },
 ];
@@ -281,24 +281,19 @@ export function useNotificationSettings({ code, memberId }: NotificationSettings
 				);
 				return { ...current, ...Object.fromEntries(keys.map((key) => [key, confirmed[key]])) };
 			});
-		const requestKeyId = `patch:${JSON.stringify(change)}`;
-		const idempotencyKey =
-			notificationRequestKeysRef.current.get(requestKeyId) ?? createIdempotencyKey();
+		// Always a new key: a kept one would answer with the old result after another change in between.
+		const idempotencyKey = createIdempotencyKey();
 		if (!idempotencyKey) {
 			undo();
 			toast.error(keyUnavailableError);
 			return;
 		}
-		notificationRequestKeysRef.current.set(requestKeyId, idempotencyKey);
 		const res = await apiFetch<{ ok: true }>(`/api/wg/${encodedCode}/notifications`, {
 			method: 'PATCH',
 			memberId,
 			headers: { 'Idempotency-Key': idempotencyKey },
 			body: JSON.stringify(change),
 		});
-		if (res.ok || shouldReleaseIdempotencyKey(res.status, res.error)) {
-			notificationRequestKeysRef.current.delete(requestKeyId);
-		}
 		if (res.ok) {
 			if (confirmedRef.current) confirmedRef.current = { ...confirmedRef.current, ...change };
 			return;

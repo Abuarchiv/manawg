@@ -72,6 +72,7 @@ export function StartStage({
 	const t = useTranslations('home.stage');
 	const text = useText();
 	const locale = useLocale() as Locale;
+	const { members } = useWg();
 
 	const { queuedUndo } = completion;
 	const done =
@@ -116,7 +117,8 @@ export function StartStage({
 								day: dayLabel(nextOwn.nextDueAt, locale, wg.timeZone),
 								title: nextOwn.title,
 							})
-						: doneToday
+						: (doneToday ??
+							(members.filter(({ active }) => active).length > 1 ? t('inLine') : undefined))
 				}
 			>
 				<ThingPhoto thing={doneToday ? choreThing(doneToday, locale) : 'sofa'} box={84} />

@@ -138,6 +138,22 @@ test("a flatmate's overdue chore is listed as still open, not as upcoming", () =
 	);
 });
 
+test('a chore that was just done keeps its place among those of the same day', () => {
+	const now = Date.parse('2026-09-05T12:00:00+02:00');
+	const chore = (id: string, createdAt: string) => ({
+		id,
+		createdAt,
+		assignedMemberId: 'me',
+		nextDueAt: '2026-09-05T12:00:00+02:00',
+	});
+	const [first, second] = [chore('z', '2026-01-01'), chore('a', '2026-01-02')];
+	// The plan puts a finished chore back at the end of its list.
+	assert.deepEqual(groupChoresForPlan([second, first], 'me', 'Europe/Berlin', now)[0]?.chores, [
+		first,
+		second,
+	]);
+});
+
 test('a chore is offered to the others when nobody is on it', () => {
 	const now = Date.parse('2026-09-05T12:00:00+02:00');
 	const planned = { assignedMemberId: 'other', nextDueAt: '2026-09-06T12:00:00+02:00' };

@@ -23,7 +23,7 @@ import {
 } from '@/core/notifications/notification-dispatch';
 import { checkRateLimit, wgWriteLimiter } from '@/core/rate-limit';
 import { persistWarningOrDrop } from '@/core/replay-warning';
-import { announcementPushTitle } from '@/features/announcements/announcement-push-title';
+import { postPushTitle } from '@/features/announcements/announcement-push-title';
 import { COMMENT_MAX } from '@/features/announcements/constants';
 
 const COMMENTS_LIST_LIMIT = 500;
@@ -98,7 +98,11 @@ export const POST = withWgRoute<{ id: string }>(
 				}
 
 				const [announcement] = await tx
-					.select({ id: announcements.id, authorMemberId: announcements.authorMemberId })
+					.select({
+						id: announcements.id,
+						authorMemberId: announcements.authorMemberId,
+						pinnedAt: announcements.pinnedAt,
+					})
 					.from(announcements)
 					.where(and(eq(announcements.id, id), eq(announcements.wgId, wg.id)))
 					.limit(1)
@@ -128,7 +132,11 @@ export const POST = withWgRoute<{ id: string }>(
 				};
 				return {
 					response: { status: 200, body, entityId: comment.id },
-					effect: { comment, authorMemberId: announcement.authorMemberId },
+					effect: {
+						comment,
+						authorMemberId: announcement.authorMemberId,
+						pinnedAt: announcement.pinnedAt,
+					},
 				};
 			},
 			wg.id,
@@ -142,7 +150,7 @@ export const POST = withWgRoute<{ id: string }>(
 			return NextResponse.json(outcome.response.body, { status: outcome.response.status });
 		}
 
-		const { comment, authorMemberId } = outcome.effect;
+		const { comment, authorMemberId, pinnedAt } = outcome.effect;
 		await recordAuditEvent({
 			wgId: wg.id,
 			memberId: auth.member.memberId,
@@ -173,7 +181,7 @@ export const POST = withWgRoute<{ id: string }>(
 					event: 'announcement.commented',
 					payload: {
 						announcementId: id,
-						title: announcementPushTitle(parsed.data.content),
+						title: postPushTitle({ content: parsed.data.content, pinnedAt }),
 						actorName: auth.member.name,
 					},
 					targetMemberIds,

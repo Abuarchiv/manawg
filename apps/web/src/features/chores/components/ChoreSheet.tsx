@@ -1,51 +1,54 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { type CSSProperties, type ReactNode, useCallback, useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Drawer, DrawerContent, DrawerFooter, DrawerTitle } from '@/components/ui/drawer';
+import { Drawer, DrawerContent, DrawerFooter } from '@/components/ui/drawer';
 import {
 	DropdownMenu,
 	DropdownMenuContent,
 	DropdownMenuItem,
 	DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { ForwardIcon, MoreIcon, PencilIcon, TrashIcon } from '@/components/ui/icons';
-import { DetailRow } from '@/components/wg/DetailRow';
 import {
-	LEAD_CARD,
-	LEAD_TITLE,
-	LEAD_WORDS,
-	LeadPhoto,
-	PersonPanel,
-} from '@/components/wg/lead-card';
+	CalendarIcon,
+	ForwardIcon,
+	MoreIcon,
+	PencilIcon,
+	TrashIcon,
+	UndoIcon,
+} from '@/components/ui/icons';
+import { DayRow } from '@/components/wg/DayRow';
+import { DetailRow } from '@/components/wg/DetailRow';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { SheetBar } from '@/components/wg/SheetBar';
 import { useWg } from '@/components/wg/WgContextProvider';
 import type { NextAssignee } from '@/features/chores/chore-completion';
-import { getChoreStatus } from '@/features/chores/chore-status';
-import { titleFit } from '@/features/chores/components/ChoreFace';
+import { keptReceipt } from '@/features/chores/chore-undo-receipt';
+import { ChoreHero, DueValue } from '@/features/chores/components/ChoreHero';
 import { ChoreRemindButton } from '@/features/chores/components/ChoreRemindButton';
 import { CHORES_HEADING_ID } from '@/features/chores/components/ChoresHeader';
 import { CompletionMark } from '@/features/chores/components/CompletionMark';
 import { capitalised, formatChoreCadence } from '@/features/chores/components/chore-cadence';
-import { formatDay, shortDay } from '@/features/chores/components/chore-dates';
+import { shortDay } from '@/features/chores/components/chore-dates';
 import type { PlanChore } from '@/features/chores/components/chore-types';
 import { NoteChecklist } from '@/features/chores/components/NoteChecklist';
+import { doneAtOn, doneDays } from '@/features/chores/done-day';
 import { undoButtonId } from '@/features/chores/hooks/use-finished-chores';
 import { noteChecklist } from '@/features/chores/note-checklist';
 import type { Locale } from '@/shared/i18n/locale';
 import { useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
 import { haptic } from '@/shared/lib/haptics';
-import { flyPhoto } from '@/shared/lib/photo-flight';
-import { choreThing } from '@/shared/things';
 
 /** Two actions side by side: equal halves, on a narrow phone each as wide as its words. */
 const HALF = 'min-h-11 flex-1 px-[min(1.25rem,2vw)] @max-[18rem]:flex-auto';
 
 interface ChoreSheetActions {
-	onComplete: (chore: PlanChore) => void;
+	/** `doneAt` is given when it was done on an earlier day. */
+	onComplete: (chore: PlanChore, doneAt?: number) => void;
+	/** Takes back the last completion. */
+	onUndo: (chore: PlanChore) => void;
 	onTakeOver: (chore: PlanChore) => void;
 	onSwap: (chore: PlanChore) => void;
 	onSkip: (chore: PlanChore) => void;
@@ -65,84 +68,8 @@ interface ChoreSheetProps extends ChoreSheetActions {
 	nextAssignee: NextAssignee | null;
 	/** Photo of the tapped row; it grows into the hero. */
 	photo: HTMLElement | null;
-}
-
-/** The chore on its card, in the colour of whose turn it is. */
-function Hero({
-	chore,
-	person,
-	photo,
-	children,
-}: {
-	chore: PlanChore;
-	person: string | null;
-	photo: HTMLElement | null;
-	/** Who, when and how often. */
-	children: ReactNode;
-}) {
-	const locale = useLocale() as Locale;
-	const fly = useCallback(
-		(node: HTMLDivElement | null) => flyPhoto(photo, node?.querySelector('img') ?? null),
-		[photo],
-	);
-	return (
-		<PersonPanel name={person} className="mx-5 shrink-0">
-			<div ref={fly} className={cn(LEAD_CARD, 'justify-center gap-2 py-2')}>
-				<LeadPhoto thing={choreThing(chore.title, locale)} />
-				<DrawerTitle
-					className={cn(
-						LEAD_TITLE,
-						LEAD_WORDS,
-						'text-left text-[length:min(1.75rem,var(--fit))] @max-[14rem]:text-[1.75rem]',
-					)}
-					style={{ '--fit': titleFit(chore.title, 54) } as CSSProperties}
-				>
-					{chore.title}
-				</DrawerTitle>
-				<div className={cn(LEAD_WORDS, 'flex min-w-0 flex-col text-meta [overflow-wrap:anywhere]')}>
-					{children}
-				</div>
-				{chore.notes && !noteChecklist(chore.notes) && (
-					<p
-						className={cn(
-							LEAD_WORDS,
-							'text-meta whitespace-pre-line text-muted-foreground [overflow-wrap:anywhere]',
-						)}
-					>
-						{chore.notes}
-					</p>
-				)}
-			</div>
-		</PersonPanel>
-	);
-}
-
-function DueValue({ iso }: { iso: string }) {
-	const { wg } = useWg();
-	const t = useTranslations('chores.sheet');
-	const render = useMessage();
-	const locale = useLocale() as Locale;
-	const { state, label } = getChoreStatus(iso, wg.timeZone);
-	if (state === 'unknown') return render(label);
-	const date = shortDay(iso, locale, wg.timeZone);
-	const day =
-		state === 'due'
-			? t('today', { date })
-			: label.key === 'chores.status.tomorrow'
-				? t('tomorrow', { date })
-				: capitalised(
-						formatDay(iso, locale, wg.timeZone, {
-							weekday: 'long',
-							day: 'numeric',
-							month: 'short',
-						}),
-					);
-	if (state !== 'overdue') return day;
-	return (
-		<>
-			{day}, <b className="font-semibold">{render(label)}</b>
-		</>
-	);
+	/** Opened from a round that is done: the next one is not offered as done by mistake. */
+	done: boolean;
 }
 
 function SheetBody({
@@ -155,6 +82,7 @@ function SheetBody({
 	completed,
 	nextAssignee,
 	photo,
+	done,
 	...actions
 }: ChoreSheetProps) {
 	const t = useTranslations('chores.sheet');
@@ -165,8 +93,12 @@ function SheetBody({
 	const cadence = capitalised(render(formatChoreCadence(chore.intervalDays, chore.recurrenceType)));
 	const checklist = noteChecklist(chore.notes);
 	// Without flatmates nobody is next and nobody can swap.
-	const { wg, members: housemates } = useWg();
-	const alone = housemates.filter(({ active }) => active).length < 2;
+	const { wg, identity, members } = useWg();
+	const alone = members.filter(({ active }) => active).length < 2;
+	const undoable = keptReceipt({ shareCode: wg.shareCode, memberId: identity.memberId }, chore);
+	/** The earlier day it was done on; null while it is done now. */
+	const [doneDay, setDoneDay] = useState<string | null>(null);
+	const { first, yesterday, today } = doneDays(chore, wg.timeZone);
 	return (
 		<>
 			<SheetBar
@@ -194,6 +126,18 @@ function SheetBody({
 								<ForwardIcon aria-hidden />
 								{tRow('skip')}
 							</DropdownMenuItem>
+							{first < today && (
+								<DropdownMenuItem disabled={busy} onClick={() => setDoneDay(yesterday)}>
+									<CalendarIcon aria-hidden />
+									{t('doneEarlier')}
+								</DropdownMenuItem>
+							)}
+							{undoable && (
+								<DropdownMenuItem disabled={busy} onClick={() => actions.onUndo(chore)}>
+									<UndoIcon aria-hidden />
+									{t('undoDone')}
+								</DropdownMenuItem>
+							)}
 							{isAdmin && (
 								<DropdownMenuItem
 									variant="destructive"
@@ -211,7 +155,7 @@ function SheetBody({
 			{/* The lines run out softly above the buttons, so it shows that there is more. The space above
 			    the panel belongs to the scroller, or its edge would cut off the thing that looks out. */}
 			<div className="-mt-3 flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain mask-b-from-[calc(100%-1.5rem)] pt-3 pb-3">
-				<Hero chore={chore} person={chore.assignedMemberId ? assignee : null} photo={photo}>
+				<ChoreHero chore={chore} person={chore.assignedMemberId ? assignee : null} photo={photo}>
 					<span className="font-semibold">
 						<span className="sr-only">{t('assigned')}: </span>
 						{!chore.assignedMemberId
@@ -230,7 +174,7 @@ function SheetBody({
 						<span className="sr-only">{t('rhythm')}: </span>
 						{chore.scheduleMode === 'fixed' ? t('fixedSchedule', { cadence }) : cadence}
 					</span>
-				</Hero>
+				</ChoreHero>
 				<div className="flex flex-col px-5 py-3">
 					{checklist && (
 						<div className="flex flex-col pb-2">
@@ -288,29 +232,49 @@ function SheetBody({
 						</>
 					)}
 				</div>
-				<Button
-					size="lg"
-					// aria-disabled instead of disabled: the button keeps focus while the request runs.
-					aria-disabled={busy}
-					className={cn(
-						'px-[min(1.5rem,5vw)]',
-						completed && 'bg-brand text-on-brand hover:bg-brand',
-						!completing && 'aria-disabled:opacity-50',
-						completing && 'motion-safe:scale-[0.98]',
-					)}
-					onClick={() => {
-						if (busy) return;
-						haptic('light');
-						actions.onComplete(chore);
-					}}
-				>
-					<CompletionMark
-						completing={completing}
-						completed={completed}
-						className="@max-[10rem]:hidden"
+				{doneDay !== null && (
+					<DayRow
+						id="chore-done-day"
+						label={t('doneOn')}
+						value={doneDay}
+						today={today}
+						empty={t('today', { date: shortDay(new Date().toISOString(), locale, wg.timeZone) })}
+						min={first}
+						max={today}
+						disabled={busy}
+						// iOS offers days outside of min and max.
+						onChange={(day) => setDoneDay(day && ([first, day, today].sort()[1] ?? day))}
 					/>
-					{t(isMine || !chore.assignedMemberId ? 'complete' : 'completeForOther')}
-				</Button>
+				)}
+				{(!done || doneDay !== null) && (
+					<Button
+						size="lg"
+						// aria-disabled instead of disabled: the button keeps focus while the request runs.
+						aria-disabled={busy}
+						className={cn(
+							'px-[min(1.5rem,5vw)]',
+							completed && 'bg-brand text-on-brand hover:bg-brand',
+							!completing && 'aria-disabled:opacity-50',
+							completing && 'motion-safe:scale-[0.98]',
+						)}
+						onClick={() => {
+							if (busy) return;
+							haptic('light');
+							const earlier = doneDay && doneDay < today;
+							actions.onComplete(
+								chore,
+								earlier ? doneAtOn(doneDay, chore, wg.timeZone) : undefined,
+							);
+						}}
+					>
+						<CompletionMark
+							completing={completing}
+							completed={completed}
+							className="@max-[10rem]:hidden"
+						/>
+						{t(isMine || !chore.assignedMemberId ? 'complete' : 'completeForOther')}
+					</Button>
+				)}
 			</DrawerFooter>
 		</>
 	);

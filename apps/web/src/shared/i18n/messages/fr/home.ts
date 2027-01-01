@@ -56,8 +56,8 @@ export default {
 		replyLabel: 'Répondre à {name} dans le chat de la coloc',
 		replyPostLabel:
 			'{self, select, yes {Répondre à ton annonce} other {Répondre à l’annonce de {name}}}',
-		replyPlaceholder: 'Répondre dans le chat de la coloc',
-		replyPostPlaceholder: 'Répondre dans les annonces',
+		replyPlaceholder: 'Répondre dans le chat',
+		replyPostPlaceholder: 'Répondre à l’annonce',
 		pause: 'Pause',
 		resume: 'Reprendre',
 		replyBody: standalone.story.replyBody,
@@ -75,6 +75,8 @@ export default {
 		yourTurn: 'C’est ton tour',
 		done: 'Fait',
 		noChore: 'Pas de ménage aujourd’hui',
+		/** Without any chore of one's own so far. */
+		inLine: 'Ton tour viendra\u00a0: vous vous relayez.',
 		doneToday: 'Fini pour aujourd’hui',
 		nextTurn: 'À toi {day}\u00a0: {title}',
 		noPlan: 'Pas encore de planning ménage',
@@ -101,7 +103,7 @@ export default {
 		later: 'Plus tard',
 		share: 'Partager le lien',
 		shareLabel: 'Partager le lien\u00a0: invitation à rejoindre {wgName}',
-		validUntil: 'Valable jusqu’au {date}',
+		validUntil: 'Le lien est valable jusqu’au {date}',
 		sharedOn: 'Partagé le {date}. Personne n’a encore rejoint la coloc.',
 		shared: 'Invitation partagée',
 		copied: 'Lien d’invitation copié',

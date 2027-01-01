@@ -14,7 +14,13 @@ import { flatTimeZones, isReminderTime } from '@/core/db/flat-time-zones';
 import { requireCronSecret } from '@/core/infra/cron-auth';
 import { captureException, withCronLogging } from '@/core/infra/observability';
 import { dispatchNotification } from '@/core/notifications/notification-dispatch';
-import { endOfDay, nextDayStart, prevDayStart, startOfDay } from '@/core/utils/flat-day';
+import {
+	endOfDay,
+	nextDayStart,
+	prevDayStart,
+	startOfDay,
+	wallMinutes,
+} from '@/core/utils/flat-day';
 import { MS_PER_DAY, MS_PER_HOUR } from '@/core/utils/time';
 import { DISPATCH_BATCH_SIZE } from '@/features/events/event-reminder-dispatch';
 
@@ -22,6 +28,8 @@ import { DISPATCH_BATCH_SIZE } from '@/features/events/event-reminder-dispatch';
 // eight hours; 12 h keeps a manual replay, retry or clock drift from firing twice on the same day.
 // Not longer: where the clocks go forward, two days' runs can lie 16 h apart.
 const REMINDER_THROTTLE_MS = 12 * 60 * 60 * 1000;
+/** The time between two runs of the cron, see `isReminderTime`. */
+const RUN_INTERVAL_MS = 8 * MS_PER_HOUR;
 const REMINDER_CLAIM_SCOPE = 'chore-reminders';
 // Per-run cap; throttled chores are excluded in SQL, so a larger backlog is
 // drained by the following runs instead of being loaded in one go.
@@ -43,6 +51,14 @@ interface ReminderBundle {
 	wg: { id: string; name: string; shareCode: string };
 	assignedMemberId: string | null;
 	chores: DueChore[];
+}
+
+/** `isQuietHoursActive` in SQL. */
+function quietAt(hour: number) {
+	const { quietStartHour: start, quietEndHour: end } = wgMembers;
+	return sql`${start} <> ${end} and case when ${start} < ${end}
+		then ${hour} >= ${start} and ${hour} < ${end}
+		else ${hour} >= ${start} or ${hour} < ${end} end`;
 }
 
 function bundleByRecipient(chores: DueChore[]): ReminderBundle[] {
@@ -134,8 +150,11 @@ export const GET = withCronLogging(
 		let sent = 0;
 		let failed = 0;
 		for (const zone of await flatTimeZones()) {
-			if (!isReminderTime(zone, now)) continue;
-			const result = await remindFlatsIn(zone, now);
+			const missedRun = new Date(now.getTime() - RUN_INTERVAL_MS);
+			const isDay = isReminderTime(zone, now);
+			// The run after the one by day is for those whose quiet hours it met.
+			if (!isDay && !isReminderTime(zone, missedRun)) continue;
+			const result = await remindFlatsIn(zone, now, isDay ? null : missedRun);
 			sent += result.sent;
 			failed += result.failed;
 		}
@@ -148,7 +167,12 @@ export const GET = withCronLogging(
 	},
 );
 
-async function remindFlatsIn(zone: string, now: Date): Promise<{ sent: number; failed: number }> {
+/** With `missedRun` only assignees whose quiet hours kept that run from them are reminded. */
+async function remindFlatsIn(
+	zone: string,
+	now: Date,
+	missedRun: Date | null,
+): Promise<{ sent: number; failed: number }> {
 	// "Today" by the clock of the flats, not the UTC day the server runs in; otherwise chores
 	// due "today" and completions since midnight are judged against a shifted day.
 	const todayStart = startOfDay(now, zone);
@@ -213,6 +237,7 @@ async function remindFlatsIn(zone: string, now: Date): Promise<{ sent: number; f
 				// the eligibility checks in dispatchNotification.
 				eq(wgMembers.pushOptIn, true),
 				eq(wgMembers.notifyChores, true),
+				...(missedRun ? [quietAt(Math.floor(wallMinutes(missedRun, zone) / 60))] : []),
 				sql`exists (select 1 from ${pushSubscriptions} where ${pushSubscriptions.memberId} = ${wgMembers.id})`,
 				// Absent assignees keep the chore (the rotation only moves it on
 				// completion) but get no push; the plan flags it for housemates.
@@ -254,7 +279,7 @@ async function remindFlatsIn(zone: string, now: Date): Promise<{ sent: number; f
 			),
 		)
 		.orderBy(sql`${chores.lastReminderAt} asc nulls first`, asc(chores.nextDueAt), asc(chores.id))
-		.limit(UNASSIGNED_CANDIDATE_LIMIT);
+		.limit(missedRun ? 0 : UNASSIGNED_CANDIDATE_LIMIT);
 	due.push(...unassigned);
 
 	if (due.length === 0) return { sent: 0, failed: 0 };

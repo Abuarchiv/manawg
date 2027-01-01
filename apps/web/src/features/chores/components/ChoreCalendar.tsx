@@ -202,6 +202,8 @@ export function ChoreCalendar({
 				{weeks.map((week, index) => {
 					const front = index === 0;
 					const hidden = front === turned;
+					// The month of today, otherwise the one most days of the week belong to.
+					const named = week.find((day) => day.key === days.todayKey) ?? week[3];
 					return (
 						<div
 							key={week[0]?.key}
@@ -215,30 +217,26 @@ export function ChoreCalendar({
 								front && turned && styles.turned,
 							)}
 						>
-							<div className={cn('mb-1 flex min-w-0 flex-wrap items-center', TEXT_EDGE)}>
-								{/* The month most days of the week belong to. */}
-								<p className="-ml-0.5 text-body font-semibold">
-									{week[3] &&
-										capitalised(
-											formatDay(`${week[3].key}T12:00:00Z`, locale, 'UTC', {
-												month: 'long',
-												year: 'numeric',
-											}),
-										)}
-								</p>
-								{/* Kept together: with large text both move to a line of their own. */}
-								<div className="ml-auto flex items-center">
+							<div className={cn('mb-1 flex min-w-0 items-center', TEXT_EDGE)}>
+								<div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3">
+									<p className="-ml-0.5 text-body font-semibold">
+										{named &&
+											capitalised(
+												formatDay(`${named.key}T12:00:00Z`, locale, 'UTC', { month: 'long' }),
+											)}
+									</p>
 									{action}
-									<Button
-										variant="ghost"
-										size="icon-sm"
-										aria-label={t(front ? 'next' : 'previous')}
-										data-turn
-										onClick={() => turnByArrow(front)}
-									>
-										{front ? <ChevronRightIcon aria-hidden /> : <ChevronLeftIcon aria-hidden />}
-									</Button>
 								</div>
+								{/* Apart from the button: the arrow turns the week and does not open the calendar. */}
+								<Button
+									variant="ghost"
+									size="icon-sm"
+									aria-label={t(front ? 'next' : 'previous')}
+									data-turn
+									onClick={() => turnByArrow(front)}
+								>
+									{front ? <ChevronRightIcon aria-hidden /> : <ChevronLeftIcon aria-hidden />}
+								</Button>
 							</div>
 							<WeekDays week={week} {...days} />
 						</div>

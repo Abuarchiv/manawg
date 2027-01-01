@@ -99,5 +99,12 @@ export function buildDashboardActivity(
 				);
 		}
 	}
-	return activity.sort((a, b) => b.timestamp.localeCompare(a.timestamp)).slice(0, ACTIVITY_LIMIT);
+	// One trip to the shop is many purchases, but a single line on the page: they do not count here.
+	let others = 0;
+	return activity
+		.sort((a, b) => b.timestamp.localeCompare(a.timestamp))
+		.filter(({ kind }) => {
+			if (kind !== 'shopping') others += 1;
+			return others <= ACTIVITY_LIMIT;
+		});
 }

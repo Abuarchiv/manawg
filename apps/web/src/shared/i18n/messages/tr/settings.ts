@@ -147,7 +147,7 @@ export default {
 		createdBy: '{creator, select, former {Oluşturan: eski üye} other {Oluşturan: {name}}}',
 		usage: 'Son geçerlilik: {date}, {used}/{max} kullanıldı',
 		renew: 'Yeni bağlantı oluştur',
-		renewed: 'Yeni bağlantı oluşturuldu.',
+		renewed: 'Yeni bağlantı oluşturuldu. Eskisi hâlâ geçerli.',
 	},
 	members: {
 		admin: 'Yönetici',
@@ -278,6 +278,7 @@ export default {
 			reminders: 'Açık tutarlar için',
 			inventory: 'Bir şey bitmek üzereyken',
 			statementEmail: 'Ayda bir, ayın 1’inde',
+			events: 'Genellikle bir gün önce',
 		},
 		quiet: {
 			title: 'Sessiz saatler',

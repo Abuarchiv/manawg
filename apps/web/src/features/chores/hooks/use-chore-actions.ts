@@ -8,6 +8,8 @@ import { choreCompletionFeedback } from '@/features/chores/chore-completion';
 import { choreActionErrorMessage } from '@/features/chores/chore-errors';
 import { chooseNextAvailableMember, predictNextDueAt } from '@/features/chores/chore-fairness';
 import { getChoreStatus } from '@/features/chores/chore-status';
+import { keptReceipt } from '@/features/chores/chore-undo-receipt';
+import { longDay } from '@/features/chores/components/chore-dates';
 import type { Chore } from '@/features/chores/components/chore-types';
 import { pendingKeys } from '@/features/chores/pending-keys';
 import type { Locale } from '@/shared/i18n/locale';
@@ -85,8 +87,8 @@ export function useChoreActions(ctx: ChorePageContext) {
 	}
 
 	/** The chore stays in the plan offline: move it to its next date and assignee locally. */
-	function advanceLocally(previousChore: Chore): void {
-		const localNextDueAt = predictNextDueAt(previousChore, wg.timeZone);
+	function advanceLocally(previousChore: Chore, doneAt = Date.now()): void {
+		const localNextDueAt = predictNextDueAt(previousChore, wg.timeZone, new Date(doneAt));
 		// Without a valid date there is nothing to move; the row stays as it was.
 		if (!localNextDueAt) return;
 		const localNextAssignee = chooseNextAvailableMember({
@@ -102,7 +104,7 @@ export function useChoreActions(ctx: ChorePageContext) {
 				...previousChore,
 				nextDueAt: localNextDueAt.toISOString(),
 				assignedMemberId: localNextAssignee ?? previousChore.assignedMemberId,
-				lastCompletedAt: new Date().toISOString(),
+				lastCompletedAt: new Date(doneAt).toISOString(),
 				lastCompletedByName: identity.name,
 				swapRequested: false,
 				unsent: true,
@@ -112,11 +114,12 @@ export function useChoreActions(ctx: ChorePageContext) {
 
 	/**
 	 * `leaveSheet` is given when the tap came from the detail sheet: it closes the sheet and learns
-	 * whether the chore was done.
+	 * whether the chore was done. `doneAt` is an earlier day it was done on.
 	 */
 	async function handleComplete(
 		chore: Chore,
 		leaveSheet?: (completed: boolean) => void,
+		doneAt?: number,
 	): Promise<void> {
 		if (isPending(chore.id) || isStillQueued(chore)) return;
 
@@ -139,7 +142,7 @@ export function useChoreActions(ctx: ChorePageContext) {
 		// Nothing in the plan was ever done on this device's list: this is the first completion.
 		const isFirstCompletion = items.every((item) => !item.lastCompletedAt);
 
-		const outcome = await completeChore(chore);
+		const outcome = await completeChore(chore, doneAt);
 		if (outcome.kind === 'completed') {
 			// Only the answer of the server lets the row say "done".
 			setCompleteConfirmId(null);
@@ -155,7 +158,7 @@ export function useChoreActions(ctx: ChorePageContext) {
 					put({
 						...chore,
 						...outcome.next,
-						lastCompletedAt: new Date().toISOString(),
+						lastCompletedAt: new Date(doneAt ?? Date.now()).toISOString(),
 						lastCompletedByName: identity.name,
 						// Completing it closes the request; the next round can ask again.
 						swapRequested: false,
@@ -166,7 +169,7 @@ export function useChoreActions(ctx: ChorePageContext) {
 				}
 				break;
 			case 'queued':
-				advanceLocally(previousChore);
+				advanceLocally(previousChore, doneAt);
 				refreshCount();
 				break;
 			case 'not_found':
@@ -217,6 +220,30 @@ export function useChoreActions(ctx: ChorePageContext) {
 		endPending(chore.id);
 	}
 
+	/** Takes the last completion back, long after its row stopped offering that. */
+	function handleUndo(chore: Chore): void {
+		const receipt = keptReceipt({ shareCode: wg.shareCode, memberId: identity.memberId }, chore);
+		const pendingKey = pendingKeys.undo(chore.id);
+		if (!receipt || isPending(pendingKey)) return;
+		startPending(pendingKey);
+		const onKeyboard = document.activeElement?.matches(':focus-visible');
+		undoAction(
+			{ kind: 'completed', next: null, receipt },
+			chore,
+			() => {
+				reopen(chore.id);
+				put({ ...chore, ...receipt.previous });
+				void load(false);
+				if (!onKeyboard) return;
+				// The button that had the focus is gone; the chore stands in its row again.
+				requestAnimationFrame(() =>
+					document.querySelector<HTMLElement>(`#chore-${CSS.escape(chore.id)} button`)?.focus(),
+				);
+			},
+			() => endPending(pendingKey),
+		)?.onAction();
+	}
+
 	/** Cancel also clears the error, which would otherwise linger as a page banner after the dialog closes. */
 	function cancelComplete(): void {
 		setActionError(null);
@@ -240,7 +267,11 @@ export function useChoreActions(ctx: ChorePageContext) {
 					kind: 'request',
 					source: 'chore_swap',
 					choreId: chore.id,
-					content: t('actions.swapPost', { name: identity.name, title: chore.title }),
+					content: t('actions.swapPost', {
+						name: identity.name,
+						title: chore.title,
+						date: longDay(chore.nextDueAt, locale, wg.timeZone),
+					}),
 				}),
 			},
 		);
@@ -316,6 +347,7 @@ export function useChoreActions(ctx: ChorePageContext) {
 		completeConfirmId,
 		cancelComplete,
 		handleComplete,
+		handleUndo,
 		handleSkip,
 		handleSwapRequest,
 		handleTakeOver,

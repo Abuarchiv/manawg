@@ -2,7 +2,7 @@
 
 import { useLocale } from 'next-intl';
 import { useEffect, useState } from 'react';
-import { isOfflineActionQueued, removeQueuedAction } from '@/core/offline/offline-client';
+import { queueEditBlock, removeQueuedAction } from '@/core/offline/offline-client';
 import type { OfflineActionType } from '@/core/offline/offline-queue';
 import {
 	buildSplitsFromForm,
@@ -77,9 +77,15 @@ export function useExpenseFormSupport(
 	}
 
 	/** The edited queue entry may have been synced meanwhile; a new create would duplicate it. */
-	function discardSentQueueEdit(type: OfflineActionType): boolean {
+	function stopQueueEdit(type: OfflineActionType): boolean {
 		const { queueEditId, queueEditType } = form;
-		if (!queueEditId || queueEditType !== type || isOfflineActionQueued(queueEditId)) return false;
+		if (!queueEditId || queueEditType !== type) return false;
+		const block = queueEditBlock(queueEditId);
+		if (!block) return false;
+		if (block === 'unclear') {
+			notify.warning(t({ key: 'offline.state.reviewRequired' }));
+			return true;
+		}
 		form.resetForm();
 		form.setShowForm(false);
 		notify.warning(t({ key: 'expenses-form.notices.queueEditAlreadySent' }));
@@ -95,7 +101,7 @@ export function useExpenseFormSupport(
 		clearFieldError,
 		buildSplits,
 		clearEditedQueueItem,
-		discardSentQueueEdit,
+		stopQueueEdit,
 	};
 }
 

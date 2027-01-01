@@ -87,7 +87,7 @@ export default {
 	create: {
 		label: 'New',
 		post: 'Post',
-		chore: 'Chore',
+		chore: 'Cleaning task',
 		event: 'Event',
 		expense: 'Expense',
 	},
@@ -158,7 +158,7 @@ export default {
 		rateLimited: 'Too many invitations at once. Try again in a moment.',
 		createFailed: 'The invitation could not be created',
 		createFailedRetry: 'The invitation could not be created. Try again.',
-		text: 'Join our flat “{wgName}” on ManaWG: {url}\nShared expenses, chore rota and shopping list. Free, no ads.\n(The link is valid for {days, plural, one {# day} other {# days}}.)',
+		text: 'Join our flat “{wgName}” on ManaWG: {url}\nShared expenses, cleaning rota and shopping list. Free, no ads.\n(The link is valid for {days, plural, one {# day} other {# days}}.)',
 	},
 	inviteMail: {
 		emailInvalid: 'That does not look like an email address.',

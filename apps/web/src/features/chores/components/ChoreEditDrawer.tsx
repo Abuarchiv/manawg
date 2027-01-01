@@ -90,6 +90,7 @@ function EditFields({
 					wg.timeZone,
 					formDueAt(values, wg.timeZone).getTime(),
 				)}
+				who={t('assigned')}
 				due={{ label: t('due'), empty: t('noDate') }}
 				pending={pending}
 			/>

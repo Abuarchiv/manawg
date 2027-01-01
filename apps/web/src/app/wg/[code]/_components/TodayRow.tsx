@@ -121,7 +121,7 @@ export function TodayRow({
 							variant="outline"
 							size="icon"
 							className={cn(
-								'shrink-0 @max-[14rem]:h-auto @max-[14rem]:w-auto @max-[14rem]:gap-2 @max-[14rem]:px-4 @max-[14rem]:py-2',
+								'mr-1 size-7 border-[1.5px] border-input @max-[14rem]:h-auto @max-[14rem]:w-auto @max-[14rem]:gap-2 @max-[14rem]:px-4 @max-[14rem]:py-2',
 								checked &&
 									'border-brand bg-brand text-on-brand hover:bg-brand motion-safe:scale-110 dark:bg-brand',
 							)}
@@ -131,7 +131,14 @@ export function TodayRow({
 							aria-disabled={pending}
 							onClick={complete}
 						>
-							<CompletionMark completing={pending} completed={checked} />
+							{(pending || checked) && (
+								<CompletionMark
+									completing={pending}
+									completed={checked}
+									strokeWidth={3}
+									className="[&_svg]:size-4"
+								/>
+							)}
 							<span className="hidden @max-[14rem]:inline">{tStage('done')}</span>
 						</Button>
 						<ChoreCompleteDialog

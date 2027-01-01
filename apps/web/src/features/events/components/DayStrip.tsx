@@ -1,7 +1,8 @@
 import { useLocale, useTranslations } from 'next-intl';
 import { type ReactNode, useEffect, useRef } from 'react';
 import { CalendarIcon } from '@/components/ui/icons';
-import { FAR_MS, useDayText } from '@/core/hooks/use-day-text';
+import { useDayText } from '@/core/hooks/use-day-text';
+import { yearIfFar } from '@/core/utils/time';
 import { PICKER_OVERLAY } from '@/features/events/components/PickerText';
 import { SELECTED_DAY } from '@/features/events/components/selected';
 import { isSameDay } from '@/features/events/event-display';
@@ -104,7 +105,7 @@ export function DayStrip({
 						{selected && !inStrip ? (
 							<>
 								<span className={small}>
-									{Math.abs(selected.getTime() - today.getTime()) > FAR_MS
+									{yearIfFar(selected, today).year
 										? selected.getFullYear()
 										: shortWeekday(selected, locale)}
 								</span>

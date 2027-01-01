@@ -69,6 +69,7 @@ export function ChoreForm({
 						onChange={onChange}
 						members={members}
 						awayIds={awayIds}
+						who={t('firstAssigned')}
 						due={{
 							label: t('firstDue'),
 							empty: dayText(

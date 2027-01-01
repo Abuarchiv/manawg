@@ -1,7 +1,11 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { Announcement } from '@/features/announcements/components/announcement-types';
-import { isRestorableDraft, rebaseAnnouncementEdit } from './announcement-edits';
+import {
+	isRestorableDraft,
+	rebaseAnnouncementEdit,
+	resumeAnnouncementEdit,
+} from './announcement-edits';
 
 test('only restores drafts that differ from the starting text', () => {
 	assert.equal(isRestorableDraft({ content: 'neu' }, 'alt'), true);
@@ -15,6 +19,21 @@ test('only restores drafts that differ from the starting text', () => {
 
 const BASE = { content: 'Klopapier?', kind: 'question' } as Announcement;
 const LATEST = { content: 'Klopapier und Seife?', kind: 'info' } as Announcement;
+
+test('a kept edit says when the post changed meanwhile and keeps only what was typed', () => {
+	const draft = { content: 'Klopapier?', kind: 'decision' as const };
+	assert.deepEqual(resumeAnnouncementEdit(LATEST, { ...draft, base: BASE }), {
+		content: 'Klopapier und Seife?',
+		kind: 'decision',
+		changed: true,
+	});
+	assert.deepEqual(resumeAnnouncementEdit(BASE, { ...draft, base: BASE }), {
+		...draft,
+		changed: false,
+	});
+	assert.deepEqual(resumeAnnouncementEdit(LATEST, draft), { ...draft, changed: false });
+	assert.equal(resumeAnnouncementEdit(LATEST, null).content, LATEST.content);
+});
 
 test('an untouched post field follows the latest version after a conflict', () => {
 	assert.deepEqual(

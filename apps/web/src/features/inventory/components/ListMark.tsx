@@ -23,23 +23,21 @@ export interface ShoppingMarks {
 	href: string;
 }
 
-/** Green check that draws itself; `face` adds the person who put the thing on the list. */
+/** Check that draws itself; `face` adds the person who put the thing on the list. */
 export function ListedBy({ memberId, face = false }: { memberId: string; face?: boolean }) {
 	const t = useTranslations('inventory.shelf');
 	const { members, identity } = useWg();
 	const member = members.length > 1 ? members.find((other) => other.id === memberId) : undefined;
 	return (
-		<span className="inline-flex min-w-0 items-center gap-1 text-meta font-semibold max-[350px]:text-xs motion-safe:animate-in motion-safe:fade-in-0">
+		<span className="inline-flex min-w-0 items-center gap-1 text-meta text-muted-foreground max-[350px]:text-xs motion-safe:animate-in motion-safe:fade-in-0">
 			{/* Very narrow, the words need the room; the name is read out below. */}
-			<span className="flex shrink-0 items-center gap-0.5 max-[350px]:hidden">
+			<span className="flex shrink-0 items-center gap-1 max-[350px]:hidden">
 				{face && member && <MemberAvatar name={member.name} size={20} />}
-				<span className="flex size-[20px] items-center justify-center rounded-full bg-brand text-on-brand motion-safe:animate-in motion-safe:zoom-in-50">
-					<CheckIcon
-						aria-hidden
-						className="size-[14px] transition-[stroke-dashoffset] delay-75 duration-300 [stroke-dasharray:24] motion-safe:starting:[stroke-dashoffset:24]"
-						strokeWidth={3}
-					/>
-				</span>
+				<CheckIcon
+					aria-hidden
+					className="size-4 transition-[stroke-dashoffset] delay-75 duration-300 [stroke-dasharray:24] motion-safe:starting:[stroke-dashoffset:24]"
+					strokeWidth={2.5}
+				/>
 			</span>
 			<span className="min-w-0">{t('listed')}</span>
 			{member && (

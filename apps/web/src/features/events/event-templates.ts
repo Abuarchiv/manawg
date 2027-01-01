@@ -25,9 +25,10 @@ const template = (
 export const EVENT_TEMPLATES = [
 	template('birthday', 'YEARLY', true),
 	template('dinner'),
-	template('visit'),
+	// Guests usually stay for days, and only a whole day shows when they leave.
+	template('visit', '', true),
 	template('party'),
-	template('meeting', 'WEEKLY'),
+	template('meeting'),
 	template('rubbish', 'WEEKLY'),
 	template('meter'),
 	template('heating', 'YEARLY', true),

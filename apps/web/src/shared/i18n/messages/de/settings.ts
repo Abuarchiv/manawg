@@ -121,7 +121,7 @@ export default {
 	},
 	accountWgs: {
 		title: 'Deine anderen WGs',
-		addAnother: 'Weitere WG erstellen oder beitreten',
+		addAnother: 'WG erstellen oder beitreten',
 	},
 	invites: {
 		title: 'Einladungen',
@@ -147,7 +147,7 @@ export default {
 		createdBy: '{creator, select, former {Von ehemaligem Mitglied} other {Von {name}}}',
 		usage: 'Gilt bis {date}, {used} von {max} genutzt',
 		renew: 'Neuen Link erstellen',
-		renewed: 'Neuer Link erstellt.',
+		renewed: 'Neuer Link erstellt. Der alte gilt weiter.',
 	},
 	members: {
 		admin: 'Admin',
@@ -281,6 +281,7 @@ export default {
 			reminders: 'An offene Beträge',
 			inventory: 'Wenn etwas bald leer ist',
 			statementEmail: 'Einmal im Monat, am Ersten',
+			events: 'Meist am Tag vorher',
 		},
 		quiet: {
 			title: 'Ruhezeit',

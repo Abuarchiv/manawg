@@ -204,7 +204,6 @@ export function useExpenseForm({
 		setPaidByMemberId(identityMemberId);
 	}, [draftHydrated, identityMemberId, members, paidByMemberId]);
 
-	const { applyPrefill: applyCategoryPrefill } = categoryState;
 	const applyPrefill = useCallback(
 		(prefill: ExpenseSuggestion): void => {
 			writeDraft(draftKey, prefill);
@@ -212,14 +211,14 @@ export function useExpenseForm({
 			clearQueued();
 			setConflictExpenseId(null);
 			setDescriptionState(prefill.description);
-			applyCategoryPrefill(prefill.description, prefill.category, prefill.categoryHint);
+			categoryState.applyPrefill(prefill.description, prefill.category, prefill.categoryHint);
 			setAmountStr(prefill.amountStr);
 			setCurrency(prefill.currency ?? null);
 			setImageUrl(prefill.imageUrl);
 			setPaidByMemberId(prefill.paidByMemberId);
 			setSplitMode(prefill.splitMode);
 			setManualSplits(prefill.manualSplits);
-			extras.reset();
+			extras.reset(true);
 			setEditingExpense(null);
 			setInvalidEditDraft(false);
 			setEditingRecurringExpense(null);
@@ -228,7 +227,7 @@ export function useExpenseForm({
 			setDraftKept(false);
 			setShowForm(true);
 		},
-		[draftKey, extras.reset, applyCategoryPrefill, clearQueued],
+		[draftKey, extras.reset, categoryState.applyPrefill, clearQueued],
 	);
 
 	const suggestPrefill = useCallback(
@@ -385,6 +384,7 @@ export function useExpenseForm({
 		/** Closes the form with what is in it, for a later visit. */
 		keepDraft: () => {
 			setDraftKept(true);
+			extras.setPrefills(0);
 			setShowForm(false);
 		},
 		acceptPendingPrefill: () => pendingPrefill && applyPrefill(pendingPrefill),

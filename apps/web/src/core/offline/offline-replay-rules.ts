@@ -1,5 +1,7 @@
 import { isSessionExpired } from '@/core/http/error-codes';
 import { createIdempotencyKey, isIdempotencyKey } from '@/core/http/idempotency-key';
+import { isRecord } from '@/core/utils/is-record';
+import { createQueuedShoppingUpdate } from './offline-action-builders';
 import {
 	type FailureState,
 	holdsImageReview,
@@ -11,7 +13,7 @@ import {
 } from './offline-failure-copy';
 import { isPendingImageToken } from './offline-images';
 import { type OfflineAction, serializeOfflineAction } from './offline-queue';
-import { REVIEW_REQUIRED_STATE, replayWindowReviewError } from './offline-store';
+import { REVIEW_REQUIRED_STATE, readOfflineQueue, replayWindowReviewError } from './offline-store';
 
 /** How a replay attempt is judged: which outcomes count as synced, retried or held for review. */
 
@@ -103,6 +105,32 @@ export function createRecurringAdvanceRetry(
 	};
 }
 
+/**
+ * The tick for an item that was added, then ticked off while its add waited in the queue. If the
+ * server had stored the add already, it answers with the item as it was, still open: the tick then
+ * goes out on its own.
+ */
+export function boughtTickAfterReplay(action: OfflineAction, data: unknown): OfflineAction | null {
+	if (action.type !== 'shopping.create' || action.payload.bought !== true) return null;
+	const item = isRecord(data) && isRecord(data.item) ? data.item : null;
+	if (!item || item.boughtAt !== null) return null;
+	if (typeof item.id !== 'string' || typeof item.updatedAt !== 'string') return null;
+	const idempotencyKey = createIdempotencyKey();
+	if (!idempotencyKey || !action.wgId) return null;
+	return createQueuedShoppingUpdate({
+		wgId: action.wgId,
+		shareCode: action.shareCode,
+		memberId: action.memberId,
+		idempotencyKey,
+		itemId: item.id,
+		name: String(action.payload.name ?? ''),
+		bought: true,
+		expectedUpdatedAt: item.updatedAt,
+		expectedBoughtAt: null,
+		now: Date.parse(action.createdAt),
+	});
+}
+
 export function backfillIdempotencyKey(action: OfflineAction): OfflineAction {
 	if (isIdempotencyKey(action.idempotencyKey)) return action;
 	const idempotencyKey = createIdempotencyKey();
@@ -165,4 +193,29 @@ export function pendingImageUploadFailure(err: unknown): FailureState | null {
 	const hold =
 		match[1] === 'sign' && isTerminalReplayStatus(status) && !isSessionExpired(match[3] ?? null);
 	return requestFailureState(status, match[3], hold);
+}
+
+/**
+ * True when the server clearly turned the entry down. Any other entry that went out once may be
+ * stored already, and changing it then would store it twice.
+ */
+export function wasRefused(entry: OfflineAction): boolean {
+	return entry.lastErrorMessage?.key === 'offline.state.serverCheck';
+}
+
+/** A photo still waiting for its upload means the entry itself never went out. */
+export function neverSent({ lastAttemptAt, payload }: OfflineAction): boolean {
+	const { imageUrl } = payload;
+	return !lastAttemptAt || (typeof imageUrl === 'string' && isPendingImageToken(imageUrl));
+}
+
+/**
+ * Why the changes to a waiting entry cannot replace it, or null when they can. The queue goes out
+ * when a page opens, so by the time a form is saved its entry may be `sent`, or `unclear`: tried,
+ * still waiting and perhaps stored.
+ */
+export function queueEditBlock(id: string): 'sent' | 'unclear' | null {
+	const entry = readOfflineQueue().find((item) => item.id === id);
+	if (!entry) return 'sent';
+	return wasRefused(entry) || neverSent(entry) ? null : 'unclear';
 }

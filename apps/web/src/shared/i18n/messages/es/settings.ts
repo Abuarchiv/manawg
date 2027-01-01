@@ -148,7 +148,7 @@ export default {
 		createdBy: '{creator, select, former {De un antiguo miembro} other {De {name}}}',
 		usage: 'Válida hasta el {date}, {used} de {max} usos',
 		renew: 'Crear un enlace nuevo',
-		renewed: 'Enlace nuevo creado.',
+		renewed: 'Enlace nuevo creado. El anterior sigue siendo válido.',
 	},
 	members: {
 		admin: 'Admin',
@@ -281,6 +281,7 @@ export default {
 			reminders: 'Sobre importes pendientes',
 			inventory: 'Cuando algo se está acabando',
 			statementEmail: 'Una vez al mes, el día 1',
+			events: 'Normalmente, el día antes',
 		},
 		quiet: {
 			title: 'Horas de silencio',

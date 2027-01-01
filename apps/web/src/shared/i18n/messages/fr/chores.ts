@@ -27,7 +27,6 @@ export default {
 		daily: 'tous les jours',
 		weekly: 'chaque semaine',
 		monthly: 'chaque mois',
-		quarterly: 'tous les trois mois',
 		halfYearly: 'tous les six mois',
 		yearly: 'chaque année',
 		everyDays: 'tous les {count} jours',
@@ -134,6 +133,7 @@ export default {
 		assigneeAwayShort: '{name}, pas là',
 		away: 'Pas là ce jour-là',
 		free: 'Non attribuée',
+		freed: 'Tâches qui ne seront plus attribuées\u00a0: {names}.',
 		freeSince:
 			'{kind, select, weekday {Non attribuée depuis\u00a0{day}} other {Non attribuée depuis le\u00a0{day}}}',
 		since: '{kind, select, weekday {depuis {day}} other {depuis le {day}}}',
@@ -176,6 +176,9 @@ export default {
 		swapRequested: 'Échange demandé',
 		complete: 'Marquer comme faite',
 		completeForOther: 'C’est moi qui l’ai fait',
+		doneEarlier: 'Déjà faite un autre jour',
+		undoDone: 'Annuler « faite »',
+		doneOn: 'Faite le',
 		actionsAria: 'Plus d’actions\u00a0: {title}',
 		edit: 'Modifier',
 		remove: 'Supprimer la tâche',
@@ -191,6 +194,7 @@ export default {
 		due: 'À faire le',
 		noDate: 'Choisir un jour',
 		assigned: 'Attribuée à',
+		firstAssigned: 'Commence',
 		nobody: 'Personne',
 		saveAria: 'Enregistrer la tâche',
 		saveChanges: 'Enregistrer',
@@ -210,6 +214,7 @@ export default {
 	fairness: {
 		title: 'Qui fait quoi',
 		doneIn: 'Fait en {month}',
+		recent: 'Fait ces 30 derniers jours',
 		current:
 			'{away, select, true {pas là} other {{count, plural, =0 {rien de prévu} one {# tâche prévue} other {# tâches prévues}}}}',
 		bestFor: 'Une nouvelle tâche irait de préférence à {who, select, self {toi} other {{name}}}',
@@ -218,6 +223,9 @@ export default {
 	absence: {
 		title: 'Absences',
 		add: 'Ajouter une absence',
+		change: 'Modifier l’absence',
+		changeAria: 'Modifier l’absence de {name} ({range})',
+		changed: 'Absence modifiée.',
 		more: '{count, plural, one { et # autre} other { et # autres}}',
 		emptyTitle: 'Tout le monde est là',
 		explain: 'Une personne absente ne reçoit pas de nouvelles tâches pendant ce temps.',
@@ -276,7 +284,7 @@ export default {
 	divide: {
 		all: '{who, select, self {Les {count, number} tâches sont toutes pour toi} other {Les {count, number} tâches sont toutes pour {name}}}',
 		action: 'Distribuer',
-		done: 'Tâches distribuées.',
+		done: 'Tâches distribuées. {changes}',
 	},
 	remind: {
 		idle: 'Relancer',
@@ -339,7 +347,7 @@ export default {
 		stillQueued:
 			'Cette tâche est encore en attente hors ligne et ne pourra être modifiée qu’après la synchronisation.',
 		swapPost:
-			'{name} aimerait échanger\u00a0: «\u00a0{title}\u00a0». Quelqu’un peut s’en charger, ou on en parle rapidement\u00a0?',
+			'{name} aimerait échanger\u00a0: «\u00a0{title}\u00a0» ({date}). Quelqu’un peut s’en charger, ou on en parle rapidement\u00a0?',
 		swapDuplicate: 'Une demande d’échange est déjà ouverte pour cette tâche dans les annonces.',
 		swapPosted: 'La demande d’échange a été publiée dans les annonces.',
 		takenOver: '«\u00a0{title}\u00a0» est maintenant ta tâche.',

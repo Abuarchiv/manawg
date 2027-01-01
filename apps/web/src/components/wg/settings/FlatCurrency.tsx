@@ -49,19 +49,16 @@ export function FlatCurrency() {
 	}
 
 	const value = picked ?? wg.currency;
+	if (!isAdmin) return <DetailRow label={t('label')}>{value}</DetailRow>;
 	return (
-		<div className="flex flex-col">
-			{isAdmin ? (
-				<CurrencyRow
-					id="flat-currency"
-					label={t('label')}
-					value={value}
-					onChange={(currency) => void save(currency)}
-				/>
-			) : (
-				<DetailRow label={t('label')}>{value}</DetailRow>
-			)}
+		<>
+			<CurrencyRow
+				id="flat-currency"
+				label={t('label')}
+				value={value}
+				onChange={(currency) => void save(currency)}
+			/>
 			<p className="text-meta text-muted-foreground">{t('note')}</p>
-		</div>
+		</>
 	);
 }

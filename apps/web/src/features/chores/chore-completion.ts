@@ -1,7 +1,12 @@
 import { isReadOnlyMode, isSessionExpired } from '@/core/http/error-codes';
 import { createIdempotencyKey, shouldReleaseIdempotencyKey } from '@/core/http/idempotency-key';
 import { apiFetch } from '@/core/infra/api-client';
-import { enqueueOfflineAction, updateOfflineQueue } from '@/core/offline/offline-client';
+import {
+	enqueueOfflineAction,
+	readOfflineQueue,
+	updateOfflineQueue,
+} from '@/core/offline/offline-client';
+import { holdsServerReview } from '@/core/offline/offline-failure-copy';
 import { createQueuedChoreCompletion } from '@/core/offline/offline-queue';
 import { formatDayMonthYear, formatShortDate, parseTimestamp } from '@/core/utils/time';
 import { isFar } from '@/features/chores/components/chore-dates';
@@ -29,7 +34,7 @@ export interface ChoreCompletionReceipt {
 	completionId: string;
 	previous: { nextDueAt: string; assignedMemberId: string | null; anchorAt: string };
 	/** The chore as the completion left it. */
-	after: { nextDueAt: string; assignedMemberId: string | null };
+	after: { nextDueAt: string; assignedMemberId: string | null; anchorAt?: string | undefined };
 }
 
 export type ChoreCompletionOutcome =
@@ -65,11 +70,25 @@ export function completionRequestKey(chore: Pick<ChoreOccurrence, 'id' | 'nextDu
  * same idempotency key, so the later replay deduplicates against an attempt that did reach
  * the server. The key survives 5xx, 429 and in-flight (`idempotency_response_pending`) answers
  * for the same reason.
+ *
+ * `doneAt` is given when the chore was done on an earlier day than it is entered.
  */
 export async function submitChoreCompletion(
 	ctx: ChoreCompletionContext,
 	chore: ChoreOccurrence,
+	doneAt?: number,
 ): Promise<ChoreCompletionOutcome> {
+	// Ticked off offline on another page already: once is enough, also before the queue is sent.
+	const waiting = readOfflineQueue().find(
+		(action) =>
+			action.type === 'chore.complete' &&
+			action.shareCode === ctx.shareCode &&
+			action.memberId === ctx.memberId &&
+			action.payload.choreId === chore.id &&
+			action.payload.expectedNextDueAt === chore.nextDueAt &&
+			!holdsServerReview(action),
+	);
+	if (waiting) return { kind: 'queued', queuedActionId: waiting.id };
 	const requestKey = completionRequestKey(chore);
 	const idempotencyKey = ctx.keys.get(requestKey) ?? createIdempotencyKey();
 	if (!idempotencyKey) return { kind: 'key_unavailable' };
@@ -90,7 +109,7 @@ export async function submitChoreCompletion(
 			body: JSON.stringify({
 				expectedNextDueAt: chore.nextDueAt,
 				expectedAssignedMemberId: chore.assignedMemberId,
-				completedAt: new Date(tappedAt).toISOString(),
+				completedAt: new Date(doneAt ?? tappedAt).toISOString(),
 			}),
 		},
 	);
@@ -115,7 +134,11 @@ export async function submitChoreCompletion(
 							assignedMemberId: previous.assignedMemberId,
 							anchorAt: previous.anchorAt,
 						},
-						after: { nextDueAt: next.nextDueAt, assignedMemberId: next.assignedMemberId },
+						after: {
+							nextDueAt: next.nextDueAt,
+							assignedMemberId: next.assignedMemberId,
+							anchorAt: next.anchorAt,
+						},
 					}
 				: null;
 		return { kind: 'completed', next: confirmed && next ? next : null, receipt };
@@ -130,6 +153,7 @@ export async function submitChoreCompletion(
 			choreId: chore.id,
 			expectedNextDueAt: chore.nextDueAt,
 			expectedAssignedMemberId: chore.assignedMemberId,
+			completedAt: doneAt ?? tappedAt,
 			now: tappedAt,
 		});
 		if ((await enqueueOfflineAction(queuedAction)) === 0) return { kind: 'queue_blocked' };

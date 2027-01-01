@@ -27,7 +27,6 @@ export default {
 		daily: 'daily',
 		weekly: 'weekly',
 		monthly: 'monthly',
-		quarterly: 'every three months',
 		halfYearly: 'every six months',
 		yearly: 'yearly',
 		everyDays: 'every {count} days',
@@ -129,6 +128,7 @@ export default {
 		assigneeAwayShort: '{name} away',
 		away: 'Away then',
 		free: 'Not assigned',
+		freed: 'Chores left without anyone: {names}.',
 		freeSince: '{kind, select, other {Not assigned since\u00a0{day}}}',
 		since: '{kind, select, other {since {day}}}',
 		expected: 'Expected, {cadence}',
@@ -155,7 +155,7 @@ export default {
 		undoAria: 'Undo: {title}',
 	},
 	sheet: {
-		title: 'Chore',
+		title: 'Cleaning task',
 		assigned: 'Assigned to',
 		due: 'Due',
 		today: 'Today, {date}',
@@ -170,6 +170,9 @@ export default {
 		swapRequested: 'Swap requested',
 		complete: 'Mark as done',
 		completeForOther: 'I did it',
+		doneEarlier: 'Done on an earlier day',
+		undoDone: 'Not done after all',
+		doneOn: 'Done on',
 		actionsAria: 'More actions: {title}',
 		edit: 'Edit',
 		remove: 'Remove task',
@@ -185,6 +188,7 @@ export default {
 		due: 'Due on',
 		noDate: 'Pick a day',
 		assigned: 'Assigned to',
+		firstAssigned: 'First turn',
 		nobody: 'Nobody',
 		saveAria: 'Save task',
 		saveChanges: 'Save changes',
@@ -204,6 +208,7 @@ export default {
 	fairness: {
 		title: 'Who does what',
 		doneIn: 'Done in {month}',
+		recent: 'Done in the last 30 days',
 		current:
 			'{away, select, true {away} other {{count, plural, =0 {nothing planned} one {# task planned} other {# tasks planned}}}}',
 		bestFor: 'A new task is best for {who, select, self {you} other {{name}}}',
@@ -212,6 +217,9 @@ export default {
 	absence: {
 		title: 'Time away',
 		add: 'Add time away',
+		change: 'Change time away',
+		changeAria: 'Change time away for {name} ({range})',
+		changed: 'Time away changed.',
 		more: '{count, plural, one { and # more} other { and # more}}',
 		emptyTitle: 'Nobody is away',
 		explain: 'People who are away get no new tasks during that time.',
@@ -268,7 +276,7 @@ export default {
 	divide: {
 		all: '{who, select, self {All {count, number} chores are yours} other {All {count, number} chores are with {name}}}',
 		action: 'Divide up',
-		done: 'Chores divided up.',
+		done: 'Chores divided up. {changes}',
 	},
 	remind: {
 		idle: 'Remind',
@@ -329,7 +337,7 @@ export default {
 	actions: {
 		stillQueued: 'This task is still queued offline and can only be edited after syncing.',
 		swapPost:
-			'{name} would like to swap: “{title}”. Can someone take it over, or shall we have a quick word?',
+			'{name} would like to swap: “{title}” ({date}). Can someone take it over, or shall we have a quick word?',
 		swapDuplicate: 'There is already an open swap request for this task on the noticeboard.',
 		swapPosted: 'The swap request was posted on the noticeboard.',
 		takenOver: '“{title}” is now your task.',

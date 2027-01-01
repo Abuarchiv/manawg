@@ -120,7 +120,7 @@ export function useRecurringTemplateSave(
 		const { editingRecurringExpense, paidByMemberId, recurringIntervalMonths, splitMode } = form;
 		support.setFieldErrors({});
 		form.setFormError(null);
-		if (support.discardSentQueueEdit('recurring.create')) return;
+		if (support.stopQueueEdit('recurring.create')) return;
 		const description = form.description.trim();
 		const currency = form.currency ?? wg.currency;
 		const amountCents = parseAmount(form.amountStr, currency, locale);
@@ -143,6 +143,7 @@ export function useRecurringTemplateSave(
 		const { startsAt, nextDueAt } = planTemplateSchedule({
 			editingNextDueAt: editingRecurringExpense?.nextDueAt ?? null,
 			queuedNextDueAt: form.recurringNextDueAt ? parseTimestamp(form.recurringNextDueAt) : null,
+			queuedAnchorAt: form.recurringAnchorAt,
 			intervalMonths: recurringIntervalMonths,
 			today: () => todayAsPickedDate(wg.timeZone),
 		});

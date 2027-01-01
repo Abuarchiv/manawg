@@ -22,8 +22,13 @@ export const manualPaymentSchema = z
 		/** The net debt the person reviewed; the payment is refused unless it still matches. */
 		// Within the integer column of `expense_payments.amount_cents`.
 		expectedNetCents: z.number().int().positive().max(PAYMENT_AMOUNT_MAX_CENTS),
+		/** What changed hands, when it was less than the whole debt. */
+		amountCents: z.number().int().positive().max(PAYMENT_AMOUNT_MAX_CENTS).optional(),
 	})
-	.strict();
+	.strict()
+	.refine(({ amountCents = 0, expectedNetCents }) => amountCents <= expectedNetCents, {
+		path: ['amountCents'],
+	});
 
 export type ManualPaymentInput = z.infer<typeof manualPaymentSchema>;
 
@@ -66,9 +71,9 @@ async function lockActiveCaller(tx: DbTransaction, wgId: string, callerId: strin
 }
 
 /**
- * Record a completed cash payment for the whole current net debt of the pair. Run it under the
- * WG's payment lock: the net amount is recomputed here, so a payment entered against an amount
- * that has since changed is refused instead of leaving a hidden remainder.
+ * Record a completed cash payment for the current net debt of the pair, or for the part of it that
+ * was paid. Run it under the WG's payment lock: the net amount is recomputed here, so a payment
+ * entered against an amount that has since changed is refused instead of leaving a hidden remainder.
  */
 export async function recordCashPayment(
 	tx: DbTransaction,
@@ -95,6 +100,7 @@ export async function recordCashPayment(
 	if (preview.netCents <= 0 || preview.netCents !== input.expectedNetCents) {
 		return rejected('changed');
 	}
+	const amountCents = input.amountCents ?? preview.netCents;
 
 	const [payment] = await tx
 		.insert(expensePayments)
@@ -102,7 +108,7 @@ export async function recordCashPayment(
 			wgId,
 			fromMemberId: input.fromMemberId,
 			toMemberId: input.toMemberId,
-			amountCents: preview.netCents,
+			amountCents,
 			currency: preview.currency,
 			status: 'completed',
 			completedAt: new Date(),
@@ -121,7 +127,7 @@ export async function recordCashPayment(
 			metadata: {
 				fromMemberId: input.fromMemberId,
 				toMemberId: input.toMemberId,
-				amountCents: preview.netCents,
+				amountCents,
 				currency: preview.currency,
 			},
 		}),
@@ -130,12 +136,13 @@ export async function recordCashPayment(
 		status: 200,
 		body: {
 			paymentId: payment.id,
-			amountCents: preview.netCents,
+			amountCents,
+			remainingCents: preview.netCents - amountCents,
 			currency: preview.currency,
 			debtor: input.fromMemberId,
 			creditor: input.toMemberId,
 		},
-		context: { kind: 'recorded', paymentId: payment.id, amountCents: preview.netCents },
+		context: { kind: 'recorded', paymentId: payment.id, amountCents },
 	};
 }
 

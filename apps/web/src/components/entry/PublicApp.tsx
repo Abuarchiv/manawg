@@ -29,6 +29,7 @@ import { buttonVariants } from '@/components/ui/button';
 import { Skeleton } from '@/components/ui/skeleton';
 import { NavItem } from '@/components/wg/NavItem';
 import { StageSheet } from '@/components/wg/Stage';
+import { getLocalAccount } from '@/core/auth/local-account';
 import { invitePath, isInviteToken } from '@/core/utils/invite-token';
 import { cn } from '@/shared/lib/cn';
 
@@ -36,6 +37,9 @@ import { cn } from '@/shared/lib/cn';
 const startStage = (room: string): CSSProperties => ({
 	minHeight: `calc(100svh - ${room} - var(--install-prompt-space, 0px))`,
 });
+
+const canOpenOfflinePage = (): boolean =>
+	!navigator.onLine && Boolean(navigator.serviceWorker?.controller && getLocalAccount());
 
 export function PublicApp({ activeModule }: { activeModule?: string }) {
 	const module = activeModule && isPublicModuleSlug(activeModule) ? activeModule : null;
@@ -87,7 +91,6 @@ function PublicAppContent({ module }: { module: PublicModuleSlug | null }) {
 	const discoveryHref = (slug: string) => publicHref(`/discover/${slug}`);
 	const singleWg =
 		membershipState === 'member-list' && memberships.length === 1 ? memberships[0] : null;
-	const multi = membershipState === 'member-list' && memberships.length > 1 && !inviteToken;
 	const accountAction =
 		membershipState === 'member-list'
 			? {
@@ -100,8 +103,13 @@ function PublicAppContent({ module }: { module: PublicModuleSlug | null }) {
 					: { href: '/login?action=create', label: t('welcome.createFlat') }
 				: { href: publicHref('/login'), label: t('public.signIn') };
 
-	// After leaving or deleting a WG the notice stays readable instead of jumping into the other WG.
+	// After leaving or deleting a flat the notice stays readable instead of jumping into the other one,
+	// which is listed below it.
 	const showsExitNotice = searchParams.get('left') === '1' || searchParams.get('deleted') === '1';
+	const multi =
+		membershipState === 'member-list' &&
+		(memberships.length > 1 || showsExitNotice) &&
+		!inviteToken;
 	const enterHref =
 		singleWg && !module && !inviteToken && !showsExitNotice
 			? `/wg/${encodeURIComponent(singleWg.code)}`
@@ -109,6 +117,13 @@ function PublicAppContent({ module }: { module: PublicModuleSlug | null }) {
 	useEffect(() => {
 		if (enterHref) router.replace(enterHref);
 	}, [enterHref, router]);
+	// The app was started without reception: the offline page shows what this device still knows. Only
+	// the worker can answer that page then, and only for an account this device has seen.
+	const startedOffline =
+		membershipState === 'error' && !module && !inviteToken && canOpenOfflinePage();
+	useEffect(() => {
+		if (startedOffline) window.location.replace('/offline');
+	}, [startedOffline]);
 
 	// On the home the list of WGs is already on the sheet, and the main action below already offers
 	// the same to signed-in users without a WG.
@@ -127,7 +142,7 @@ function PublicAppContent({ module }: { module: PublicModuleSlug | null }) {
 		),
 	};
 
-	if (!module && (checkingSession || enterHref)) return <EntryLoading />;
+	if (!module && (checkingSession || enterHref || startedOffline)) return <EntryLoading />;
 
 	const loadFailed = membershipState === 'error' || (retried && membershipState === 'loading');
 	const offersStart = Boolean(inviteToken) || !(loadFailed || membershipState === 'member-list');
@@ -205,13 +220,14 @@ function PublicAppContent({ module }: { module: PublicModuleSlug | null }) {
 	}
 
 	if (multi) {
+		const flatsTitle = t(singleWg ? 'start.titleChoose' : 'membership.title');
 		return (
 			<PublicFrame>
 				<div className={cn(STAGE_COLUMN, 'flex-1')}>
 					<EntryStage {...stageProps} photo="house">
 						<EntryNotices search={searchParams} />
-						<Headline id="flats-heading" size={t('membership.title')}>
-							{t('membership.title')}
+						<Headline id="flats-heading" size={flatsTitle}>
+							{flatsTitle}
 						</Headline>
 					</EntryStage>
 				</div>

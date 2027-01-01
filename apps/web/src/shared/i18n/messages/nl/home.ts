@@ -57,7 +57,7 @@ export default {
 		replyLabel: '{name} antwoorden in de huischat',
 		replyPostLabel:
 			'{self, select, yes {Antwoorden op je bericht} other {Antwoorden op het bericht van {name}}}',
-		replyPlaceholder: 'Antwoord in de huischat',
+		replyPlaceholder: 'Antwoord in de chat',
 		replyPostPlaceholder: 'Antwoord op het prikbord',
 		pause: 'Pauzeren',
 		resume: 'Hervatten',
@@ -76,6 +76,8 @@ export default {
 		yourTurn: 'Jij bent aan de beurt',
 		done: 'Klaar',
 		noChore: 'Vandaag geen taken',
+		/** Without any chore of one's own so far. */
+		inLine: 'Jij komt ook aan de beurt: jullie wisselen af.',
 		doneToday: 'Klaar voor vandaag',
 		nextTurn: 'Op {day} ben jij aan de beurt: {title}',
 		noPlan: 'Nog geen schoonmaakrooster',
@@ -102,7 +104,7 @@ export default {
 		later: 'Later',
 		share: 'Link delen',
 		shareLabel: 'Link delen: uitnodiging voor {wgName}',
-		validUntil: 'Geldig tot {date}',
+		validUntil: 'De link is geldig tot {date}',
 		sharedOn: 'Gedeeld op {date}. Er doet nog niemand mee.',
 		shared: 'Uitnodiging gedeeld',
 		copied: 'Uitnodigingslink gekopieerd',

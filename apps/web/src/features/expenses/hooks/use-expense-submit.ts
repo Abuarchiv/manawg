@@ -88,7 +88,7 @@ export function useExpenseSubmit(
 			form.setFormError({ key: 'expenses-form.notices.draftBroken' });
 			return;
 		}
-		if (!submittingRef.current && support.discardSentQueueEdit('expense.create')) return;
+		if (!submittingRef.current && support.stopQueueEdit('expense.create')) return;
 		form.setFormError(null);
 		form.setConflictExpenseId(null);
 		const desc = form.description.trim();

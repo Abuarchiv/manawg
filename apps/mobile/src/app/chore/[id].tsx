@@ -26,6 +26,7 @@ import { useChores, useMembers } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
 import { choreRefusal, useChoreActions } from '~/lib/use-chore-actions';
 import { useCompleteChore } from '~/lib/use-complete-chore';
+import { useIsOpen } from '~/lib/use-is-open';
 import { useToday } from '~/lib/use-today';
 
 /** The server says that the round on the sheet is over, or that the chore is gone. */
@@ -69,6 +70,7 @@ function EditChore({ stored }: { stored: PlanChore }) {
 	const { save, skip, remove, reload, busy } = useChoreActions();
 	const { complete, doneIds } = useCompleteChore();
 	const problem = useChoreProblem();
+	const isOpen = useIsOpen();
 	// The form follows the plan until something is entered or done here. From then on a reload in the
 	// background does not move it, so the server can tell that someone else saved meanwhile; then it
 	// follows, and what was entered stays.
@@ -96,7 +98,7 @@ function EditChore({ stored }: { stored: PlanChore }) {
 	}
 
 	function finish(text: string) {
-		close();
+		if (isOpen()) close();
 		show({ text });
 	}
 
@@ -142,7 +144,7 @@ function EditChore({ stored }: { stored: PlanChore }) {
 		setHeld(true);
 		problem.clear();
 		const code = await complete(chore);
-		if (code === null) return close();
+		if (code === null) return isOpen() ? close() : undefined;
 		if (ROUND_OVER.has(code)) await follow();
 	}
 

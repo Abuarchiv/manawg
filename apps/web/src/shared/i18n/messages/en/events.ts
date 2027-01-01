@@ -30,6 +30,7 @@ export default {
 	},
 	agenda: {
 		you: 'You',
+		away: '{self, select, yes {You are away} other {{name} is away}}',
 		done: 'Done',
 		recurring: 'repeating',
 	},
@@ -50,6 +51,7 @@ export default {
 			'{date}{events, plural, =0 {} one {, # event} other {, # events}}{hasChores, select, yes {, cleaning rota} other {}}',
 		dayListLabel: 'Events on the selected day',
 		noEvents: 'Nothing planned.',
+		expected: 'Expected: {chores}',
 	},
 	time: {
 		allDay: 'all day',

@@ -21,7 +21,7 @@ export function parseValidDate(value: string | Date): Date | null {
  * Whole calendar days (device zone) from `from` to `to`. A 24h-bucket
  * is wrong near midnight: 47h ahead from 08:00 is the day after tomorrow, not "morgen".
  */
-function calendarDaysBetween(from: Date, to: Date): number {
+export function calendarDaysBetween(from: Date, to: Date): number {
 	const day = (d: Date) => Date.UTC(d.getFullYear(), d.getMonth(), d.getDate());
 	return Math.round((day(to) - day(from)) / MS_PER_DAY);
 }
@@ -97,9 +97,18 @@ export function formatDayMonthYear(iso: string, timeZone: string, locale: Locale
 	}).format(date);
 }
 
+/** From here on a day and month alone could mean another year. */
+const FAR_MS = 300 * MS_PER_DAY;
+
+/** The year of a date, only where it is in doubt: in January a day of December needs none. */
+export function yearIfFar(date: Date, now: Date): { year?: 'numeric' } {
+	return Math.abs(date.getTime() - now.getTime()) > FAR_MS ? { year: 'numeric' } : {};
+}
+
 /**
- * Absence range in words ("28. bis 30. Dez."): the flat's days, see `formatShortDate`. A month both ends
- * share prints once, a single day too; the years where the range crosses into the next one or on demand.
+ * Absence range in words ("28. bis 30. Dez."): the flat's days, see `formatShortDate`. A month both
+ * ends share prints once, a single day too; the years on demand, or where the range crosses into the
+ * next one and is far enough away to doubt them.
  */
 export function formatShortDateRange(
 	startIso: string,
@@ -107,16 +116,23 @@ export function formatShortDateRange(
 	timeZone: string,
 	locale: Locale = 'de',
 	withYear = false,
+	now: Date = new Date(),
 ): string {
 	const start = parseValidDate(startIso);
 	const end = parseValidDate(endIso);
 	if (!start || !end) return STANDALONE[locale].time.unknownDate;
 	const day = { day: 'numeric', month: 'short', timeZone } as const;
 	const year = dateTimeFormat(locale, { year: 'numeric', timeZone });
-	const years = withYear || year.format(start) !== year.format(end);
+	const crossesYears = year.format(start) !== year.format(end);
+	const years = withYear || (crossesYears && Boolean(yearIfFar(start, now).year));
+	const format = dateTimeFormat(locale, years ? { ...day, year: 'numeric' } : day);
 	return (
-		dateTimeFormat(locale, years ? { ...day, year: 'numeric' } : day)
-			.formatRange(start, end)
+		// formatRange adds both years by itself as soon as they differ.
+		(
+			crossesYears && !years
+				? `${format.format(start)} – ${format.format(end)}`
+				: format.formatRange(start, end)
+		)
 			// A narrow line breaks at the word between the days, never inside one of them.
 			.replace(/\s/g, '\u00a0')
 			.replace(/\s*–\s*/, ` ${STANDALONE[locale].time.rangeTo} `)

@@ -18,6 +18,8 @@ let deactivateAfterGuard = false;
 let createdComments: Record<string, unknown>[] = [];
 let replayLockedWgId: string | undefined;
 let notificationCount = 0;
+let pinnedAt: Date | null = null;
+let pushTitle: unknown;
 
 function query(rows: unknown[]) {
 	return Object.assign(Promise.resolve(rows), {
@@ -30,7 +32,11 @@ const tx = {
 	select: () => ({
 		from: (table: unknown) => ({
 			where: () =>
-				query(table === announcements ? [{ id: announcementId, authorMemberId: authorId }] : []),
+				query(
+					table === announcements
+						? [{ id: announcementId, authorMemberId: authorId, pinnedAt }]
+						: [],
+				),
 		}),
 	}),
 	insert: (table: unknown) => ({
@@ -108,7 +114,8 @@ mock.module('@/core/rate-limit', {
 });
 mock.module('@/core/notifications/notification-dispatch', {
 	namedExports: {
-		dispatchNotificationSafely: async () => {
+		dispatchNotificationSafely: async ({ payload }: { payload: { title: unknown } }) => {
+			pushTitle = payload.title;
 			notificationCount += 1;
 			return { warning: null };
 		},
@@ -123,6 +130,7 @@ function setup() {
 	createdComments = [];
 	replayLockedWgId = undefined;
 	notificationCount = 0;
+	pinnedAt = null;
 }
 
 test('a comment is not created after a concurrent move-out', async () => {
@@ -142,4 +150,22 @@ test('a comment is not created after a concurrent move-out', async () => {
 	assert.deepEqual(createdComments, []);
 	assert.equal(notificationCount, 0);
 	assert.equal(replayLockedWgId, wgId);
+});
+
+test('the push about a reply names its text only while the post is not pinned', async () => {
+	const reply = () =>
+		POST(
+			new Request('https://example.invalid/comments', {
+				method: 'POST',
+				headers: { 'content-type': 'application/json' },
+				body: JSON.stringify({ content: 'Neues Passwort: geheim' }),
+			}) as never,
+			{ params: Promise.resolve({ code: 'ABCD2345', id: announcementId }) } as never,
+		);
+	setup();
+	assert.equal((await reply()).status, 200);
+	assert.equal(pushTitle, 'Neues Passwort: geheim');
+	pinnedAt = new Date();
+	assert.equal((await reply()).status, 200);
+	assert.equal(pushTitle, null);
 });

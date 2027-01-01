@@ -107,6 +107,7 @@ mock.module('@/features/chores/server/resolve-swap-request', {
 	namedExports: {
 		resolveChoreSwapRequest: async () => undefined,
 		closeChoreSwapRequest: async () => undefined,
+		reopenChoreSwapRequest: async () => undefined,
 	},
 });
 mock.module('@/features/chores/chore-patch', {

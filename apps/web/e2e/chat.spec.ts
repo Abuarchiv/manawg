@@ -716,10 +716,10 @@ test.describe('chat message reuse', () => {
 		const asked = askedAddresses(page);
 		const actions = await sendMessage(page, 'Klopapier gekauft, 4,50 €');
 
-		const reuse = page.getByRole('button', { name: 'Weiterverwenden …' });
+		const reuse = page.getByRole('button', { name: 'Woanders eintragen …' });
 		await actions.click();
 		await reuse.click();
-		const sheet = page.getByRole('dialog', { name: 'Weiterverwenden' });
+		const sheet = page.getByRole('dialog', { name: 'Woanders eintragen' });
 		const first = sheet.getByRole('listitem').first();
 		await expect(first.getByRole('link', { name: /Als Ausgabe eintragen/ })).toBeVisible();
 		await expect(first).toContainText('Vorschlag');
@@ -752,9 +752,9 @@ test.describe('chat message reuse', () => {
 		const asked = askedAddresses(page);
 		const actions = await sendMessage(page, 'Milch\nBrot');
 		await actions.click();
-		await page.getByRole('button', { name: 'Weiterverwenden …' }).click();
+		await page.getByRole('button', { name: 'Woanders eintragen …' }).click();
 		await page
-			.getByRole('dialog', { name: 'Weiterverwenden' })
+			.getByRole('dialog', { name: 'Woanders eintragen' })
 			.getByRole('link', { name: /Auf die Einkaufsliste/ })
 			.click();
 
@@ -778,9 +778,9 @@ test.describe('chat message reuse', () => {
 			const text = 'Klopapier ist leer, bitte mitbringen';
 			const actions = await sendMessage(page, text);
 			await actions.click();
-			await page.getByRole('button', { name: 'Weiterverwenden …' }).click();
+			await page.getByRole('button', { name: 'Woanders eintragen …' }).click();
 			await page
-				.getByRole('dialog', { name: 'Weiterverwenden' })
+				.getByRole('dialog', { name: 'Woanders eintragen' })
 				.getByRole('link', { name: link })
 				.click();
 

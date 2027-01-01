@@ -25,7 +25,13 @@ export function SuggestionPills({
 						variant="outline"
 						// The keyboard stays open while several things are added in a row.
 						onMouseDown={(event) => event.preventDefault()}
-						onClick={() => onAdd(name, quantity)}
+						onClick={(event) => {
+							// Reached with Tab, it has the focus and leaves the list.
+							if (document.activeElement === event.currentTarget) {
+								document.getElementById('shopping-name')?.focus();
+							}
+							onAdd(name, quantity);
+						}}
 						aria-label={t('addAria', { name: quantity ? `${quantity} ${name}` : name })}
 						className="gap-2 border-border bg-background pr-3 pl-2"
 					>

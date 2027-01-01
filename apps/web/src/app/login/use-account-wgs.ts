@@ -100,7 +100,13 @@ export function useAccountWgs({
 
 	const onward =
 		authState === 'authenticated' ? onwardFrom(searchParams.toString(), accountWgs) : 'stay';
+	const callbackFailed = searchParams.get('error') === 'auth_callback';
 	useEffect(() => {
+		// While the error of a used link is up, the way on is not decided yet.
+		if (authState !== 'authenticated' || callbackFailed) return;
+		// Used up even when the way leads to an invitation or a page of the flat; otherwise
+		// "add another flat" would bounce back to the only one later on.
+		const justSignedIn = consumeJustSignedIn();
 		if (onward === 'stay') return;
 		if (onward !== 'picker') {
 			router.replace(withHash(onward, window.location.hash));
@@ -108,10 +114,10 @@ export function useAccountWgs({
 		}
 		// One WG: skip the picker, like the public start page does.
 		const [onlyWg] = accountWgs;
-		if (consumeJustSignedIn() && accountWgs.length === 1 && onlyWg && step === 'choose') {
+		if (justSignedIn && accountWgs.length === 1 && onlyWg && step === 'choose') {
 			router.replace(`/wg/${encodeURIComponent(onlyWg.code)}`);
 		}
-	}, [accountWgs, onward, router, step]);
+	}, [accountWgs, authState, callbackFailed, onward, router, step]);
 	// On the way to another page the check stays on screen, not a picker nobody asked for.
 	const leaving = onward !== 'stay' && onward !== 'picker';
 

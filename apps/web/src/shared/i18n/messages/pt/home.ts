@@ -57,7 +57,7 @@ export default {
 		replyLabel: 'Responder a {name} no chat da casa',
 		replyPostLabel:
 			'{self, select, yes {Responder à tua publicação} other {Responder à publicação de {name}}}',
-		replyPlaceholder: 'Responder no chat da casa',
+		replyPlaceholder: 'Responder no chat',
 		replyPostPlaceholder: 'Responder no quadro',
 		pause: 'Pausar',
 		resume: 'Retomar',
@@ -76,6 +76,8 @@ export default {
 		yourTurn: 'É a tua vez',
 		done: 'Feito',
 		noChore: 'Hoje não tens limpezas',
+		/** Without any chore of one's own so far. */
+		inLine: 'A tua vez vai chegar: limpam à vez.',
 		doneToday: 'Por hoje está feito',
 		nextTurn: 'A tua próxima vez, {day}: {title}',
 		noPlan: 'Ainda não há escala de limpezas',
@@ -102,7 +104,7 @@ export default {
 		later: 'Mais tarde',
 		share: 'Partilhar link',
 		shareLabel: 'Partilhar link: convite para {wgName}',
-		validUntil: 'Válido até {date}',
+		validUntil: 'O link é válido até {date}',
 		sharedOn: 'Partilhado a {date}. Ainda não entrou ninguém.',
 		shared: 'Convite partilhado',
 		copied: 'Link de convite copiado',

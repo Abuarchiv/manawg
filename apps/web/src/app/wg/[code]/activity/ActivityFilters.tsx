@@ -139,7 +139,7 @@ export function ActivityFilters({
 													size={56}
 													className="outline-3 outline-transparent outline-offset-2 transition-[outline-color] duration-200 group-aria-pressed:outline-foreground"
 												/>
-												<span className="w-full truncate px-1 text-center text-sm font-semibold">
+												<span className="line-clamp-2 w-full px-1 text-center text-sm leading-tight font-semibold hyphens-auto [overflow-wrap:anywhere]">
 													{person.name}
 												</span>
 											</button>

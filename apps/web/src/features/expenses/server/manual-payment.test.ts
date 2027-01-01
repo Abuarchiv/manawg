@@ -105,6 +105,24 @@ test('a netted debt is recorded as one completed manual payment for the whole ne
 	assert.ok(inserted[0]?.completedAt instanceof Date);
 });
 
+test('a part of the debt is recorded as paid and the rest stays open', async () => {
+	const { tx, inserted } = fakeTx(datasets([{ id: B }]));
+	const result = await recordCashPayment(tx, WG, B, { ...input, amountCents: 400 }, 'Ben');
+	assert.equal(inserted[0]?.amountCents, 400);
+	const body = result.body as { amountCents: number; remainingCents: number };
+	assert.deepEqual([body.amountCents, body.remainingCents], [400, 600]);
+	assert.equal(result.context?.kind === 'recorded' && result.context.amountCents, 400);
+});
+
+test('no more than the debt and no empty amount can be recorded', () => {
+	const parse = (amountCents: number) =>
+		manualPaymentSchema.safeParse({ ...input, amountCents }).success;
+	assert.deepEqual(
+		[parse(1000), parse(1), parse(1001), parse(0), parse(-5)],
+		[true, true, false, false, false],
+	);
+});
+
 test('a net amount that changed since the review records nothing', async () => {
 	const { tx, inserted } = fakeTx(datasets([{ id: B }]));
 	const result = await recordCashPayment(tx, WG, B, { ...input, expectedNetCents: 900 }, 'Ben');

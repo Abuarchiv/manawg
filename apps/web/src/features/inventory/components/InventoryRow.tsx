@@ -29,6 +29,7 @@ export function InventoryRow({
 	onEdit,
 	highlighted,
 	low = false,
+	allListed = false,
 }: {
 	item: InventoryItemDto;
 	shareCode: string;
@@ -40,6 +41,8 @@ export function InventoryRow({
 	/** Deep-link hit (?highlight=<id>). */
 	highlighted: boolean;
 	low?: boolean;
+	/** The heading above says it for every row; here it is only read out. */
+	allListed?: boolean;
 }) {
 	const t = useTranslations('inventory');
 	const { quantity, tap } = useInventoryQuantity({
@@ -97,7 +100,11 @@ export function InventoryRow({
 								>
 									{item.name}
 								</span>
-								{listedBy !== undefined && <ListedBy memberId={listedBy} />}
+								{listedBy !== undefined && (
+									<span className={allListed ? 'sr-only' : 'contents'}>
+										<ListedBy memberId={listedBy} />
+									</span>
+								)}
 							</span>
 						</button>
 						{low && <ListMark item={item} marks={marks} className="ml-10 min-h-9 self-start" />}

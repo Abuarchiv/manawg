@@ -147,7 +147,7 @@ export default {
 		createdBy: '{creator, select, former {Od byłego członka} other {Od: {name}}}',
 		usage: 'Ważne do {date}, wykorzystano {used} z {max}',
 		renew: 'Utwórz nowy link',
-		renewed: 'Utworzono nowy link.',
+		renewed: 'Utworzono nowy link. Poprzedni nadal działa.',
 	},
 	members: {
 		admin: 'Admin',
@@ -280,6 +280,7 @@ export default {
 			reminders: 'O kwotach do zapłaty',
 			inventory: 'Gdy coś się kończy',
 			statementEmail: 'Raz w miesiącu, pierwszego dnia',
+			events: 'Zwykle dzień wcześniej',
 		},
 		quiet: {
 			title: 'Godziny ciszy',

@@ -26,6 +26,7 @@ import {
 } from '@/core/offline/offline-client';
 import { holdsImageReview } from '@/core/offline/offline-failure-copy';
 import { getOfflineActionSummary, type OfflineAction } from '@/core/offline/offline-queue';
+import { neverSent, wasRefused } from '@/core/offline/offline-replay-rules';
 import { buildQueueEditDraft } from '@/core/offline/queue-edit-draft';
 import { relativeTimeMessage } from '@/core/utils/time';
 import type { Locale } from '@/shared/i18n/locale';
@@ -40,14 +41,6 @@ function entryPage(shareCode: string, type: OfflineAction['type']): string {
 				? 'expenses'
 				: 'chores';
 	return `/wg/${encodeURIComponent(shareCode)}/${page}`;
-}
-
-/**
- * True when the server clearly turned the entry down. Any other hold means it may be stored
- * already, and changing it then would store it twice.
- */
-function wasRefused(entry: OfflineAction): boolean {
-	return entry.lastErrorMessage?.key === 'offline.state.serverCheck';
 }
 
 /** Entries that are only on this device, newest first, each with what can be done about it. */
@@ -136,7 +129,10 @@ export function UnsentList({
 		}
 		if (!online) return null;
 		const held = needsManualOfflineResolution(entry);
-		if ((!held || wasRefused(entry)) && buildQueueEditDraft(entry, timeZone, locale)) {
+		if (
+			(wasRefused(entry) || (!held && neverSent(entry))) &&
+			buildQueueEditDraft(entry, timeZone, locale)
+		) {
 			return (
 				<Button
 					type="button"

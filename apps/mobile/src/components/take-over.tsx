@@ -59,7 +59,11 @@ export function TakeOverButton({
 		const now = await reload(chore.id);
 		// Someone else has moved it on meanwhile.
 		if (now?.assignedMemberId !== flat.memberId) return refused('chore_changed');
-		const code = await save(now, { assignedMemberId: chore.assignedMemberId });
+		const code = await save(now, {
+			assignedMemberId: chore.assignedMemberId,
+			// Taking over closed the swap request of the other person.
+			...(chore.swapRequested ? { reopenSwapRequest: true } : {}),
+		});
 		if (code !== null) refused(code);
 	}
 

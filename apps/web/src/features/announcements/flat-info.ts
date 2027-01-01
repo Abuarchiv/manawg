@@ -9,6 +9,15 @@ export const FLAT_INFO = [
 	{ id: 'meter', thing: 'bulb' },
 ] as const satisfies ReadonlyArray<{ id: string; thing: Thing }>;
 
+/** The password field of the Wi-Fi template in every language; a post keeps the one it was written in. */
+const PASSWORD =
+	/^(?:Passwort|Password|Contraseña|Mot de passe|Wachtwoord|Hasło|Palavra-passe|Şifre)\s*:(.+)$/im;
+
+/** The password alone, so that it can be pasted into the Wi-Fi settings; null without one. */
+export function passwordIn(text: string): string | null {
+	return PASSWORD.exec(text)?.[1]?.trim() || null;
+}
+
 /**
  * Where the return key leads from the end of a line: behind the colon of the next field, if that is
  * still empty; null when it should start a new line as usual.

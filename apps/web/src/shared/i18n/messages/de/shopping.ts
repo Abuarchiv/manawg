@@ -15,12 +15,14 @@ export default {
 	trip: {
 		action: 'Ich gehe einkaufen',
 		told: 'Die anderen wissen Bescheid',
-		nobody: 'Die Mitteilung bekommt gerade niemand. Frag die anderen am besten direkt.',
+		nobody: 'Die Benachrichtigung bekommt gerade niemand. Frag die anderen am besten direkt.',
 		unsure: 'Ob die Nachricht angekommen ist, ist nicht sicher.',
 		offline: 'Dafür brauchst du eine Verbindung.',
 		failed: 'Konnte nicht gesendet werden. Versuche es gleich erneut.',
 		behind:
-			'{self, select, yes {Du bist mit Bezahlen dran.} other {{name} ist mit Bezahlen dran.}}',
+			'{self, select, yes {Du schuldest am meisten und bist mit Bezahlen dran.} other {{name} schuldet am meisten und ist mit Bezahlen dran.}}',
+		ask: 'Im Chat fragen',
+		askDraft: 'Ich gehe einkaufen. Braucht ihr noch etwas?',
 	},
 	suggestions: {
 		lowStock: 'Bald leer',
@@ -120,6 +122,8 @@ export default {
 		duplicate: '„{name}“ steht schon offen auf der Liste.',
 		duplicateWithQuantity:
 			'„{name}“ steht schon offen auf der Liste. Tippe auf den Artikel, um die Menge zu ändern.',
+		onList:
+			'Schon auf der Liste: {names}.{amounts, select, yes { Neue Mengen wurden nicht übernommen. Du änderst sie am Artikel.} other {}}',
 		clearNotAdmin: 'Nur Admins dürfen gekaufte Artikel für die ganze WG entfernen.',
 		clearSubject: 'Gekaufte Artikel konnten nicht entfernt werden',
 	},

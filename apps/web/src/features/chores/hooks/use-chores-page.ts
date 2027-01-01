@@ -14,11 +14,7 @@ import {
 } from '@/features/chores/absence';
 import type { NextAssignee } from '@/features/chores/chore-completion';
 import { buildChoreFairness, predictNextAssigneeId } from '@/features/chores/chore-fairness';
-import {
-	getChorePlanHealth,
-	getChoreStatus,
-	groupChoresForPlan,
-} from '@/features/chores/chore-status';
+import { getChorePlanHealth, groupChoresForPlan } from '@/features/chores/chore-status';
 import { planWeeks } from '@/features/chores/chore-week';
 import type { Chore, PlanChore } from '@/features/chores/components/chore-types';
 import { pendingKeys } from '@/features/chores/pending-keys';
@@ -108,7 +104,7 @@ export function useChoresPage() {
 		absentMemberIds,
 		timeZone: wg.timeZone,
 	});
-	const absenceForm = useAbsenceFormState(identity.memberId);
+	const absenceForm = useAbsenceFormState(identity.memberId, wg.timeZone);
 	const neverDone = !initialLoading && !loadError && items.every((item) => !item.lastCompletedAt);
 	const create = useChoreCreate(ctx, absenceForm, prefillTitle, neverDone);
 	const starter = useChoreStarter(ctx);
@@ -187,9 +183,8 @@ export function useChoresPage() {
 			),
 		[absences, finished, items, wg.timeZone],
 	);
-	const overdue = listed.filter(
-		(chore) => getChoreStatus(chore.nextDueAt, wg.timeZone).state === 'overdue',
-	);
+	const choreGroups = groupChoresForPlan(listed, identity.memberId, wg.timeZone);
+	const overdue = choreGroups.find(({ key }) => key === 'overdue')?.chores ?? [];
 	// Once nothing is overdue anymore (e.g. after completing the last one) the full list returns.
 	const overdueFilter = {
 		active: overdueFilterActive && !showAllChores && overdue.length > 0,
@@ -222,6 +217,7 @@ export function useChoresPage() {
 			pendingKeys.take(chore.id),
 			pendingKeys.edit(chore.id),
 			pendingKeys.skip(chore.id),
+			pendingKeys.undo(chore.id),
 		].some(isPending);
 
 	return {
@@ -237,8 +233,11 @@ export function useChoresPage() {
 			form: absenceForm,
 			// Editing the form dismisses the previous save error.
 			change: absenceActions.clearAbsenceError,
+			cancel: absenceActions.cancelAbsence,
 			add: absenceActions.addAbsence,
 			adding: isPending(pendingKeys.ABSENCE_ADD),
+			save: absenceActions.changeAbsence,
+			saving: (id: string) => isPending(pendingKeys.absenceChange(id)),
 			remove: absenceActions.removeAbsence,
 			removing: (id: string) => isPending(pendingKeys.absenceRemove(id)),
 			error: absenceActions.absenceError,
@@ -250,7 +249,7 @@ export function useChoresPage() {
 		actions: choreActions,
 		choreAddPending: isPending(pendingKeys.CHORE_ADD),
 		choreBusy,
-		choreGroups: groupChoresForPlan(listed, identity.memberId, wg.timeZone),
+		choreGroups,
 		chores,
 		create,
 		divide,
@@ -262,9 +261,9 @@ export function useChoresPage() {
 		load: data.load,
 		loadError,
 		memberLookup,
-		monthCompletions: data.monthCompletions,
 		nextAssigneeByChoreId,
 		overdueFilter,
+		recentCompletions: data.recentCompletions,
 		refreshing: data.refreshing,
 		restart,
 		showSkeleton,

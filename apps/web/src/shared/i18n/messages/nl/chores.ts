@@ -27,7 +27,6 @@ export default {
 		daily: 'dagelijks',
 		weekly: 'wekelijks',
 		monthly: 'maandelijks',
-		quarterly: 'elke drie maanden',
 		halfYearly: 'elk half jaar',
 		yearly: 'jaarlijks',
 		everyDays: 'elke {count} dagen',
@@ -135,6 +134,7 @@ export default {
 		assigneeAwayShort: '{name} weg',
 		away: 'Dan weg',
 		free: 'Niet toegewezen',
+		freed: 'Taken die dan niet meer toegewezen zijn: {names}.',
 		freeSince: '{kind, select, other {Niet toegewezen sinds\u00a0{day}}}',
 		since: '{kind, select, other {sinds {day}}}',
 		expected: 'Verwacht, {cadence}',
@@ -176,6 +176,9 @@ export default {
 		swapRequested: 'Ruil gevraagd',
 		complete: 'Als klaar markeren',
 		completeForOther: 'Ik heb het gedaan',
+		doneEarlier: 'Al eerder gedaan',
+		undoDone: 'Toch niet gedaan',
+		doneOn: 'Gedaan op',
 		actionsAria: 'Meer acties: {title}',
 		edit: 'Bewerken',
 		remove: 'Taak verwijderen',
@@ -191,6 +194,7 @@ export default {
 		due: 'Uiterlijk op',
 		noDate: 'Kies een dag',
 		assigned: 'Toegewezen aan',
+		firstAssigned: 'Eerst aan de beurt',
 		nobody: 'Niemand',
 		saveAria: 'Taak opslaan',
 		saveChanges: 'Wijzigingen opslaan',
@@ -210,6 +214,7 @@ export default {
 	fairness: {
 		title: 'Wie doet wat',
 		doneIn: 'Gedaan in {month}',
+		recent: 'Gedaan in de laatste 30 dagen',
 		current:
 			'{away, select, true {afwezig} other {{count, plural, =0 {niets gepland} one {# taak gepland} other {# taken gepland}}}}',
 		bestFor: 'Een nieuwe taak past het best bij {who, select, self {jou} other {{name}}}',
@@ -218,6 +223,9 @@ export default {
 	absence: {
 		title: 'Afwezigheid',
 		add: 'Afwezigheid invoeren',
+		change: 'Afwezigheid wijzigen',
+		changeAria: 'Afwezigheid van {name} wijzigen ({range})',
+		changed: 'Afwezigheid gewijzigd.',
 		more: '{count, plural, one { en nog #} other { en nog #}}',
 		emptyTitle: 'Niemand is weg',
 		explain: 'Wie weg is, krijgt in die periode geen nieuwe taken.',
@@ -278,7 +286,7 @@ export default {
 	divide: {
 		all: '{who, select, self {Alle {count, number} taken liggen bij jou} other {Alle {count, number} taken liggen bij {name}}}',
 		action: 'Verdelen',
-		done: 'Taken verdeeld.',
+		done: 'Taken verdeeld. {changes}',
 	},
 	remind: {
 		idle: 'Herinneren',
@@ -341,7 +349,7 @@ export default {
 		stillQueued:
 			'Deze taak staat nog offline in de wachtrij en kan pas na het synchroniseren worden bewerkt.',
 		swapPost:
-			'{name} wil graag ruilen: “{title}”. Kan iemand het overnemen, of overleggen we even?',
+			'{name} wil graag ruilen: “{title}” ({date}). Kan iemand het overnemen, of overleggen we even?',
 		swapDuplicate: 'Voor deze taak staat er al een open ruilverzoek op het prikbord.',
 		swapPosted: 'Het ruilverzoek staat op het prikbord.',
 		takenOver: '“{title}” is nu jouw taak.',

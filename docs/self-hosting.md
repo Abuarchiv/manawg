@@ -473,7 +473,7 @@ period of inactivity (resume them in the dashboard). Budget about an hour for th
 | --- | --- | --- |
 | [Supabase](https://supabase.com) | PostgreSQL, Auth, image storage | yes |
 | [Vercel](https://vercel.com) | Hosting and cron jobs | yes |
-| [Upstash Redis](https://upstash.com) | Rate limiting; API routes fail closed on Vercel without it | yes |
+| [Upstash Redis](https://upstash.com) | Rate limiting; API routes fail closed on Vercel without it; while it is down the app counts in memory | yes |
 | An SMTP provider, e.g. [Resend](https://resend.com) | Sign-in codes and confirmation mails from Supabase Auth, mails sent by the app | yes |
 | Web Push keys, Sentry | Push notifications, error reporting | no |
 

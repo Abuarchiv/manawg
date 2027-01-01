@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { instantAtBerlinWallTime } from '@/core/utils/berlin-day';
-import { canRemoveAbsence, getAbsentMemberIds, isAbsencePeriodValid } from './absence';
+import { absencesOn, canRemoveAbsence, getAbsentMemberIds, isAbsencePeriodValid } from './absence';
 
 const day = (iso: string) => new Date(`${iso}T00:00:00.000Z`);
 
@@ -62,4 +62,15 @@ test('only the member themselves or a flat admin can remove an absence', () => {
 
 test('an absence of a single day is valid', () => {
 	assert.equal(isAbsencePeriodValid(day('2026-11-05'), day('2026-11-05'), 'Europe/Berlin'), true);
+});
+
+test('an absence covers its first and last Berlin day and none beside them', () => {
+	const absence = {
+		startDate: instantAtBerlinWallTime('2026-12-30', 0)?.toISOString() ?? '',
+		endDate: '2027-01-02T22:59:59.999Z',
+	};
+	const away = ['2026-12-29', '2026-12-30', '2027-01-02', '2027-01-03'].map(
+		(key) => absencesOn([absence], key, 'Europe/Berlin').length,
+	);
+	assert.deepEqual(away, [0, 1, 1, 0]);
 });

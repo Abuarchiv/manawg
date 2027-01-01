@@ -255,6 +255,7 @@ mock.module('drizzle-orm', {
 		inArray: parts,
 		isNull: (value: unknown) => value,
 		lte: parts,
+		ne: parts,
 		sql: () => null,
 	},
 });

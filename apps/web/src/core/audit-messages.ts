@@ -68,6 +68,7 @@ const NONE = {} as const;
 /** Every event type with an `audit.<type>.feed` message and the parameters its sentence needs. */
 const EVENTS: Readonly<Record<string, AuditEventDef>> = {
 	'absence.created': NONE,
+	'absence.updated': NONE,
 	'absence.deleted': NONE,
 	'announcement.comment.created': NONE,
 	'announcement.comment.updated': NONE,

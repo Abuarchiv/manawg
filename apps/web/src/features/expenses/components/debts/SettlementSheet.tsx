@@ -2,17 +2,23 @@
 
 import { useLocale, useTranslations } from 'next-intl';
 import { useEffect, useId, useRef, useState } from 'react';
+import { flushSync } from 'react-dom';
 import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Button } from '@/components/ui/button';
 import { Collapsible, CollapsiblePanel } from '@/components/ui/collapsible';
 import { Drawer, DrawerContent } from '@/components/ui/drawer';
 import { CheckIcon } from '@/components/ui/icons';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { SheetBar } from '@/components/wg/SheetBar';
+import { parseAmount } from '@/core/utils/amount';
 import { formatMoney } from '@/core/utils/money';
 import type { SimplifiedDebt } from '@/features/expenses/debt-reduction';
 import type { Expense } from '@/features/expenses/expense-types';
+import type { Locale } from '@/shared/i18n/locale';
 import { cn } from '@/shared/lib/cn';
+import { AmountInput } from '../AmountInput';
 import { RollingAmount } from '../ledger/RollingAmount';
+import { typedAmount } from '../ledger/typed-amount';
 import { PayButton, type PayState } from './PayButton';
 import { RemindButton } from './RemindButton';
 import { SettlementShares } from './SettlementShares';
@@ -45,13 +51,16 @@ export function SettlementSheet({
 	/** Fires after the exit animation; the sheet can unmount. */
 	onExited: () => void;
 }) {
-	const locale = useLocale();
+	const locale = useLocale() as Locale;
 	const t = useTranslations('expenses-debts.review');
 	const tSettle = useTranslations('expenses-debts.settle');
 	const tForm = useTranslations('common.form');
 	const settlement = useDebtSettlement({ debt, shareCode, currentMemberId, onSettled });
 	const { preview, paidCents, error, close, review } = settlement;
 	const [wantsAll, setWantsAll] = useState(true);
+	/** What was typed instead of a whole amount; null while none is wanted. */
+	const [typed, setTyped] = useState<string | null>(null);
+	const amountId = useId();
 	const popupRef = useRef<HTMLDivElement>(null);
 	const reviewRef = useRef(review);
 	useEffect(() => void reviewRef.current(), []);
@@ -62,8 +71,10 @@ export function SettlementSheet({
 	const hasChoice = partCents > 0 && allCents > partCents;
 	// Expenses cover only a part of some debts; the whole of it can then only be a cash payment.
 	const inCash = partCents === 0 || (hasChoice && wantsAll);
-	const cents = paidCents ?? (inCash ? allCents : partCents);
+	const typedCents = typed === null ? null : (parseAmount(typed, debt.currency, locale) ?? 0);
+	const cents = paidCents ?? typedCents ?? (inCash ? allCents : partCents);
 	const rest = allCents - cents;
+	const tooMuch = rest < 0;
 	const people = {
 		fromSelf: debt.fromId === currentMemberId ? 'yes' : 'no',
 		from: debt.fromName,
@@ -132,23 +143,66 @@ export function SettlementSheet({
 								</span>
 							</span>
 						</p>
-						<RollingAmount
-							cents={cents}
-							currency={debt.currency}
-							rem={2.75}
-							// As tall for a long amount as for a short one, so that a choice moves nothing below.
-							className="min-h-16 content-center justify-center"
-						/>
+						{typed === null || paidCents !== null ? (
+							<RollingAmount
+								cents={cents}
+								currency={debt.currency}
+								rem={2.75}
+								// As tall for a long amount as for a short one, so that a choice moves nothing below.
+								className="min-h-16 content-center justify-center"
+							/>
+						) : (
+							<div className="@container flex min-h-16 w-full items-center justify-center">
+								<AmountInput
+									id={amountId}
+									label={t('howMuch', people)}
+									value={typed}
+									onChange={(next) => {
+										setTyped(typedAmount(next, typed, debt.currency, locale));
+										settlement.forgetFailure();
+									}}
+									currency={debt.currency}
+									rem={2.75}
+									invalid={tooMuch}
+									disabled={state === 'saving'}
+									enterKeyHint="done"
+									onEnter={() => document.getElementById(amountId)?.blur()}
+								/>
+							</div>
+						)}
 						<p
+							id={`${amountId}-error`}
 							aria-live="polite"
-							className="text-body font-medium text-balance [overflow-wrap:anywhere] max-[350px]:min-h-[2lh]"
+							className={cn(
+								'text-body font-medium text-balance [overflow-wrap:anywhere] max-[350px]:min-h-[2lh]',
+								// One line or two: typing moves nothing.
+								typed !== null && 'max-[420px]:min-h-[2lh]',
+								tooMuch && 'text-destructive-text',
+							)}
 						>
 							{!preview
 								? t('open', status)
-								: rest > 0
-									? t('rest', { ...status, rest: money(rest) })
-									: t('restNone', status)}
+								: tooMuch
+									? t('tooMuch', { amount: money(allCents) })
+									: rest > 0
+										? t('rest', { ...status, rest: money(rest) })
+										: t('restNone', status)}
 						</p>
+						<Button
+							variant="secondary"
+							size="sm"
+							className="mt-2 mb-1"
+							disabled={state !== 'ready'}
+							onClick={() => {
+								settlement.forgetFailure();
+								if (typed !== null) return setTyped(null);
+								// At once: the keyboard of an iPhone only opens within the tap.
+								flushSync(() => setTyped(''));
+								document.getElementById(amountId)?.focus();
+							}}
+						>
+							{t(typed === null ? 'other' : 'all')}
+						</Button>
 					</div>
 					{/* The shadow keeps the ground white when the scroll area bounces at its end. */}
 					<div
@@ -157,7 +211,7 @@ export function SettlementSheet({
 							'-mt-6 rounded-t-4xl',
 						)}
 					>
-						<Collapsible open={preview !== null} className="empty:hidden">
+						<Collapsible open={preview !== null && typed === null} className="empty:hidden">
 							<CollapsiblePanel className={cn('flex flex-col gap-3', RING_ROOM)}>
 								{hasChoice && (
 									<AmountChoice
@@ -185,6 +239,11 @@ export function SettlementSheet({
 								) : (
 									<p className="text-body text-pretty">{t('noShares')}</p>
 								)}
+								{hasChoice && (
+									<p className="text-meta text-pretty text-muted-foreground">
+										{t('partRest', { amount: money(allCents - partCents) })}
+									</p>
+								)}
 							</CollapsiblePanel>
 						</Collapsible>
 						<p className="text-sm text-pretty whitespace-pre-line text-muted-foreground">
@@ -201,7 +260,10 @@ export function SettlementSheet({
 					)}
 					<PayButton
 						state={state}
-						onPay={() => void (inCash ? settlement.settleCash() : settlement.settle())}
+						disabled={cents <= 0 || tooMuch}
+						onPay={() =>
+							void (typed !== null || inCash ? settlement.settleCash(cents) : settlement.settle())
+						}
 					>
 						{state === 'checking' && tSettle('checking')}
 						{state === 'ready' && t('recordPaid', { amount: money(cents) })}

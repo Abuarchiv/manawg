@@ -14,7 +14,6 @@ import { capitalised, formatChoreCadence } from '@/features/chores/components/ch
 import type { ChoreStarter } from '@/features/chores/hooks/use-chore-starter';
 import type { Locale } from '@/shared/i18n/locale';
 import { useMessage } from '@/shared/i18n/message';
-import { cn } from '@/shared/lib/cn';
 import { choreThing } from '@/shared/things';
 
 /** The most usual ones; the others are one tap away. */
@@ -53,15 +52,17 @@ export function ChoreListEmpty({ starter, onOwn }: { starter: ChoreStarter; onOw
 						render(formatChoreCadence(template.intervalDays, template.recurrenceType)),
 					)}
 				>
-					<span
-						aria-hidden
-						className={cn(
-							'ml-auto flex size-6 shrink-0 items-center justify-center rounded-full',
-							ticked ? 'bg-brand text-on-brand' : 'border-2 border-muted-foreground/50',
-						)}
-					>
-						{ticked && <CheckIcon strokeWidth={3} className="size-3.5" />}
-					</span>
+					{/* A plus: an empty circle ticks a chore off elsewhere. */}
+					{ticked ? (
+						<span
+							aria-hidden
+							className="ml-auto flex size-6 shrink-0 items-center justify-center rounded-full bg-brand text-on-brand"
+						>
+							<CheckIcon strokeWidth={3} className="size-3.5" />
+						</span>
+					) : (
+						<PlusIcon className="ml-auto size-6 shrink-0" aria-hidden />
+					)}
 				</RowButton>
 			</li>
 		);

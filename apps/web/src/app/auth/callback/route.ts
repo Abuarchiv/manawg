@@ -41,10 +41,19 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
 		const params = request.nextUrl.searchParams;
 		const partialConfirmation =
 			params.has('message') && !params.has('error') && !params.has('error_description');
-		if (!partialConfirmation || !next.startsWith('/') || next.startsWith('//')) {
+		const target = new URL(next, requestOrigin(request));
+		// Linking a Google account starts in the settings of a flat and ends there, whatever Google
+		// said. An expired mail link comes back to the same page and keeps its own message.
+		const errorCode = params.get('error_code');
+		const taken = errorCode === 'identity_already_exists';
+		const linking =
+			/^\/wg\/[^/]+\/settings$/.test(target.pathname) &&
+			(taken || (params.get('error') === 'access_denied' && !errorCode));
+		if ((!partialConfirmation && !linking) || !next.startsWith('/') || next.startsWith('//')) {
 			return callbackError(request);
 		}
-		const redirect = NextResponse.redirect(new URL(next, requestOrigin(request)));
+		if (taken) target.searchParams.set('error', 'link_taken');
+		const redirect = NextResponse.redirect(target);
 		redirect.headers.set('Cache-Control', 'private, no-store');
 		return redirect;
 	}
@@ -70,7 +79,11 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
 			}
 			return callbackError(request, response);
 		}
-		queueWelcomeMail(data.session.user, requestLocale(request), extractInviteToken(next) !== '');
+		queueWelcomeMail(
+			data.session.user,
+			requestLocale(request),
+			extractInviteToken(unwrapSignInNext(next)) !== '',
+		);
 		const funnelMarker = funnelMarkerForSession({
 			user: data.session.user,
 			next,

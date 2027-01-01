@@ -57,7 +57,7 @@ export default {
 		replyLabel: 'Odpowiedz na czacie mieszkania: {name}',
 		replyPostLabel:
 			'{self, select, yes {Odpowiedz na swój wpis} other {Odpowiedz na wpis od: {name}}}',
-		replyPlaceholder: 'Odpowiedz na czacie mieszkania',
+		replyPlaceholder: 'Odpowiedz na czacie',
 		replyPostPlaceholder: 'Odpowiedz na tablicy',
 		pause: 'Wstrzymaj',
 		resume: 'Wznów',
@@ -76,6 +76,8 @@ export default {
 		yourTurn: 'Twoja kolej',
 		done: 'Zrobione',
 		noChore: 'Dziś bez sprzątania',
+		/** Without any chore of one's own so far. */
+		inLine: 'Niedługo twoja kolej: sprzątacie na zmianę.',
 		doneToday: 'Na dziś wszystko',
 		nextTurn: 'Twoja kolej, {day}: {title}',
 		noPlan: 'Nie ma jeszcze grafiku sprzątania',
@@ -103,7 +105,7 @@ export default {
 		later: 'Później',
 		share: 'Udostępnij link',
 		shareLabel: 'Udostępnij link: zaproszenie do mieszkania {wgName}',
-		validUntil: 'Ważne do {date}',
+		validUntil: 'Link jest ważny do {date}',
 		sharedOn: 'Udostępniono {date}. Nikt jeszcze nie dołączył.',
 		shared: 'Udostępniono zaproszenie',
 		copied: 'Skopiowano link z zaproszeniem',

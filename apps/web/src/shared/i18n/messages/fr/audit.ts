@@ -7,6 +7,7 @@ const v = (you: string, other: string) => `{self, select, yes {${you}} other {${
 export default {
 	summary: '{actorName} {text}',
 	absenceCreated: { feed: `${v('as ajouté', 'a ajouté')} une absence.` },
+	absenceUpdated: { feed: `${v('as modifié', 'a modifié')} une absence.` },
 	absenceDeleted: { feed: `${v('as retiré', 'a retiré')} une absence.` },
 	announcementCommentCreated: { feed: `${v('as écrit', 'a écrit')} une réponse.` },
 	announcementCommentUpdated: { feed: `${v('as modifié', 'a modifié')} une réponse.` },

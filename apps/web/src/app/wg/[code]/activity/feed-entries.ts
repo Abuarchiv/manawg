@@ -113,12 +113,15 @@ export function groupChanges(
 	const runs: ActivityItem[][] = [];
 	let before: string | undefined;
 	for (const item of items) {
-		const { memberId, href = '', change } = item;
-		// Without a person or an entry nothing says that two rows belong together. A booked fixed
-		// cost carries the name of who pays, but the app did it.
+		const { memberId, href = '', change, kind, text, subject, detail, amountCents } = item;
+		// Without an entry only the same words belong together, such as three invitations.
+		const about = ENTRY_LINK.test(href)
+			? change && href
+			: kind === 'audit' && text && [text, subject, detail, amountCents].join();
+		// A booked fixed cost carries the name of who pays, but the app did it.
 		const key =
-			memberId && change && change !== 'charged' && !apart?.has(item) && ENTRY_LINK.test(href)
-				? `${memberId} ${href}`
+			memberId && about && change !== 'charged' && !apart?.has(item)
+				? `${memberId} ${about}`
 				: undefined;
 		if (key && key === before) runs.at(-1)?.push(item);
 		else runs.push([item]);
@@ -199,21 +202,20 @@ export function buildFeed(
 	}
 
 	function toText(run: readonly ActivityItem[], item: ActivityItem, area?: Area, deed?: Deed) {
-		const { change = 'created', href, subject: name } = item;
+		const { change = 'created', postAuthor, subject: name } = item;
 		const self = selfOf(item);
 		const say = (key: MessageKey, values: Message['values'] = {}) =>
 			render({ key, values: { self, ...values } });
 		if (isPost(item)) return say('activity.feed.posted');
 		if (change === 'answered') {
-			const post = loaded.find((other) => isPost(other) && other.href === href);
-			const whose = !post
+			const whose = !postAuthor
 				? 'none'
-				: post.memberId === currentMemberId
+				: postAuthor.id === currentMemberId
 					? 'yours'
-					: post.memberId === item.memberId
+					: postAuthor.id === item.memberId
 						? 'own'
 						: 'other';
-			return say('activity.feed.answered', { whose, name: post?.memberName ?? '' });
+			return say('activity.feed.answered', { whose, name: postAuthor?.name ?? '' });
 		}
 		const taken = run.length > 1 && takenOut(run);
 		if (name && taken) return say('audit.inventoryConsumed.feed', { name, ...taken });
@@ -244,6 +246,8 @@ export function buildFeed(
 		const entry: FeedEntry = { item, href, area, text, name: subject, deed, thing };
 		if (run.length > 1) {
 			entry.steps = stepsOf(run);
+			if (entry.steps.length === 0)
+				entry.steps.push({ change: 'created', text, at: item.timestamp, count: run.length });
 			entry.since = run.at(-1)?.timestamp ?? item.timestamp;
 		} else if (subject && deed && deed !== 'done' && deed !== 'paid')
 			entry.bundle = [

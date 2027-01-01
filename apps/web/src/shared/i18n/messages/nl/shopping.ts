@@ -3,7 +3,7 @@ import type de from '../de/shopping';
 
 export default {
 	errorPage: {
-		title: 'Boodschappen laadt nu niet',
+		title: 'De boodschappen laden nu niet',
 	},
 	page: {
 		supplies: {
@@ -23,7 +23,9 @@ export default {
 		offline: 'Hiervoor heb je verbinding nodig.',
 		failed: 'Kon niet worden verzonden. Probeer het zo nog eens.',
 		behind:
-			'{self, select, yes {Jij bent aan de beurt om te betalen.} other {{name} is aan de beurt om te betalen.}}',
+			'{self, select, yes {Jij staat het meest in het rood en bent aan de beurt om te betalen.} other {{name} staat het meest in het rood en is aan de beurt om te betalen.}}',
+		ask: 'Vragen in de chat',
+		askDraft: 'Ik ga boodschappen doen. Hebben jullie nog iets nodig?',
 	},
 	suggestions: {
 		lowStock: 'Bijna op',
@@ -123,6 +125,8 @@ export default {
 		duplicate: '“{name}” staat al open op de lijst.',
 		duplicateWithQuantity:
 			'“{name}” staat al open op de lijst. Tik op het artikel om het aantal te wijzigen.',
+		onList:
+			'Al op de lijst: {names}.{amounts, select, yes { Nieuwe aantallen zijn niet overgenomen. Tik op een artikel om ze te wijzigen.} other {}}',
 		clearNotAdmin: 'Alleen beheerders kunnen gekochte artikelen voor het hele huis verwijderen.',
 		clearSubject: 'De gekochte artikelen konden niet worden verwijderd',
 	},

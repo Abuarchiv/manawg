@@ -1,10 +1,7 @@
 import { useLocale, useTranslations } from 'next-intl';
-import { MS_PER_DAY } from '@/core/utils/time';
+import { yearIfFar } from '@/core/utils/time';
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
-
-/** From here on a day and month alone could mean another year. */
-export const FAR_MS = 300 * MS_PER_DAY;
 
 /**
  * A day in words: "Heute, 23. Dezember" or "Fr., 25. Dez."; the year only where it is in doubt.
@@ -29,7 +26,7 @@ export function useDayText(today?: string): (date: Date, width?: 'short' | 'long
 			...(near ? {} : { weekday: width }),
 			day: 'numeric',
 			month: width,
-			...(Math.abs(date.getTime() - now.getTime()) > FAR_MS ? { year: 'numeric' } : {}),
+			...yearIfFar(date, now),
 		})
 			.format(date)
 			// The number of the day stays with its month.

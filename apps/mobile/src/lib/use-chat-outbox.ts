@@ -9,14 +9,14 @@ import {
 	useState,
 } from 'react';
 import { NETWORK_ERROR_CODE } from '@/core/http/error-codes';
+import { chatOutboxKey } from '@/core/offline/chat-outbox-count';
 import { parsePendingSend } from '@/features/chat/chat-draft';
 import {
+	arrivedCopies,
 	type OutboxItem,
-	outboxKey,
 	outgoingMessage,
 	parseOutbox,
-	sentCopies,
-	withoutSent,
+	withoutDelivered,
 } from '@/features/chat/chat-outbox';
 import type {
 	ChatMessageInput,
@@ -98,7 +98,7 @@ export function useChatOutbox({
 		persistPending: PersistPendingChatSend,
 	) => Promise<Delivered>;
 }) {
-	const key = outboxKey(PREFIX + flat.memberId);
+	const key = chatOutboxKey(PREFIX + flat.memberId);
 	const [items, setItems] = useState<readonly Item[]>([]);
 	const latest = useRef(items);
 	const loaded = useRef(false);
@@ -191,7 +191,7 @@ export function useChatOutbox({
 					});
 				} else {
 					setFirstIds((ids) => new Map(ids).set(result.id, item.id));
-					store(withoutSent(latest.current, new Map([[item.id, result.id]])));
+					store(withoutDelivered(latest.current, item.id, result.id));
 				}
 			}
 		} finally {
@@ -214,15 +214,18 @@ export function useChatOutbox({
 	);
 
 	const copies = useMemo(
-		() => sentCopies(items, messages, flat.memberId),
+		() => arrivedCopies(items, messages, flat.memberId),
 		[items, messages, flat.memberId],
 	);
 	const waiting = useMemo(() => items.filter((item) => !copies.has(item.id)), [items, copies]);
 	// Settled by a copy in the history: the send had arrived although its answer did not.
 	useEffect(() => {
-		const settled = items.filter((item) => item.status === 'failed' && copies.has(item.id));
-		if (settled.length === 0) return;
-		store(withoutSent(items, new Map(settled.map(({ id }) => [id, copies.get(id) ?? id]))));
+		let next = items;
+		for (const { id, status } of items) {
+			const copyId = copies.get(id);
+			if (copyId && status === 'failed') next = withoutDelivered(next, id, copyId);
+		}
+		if (next !== items) store(next);
 	}, [items, copies, store]);
 
 	return {
