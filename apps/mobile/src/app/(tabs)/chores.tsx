@@ -113,7 +113,18 @@ export default function Chores() {
 		<Screen
 			title={t('shell.nav.plan')}
 			main={{ label: t('shell.create.label'), onPress: () => setAdding(true) }}
-			queries={[chores, members, events, absences]}
+			queries={[
+				chores,
+				members,
+				absences,
+				// Comes with the page, which also stands without it once it fails.
+				{
+					data: null,
+					isPending: events.isPending && events.failureCount === 0,
+					error: null,
+					refetch: events.refetch,
+				},
+			]}
 			loadError={{ key: 'chores.load.plan' }}
 			skeleton={<ChoresSkeleton />}
 		>

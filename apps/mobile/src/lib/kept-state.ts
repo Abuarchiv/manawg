@@ -9,7 +9,16 @@ import type { Flat } from '~/lib/session';
  */
 const FLATS_KEY = 'manawg:kept-flats';
 const LIST_PREFIX = 'manawg:kept:';
-const LISTS = ['dashboard', 'shopping', 'chores', 'expenses', 'members'];
+/** What the tabs wait for before they show anything; one that is missing here keeps its tab empty. */
+const LISTS = [
+	'dashboard',
+	'announcements',
+	'shopping',
+	'chores',
+	'absences',
+	'expenses',
+	'members',
+];
 /** Android reads at most 2 MB at once, so a longer history is not kept. */
 const MAX_LENGTH = 900_000;
 /** Another version of the app may expect other fields. */
