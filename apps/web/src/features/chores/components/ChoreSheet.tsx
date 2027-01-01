@@ -1,9 +1,9 @@
 'use client';
 
 import { useLocale, useTranslations } from 'next-intl';
-import { type CSSProperties, type ReactNode, useCallback, useState } from 'react';
+import { type ReactNode, useState } from 'react';
 import { Button } from '@/components/ui/button';
-import { Drawer, DrawerContent, DrawerFooter, DrawerTitle } from '@/components/ui/drawer';
+import { Drawer, DrawerContent, DrawerFooter } from '@/components/ui/drawer';
 import {
 	DropdownMenu,
 	DropdownMenuContent,
@@ -20,25 +20,17 @@ import {
 } from '@/components/ui/icons';
 import { DayRow } from '@/components/wg/DayRow';
 import { DetailRow } from '@/components/wg/DetailRow';
-import {
-	LEAD_CARD,
-	LEAD_TITLE,
-	LEAD_WORDS,
-	LeadPhoto,
-	PersonPanel,
-} from '@/components/wg/lead-card';
 import { MemberAvatar } from '@/components/wg/MemberAvatar';
 import { SheetBar } from '@/components/wg/SheetBar';
 import { useWg } from '@/components/wg/WgContextProvider';
 import type { NextAssignee } from '@/features/chores/chore-completion';
-import { getChoreStatus } from '@/features/chores/chore-status';
 import { keptReceipt } from '@/features/chores/chore-undo-receipt';
-import { titleFit } from '@/features/chores/components/ChoreFace';
+import { ChoreHero, DueValue } from '@/features/chores/components/ChoreHero';
 import { ChoreRemindButton } from '@/features/chores/components/ChoreRemindButton';
 import { CHORES_HEADING_ID } from '@/features/chores/components/ChoresHeader';
 import { CompletionMark } from '@/features/chores/components/CompletionMark';
 import { capitalised, formatChoreCadence } from '@/features/chores/components/chore-cadence';
-import { formatDay, shortDay } from '@/features/chores/components/chore-dates';
+import { shortDay } from '@/features/chores/components/chore-dates';
 import type { PlanChore } from '@/features/chores/components/chore-types';
 import { NoteChecklist } from '@/features/chores/components/NoteChecklist';
 import { doneAtOn, doneDays } from '@/features/chores/done-day';
@@ -48,8 +40,6 @@ import type { Locale } from '@/shared/i18n/locale';
 import { useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
 import { haptic } from '@/shared/lib/haptics';
-import { flyPhoto } from '@/shared/lib/photo-flight';
-import { choreThing } from '@/shared/things';
 
 /** Two actions side by side: equal halves, on a narrow phone each as wide as its words. */
 const HALF = 'min-h-11 flex-1 px-[min(1.25rem,2vw)] @max-[18rem]:flex-auto';
@@ -80,80 +70,6 @@ interface ChoreSheetProps extends ChoreSheetActions {
 	photo: HTMLElement | null;
 	/** Opened from a round that is done: the next one is not offered as done by mistake. */
 	done: boolean;
-}
-
-/** The chore on its card, in the colour of whose turn it is. */
-function Hero({
-	chore,
-	person,
-	photo,
-	children,
-}: {
-	chore: PlanChore;
-	person: string | null;
-	photo: HTMLElement | null;
-	/** Who, when and how often. */
-	children: ReactNode;
-}) {
-	const locale = useLocale() as Locale;
-	const fly = useCallback(
-		(node: HTMLDivElement | null) => flyPhoto(photo, node?.querySelector('img') ?? null),
-		[photo],
-	);
-	return (
-		<PersonPanel name={person} className="mx-5 shrink-0">
-			<div ref={fly} className={cn(LEAD_CARD, 'justify-center gap-2 py-2')}>
-				<LeadPhoto thing={choreThing(chore.title, locale)} />
-				<DrawerTitle
-					className={cn(
-						LEAD_TITLE,
-						LEAD_WORDS,
-						'text-left text-[length:min(1.75rem,var(--fit))] @max-[14rem]:text-[1.75rem]',
-					)}
-					style={{ '--fit': titleFit(chore.title, 54) } as CSSProperties}
-				>
-					{chore.title}
-				</DrawerTitle>
-				<div className={cn(LEAD_WORDS, 'flex min-w-0 flex-col text-meta [overflow-wrap:anywhere]')}>
-					{children}
-				</div>
-				{chore.notes && !noteChecklist(chore.notes) && (
-					<p
-						className={cn(
-							LEAD_WORDS,
-							'text-meta whitespace-pre-line text-muted-foreground [overflow-wrap:anywhere]',
-						)}
-					>
-						{chore.notes}
-					</p>
-				)}
-			</div>
-		</PersonPanel>
-	);
-}
-
-function DueValue({ iso }: { iso: string }) {
-	const { timeZone } = useWg().wg;
-	const t = useTranslations('chores.sheet');
-	const render = useMessage();
-	const locale = useLocale() as Locale;
-	const { state, label } = getChoreStatus(iso, timeZone);
-	if (state === 'unknown') return render(label);
-	const date = shortDay(iso, locale, timeZone);
-	const day =
-		state === 'due'
-			? t('today', { date })
-			: label.key === 'chores.status.tomorrow'
-				? t('tomorrow', { date })
-				: capitalised(
-						formatDay(iso, locale, timeZone, { weekday: 'long', day: 'numeric', month: 'short' }),
-					);
-	if (state !== 'overdue') return day;
-	return (
-		<>
-			{day}, <b className="font-semibold">{render(label)}</b>
-		</>
-	);
 }
 
 function SheetBody({
@@ -239,7 +155,7 @@ function SheetBody({
 			{/* The lines run out softly above the buttons, so it shows that there is more. The space above
 			    the panel belongs to the scroller, or its edge would cut off the thing that looks out. */}
 			<div className="-mt-3 flex min-h-0 flex-1 flex-col overflow-y-auto overscroll-contain mask-b-from-[calc(100%-1.5rem)] pt-3 pb-3">
-				<Hero chore={chore} person={chore.assignedMemberId ? assignee : null} photo={photo}>
+				<ChoreHero chore={chore} person={chore.assignedMemberId ? assignee : null} photo={photo}>
 					<span className="font-semibold">
 						<span className="sr-only">{t('assigned')}: </span>
 						{!chore.assignedMemberId
@@ -258,7 +174,7 @@ function SheetBody({
 						<span className="sr-only">{t('rhythm')}: </span>
 						{chore.scheduleMode === 'fixed' ? t('fixedSchedule', { cadence }) : cadence}
 					</span>
-				</Hero>
+				</ChoreHero>
 				<div className="flex flex-col px-5 py-3">
 					{checklist && (
 						<div className="flex flex-col pb-2">
