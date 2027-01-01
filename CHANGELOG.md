@@ -64,6 +64,11 @@ settled.
   - A quick double tap opens a sheet once. The shopping item with a name that is on the list already
     marks the name, not the amount.
 
+### Fixed
+
+- A push subscription made with an earlier server key is removed once another device of the same
+  person got the message, instead of failing on every notification from then on.
+
 ## [0.7.0] - 2026-12-28
 
 ### Added
