@@ -138,7 +138,7 @@ settled.
 - After a reload in the shop, what you ticked off still waits at the input to become an expense. An
   expense entered on the Money page puts it away as well, so nobody pays twice.
 - While an expense is being marked as paid, the question follows a change of its amount instead of
-  ending without a word. An open event says so once somebody else has deleted it.
+  ending without a word. An open event or shopping item says so once somebody else has removed it.
 - Marking an expense as paid names what has been paid to the same person since, because a recorded
   payment leaves the single expense open and the money could be counted twice.
 - The link of a request to swap a chore opens the chore with its button to take it over.

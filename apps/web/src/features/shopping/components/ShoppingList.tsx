@@ -1,6 +1,7 @@
 import { useTranslations } from 'next-intl';
-import { type ReactNode, useCallback, useMemo, useState } from 'react';
+import { type ReactNode, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
+import { useToast } from '@/components/ui/Toast';
 import { readOfflineQueue } from '@/core/offline/offline-client';
 import { isQueuedCreateId } from '@/core/offline/offline-queue';
 import { BoughtRow } from '@/features/shopping/components/BoughtRow';
@@ -12,6 +13,7 @@ import {
 } from '@/features/shopping/components/ShoppingItemTile';
 import type { ShoppingItem } from '@/features/shopping/components/shopping-types';
 import type { EditShoppingItem } from '@/features/shopping/hooks/use-shopping-edit';
+import { isTempItemId } from '@/features/shopping/shopping-view';
 import type { Message } from '@/shared/i18n/message';
 import type { MemberInfo } from '@/shared/lib/member-types';
 
@@ -75,6 +77,28 @@ export function ShoppingList({
 	children,
 }: ShoppingListProps) {
 	const t = useTranslations('shopping.list');
+	const tToggle = useTranslations('shopping.toggle');
+	const toast = useToast();
+	// A sheet lives in its row and goes with it. If somebody else took the item off, say why.
+	const openSheetRef = useRef<string | null>(null);
+	const onSheet = useCallback((id: string, open: boolean) => {
+		if (open) openSheetRef.current = id;
+		else if (openSheetRef.current === id) openSheetRef.current = null;
+	}, []);
+	const remove = useCallback(
+		(id: string, itemName: string) => {
+			openSheetRef.current = null;
+			return onRemove(id, itemName);
+		},
+		[onRemove],
+	);
+	useEffect(() => {
+		const id = openSheetRef.current;
+		if (!id || [...openItems, ...doneItems].some((item) => item.id === id)) return;
+		openSheetRef.current = null;
+		// An item just added changes its id once the server has it.
+		if (!isTempItemId(id) && !isQueuedCreateId(id)) toast.info(tToggle('itemGone'));
+	}, [openItems, doneItems, toast, tToggle]);
 	const [rowLimit, setRowLimit] = useState(ROW_RENDER_PAGE);
 
 	const memberInfoById = useMemo(() => {
@@ -126,8 +150,9 @@ export function ShoppingList({
 		queued: queuedShoppingUpdateIds.has(item.id),
 		unsent: queuedShoppingUpdateIds.has(item.id) || isQueuedCreateId(item.id),
 		onToggle,
-		onRemove,
+		onRemove: remove,
 		onEdit,
+		onSheet,
 		removeError: removeErrorId === item.id ? removeError : null,
 		// The server route also lets the admin remove other people's items.
 		canRemove: item.addedByMemberId === memberId || isAdmin,
