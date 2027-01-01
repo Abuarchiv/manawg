@@ -79,7 +79,7 @@ export default {
 		done: 'Zrobione',
 		noChore: 'Dziś bez sprzątania',
 		/** Without any chore of one's own so far. */
-		inLine: 'Niedługo twoja kolej: zrobione zadania przechodzą na następną osobę.',
+		inLine: 'Niedługo twoja kolej: sprzątacie na zmianę.',
 		doneToday: 'Na dziś wszystko',
 		nextTurn: 'Twoja kolej, {day}: {title}',
 		noPlan: 'Nie ma jeszcze grafiku sprzątania',

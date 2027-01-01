@@ -77,7 +77,7 @@ export default {
 		done: 'Fatto',
 		noChore: 'Oggi nessun compito',
 		/** Without any chore of one's own so far. */
-		inLine: 'Presto tocca a te: i compiti fatti passano alla persona successiva.',
+		inLine: 'Presto tocca a te: si fa a turno.',
 		doneToday: 'Per oggi è tutto fatto',
 		nextTurn: 'Tocca a te {day}: {title}',
 		noPlan: 'Ancora nessun piano pulizie',

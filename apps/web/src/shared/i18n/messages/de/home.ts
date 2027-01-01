@@ -76,7 +76,7 @@ export default {
 		done: 'Erledigt',
 		noChore: 'Heute keine Putzaufgabe',
 		/** Without any chore of one's own so far. */
-		inLine: 'Bald bist du dran: Erledigte Aufgaben gehen reihum weiter.',
+		inLine: 'Bald bist du dran: Es geht reihum.',
 		doneToday: 'Für heute erledigt',
 		nextTurn: 'Am {day} bist du dran: {title}',
 		noPlan: 'Noch kein Putzplan',

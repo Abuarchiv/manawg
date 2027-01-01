@@ -84,7 +84,7 @@ function DayMarks({ day, expected }: { day: DayCell; expected: boolean }) {
 			{entries.length > shown && (
 				<span className="relative pl-0.5 text-xs font-bold">+{entries.length - shown}</span>
 			)}
-			{expected && entries.length === 0 && <span className="size-1.5 rounded-full bg-foreground" />}
+			{expected && entries.length === 0 && <span className="size-1.5 rounded-full bg-current" />}
 		</span>
 	);
 }

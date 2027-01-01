@@ -77,7 +77,7 @@ export default {
 		done: 'Done',
 		noChore: 'No chores today',
 		/** Without any chore of one's own so far. */
-		inLine: 'Your turn will come: finished chores move on to the next person.',
+		inLine: 'Your turn will come: everyone takes turns.',
 		doneToday: 'Done for today',
 		nextTurn: 'Your turn on {day}: {title}',
 		noPlan: 'No cleaning rota yet',

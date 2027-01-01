@@ -78,7 +78,7 @@ export default {
 		done: 'Tamamlandı',
 		noChore: 'Bugün temizlik görevin yok',
 		/** Without any chore of one's own so far. */
-		inLine: 'Yakında sıra sana gelecek: biten görevler sıradaki kişiye geçer.',
+		inLine: 'Yakında sıra sana gelecek: sırayla yapıyorsunuz.',
 		doneToday: 'Bugünlük tamam',
 		nextTurn: 'Sıra sende ({day}): {title}',
 		noPlan: 'Henüz temizlik çizelgesi yok',

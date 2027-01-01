@@ -79,7 +79,7 @@ export default {
 		done: 'Feito',
 		noChore: 'Hoje não tens limpezas',
 		/** Without any chore of one's own so far. */
-		inLine: 'A tua vez vai chegar: as tarefas feitas passam para a pessoa seguinte.',
+		inLine: 'A tua vez vai chegar: limpam à vez.',
 		doneToday: 'Por hoje está feito',
 		nextTurn: 'A tua próxima vez, {day}: {title}',
 		noPlan: 'Ainda não há escala de limpezas',

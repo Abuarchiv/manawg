@@ -78,7 +78,7 @@ export default {
 		done: 'Fait',
 		noChore: 'Pas de ménage aujourd’hui',
 		/** Without any chore of one's own so far. */
-		inLine: 'Ton tour viendra\u00a0: une tâche terminée passe à la personne suivante.',
+		inLine: 'Ton tour viendra\u00a0: vous vous relayez.',
 		doneToday: 'Fini pour aujourd’hui',
 		nextTurn: 'À toi {day}\u00a0: {title}',
 		noPlan: 'Pas encore de planning ménage',

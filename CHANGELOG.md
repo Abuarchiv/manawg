@@ -80,6 +80,8 @@ settled.
   - Whoever has no chore yet, for example after moving in, reads on the start page that one will come
     round.
   - A reversed payment leaves the list of payments at once.
+  - "Settle up" and "Remind" on the Money page have the same height and fit side by side on a narrow
+    phone.
   - About 45 wordings in the nine languages are corrected, and the field to answer a story has a
     shorter hint that fits.
 - Native app, with its next version:

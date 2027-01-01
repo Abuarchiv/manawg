@@ -79,7 +79,7 @@ export default {
 		done: 'Klaar',
 		noChore: 'Vandaag geen taken',
 		/** Without any chore of one's own so far. */
-		inLine: 'Jij komt ook aan de beurt: een gedane taak gaat naar de volgende.',
+		inLine: 'Jij komt ook aan de beurt: jullie wisselen af.',
 		doneToday: 'Klaar voor vandaag',
 		nextTurn: 'Op {day} ben jij aan de beurt: {title}',
 		noPlan: 'Nog geen schoonmaakrooster',
