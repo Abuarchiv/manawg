@@ -64,8 +64,7 @@ function SoloInviteContent({
 }) {
 	const t = useTranslations('home.soloInvite');
 	const invite = useTranslations('home.invite');
-	const notice = useTranslations('home.inviteCard');
-	const { state, shared, sharing, share, retry } = useCurrentInviteShare('row');
+	const { state, shared, sharing, share, retry } = useCurrentInviteShare();
 	return (
 		<div
 			className={cn(
@@ -96,9 +95,9 @@ function SoloInviteContent({
 				onClick={state.status === 'failed' ? retry : () => void share()}
 			>
 				<ShareIcon data-icon="inline-start" aria-hidden />
-				{state.status === 'failed' ? notice('retry') : invite('invite')}
+				{state.status === 'failed' ? t('retry') : invite('invite')}
 			</Button>
-			{shared && <output aria-live="polite">{notice(shared)}</output>}
+			{shared && <output aria-live="polite">{t(shared)}</output>}
 		</div>
 	);
 }

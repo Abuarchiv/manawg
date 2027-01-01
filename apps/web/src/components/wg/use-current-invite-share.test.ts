@@ -80,8 +80,6 @@ mock.module('@/components/wg/invite-share', {
 			return answers.shift() ?? ready();
 		},
 		inviteShareMessage: (_name: string, url: string) => ({ text: url }),
-		inviteSharedAt: () => null,
-		rememberInviteShared: () => undefined,
 		shareInvite: async () => outcome,
 		copyWhenReady: async (promise: Promise<string | null>) => {
 			copiedText = await promise;
@@ -118,10 +116,10 @@ Object.defineProperty(globalThis, 'navigator', {
 
 const { useCurrentInviteShare: runHook } = await import('./use-current-invite-share');
 const settle = () => new Promise<void>((resolve) => setImmediate(resolve));
-async function render(source: 'card' | 'row' = 'card') {
+async function render() {
 	await settle();
 	cursor = 0;
-	const result = runHook(source);
+	const result = runHook();
 	for (const effect of effects.splice(0)) {
 		const cleanup = effect();
 		if (cleanup) cleanups.push(cleanup);
@@ -129,9 +127,9 @@ async function render(source: 'card' | 'row' = 'card') {
 	await settle();
 	return result;
 }
-async function loaded(source: 'card' | 'row' = 'card') {
-	await render(source);
-	return render(source);
+async function loaded() {
+	await render();
+	return render();
 }
 beforeEach(() => {
 	for (const cleanup of cleanups) cleanup();
@@ -151,29 +149,26 @@ beforeEach(() => {
 	Object.defineProperty(document, 'hidden', { value: false, configurable: true });
 });
 
-test('loads and shares the checked link with the card event', async () => {
+test('loads and shares the checked link and reports it once', async () => {
 	let hook = await loaded();
 	assert.equal(hook.state.status, 'ready');
 	await hook.share();
 	hook = await render();
 	assert.equal(hook.shared, 'shared');
 	assert.equal(calls, 2);
-	assert.deepEqual(shared, [
-		{ event: 'invite_card_shown', properties: undefined },
-		{ event: 'invite_card_shared', properties: { method: 'share' } },
-	]);
+	assert.deepEqual(shared, [{ event: 'solo_invite_shared', properties: { method: 'share' } }]);
 });
 
 test('a lost activation asks for another tap and copies only the checked link', async () => {
-	let hook = await loaded('row');
+	let hook = await loaded();
 	activation = false;
 	await hook.share();
-	hook = await render('row');
+	hook = await render();
 	assert.equal(hook.shared, 'checked');
 	activation = true;
 	outcome = 'copied';
 	await hook.share();
-	hook = await render('row');
+	hook = await render();
 	assert.equal(hook.shared, 'copied');
 	assert.equal(copiedText, 'https://example.com/invite/first');
 	assert.deepEqual(shared, [{ event: 'solo_invite_shared', properties: { method: 'copy' } }]);
@@ -186,7 +181,7 @@ test('a replaced link asks for another tap and never shares the old one', async 
 	hook = await render();
 	assert.equal(hook.shared, 'fresh');
 	assert.equal(hook.state.status === 'ready' && hook.state.invite.id, 'replacement');
-	assert.equal(shared.length, 1);
+	assert.deepEqual(shared, []);
 });
 
 test('errors and a joined member do not share', async () => {
@@ -200,7 +195,7 @@ test('errors and a joined member do not share', async () => {
 	answers.push(ready(null));
 	await hook.share();
 	assert.equal(refreshes, 1);
-	assert.equal(shared.length, 1);
+	assert.deepEqual(shared, []);
 });
 
 test('cancelled and failed shares do not count as a successful share', async () => {
@@ -211,50 +206,7 @@ test('cancelled and failed shares do not count as a successful share', async () 
 	await hook.share();
 	hook = await render();
 	assert.equal(hook.shared, 'failed');
-	assert.equal(shared.length, 1);
-});
-
-test('copying the link takes one tap, even without a usable activation, and copies the bare link', async () => {
-	let hook = await loaded();
-	activation = false;
-	outcome = 'copied';
-	await hook.copyLink();
-	hook = await render();
-	assert.equal(hook.shared, 'copied');
-	assert.equal(copiedText, 'https://example.com/invite/first');
-	assert.deepEqual(shared.slice(1), [
-		{ event: 'invite_card_shared', properties: { method: 'copy' } },
-	]);
-});
-
-test('a WhatsApp tap opens at once and counts once; a newer link asks for another send', async () => {
-	let hook = await loaded();
-	answers.push(failed);
-	assert.equal(hook.openWhatsApp(), true);
-	hook = await render();
-	assert.equal(hook.state.status, 'ready', 'a cut-off check leaves the card alone');
-	assert.equal(hook.shared, null);
-	assert.deepEqual(shared.slice(1), [
-		{ event: 'invite_card_shared', properties: { method: 'whatsapp' } },
-	]);
-
-	answers.push(ready(invite('replacement')));
-	assert.equal(hook.openWhatsApp(), true);
-	hook = await render();
-	assert.equal(hook.shared, 'fresh');
-	assert.equal(hook.state.status === 'ready' && hook.state.invite.id, 'replacement');
-});
-
-test('WhatsApp stays closed while loading and for an expired link', async () => {
-	assert.equal((await render()).openWhatsApp(), false);
-	slots = [];
-	answers.push(ready(invite('expired', new Date(Date.now() - 1000).toISOString())));
-	const hook = await loaded();
-	assert.equal(hook.openWhatsApp(), false);
-	assert.deepEqual(
-		shared.filter(({ event }) => event === 'invite_card_shared'),
-		[],
-	);
+	assert.deepEqual(shared, []);
 });
 
 test('a failed confirmation and an expired link are never shared', async () => {
@@ -270,7 +222,7 @@ test('a failed confirmation and an expired link are never shared', async () => {
 	const before = calls;
 	await hook.share();
 	assert.equal(calls, before);
-	assert.equal(shared.length, 1);
+	assert.deepEqual(shared, []);
 });
 
 test('joining before the initial fetch refreshes the roster', async () => {

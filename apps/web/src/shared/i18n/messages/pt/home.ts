@@ -100,23 +100,16 @@ export default {
 		descriptionRoommateIn: '{name} já entrou. Comecem pela primeira despesa ou compra.',
 		addExpense: 'Adicionar despesa',
 	},
-	inviteCard: {
-		later: 'Mais tarde',
-		share: 'Partilhar link',
-		shareLabel: 'Partilhar link: convite para {wgName}',
-		validUntil: 'Válido até {date}',
-		sharedOn: 'Partilhado a {date}. Ainda não entrou ninguém.',
+	soloInvite: {
+		text: 'Ainda não há mais ninguém nesta casa.',
+		shopping: 'Convida os teus colegas de casa para também poderem juntar coisas à lista.',
+		dismiss: 'Ocultar sugestão de convite',
 		shared: 'Convite partilhado',
 		copied: 'Link de convite copiado',
 		failed: 'Não foi possível partilhar',
 		checked: 'Link verificado. Toca novamente para copiar.',
 		fresh: 'Novo link pronto. Toca novamente para partilhar.',
 		retry: 'Tentar novamente',
-	},
-	soloInvite: {
-		text: 'Ainda não há mais ninguém nesta casa.',
-		shopping: 'Convida os teus colegas de casa para também poderem juntar coisas à lista.',
-		dismiss: 'Ocultar sugestão de convite',
 	},
 	invite: {
 		shareFailed: 'Não foi possível partilhar o convite.',
