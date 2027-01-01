@@ -56,7 +56,7 @@ export default {
 		replyLabel: '{name} im WG-Chat antworten',
 		replyPostLabel:
 			'{self, select, yes {Auf deinen Beitrag antworten} other {Auf den Beitrag von {name} antworten}}',
-		replyPlaceholder: 'Im WG-Chat antworten',
+		replyPlaceholder: 'Im Chat antworten',
 		replyPostPlaceholder: 'An der Pinnwand antworten',
 		pause: 'Anhalten',
 		resume: 'Weiterlaufen lassen',
@@ -75,6 +75,8 @@ export default {
 		yourTurn: 'Du bist dran',
 		done: 'Erledigt',
 		noChore: 'Heute keine Putzaufgabe',
+		/** Without any chore of one's own so far. */
+		inLine: 'Bald bist du dran: Es geht reihum.',
 		doneToday: 'Für heute erledigt',
 		nextTurn: 'Am {day} bist du dran: {title}',
 		noPlan: 'Noch kein Putzplan',

@@ -211,6 +211,7 @@ export default {
 	fairness: {
 		title: 'Quem faz o quê',
 		doneIn: 'Feito em {month}',
+		recent: 'Feito nos últimos 30 dias',
 		current:
 			'{away, select, true {ausente} other {{count, plural, =0 {nada previsto} one {# tarefa prevista} other {# tarefas previstas}}}}',
 		bestFor: 'Uma tarefa nova fica melhor para {who, select, self {ti} other {{name}}}',

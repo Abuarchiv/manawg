@@ -1,5 +1,6 @@
 import { SYSTEM_MESSAGE_KIND } from '@/core/feed-kinds';
 import { previewBody } from '@/core/utils/preview-body';
+import { yearIfFar } from '@/core/utils/time';
 import { dateTimeFormat } from '@/shared/i18n/intl';
 import type { Locale } from '@/shared/i18n/locale';
 import type { Message } from '@/shared/i18n/message';
@@ -342,9 +343,7 @@ export function chatDayLabel(day: Date, now: Date = new Date(), locale: Locale =
 	const options: Intl.DateTimeFormatOptions =
 		daysAgo > 1 && daysAgo < 7
 			? { weekday: 'long' }
-			: start.getFullYear() === today.getFullYear()
-				? { day: 'numeric', month: 'long' }
-				: { day: 'numeric', month: 'long', year: 'numeric' };
+			: { day: 'numeric', month: 'long', ...yearIfFar(start, today) };
 	return { key: 'chat.day.date', values: { date: dateTimeFormat(locale, options).format(start) } };
 }
 

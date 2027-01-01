@@ -8,6 +8,7 @@ import { DetailRow } from '@/components/wg/DetailRow';
 import { ImageUploader } from '@/components/wg/ImageUploader';
 import { SelectRow } from '@/components/wg/SelectRow';
 import { useWg } from '@/components/wg/WgContextProvider';
+import { yearIfFar } from '@/core/utils/time';
 import { RECURRING_INTERVAL_OPTIONS } from '@/features/expenses/expense-constants';
 import { nextRepeat } from '@/features/expenses/hooks/next-repeat';
 import { dateTimeFormat } from '@/shared/i18n/intl';
@@ -132,7 +133,7 @@ export function RepeatRow({
 						date: dateTimeFormat(locale, {
 							day: 'numeric',
 							month: 'long',
-							...(next.getFullYear() === new Date().getFullYear() ? {} : { year: 'numeric' }),
+							...yearIfFar(next, new Date()),
 						}).format(next),
 					})}
 				</FieldDescription>

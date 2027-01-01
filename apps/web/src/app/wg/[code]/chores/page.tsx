@@ -76,7 +76,12 @@ export default function ChoresPage() {
 	const [day, setDay] = useState<string | null>(null);
 	/** The calendar shows the next week, and the plan only that one. */
 	const [turned, setTurned] = useState(false);
-	const [sheet, setSheet] = useState<{ id: string; open: boolean; photo: HTMLElement | null }>();
+	const [sheet, setSheet] = useState<{
+		id: string;
+		open: boolean;
+		photo: HTMLElement | null;
+		done?: boolean | undefined;
+	}>();
 	const [editId, setEditId] = useState<string | null>(null);
 	const [confirm, setConfirm] = useState<{ kind: 'skip' | 'remove'; chore: PlanChore } | null>(
 		null,
@@ -220,9 +225,9 @@ export default function ChoresPage() {
 							if (day) create.changeFields({ dueDay: day });
 							create.setShowForm(true);
 						}}
-						onOpen={(id, photo) => {
+						onOpen={(id, photo, done) => {
 							completedRef.current = null;
-							setSheet({ id, open: true, photo });
+							setSheet({ id, open: true, photo, done });
 						}}
 						onSkip={(chore) => setConfirm({ kind: 'skip', chore })}
 					/>
@@ -235,7 +240,7 @@ export default function ChoresPage() {
 						<AwayRow absences={plan.absences} />
 						{!empty && (
 							<FairnessRow
-								completions={plan.monthCompletions}
+								completions={plan.recentCompletions}
 								onOpen={() => setFairnessOpen(true)}
 							/>
 						)}
@@ -248,6 +253,7 @@ export default function ChoresPage() {
 				onClose={closeSheet}
 				chore={sheetChore}
 				photo={sheet?.photo ?? null}
+				done={sheet?.done ?? false}
 				gone={() => completedRef.current === sheet?.id}
 				assignee={memberLookup(sheetChore?.assignedMemberId ?? null).name}
 				isMine={sheetChore?.assignedMemberId === identity.memberId}
@@ -329,9 +335,9 @@ export default function ChoresPage() {
 				fairness={plan.fairness}
 				suggested={create.suggestedAssignee}
 				members={members.filter(
-					(member) => member.active || (plan.monthCompletions[member.id] ?? 0) > 0,
+					(member) => member.active || (plan.recentCompletions[member.id] ?? 0) > 0,
 				)}
-				completions={plan.monthCompletions}
+				completions={plan.recentCompletions}
 				currentMemberId={identity.memberId}
 			/>
 			<ChoreForm

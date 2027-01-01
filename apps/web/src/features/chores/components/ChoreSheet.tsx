@@ -78,6 +78,8 @@ interface ChoreSheetProps extends ChoreSheetActions {
 	nextAssignee: NextAssignee | null;
 	/** Photo of the tapped row; it grows into the hero. */
 	photo: HTMLElement | null;
+	/** Opened from a round that is done: the next one is not offered as done by mistake. */
+	done: boolean;
 }
 
 /** The chore on its card, in the colour of whose turn it is. */
@@ -164,6 +166,7 @@ function SheetBody({
 	completed,
 	nextAssignee,
 	photo,
+	done,
 	...actions
 }: ChoreSheetProps) {
 	const t = useTranslations('chores.sheet');
@@ -327,30 +330,35 @@ function SheetBody({
 						onChange={(day) => setDoneDay(day && ([first, day, today].sort()[1] ?? day))}
 					/>
 				)}
-				<Button
-					size="lg"
-					// aria-disabled instead of disabled: the button keeps focus while the request runs.
-					aria-disabled={busy}
-					className={cn(
-						'px-[min(1.5rem,5vw)]',
-						completed && 'bg-brand text-on-brand hover:bg-brand',
-						!completing && 'aria-disabled:opacity-50',
-						completing && 'motion-safe:scale-[0.98]',
-					)}
-					onClick={() => {
-						if (busy) return;
-						haptic('light');
-						const earlier = doneDay && doneDay < today;
-						actions.onComplete(chore, earlier ? doneAtOn(doneDay, chore, wg.timeZone) : undefined);
-					}}
-				>
-					<CompletionMark
-						completing={completing}
-						completed={completed}
-						className="@max-[10rem]:hidden"
-					/>
-					{t(isMine || !chore.assignedMemberId ? 'complete' : 'completeForOther')}
-				</Button>
+				{(!done || doneDay !== null) && (
+					<Button
+						size="lg"
+						// aria-disabled instead of disabled: the button keeps focus while the request runs.
+						aria-disabled={busy}
+						className={cn(
+							'px-[min(1.5rem,5vw)]',
+							completed && 'bg-brand text-on-brand hover:bg-brand',
+							!completing && 'aria-disabled:opacity-50',
+							completing && 'motion-safe:scale-[0.98]',
+						)}
+						onClick={() => {
+							if (busy) return;
+							haptic('light');
+							const earlier = doneDay && doneDay < today;
+							actions.onComplete(
+								chore,
+								earlier ? doneAtOn(doneDay, chore, wg.timeZone) : undefined,
+							);
+						}}
+					>
+						<CompletionMark
+							completing={completing}
+							completed={completed}
+							className="@max-[10rem]:hidden"
+						/>
+						{t(isMine || !chore.assignedMemberId ? 'complete' : 'completeForOther')}
+					</Button>
+				)}
 			</DrawerFooter>
 		</>
 	);

@@ -201,8 +201,8 @@ export default {
 		more: 'Więcej',
 		moreHint: 'Opóźnienie, nakład pracy, notatka',
 		schedule: 'Przy opóźnieniu',
-		floating: 'Przesuń dzień',
-		fixed: 'Zachowaj dzień',
+		floating: 'Przesuń termin',
+		fixed: 'Zachowaj termin',
 		effort: 'Nakład pracy',
 		effortLevel: { light: 'Mały', medium: 'Średni', heavy: 'Duży' },
 		notes: 'Co obejmuje?',
@@ -211,6 +211,7 @@ export default {
 	fairness: {
 		title: 'Podział zadań',
 		doneIn: 'Zrobione: {month}',
+		recent: 'Zrobione w ostatnich 30 dniach',
 		current:
 			'{away, select, true {poza domem} other {{count, plural, =0 {nic w planie} one {# zadanie w planie} few {# zadania w planie} many {# zadań w planie} other {# zadania w planie}}}}',
 		bestFor: 'Najlepsza osoba do nowego zadania: {who, select, self {ty} other {{name}}}',

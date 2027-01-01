@@ -23,7 +23,7 @@ export default {
 		offline: 'Do tego potrzebne jest połączenie.',
 		failed: 'Nie udało się wysłać. Spróbuj ponownie za chwilę.',
 		behind:
-			'{self, select, yes {Masz największy dług, więc teraz twoja kolej na płacenie.} other {{name} ma największy dług i teraz płaci.}}',
+			'{self, select, yes {Masz największy dług, więc teraz twoja kolej na płacenie.} other {Teraz płaci {name}, bo ma największy dług.}}',
 		ask: 'Zapytaj na czacie',
 		askDraft: 'Idę na zakupy. Potrzebujecie czegoś?',
 	},

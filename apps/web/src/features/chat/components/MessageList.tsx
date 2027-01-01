@@ -7,6 +7,7 @@ import { Button } from '@/components/ui/button';
 import { MessageScrollerItem } from '@/components/ui/message-scroller';
 import { Spinner } from '@/components/ui/spinner';
 import { SYSTEM_MESSAGE_KIND } from '@/core/feed-kinds';
+import { calendarDaysBetween } from '@/core/utils/time';
 import type { Locale } from '@/shared/i18n/locale';
 import { type Message, useMessage } from '@/shared/i18n/message';
 import { cn } from '@/shared/lib/cn';
@@ -65,6 +66,8 @@ const JUMP_MARGIN_PX = 72;
 const RUN_WINDOW_MS = 5 * 60 * 1000;
 /** So many events in a row are posters; a whole evening of expenses would push the talk away. */
 const POSTERS_IN_A_ROW = 2;
+/** Up to yesterday. What is older is one line, so that catching up on two weeks stays short. */
+const POSTER_DAYS = 1;
 const POSTER_KINDS: ReadonlySet<string> = new Set(['expense.created', 'chore.completed']);
 /** On the paper: the day, and where the new messages begin. */
 const PAPER_PILL =
@@ -247,13 +250,15 @@ export function MessageList({
 	// Each message is a direct, stable child of MessageScrollerContent. Inserting
 	// older messages moves the previous first item, which enables prepend restore.
 	// scrollAnchor stays false: this is a live group chat, not an anchored AI turn.
-	return groups.flatMap((group) =>
-		group.messages.map((message, index) => {
+	return groups.flatMap((group) => {
+		const recent = calendarDaysBetween(group.day, now) <= POSTER_DAYS;
+		return group.messages.map((message, index) => {
 			const startsRun = !continuesRun(group.messages[index - 1], message, firstUnreadId, names);
 			const endsRun = !continuesRun(message, group.messages[index + 1], firstUnreadId, names);
 			const isSystem = message.kind === SYSTEM_MESSAGE_KIND;
 			const isPoster =
 				isSystem &&
+				recent &&
 				group.messages
 					.slice(Math.max(0, index - POSTERS_IN_A_ROW), index)
 					.filter((earlier) => POSTER_KINDS.has(earlier.systemKind ?? '')).length <
@@ -355,6 +360,6 @@ export function MessageList({
 					)}
 				</MessageScrollerItem>
 			);
-		}),
-	);
+		});
+	});
 }

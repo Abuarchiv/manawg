@@ -213,6 +213,7 @@ export default {
 	fairness: {
 		title: 'Ripartizione',
 		doneIn: 'Fatti a {month}',
+		recent: 'Fatti negli ultimi 30 giorni',
 		current:
 			'{away, select, true {assente} other {{count, plural, =0 {niente in programma} one {# compito in programma} other {# compiti in programma}}}}',
 		bestFor: 'Un nuovo compito andrebbe meglio a {who, select, self {te} other {{name}}}',

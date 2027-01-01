@@ -57,7 +57,7 @@ export default {
 		reply: 'Rispondi',
 		replyLabel: 'Rispondi a {name} nella chat di casa',
 		replyPostLabel: '{self, select, yes {Rispondi al tuo post} other {Rispondi al post di {name}}}',
-		replyPlaceholder: 'Rispondi nella chat di casa',
+		replyPlaceholder: 'Rispondi in chat',
 		replyPostPlaceholder: 'Rispondi in bacheca',
 		pause: 'Pausa',
 		resume: 'Riprendi',
@@ -76,6 +76,8 @@ export default {
 		yourTurn: 'Tocca a te',
 		done: 'Fatto',
 		noChore: 'Oggi nessun compito',
+		/** Without any chore of one's own so far. */
+		inLine: 'Presto tocca a te: si fa a turno.',
 		doneToday: 'Per oggi è tutto fatto',
 		nextTurn: 'Tocca a te {day}: {title}',
 		noPlan: 'Ancora nessun piano pulizie',

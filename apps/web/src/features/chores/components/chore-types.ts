@@ -49,6 +49,8 @@ export interface ChoreListResponse {
 	chores: Chore[];
 	/** What was done since Monday, oldest first; absent from an older server. */
 	weekCompletions?: ChoreCompletion[];
+	/** Completions per member in the last 30 days; absent from an older server. */
+	recentCompletions?: Record<string, number>;
 	/** Completions per member since the start of the month. */
 	monthCompletions?: Record<string, number>;
 }

@@ -58,7 +58,7 @@ export default {
 		replyLabel: 'Ev sohbetinde yanıtla: {name}',
 		replyPostLabel:
 			'{self, select, yes {Gönderine yanıt ver} other {Şu kişinin gönderisine yanıt ver: {name}}}',
-		replyPlaceholder: 'Ev sohbetinde yanıtla',
+		replyPlaceholder: 'Sohbette yanıtla',
 		replyPostPlaceholder: 'Panoda yanıtla',
 		pause: 'Duraklat',
 		resume: 'Devam ettir',
@@ -77,6 +77,8 @@ export default {
 		yourTurn: 'Sıra sende',
 		done: 'Tamamlandı',
 		noChore: 'Bugün temizlik görevin yok',
+		/** Without any chore of one's own so far. */
+		inLine: 'Yakında sıra sana gelecek: sırayla yapıyorsunuz.',
 		doneToday: 'Bugünlük tamam',
 		nextTurn: 'Sıra sende ({day}): {title}',
 		noPlan: 'Henüz temizlik çizelgesi yok',

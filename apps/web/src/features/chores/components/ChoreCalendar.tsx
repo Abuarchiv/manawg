@@ -202,6 +202,8 @@ export function ChoreCalendar({
 				{weeks.map((week, index) => {
 					const front = index === 0;
 					const hidden = front === turned;
+					// The month of today, otherwise the one most days of the week belong to.
+					const named = week.find((day) => day.key === days.todayKey) ?? week[3];
 					return (
 						<div
 							key={week[0]?.key}
@@ -217,14 +219,10 @@ export function ChoreCalendar({
 						>
 							<div className={cn('mb-1 flex min-w-0 items-center', TEXT_EDGE)}>
 								<div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3">
-									{/* The month most days of the week belong to. */}
 									<p className="-ml-0.5 text-body font-semibold">
-										{week[3] &&
+										{named &&
 											capitalised(
-												formatDay(`${week[3].key}T12:00:00Z`, locale, 'UTC', {
-													month: 'long',
-													year: 'numeric',
-												}),
+												formatDay(`${named.key}T12:00:00Z`, locale, 'UTC', { month: 'long' }),
 											)}
 									</p>
 									{action}
