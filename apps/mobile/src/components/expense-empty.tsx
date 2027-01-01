@@ -28,7 +28,7 @@ export function NoExpenses() {
 							key={category}
 							accessibilityRole="button"
 							accessibilityLabel={`${t('expenses.page.add')}: ${t(`expenses.categories.${category}`)}`}
-							onPress={() => router.push({ pathname: '/new-expense', params: { category } })}
+							onPress={() => router.navigate({ pathname: '/new-expense', params: { category } })}
 							style={{ width: '33.333%', paddingHorizontal: 4, alignItems: 'center', gap: 6 }}
 						>
 							<View style={{ height: 80, justifyContent: 'center' }}>

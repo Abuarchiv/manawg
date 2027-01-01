@@ -20,7 +20,12 @@ import { useCompleteChore } from '~/lib/use-complete-chore';
 import { useShownDashboard } from '~/lib/use-shown-dashboard';
 import { useToday } from '~/lib/use-today';
 
+/** A notification can change the flat while this page stays; what it remembers belongs to one flat. */
 export default function Home() {
+	return <HomePage key={useFlat().code} />;
+}
+
+function HomePage() {
 	const flat = useFlat();
 	const dashboard = useDashboard();
 	const data = useShownDashboard(dashboard.data);
@@ -126,7 +131,9 @@ export default function Home() {
 									const target = plan.find(({ id }) => id === chore.entityId);
 									if (!target) return;
 									setFinished(target);
-									void complete(target);
+									void complete(target).then((refused) => {
+										if (refused) setFinished((shown) => (shown?.id === target.id ? null : shown));
+									});
 								}}
 							/>
 						) : takeable && !doneToday && hasPlan ? null : (

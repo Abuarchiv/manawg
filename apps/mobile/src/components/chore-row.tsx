@@ -152,7 +152,7 @@ function OpenChore({
 		<Tappable
 			accessibilityRole="button"
 			disabled={disabled}
-			onPress={() => router.push({ pathname: '/chore/[id]', params: { id } })}
+			onPress={() => router.navigate({ pathname: '/chore/[id]', params: { id } })}
 			scale={0.98}
 			style={[
 				{

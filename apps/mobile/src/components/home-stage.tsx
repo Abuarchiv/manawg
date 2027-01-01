@@ -11,6 +11,7 @@ import { shortDay } from '~/lib/day-label';
 import { locale, useT } from '~/lib/i18n';
 import { useFlat } from '~/lib/session';
 import { useColors } from '~/lib/theme';
+import { useAnnounce } from '~/lib/use-announce';
 import { useInvite } from '~/lib/use-invite';
 import { useToday } from '~/lib/use-today';
 
@@ -142,7 +143,7 @@ export function FreeStage({
 				thing="spray"
 				title={t('home.stage.noPlan')}
 				action={
-					<Button label={t('home.stage.addChore')} onPress={() => router.push('/new-chore')} />
+					<Button label={t('home.stage.addChore')} onPress={() => router.navigate('/new-chore')} />
 				}
 			/>
 		);
@@ -168,6 +169,7 @@ export function FreeStage({
 export function WelcomeStage() {
 	const t = useT();
 	const { invite, inviting, error } = useInvite();
+	useAnnounce(error ? t(error) : null);
 	return (
 		<QuietCard
 			thing="keys"

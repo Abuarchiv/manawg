@@ -42,7 +42,7 @@ export function usePushTap(): void {
 		const { route } = target;
 		const entry = route.startsWith('/chore/') || route.startsWith('/expense/');
 		if (!entry || changedFlat.current) router.dismissTo(entry ? '/' : route);
-		if (entry) router.push(route);
+		if (entry) router.navigate(route);
 		changedFlat.current = false;
 		setTarget(null);
 	}, [target, state, openFlat, router, queryClient]);

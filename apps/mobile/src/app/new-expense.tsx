@@ -50,6 +50,7 @@ import { flatKey, flatPath, useExpenses, useMembers } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
 import { GUTTER } from '~/lib/theme';
 import { useIdempotent } from '~/lib/use-idempotent';
+import { useIsOpen } from '~/lib/use-is-open';
 import { useToday } from '~/lib/use-today';
 
 /** Each message stands at the part of the form it is about; `form` is the server's answer. */
@@ -107,6 +108,7 @@ function ExpenseForm({ stored, prefill }: { stored: Expense | null; prefill: Ent
 	const show = useSnackbar();
 	const shown = useShownExpense();
 	const idempotent = useIdempotent();
+	const isOpen = useIsOpen();
 	const expenses = useExpenses().data?.expenses ?? [];
 	const members = usePeople().people.filter((person) => person.active);
 
@@ -211,6 +213,7 @@ function ExpenseForm({ stored, prefill }: { stored: Expense | null; prefill: Ent
 
 	/** A refused text is a matter of its field; everything else the server says stands at the button. */
 	function refuse(code: string, text: string) {
+		if (!isOpen()) return show({ text });
 		if (code !== TEXT_BLOCKED_CODE) return setErrors({ form: text });
 		setErrors({ description: text });
 		scroll.current?.scrollTo({ y: 0 });
@@ -247,7 +250,7 @@ function ExpenseForm({ stored, prefill }: { stored: Expense | null; prefill: Ent
 			);
 			void reload();
 			successFeedback();
-			router.back();
+			if (isOpen()) router.back();
 			show({ text: t('expenses-form.notices.updated') });
 		} catch (cause) {
 			const code = errorCode(cause);
@@ -298,7 +301,7 @@ function ExpenseForm({ stored, prefill }: { stored: Expense | null; prefill: Ent
 			);
 			void reload();
 			successFeedback();
-			router.back();
+			if (isOpen()) router.back();
 			show({ text: t('expenses-form.notices.saved') });
 		} catch (cause) {
 			const code = errorCode(cause);

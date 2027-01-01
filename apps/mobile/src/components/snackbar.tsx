@@ -19,6 +19,8 @@ import { FONT, GUTTER, RADIUS, useColors } from '~/lib/theme';
 type Notice = { text: string; action?: { label: string; onPress: () => void } };
 
 const SHOW_MS = 6_000;
+/** With a screen reader the button has to be found first; the bar is the last thing on the page. */
+const SHOW_SPOKEN_MS = 30_000;
 /** With a gap: the bar floats on iOS and is taller on Android. */
 const TAB_BAR_HEIGHT = Platform.OS === 'ios' ? 72 : 92;
 
@@ -62,14 +64,28 @@ export function SnackbarProvider({ children }: { children: ReactNode }) {
 	const show = useCallback((next: Notice | null) => {
 		count.current += 1;
 		setNotice(next && { ...next, id: count.current });
-		if (next) AccessibilityInfo.announceForAccessibility(next.text);
+		if (next)
+			AccessibilityInfo.announceForAccessibility(
+				[next.text, next.action?.label].filter(Boolean).join('\n'),
+			);
 	}, []);
 
 	useEffect(() => {
 		if (!notice) return;
-		const timer = setTimeout(() => setNotice(null), SHOW_MS);
-		return () => clearTimeout(timer);
-	}, [notice]);
+		let timer = setTimeout(dismiss, SHOW_MS);
+		let gone = false;
+		if (notice.action) {
+			void AccessibilityInfo.isScreenReaderEnabled().then((spoken) => {
+				if (!spoken || gone) return;
+				clearTimeout(timer);
+				timer = setTimeout(dismiss, SHOW_SPOKEN_MS);
+			});
+		}
+		return () => {
+			gone = true;
+			clearTimeout(timer);
+		};
+	}, [notice, dismiss]);
 
 	// The add field keeps the keyboard open, and a notice about it must not end up behind it.
 	useEffect(() => {
