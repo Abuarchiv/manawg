@@ -231,6 +231,13 @@ settled.
 - A push subscription made with an earlier server key is removed once another device of the same
   person got the message, instead of failing on every notification from then on.
 
+### Fixed
+
+- The app stays up while the service that counts requests (Upstash Redis) is down or its monthly
+  quota is used up. It counts in its own memory until the service answers again, instead of answering
+  every request and every scheduled job with 503.
+- `/api/health` counts in memory, so a monitor that asks every minute no longer uses up that quota.
+
 ## [0.7.0] - 2026-12-28
 
 ### Added

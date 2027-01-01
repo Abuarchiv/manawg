@@ -508,7 +508,7 @@ answers `503 cron_secret_missing`, with a wrong header `401`.
 | Symptom | Cause / check |
 | --- | --- |
 | `/api/health` returns 503 `degraded` | `missingRequiredCount > 0` or `database: unreachable`. Variable names are only in the boot log line `[env] MISSING REQUIRED: ...` (`src/instrumentation.ts`), never in the response. |
-| API answers `503 rate_limiter_unavailable` | Limiter fails closed when `VERCEL_ENV=production` or `NODE_ENV=test` and Upstash is missing or erroring, or when only one of the two Upstash variables is set (`src/core/rate-limit.ts`). Set `UPSTASH_REDIS_REST_URL` (https) and `UPSTASH_REDIS_REST_TOKEN`, or leave both unset on a standalone server, which then counts in memory. |
+| API answers `503 rate_limiter_unavailable` | Limiter fails closed when `VERCEL_ENV=production` or `NODE_ENV=test` and Upstash is missing, when it fails on Preview, or when only one of the two Upstash variables is set (`src/core/rate-limit.ts`). Set `UPSTASH_REDIS_REST_URL` (https) and `UPSTASH_REDIS_REST_TOKEN`, or leave both unset on a standalone server, which then counts in memory. |
 | Writes answer `403 cross_origin_blocked` | Middleware requires a same-origin `Origin` header on mutating requests to the matched API paths (`/api/wg`, `/api/account`, `/api/auth/*`, `/api/upload/*`, ...). |
 | Writes and crons answer `503 migration_read_only` | `MIGRATION_READ_ONLY=true` is set (migration window). |
 | Cron answers `503 cron_secret_missing` / `401` | `CRON_SECRET` unset / wrong bearer header. |
