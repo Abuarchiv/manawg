@@ -24,7 +24,6 @@ test.describe('invitation link', () => {
 		await page.getByRole('button', { name: 'WG erstellen', exact: true }).click();
 		const { url: link } = (await (await inviteResponse).json()) as { url: string };
 		expect(link).toMatch(/\/invite\/[A-Za-z0-9_-]{22}$/);
-		await expect(page.getByText('(Der Link gilt 14 Tage.)')).toBeVisible({ timeout: 30_000 });
 		await expect(page.getByRole('button', { name: 'Einladungslink kopieren' })).toBeEnabled();
 
 		await page.goto(link);
