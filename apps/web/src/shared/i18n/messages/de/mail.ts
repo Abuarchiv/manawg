@@ -64,7 +64,7 @@ export default {
 		subject: '{wgName} wartet noch auf deine Mitbewohner',
 		preheader: 'Ein Tipp öffnet WhatsApp mit fertiger Einladung.',
 		title: 'Du bist immer noch allein in {wgName}.',
-		body: 'ManaWG funktioniert nur mit deinen Mitbewohnern: Ausgaben und Putzplan brauchen mindestens zwei. Der Button öffnet WhatsApp mit einer fertigen Nachricht samt Einladungslink.',
+		body: 'Schick deinen Mitbewohnern den Link: Zu zweit wechselt ihr euch im Putzplan ab und teilt eure Ausgaben auf. Der Button öffnet WhatsApp mit einer fertigen Nachricht samt Einladungslink.',
 		link: 'Lieber Signal oder E-Mail? Schick diesen Link: {url}',
 		button: 'Per WhatsApp einladen',
 		openFlat: 'WG öffnen',

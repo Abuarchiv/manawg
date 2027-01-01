@@ -63,7 +63,7 @@ export default {
 		subject: '{wgName} hâlâ ev arkadaşlarını bekliyor',
 		preheader: 'Tek dokunuşla WhatsApp hazır davetle açılır.',
 		title: '{wgName}: hâlâ tek başınasın.',
-		body: 'ManaWG yalnızca ev arkadaşlarınla işe yarar: giderler ve temizlik çizelgesi için en az iki kişi gerekir. Düğme, hazır bir mesaj ve davet bağlantınla WhatsApp’ı açar.',
+		body: 'Bağlantıyı ev arkadaşlarına gönder: iki kişi olunca temizlik sırası aranızda döner, giderler de aranızda bölüşülür. Düğme, hazır bir mesaj ve davet bağlantınla WhatsApp’ı açar.',
 		link: 'Signal veya e-postayı mı tercih edersin? Bu bağlantıyı gönder: {url}',
 		button: 'WhatsApp ile davet et',
 		openFlat: 'Evini aç',

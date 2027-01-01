@@ -65,7 +65,7 @@ export default {
 		subject: '{wgName} ainda espera pelos teus colegas de casa',
 		preheader: 'Um toque abre o WhatsApp com o convite pronto.',
 		title: 'Continua a não haver mais ninguém em {wgName}.',
-		body: 'O ManaWG só funciona com os teus colegas de casa: as despesas e a escala de limpezas precisam de pelo menos duas pessoas. O botão abre o WhatsApp com uma mensagem pronta e o teu link de convite.',
+		body: 'Envia o link aos teus colegas de casa: a dois, a escala de limpezas alterna entre vocês e as despesas são divididas. O botão abre o WhatsApp com uma mensagem pronta e o teu link de convite.',
 		link: 'Preferes Signal ou e-mail? Envia este link: {url}',
 		button: 'Convidar por WhatsApp',
 		openFlat: 'Abrir a casa',

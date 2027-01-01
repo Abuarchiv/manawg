@@ -65,7 +65,7 @@ export default {
 		subject: '{wgName} wacht nog op je huisgenoten',
 		preheader: 'Eén tik opent WhatsApp met de uitnodiging klaar.',
 		title: 'Je bent nog steeds alleen in {wgName}.',
-		body: 'ManaWG werkt alleen met je huisgenoten: voor uitgaven en het schoonmaakrooster zijn er minstens twee nodig. De knop opent WhatsApp met een kant-en-klaar bericht en je uitnodigingslink.',
+		body: 'Stuur je huisgenoten de link: met z’n tweeën wisselen jullie elkaar af met schoonmaken en worden jullie uitgaven verdeeld. De knop opent WhatsApp met een kant-en-klaar bericht en je uitnodigingslink.',
 		link: 'Liever Signal of e-mail? Stuur deze link: {url}',
 		button: 'Uitnodigen via WhatsApp',
 		openFlat: 'Je huis openen',
