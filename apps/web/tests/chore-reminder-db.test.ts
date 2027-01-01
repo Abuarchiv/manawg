@@ -90,9 +90,9 @@ async function chore(title: string, assignee: string | null): Promise<void> {
 const morning = (days: number) => Date.parse('2027-03-01T07:00:00.000Z') + days * 86_400_000;
 
 /** One cron run; returns which of this file's chores it mentioned. */
-async function run(t: { mock: typeof mock }, days: number): Promise<string[]> {
+async function run(t: { mock: typeof mock }, days: number, hoursLater = 0): Promise<string[]> {
 	const { GET } = await import('../src/app/api/cron/chore-reminders/route.ts');
-	t.mock.timers.setTime(morning(days));
+	t.mock.timers.setTime(morning(days) + hoursLater * 3_600_000);
 	reminded.length = 0;
 	await GET(new Request('https://example.test/api/cron/chore-reminders') as never);
 	return reminded
@@ -133,4 +133,24 @@ test('the week-later reminder goes out once and not to somebody away', { skip },
 
 	assert.deepEqual(await run(t, 7), ['Kueche']);
 	assert.deepEqual(await run(t, 8), []);
+});
+
+test('quiet hours in the morning move a reminder to the run after it', { skip }, async (t) => {
+	const late = await member('Cem');
+	await pool.query(
+		'UPDATE public.wg_members SET quiet_start_hour = 22, quiet_end_hour = 10 WHERE id = $1',
+		[late],
+	);
+	const noQuiet = await member('Dana');
+	await chore('Fenster', late);
+	await chore('Treppe', noQuiet);
+	await chore('Keller', null);
+	t.mock.timers.enable({ apis: ['Date'], now: morning(0) });
+
+	// The dispatch leaves out who has quiet hours; here nobody is reached in the morning.
+	delivered = false;
+	assert.deepEqual(await run(t, 0), []);
+	delivered = true;
+	assert.deepEqual(await run(t, 0, 8), ['Fenster'], 'only who had quiet hours');
+	assert.deepEqual(await run(t, 0, 16), [], 'not at night');
 });

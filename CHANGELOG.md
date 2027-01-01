@@ -130,6 +130,8 @@ settled.
 
 ### Fixed
 
+- Whoever has quiet hours in the morning gets the reminder of a chore in the afternoon or evening
+  instead of never.
 - The currency suggested for a new flat is right on iPhones and in Safari in countries whose time
   zone was renamed, such as India, Vietnam, Ukraine and Argentina. Before, it followed the language.
 - After a reload in the shop, what you ticked off still waits at the input to become an expense. An
@@ -220,19 +222,8 @@ settled.
   it as well, and an error is shown there.
 - Native app: every debt somebody owes you can be reminded of, not only those from a shared expense
   between the two of you.
-
-### Fixed
-
 - A push subscription made with an earlier server key is removed once another device of the same
   person got the message, instead of failing on every notification from then on.
-
-### Fixed
-
-- A push subscription made with an earlier server key is removed once another device of the same
-  person got the message, instead of failing on every notification from then on.
-
-### Fixed
-
 - The app stays up while the service that counts requests (Upstash Redis) is down or its monthly
   quota is used up. It counts in its own memory until the service answers again, instead of answering
   every request and every scheduled job with 503.
