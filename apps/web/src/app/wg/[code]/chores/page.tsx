@@ -19,7 +19,6 @@ import {
 	StarterBar,
 } from '@/features/chores/components/ChoreListEmpty';
 import { ChorePlan } from '@/features/chores/components/ChorePlan';
-import { ChoreSheet } from '@/features/chores/components/ChoreSheet';
 import { ChoresHeader } from '@/features/chores/components/ChoresHeader';
 import type { PlanChore } from '@/features/chores/components/chore-types';
 import { DivideRow } from '@/features/chores/components/DivideRow';
@@ -57,8 +56,12 @@ const ChoreEditDrawer = dynamic(
 const loadAbsences = () =>
 	import('@/features/chores/components/AbsenceSheet').then((module) => module.AbsenceSheet);
 const AbsenceSheet = dynamic(whenOnline(loadAbsences), { ssr: false });
+const loadChore = () =>
+	import('@/features/chores/components/ChoreSheet').then((module) => module.ChoreSheet);
+const ChoreSheet = dynamic(whenOnline(loadChore), { ssr: false });
 
 export default function ChoresPage() {
+	usePreload(loadChore);
 	usePreload(loadConfirm);
 	usePreload(loadComplete);
 	usePreload(loadAbsences);
