@@ -1,7 +1,7 @@
 {
 	"name": "@manawg/mobile",
 	"private": true,
-	"version": "1.2.0",
+	"version": "1.3.0",
 	"license": "Apache-2.0",
 	"main": "expo-router/entry",
 	"packageManager": "pnpm@9.15.9",
@@ -54,7 +54,8 @@
 			"css-select@<7.0.0": "7.0.0",
 			"css-what@<8.1.0": "8.1.0",
 			"domutils@<4.1.0": "4.1.0",
-			"minimatch@<11.0.10": "11.0.10",
+			"minimatch@<11.0.25": "11.0.25",
+			"node-forge@<1.5.0": "1.5.0",
 			"plist@<5.0.1": "5.0.1"
 		}
 	}

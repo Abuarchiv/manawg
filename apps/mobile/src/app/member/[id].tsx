@@ -24,6 +24,7 @@ import { flatKey, flatPath, type Member, useMembers } from '~/lib/queries';
 import { useFlat, useSession } from '~/lib/session';
 import { FACE } from '~/lib/theme';
 import { useIdempotent } from '~/lib/use-idempotent';
+import { useIsOpen } from '~/lib/use-is-open';
 
 /** Someone in the flat: your own name and the way out, or what is open with a flatmate and what can be done about them. */
 export default function MemberSheet() {
@@ -88,6 +89,7 @@ function Own({ member }: { member: Member }) {
 	const { refresh } = useSession();
 	const close = useCloseSheet('/account');
 	const show = useSnackbar();
+	const isOpen = useIsOpen();
 	const moveOut = useMoveOut(member, 'leave');
 	const alone = useMembers().data?.members.filter(({ active }) => active).length === 1;
 	// The name the form was opened on. The server refuses when someone else renamed meanwhile.
@@ -116,22 +118,21 @@ function Own({ member }: { member: Member }) {
 				if (latest) setBefore(latest);
 				errorFeedback();
 				setSaving(false);
-				return setError(
-					latest
-						? 'native.nameChanged'
-						: writeError(
+				const problem = latest
+					? 'native.nameChanged'
+					: writeError(
+							code,
+							mutationError(
+								{ key: 'settings.memberName.errors.subject' },
 								code,
-								mutationError(
-									{ key: 'settings.memberName.errors.subject' },
-									code,
-									{ name_taken: { key: 'settings.memberName.errors.taken' } },
-									{
-										key: 'chores.errors.sentence',
-										values: { subject: { key: 'settings.memberName.errors.subject' } },
-									},
-								),
+								{ name_taken: { key: 'settings.memberName.errors.taken' } },
+								{
+									key: 'chores.errors.sentence',
+									values: { subject: { key: 'settings.memberName.errors.subject' } },
+								},
 							),
-				);
+						);
+				return isOpen() ? setError(problem) : show({ text: t(problem) });
 			}
 		}
 		// Every list names its people, so the whole flat is read again.
@@ -210,6 +211,7 @@ function Flatmate({ member }: { member: Member }) {
 	const idempotent = useIdempotent();
 	const close = useCloseSheet('/account');
 	const show = useSnackbar();
+	const isOpen = useIsOpen();
 	const isAdmin = useMembers().data?.viewerIsAdmin === true;
 	const moveOut = useMoveOut(member, 'moveOut');
 	const hiddenMembers = useHiddenMembers();
@@ -239,7 +241,9 @@ function Flatmate({ member }: { member: Member }) {
 			finish(t('settings.members.promoted', { name }));
 		} catch (cause) {
 			errorFeedback();
-			setError(promoteError(errorCode(cause)));
+			const problem = promoteError(errorCode(cause));
+			if (isOpen()) setError(problem);
+			else show({ text: t(problem) });
 			setPromoting(false);
 		}
 		void client.invalidateQueries({ queryKey: flatKey(flat, 'members') });
@@ -318,6 +322,8 @@ function useMoveOut(member: Member, mode: 'leave' | 'moveOut') {
 	const [error, setError] = useState<string | null>(null);
 	const { name } = member;
 	const path = flatPath(flat, `members/${member.id}`);
+	const show = useSnackbar();
+	const isOpen = useIsOpen();
 	const text = (part: 'title' | 'description' | 'finalMail' | 'loadFailed' | 'confirm') =>
 		t({ key: `settings.deactivate.${part}`, values: { mode, name } });
 
@@ -371,14 +377,15 @@ function useMoveOut(member: Member, mode: 'leave' | 'moveOut') {
 			errorFeedback();
 			setBusy(false);
 			const code = errorCode(cause);
-			if (code === 'admin_required' && mode === 'leave') setError(t('native.leaveAdmin'));
-			else if (isRateLimited(code)) setError(t('common.errors.rateLimited'));
+			const refuse = (text: string) => (isOpen() ? setError(text) : show({ text }));
+			if (code === 'admin_required' && mode === 'leave') refuse(t('native.leaveAdmin'));
+			else if (isRateLimited(code)) refuse(t('common.errors.rateLimited'));
 			else {
 				const key =
 					code === 'admin_required'
 						? 'settings.deactivate.adminRequired'
 						: 'settings.deactivate.saveFailed';
-				setError(t({ key, values: { mode } }));
+				refuse(t({ key, values: { mode } }));
 			}
 		}
 	}

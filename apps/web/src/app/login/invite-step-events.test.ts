@@ -72,7 +72,6 @@ mock.module('@/components/wg/invite-share', {
 					}
 				: { ok: false, message: { key: 'shell.inviteShare.createFailed' } },
 		inviteShareMessage: () => ({ key: 'shell.inviteShare.text' }),
-		rememberInviteShared: () => undefined,
 		shareInvite: async () => reply.share,
 		canShareNatively: () => reply.nativeShare,
 		whatsappShareUrl: (text: string) => `https://wa.me/?text=${encodeURIComponent(text)}`,
@@ -89,7 +88,6 @@ mock.module('@/components/ui/button', {
 for (const [specifier, names] of [
 	['@/components/app/ErrorBox', ['ErrorBox']],
 	['@/components/wg/InviteQrButton', ['InviteQrButton']],
-	['@/components/ui/skeleton', ['Skeleton']],
 	['@/components/ui/spinner', ['Spinner']],
 	['@/components/ui/thing', ['ThingPhoto']],
 	['@/components/ui/icons', ['AlertIcon', 'ChatIcon', 'CheckIcon', 'CopyIcon', 'ShareIcon']],
@@ -234,14 +232,10 @@ test('without a share sheet the main action opens WhatsApp with the invite text'
 	assert.equal(elements(tree).filter(shareButton).length, 0);
 });
 
-test('the step previews the message flatmates receive', async () => {
-	const all = elements(await ready());
-	assert.ok(all.some((props) => props.children === 'shell.inviteShare.text'));
-});
-
 test('continuing is a quiet "invite later" until a share, then the main "to the flat"', async () => {
 	const before = elements(await ready()).find(flatButton);
 	assert.equal(before?.variant, 'quiet');
+	assert.ok(!before?.disabled, 'inviting later is never blocked');
 	assert.ok([before?.children].flat().includes('inviteLater'));
 
 	tap(await render(), shareButton);

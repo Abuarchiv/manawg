@@ -113,6 +113,18 @@ export function createPushRegistry({ readFlats, storage, subscribe, unsubscribe 
 				if (await isOn()) await register(flats, token, lost);
 			}),
 
+		/**
+		 * The account is in no flat any more, and the server has dropped its memberships. Someone taken
+		 * back in keeps the same one, which has to count as new. The token stays for the sign-out.
+		 */
+		leaveAll: () =>
+			inTurn(async () => {
+				const started = session;
+				const known = await registration();
+				if (!known || session !== started) return;
+				await storage.setItem(REGISTRATION_KEY, JSON.stringify({ ...known, members: [] }));
+			}),
+
 		/** The token the server knows, to hand in with the sign-out. */
 		token: async () => (await registration())?.token ?? null,
 

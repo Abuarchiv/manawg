@@ -99,23 +99,16 @@ export default {
 			'{name} è dei vostri. Iniziate con la prima spesa o la lista della spesa.',
 		addExpense: 'Aggiungi spesa',
 	},
-	inviteCard: {
-		later: 'Più tardi',
-		share: 'Condividi link',
-		shareLabel: 'Condividi link: invito a {wgName}',
-		validUntil: 'Valido fino a {date}',
-		sharedOn: 'Condiviso: {date}. Non è ancora entrato nessuno.',
+	soloInvite: {
+		text: 'Per ora in questa casa ci sei solo tu.',
+		shopping: 'Invita i coinquilini così anche loro possono aggiungere cose alla lista.',
+		dismiss: 'Nascondi il suggerimento di invito',
 		shared: 'Invito condiviso',
 		copied: 'Link di invito copiato',
 		failed: 'Condivisione non riuscita',
 		checked: 'Link controllato. Tocca di nuovo per copiarlo.',
 		fresh: 'Nuovo link pronto. Tocca di nuovo per condividerlo.',
 		retry: 'Riprova',
-	},
-	soloInvite: {
-		text: 'Per ora in questa casa ci sei solo tu.',
-		shopping: 'Invita i coinquilini così anche loro possono aggiungere cose alla lista.',
-		dismiss: 'Nascondi il suggerimento di invito',
 	},
 	invite: {
 		shareFailed: 'Impossibile condividere l’invito.',

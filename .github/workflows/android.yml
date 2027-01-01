@@ -1,0 +1,54 @@
+# The Android app as an APK, started by hand. It carries the public debug signature of the Expo
+# template: the release key stays off GitHub, so whoever publishes signs the file on their own machine.
+name: Android
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_number:
+        description: Higher than the number of every APK published so far
+        required: true
+        type: number
+
+permissions:
+  contents: read
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Install the app's dependencies
+        run: pnpm install --frozen-lockfile
+        working-directory: apps/mobile
+      - name: Build
+        working-directory: apps/mobile
+        env:
+          BUILD_NUMBER: ${{ inputs.build_number }}
+          EXPO_NO_TELEMETRY: "1"
+          GOOGLE_SERVICES: ${{ secrets.GOOGLE_SERVICES_JSON }}
+        run: |
+          # Without the Firebase file the app builds, but gets no push.
+          if [ -n "$GOOGLE_SERVICES" ]; then
+            export GOOGLE_SERVICES_JSON="$RUNNER_TEMP/google-services.json"
+            printf '%s' "$GOOGLE_SERVICES" > "$GOOGLE_SERVICES_JSON"
+          else
+            echo "::warning::No GOOGLE_SERVICES_JSON secret, so this app gets no push."
+          fi
+          npx expo prebuild --clean --no-install -p android
+          cd android
+          ./gradlew --no-daemon assembleRelease -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: manawg-apk
+          path: apps/mobile/android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+          retention-days: 7

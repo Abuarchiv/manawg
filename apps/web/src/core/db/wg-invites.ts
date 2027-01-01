@@ -22,7 +22,7 @@ export function inviteStatus(
 	return 'valid';
 }
 
-/** The WG home's invite card shows the newest invitation only while it still works. */
+/** The invite row of a WG shares the newest invitation only while it still works. */
 export function needsFreshInvite(
 	newest: Pick<InviteRow, 'expiresAt' | 'revokedAt' | 'useCount' | 'maxUses'> | null,
 	now = new Date(),
@@ -91,9 +91,9 @@ export type SoloInvite =
 	| { status: 'ok'; invite: CreatedInvite; fresh: boolean };
 
 /**
- * The invite card of a WG with exactly one active member: its newest invitation, or a fresh one
+ * The invite row of a WG with exactly one active member: its newest invitation, or a fresh one
  * (same defaults as the invite screen) once that one has expired, been used up or revoked. Runs
- * behind the WG row lock, so two tabs opening the card at once create one link, not two.
+ * behind the WG row lock, so two tabs showing the row at once create one link, not two.
  */
 export async function currentSoloInvite(wgId: string, memberId: string): Promise<SoloInvite> {
 	return withTransaction(async (tx) => {

@@ -58,7 +58,7 @@ function isTestDeployment(): boolean {
 /**
  * Everything besides page views that leaves the browser: the activation and funnel steps. They
  * carry no property except the failure code of `invite_join_failed` and the share method of
- * `invite_card_shared` and `invite_step_shared`.
+ * `solo_invite_shared` and `invite_step_shared`.
  */
 const PRODUCT_EVENTS: readonly string[] = [
 	'wg_created',
@@ -73,10 +73,7 @@ const PRODUCT_EVENTS: readonly string[] = [
 	'first_expense_created',
 	'first_shopping_item_added',
 	'first_chore_completed',
-	'invite_card_shown',
-	'invite_card_shared',
 	'solo_invite_shared',
-	'invite_card_dismissed',
 	'invite_step_shown',
 	'invite_step_shared',
 	'invite_step_skipped',
@@ -139,7 +136,7 @@ function loadAnalytics(key: string, host: string): void {
 							...(event.event === 'solo_invite_shared'
 								? { method: shareMethod(event.properties, ['share', 'copy']) }
 								: {}),
-							...(event.event === 'invite_card_shared' || event.event === 'invite_step_shared'
+							...(event.event === 'invite_step_shared'
 								? { method: shareMethod(event.properties, ['share', 'copy', 'whatsapp']) }
 								: {}),
 						},
