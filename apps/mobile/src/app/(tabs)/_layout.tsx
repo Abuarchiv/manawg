@@ -46,11 +46,11 @@ function tab(
 }
 
 export default function TabsLayout() {
+	useSendShopping();
 	const t = useT();
 	const colors = useColors();
 	const flat = useFlat();
 	const chores = useChores();
-	useSendShopping();
 	const due = countOwnDueChores(chores.data?.chores ?? [], flat.memberId);
 	return (
 		<NativeTabs
