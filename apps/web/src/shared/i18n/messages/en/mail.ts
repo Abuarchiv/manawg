@@ -66,7 +66,7 @@ export default {
 		subject: '{wgName} is still waiting for your flatmates',
 		preheader: 'One tap opens WhatsApp with the invitation ready.',
 		title: 'You are still on your own in {wgName}.',
-		body: 'ManaWG only works with your flatmates: expenses and the cleaning rota need at least two. The button opens WhatsApp with a ready message and your invite link.',
+		body: 'Send your flatmates the link: with two of you, the cleaning rota alternates and your expenses are split. The button opens WhatsApp with a ready message and your invite link.',
 		link: 'Prefer Signal or email? Send this link: {url}',
 		button: 'Invite on WhatsApp',
 		openFlat: 'Open your flat',

@@ -67,7 +67,7 @@ export default {
 		subject: '{wgName} attend encore tes colocs',
 		preheader: 'Une touche ouvre WhatsApp avec l’invitation prête.',
 		title: 'Toujours personne d’autre dans {wgName}.',
-		body: 'ManaWG ne fonctionne qu’avec tes colocs\u00a0: les dépenses et le planning ménage demandent au moins deux personnes. Le bouton ouvre WhatsApp avec un message prêt et ton lien d’invitation.',
+		body: 'Envoie le lien à tes colocataires\u00a0: à deux, le planning ménage tourne entre vous et vos dépenses sont réparties. Le bouton ouvre WhatsApp avec un message prêt et ton lien d’invitation.',
 		link: 'Plutôt Signal ou e-mail\u00a0? Envoie ce lien\u00a0: {url}',
 		button: 'Inviter sur WhatsApp',
 		openFlat: 'Ouvrir ta coloc',

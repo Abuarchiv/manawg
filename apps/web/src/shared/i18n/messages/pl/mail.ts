@@ -66,7 +66,7 @@ export default {
 		subject: '{wgName} wciąż czeka na twoich współlokatorów',
 		preheader: 'Jedno stuknięcie otwiera WhatsApp z gotowym zaproszeniem.',
 		title: 'W mieszkaniu {wgName} wciąż jesteś tylko ty.',
-		body: 'ManaWG działa tylko ze współlokatorami: do wydatków i grafiku sprzątania potrzeba co najmniej dwóch osób. Przycisk otwiera WhatsApp z gotową wiadomością i twoim linkiem z zaproszeniem.',
+		body: 'Wyślij współlokatorom link: sprzątacie wtedy na zmianę według grafiku, a wydatki dzielicie między siebie. Przycisk otwiera WhatsApp z gotową wiadomością i twoim linkiem z zaproszeniem.',
 		link: 'Wolisz Signal albo e-mail? Wyślij ten link: {url}',
 		button: 'Zaproś przez WhatsApp',
 		openFlat: 'Otwórz mieszkanie',

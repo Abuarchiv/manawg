@@ -66,7 +66,7 @@ export default {
 		subject: '{wgName} sigue esperando a tus compañeros de piso',
 		preheader: 'Un toque abre WhatsApp con la invitación lista.',
 		title: 'Sigues sin nadie más en {wgName}.',
-		body: 'ManaWG solo funciona con tus compañeros de piso: los gastos y el plan de limpieza necesitan al menos dos personas. El botón abre WhatsApp con un mensaje listo y tu enlace de invitación.',
+		body: 'Envía el enlace a tus compañeros: cuando seáis dos, el plan de limpieza irá por turnos y los gastos se repartirán entre vosotros. El botón abre WhatsApp con un mensaje listo y tu enlace de invitación.',
 		link: '¿Prefieres Signal o correo? Envía este enlace: {url}',
 		button: 'Invitar por WhatsApp',
 		openFlat: 'Abrir tu piso',
