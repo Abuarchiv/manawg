@@ -113,36 +113,45 @@ export function StarterPicker({
 	you,
 	value,
 	onChange,
+	nobody = true,
+	away = [],
 }: {
 	people: Person[];
 	/** The member who is looking; shown as "you". */
 	you: string;
 	value: string | null;
 	onChange: (id: string | null) => void;
+	/** Offers to leave it open. */
+	nobody?: boolean;
+	/** Members who are not there on the day in question; they can still be picked. */
+	away?: readonly string[];
 }) {
 	const t = useT();
 	const colors = useColors();
 	return (
-		<FaceGrid count={people.length + 1} accessibilityRole="radiogroup">
+		<FaceGrid count={people.length + (nobody ? 1 : 0)} accessibilityRole="radiogroup">
 			{people.map((person) => (
 				<Starter
 					key={person.id}
 					name={person.name}
 					label={person.id === you ? t('native.you') : person.name}
 					selected={person.id === value}
+					away={away.includes(person.id)}
 					onPress={() => onChange(person.id)}
 				>
 					<MemberAvatar name={person.name} size={FACE.strip} />
 				</Starter>
 			))}
-			<Starter
-				name={t('chores.form.nobody')}
-				label={t('chores.form.nobody')}
-				selected={value === null}
-				onPress={() => onChange(null)}
-			>
-				<View style={[styles.nobody, { borderColor: colors.input }]} />
-			</Starter>
+			{nobody ? (
+				<Starter
+					name={t('chores.form.nobody')}
+					label={t('chores.form.nobody')}
+					selected={value === null}
+					onPress={() => onChange(null)}
+				>
+					<View style={[styles.nobody, { borderColor: colors.input }]} />
+				</Starter>
+			) : null}
 		</FaceGrid>
 	);
 }
@@ -151,22 +160,26 @@ function Starter({
 	name,
 	label,
 	selected,
+	away = false,
 	onPress,
 	children,
 }: {
 	name: string;
 	label: string;
 	selected: boolean;
+	away?: boolean;
 	onPress: () => void;
 	children: ReactNode;
 }) {
+	const t = useT();
 	const colors = useColors();
 	const width = useFaceTile();
+	const note = away ? t('chores.row.away') : null;
 	return (
 		<Tappable
 			accessibilityRole="radio"
 			accessibilityState={{ checked: selected }}
-			accessibilityLabel={name}
+			accessibilityLabel={note ? `${name}, ${note}` : name}
 			onPress={() => {
 				tapFeedback();
 				onPress();
@@ -176,7 +189,7 @@ function Starter({
 			<View
 				style={[styles.starterRing, { borderColor: selected ? colors.foreground : 'transparent' }]}
 			>
-				{children}
+				<View style={away && { opacity: 0.45 }}>{children}</View>
 				{selected ? (
 					<View
 						style={[
@@ -196,6 +209,15 @@ function Starter({
 			>
 				{label}
 			</Typography>
+			{note ? (
+				<Typography
+					variant="meta"
+					color="mutedForeground"
+					style={{ fontSize: 12, lineHeight: 15, textAlign: 'center' }}
+				>
+					{note}
+				</Typography>
+			) : null}
 		</Tappable>
 	);
 }

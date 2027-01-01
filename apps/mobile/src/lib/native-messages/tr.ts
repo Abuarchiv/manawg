@@ -43,6 +43,7 @@ const tr: NativeMessages = {
 	choreWeeks: 'Hafta',
 	choreLess: 'Aralığı kısalt',
 	choreMore: 'Aralığı uzat',
+	away: '{self, select, yes {Evde değilsin} other {{name} evde değil}}',
 	choreTitleMissing: 'Göreve bir ad ver.',
 	choreEditsLost: 'Bu görevdeki kaydedilmemiş değişikliklerin kaybolur.',
 	choreAdded: '“{title}” temizlik çizelgesine eklendi.',

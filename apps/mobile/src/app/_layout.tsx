@@ -109,6 +109,8 @@ function Navigation() {
 				<Stack.Screen name="calendar" options={{ presentation: 'modal' }} />
 				<Stack.Screen name="new-event" options={{ presentation: 'modal' }} />
 				<Stack.Screen name="event/[id]" options={shortSheet} />
+				<Stack.Screen name="absences" options={shortSheet} />
+				<Stack.Screen name="new-absence" options={{ presentation: 'modal' }} />
 				<Stack.Screen name="member/[id]" options={shortSheet} />
 				<Stack.Screen name="expense/[id]" options={shortSheet} />
 				<Stack.Screen name="item/[id]" options={shortSheet} />

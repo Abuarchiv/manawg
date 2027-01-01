@@ -41,6 +41,7 @@ const en: NativeMessages = {
 	choreWeeks: 'Weeks',
 	choreLess: 'Shorter interval',
 	choreMore: 'Longer interval',
+	away: '{self, select, yes {You are away} other {{name} is away}}',
 	choreTitleMissing: 'Give the chore a name.',
 	choreEditsLost: 'Your unsaved changes to this chore will be lost.',
 	choreAdded: '“{title}” is on the rota.',

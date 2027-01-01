@@ -6,7 +6,12 @@ import type { FeedActivityItem } from '@/composition/activity-types';
 import type { TodayImportantInput } from '@/composition/dashboard-today';
 import type { Announcement } from '@/features/announcements/components/announcement-types';
 import type { ChatUnreadCountResponse } from '@/features/chat/chat-unread-count';
-import type { ChoreListResponse } from '@/features/chores/components/chore-types';
+import { getAbsentAssigneeChoreIds } from '@/features/chores/absence';
+import type {
+	AbsenceListResponse,
+	ChoreListResponse,
+	PlanChore,
+} from '@/features/chores/components/chore-types';
 import type { CalendarEvent } from '@/features/events/calendar-page-model';
 import type { ExpensesResponse } from '@/features/expenses/expense-list-response';
 import type { RecurringExpense } from '@/features/expenses/expense-types';
@@ -21,6 +26,7 @@ import {
 	useShownText,
 } from '~/lib/hidden-members';
 import { type Flat, useFlat } from '~/lib/session';
+import { useToday } from '~/lib/use-today';
 
 export type Member = {
 	id: string;
@@ -96,11 +102,39 @@ export const useDashboard = () => useFlatQuery<Dashboard>('dashboard');
 export const useShopping = (enabled = true) =>
 	useFlatQuery<{ items: ShoppingItem[] }>('shopping', { enabled });
 
-/** The plan as it is to be shown; the cache keeps the texts of hidden members as they are. */
+/** Who is away now or later, whoever leaves first on top, like `useChores`. */
+export function useAbsences() {
+	const shown = useShownText();
+	return useFlatQuery<AbsenceListResponse>('absences', {
+		select: (data) => ({
+			absences: data.absences.map((absence) => ({
+				...absence,
+				reason: absence.reason && shown(absence.memberId, absence.reason),
+			})),
+		}),
+	});
+}
+
+/**
+ * The plan as it is to be shown; the cache keeps the texts of hidden members as they are. The server
+ * leaves it to the apps to tell whose person is away when the chore falls due.
+ */
 export function useChores() {
 	const shown = useShownChore();
-	return useFlatQuery<ChoreListResponse>('chores', {
-		select: (data) => ({ ...data, chores: data.chores.map(shown) }),
+	const absences = useAbsences().data?.absences ?? [];
+	const today = useToday();
+	const { timeZone } = useFlat();
+	return useFlatQuery<Omit<ChoreListResponse, 'chores'> & { chores: PlanChore[] }>('chores', {
+		select: (data) => {
+			const away = getAbsentAssigneeChoreIds(data.chores, absences, timeZone, today);
+			return {
+				...data,
+				chores: data.chores.map((chore) => ({
+					...shown(chore),
+					assigneeAbsent: away.has(chore.id),
+				})),
+			};
+		},
 	});
 }
 

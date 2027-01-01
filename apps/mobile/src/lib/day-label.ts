@@ -1,6 +1,7 @@
 import { dayKeyOf } from '@/core/utils/flat-day';
 import { MS_PER_DAY } from '@/core/utils/time';
 import { dateTimeFormat } from '@/shared/i18n/intl';
+import { STANDALONE } from '@/shared/i18n/standalone';
 import { locale, type useT } from '~/lib/i18n';
 
 const sameYear = dateTimeFormat(locale, {
@@ -58,3 +59,12 @@ export function shortDay(iso: string, timeZone: string): string {
 		timeZone,
 	}).format(date);
 }
+
+/** „21. Jan. bis 3. Feb.“, or the one day; Hermes has no `formatRange`. */
+export function shortRange(from: string, to: string, timeZone: string): string {
+	const [first, last] = [shortDay(from, timeZone), shortDay(to, timeZone)];
+	return first === last ? first : `${first} ${STANDALONE[locale].time.rangeTo} ${last}`;
+}
+
+/** The later of two days as `YYYY-MM-DD`. */
+export const laterDay = (a: string, b: string) => (a.localeCompare(b) < 0 ? b : a);

@@ -1,11 +1,13 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
 import { ActivityIndicator, ScrollView, View } from 'react-native';
-import { dayKeyOf } from '@/core/utils/flat-day';
+import { dayKeyOf, toDayKey } from '@/core/utils/flat-day';
 import { todayInputValue } from '@/core/utils/local-date';
+import type { AbsenceInput } from '@/features/chores/absence';
 import { dueDayKey } from '@/features/chores/chore-due-date';
 import { getMonthBounds } from '@/features/events/events';
-import { QuietChoreRow } from '~/components/chore-row';
+import { AwayOnDay } from '~/components/away-row';
+import { nameOnChore, QuietChoreRow } from '~/components/chore-row';
 import { DayList } from '~/components/day-list';
 import { EventRow } from '~/components/event-row';
 import { Glyph } from '~/components/glyph';
@@ -16,12 +18,12 @@ import { TimeZoneNotice } from '~/components/time-zone-notice';
 import { Button, Row, RowWords, Typography } from '~/components/ui';
 import { dayTitle } from '~/components/week-strip';
 import { API_URL } from '~/lib/config';
-import { opening } from '~/lib/day-label';
+import { laterDay, opening } from '~/lib/day-label';
 import { datesBetween, datesByDay, datesOn, type EventDate } from '~/lib/event-dates';
 import { useT } from '~/lib/i18n';
 import { openLink } from '~/lib/open-link';
 import { usePeople } from '~/lib/people';
-import { useChores, useEvents } from '~/lib/queries';
+import { useAbsences, useChores, useEvents } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
 import { useColors } from '~/lib/theme';
 import { useRefresh } from '~/lib/use-refresh';
@@ -41,6 +43,11 @@ export default function Calendar() {
 	const events = useEvents(start.toISOString(), end.toISOString());
 	const { refreshing, onRefresh } = useRefresh([events]);
 	const plan = useChores().data?.chores ?? [];
+	const absences = (useAbsences().data?.absences ?? []).map((absence) => ({
+		absence,
+		first: toDayKey(absence.startDate, flat.timeZone),
+		last: toDayKey(absence.endDate, flat.timeZone),
+	}));
 
 	const dates = datesBetween(events.data?.events ?? [], start, end, flat.timeZone);
 	const dueOn = (day: string) =>
@@ -51,8 +58,13 @@ export default function Calendar() {
 	// The flat can be a day ahead of the device, and what is on there today is still to come.
 	const device = todayInputValue(new Date(useNow()));
 	const since = from === today && device < today ? device : from;
+	/** In the list everybody stands once: on the day they leave, or on top when they are gone already. */
+	const leaving = absences
+		.filter(({ last }) => last >= from)
+		.map(({ absence, first }) => ({ absence, day: laterDay(first, from) }));
 	const days = [
 		...new Set([
+			...leaving.map(({ day }) => day),
 			...[...byDay.keys()].filter((day) => day >= since),
 			...plan
 				.map(({ nextDueAt }) => dueDayKey(nextDueAt, flat.timeZone))
@@ -64,8 +76,11 @@ export default function Calendar() {
 	// A month turned to shows what is known of it at once; only its answer can say that it is empty.
 	const known = events.data !== undefined && !events.isPlaceholderData;
 
-	const rowsOf = (day: string, here: readonly EventDate[]) => (
+	const rowsOf = (day: string, here: readonly EventDate[], away: { absence: AbsenceInput }[]) => (
 		<View>
+			{away.map(({ absence }) => (
+				<AwayOnDay key={absence.id} absence={absence} />
+			))}
 			{here.map((date) => (
 				<EventRow key={`${date.eventId}-${date.startsAt}`} date={date} day={day} />
 			))}
@@ -76,28 +91,36 @@ export default function Calendar() {
 						key={chore.id}
 						chore={chore}
 						person={person?.name ?? null}
-						detail={
-							!person
-								? t('chores.row.free')
-								: person.id === flat.memberId
-									? t('native.you')
-									: person.name
-						}
+						detail={!person ? t('chores.row.free') : nameOnChore(chore, person, flat.memberId, t)}
 					/>
 				);
 			})}
 		</View>
 	);
 	const onPicked = picked ? datesOn(dates, picked) : [];
-	const empty = picked ? onPicked.length + dueOn(picked).length === 0 : days.length === 0;
+	const awayPicked = picked
+		? absences.filter(({ first, last }) => first <= picked && picked <= last)
+		: [];
+	const empty = picked
+		? onPicked.length + dueOn(picked).length + awayPicked.length === 0
+		: days.length === 0;
 	const list = empty ? (
 		known ? (
 			<Typography color="mutedForeground">{t('events.month.noEvents')}</Typography>
 		) : null
 	) : picked ? (
-		rowsOf(picked, onPicked)
+		rowsOf(picked, onPicked, awayPicked)
 	) : (
-		<DayList days={days.map((day) => ({ key: day, rows: rowsOf(day, byDay.get(day) ?? []) }))} />
+		<DayList
+			days={days.map((day) => ({
+				key: day,
+				rows: rowsOf(
+					day,
+					byDay.get(day) ?? [],
+					leaving.filter((entry) => entry.day === day),
+				),
+			}))}
+		/>
 	);
 
 	return (

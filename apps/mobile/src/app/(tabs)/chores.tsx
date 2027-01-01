@@ -15,8 +15,8 @@ import { capitalised } from '@/features/chores/components/chore-cadence';
 import type { Chore } from '@/features/chores/components/chore-types';
 import { STARTER_CHORES } from '@/features/chores/components/constants';
 import { dateTimeFormat } from '@/shared/i18n/intl';
-import { STANDALONE } from '@/shared/i18n/standalone';
 import { choreThing } from '@/shared/things';
+import { AwayRow } from '~/components/away-row';
 import { ChatMenu, type ChatMenuContent } from '~/components/chat-menu';
 import { ChoreRow, QuietChoreRow } from '~/components/chore-row';
 import { DayList } from '~/components/day-list';
@@ -31,11 +31,11 @@ import { ThingTile } from '~/components/thing';
 import { Button, MemberAvatar, Row, RowWords, Typography } from '~/components/ui';
 import { dayTitle, WeekStrip } from '~/components/week-strip';
 import { cadenceText } from '~/lib/chore-text';
-import { opening, shortDay } from '~/lib/day-label';
+import { opening, shortRange } from '~/lib/day-label';
 import { datesByDay, datesOn, type EventDate } from '~/lib/event-dates';
 import { locale, useT } from '~/lib/i18n';
 import { usePeople } from '~/lib/people';
-import { useChores, useMembers } from '~/lib/queries';
+import { useAbsences, useChores, useMembers } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
 import { FACE, useColors } from '~/lib/theme';
 import { useCompleteChore } from '~/lib/use-complete-chore';
@@ -57,6 +57,7 @@ export default function Chores() {
 	const flat = useFlat();
 	const chores = useChores();
 	const members = useMembers();
+	const absences = useAbsences();
 	const completion = useCompleteChore();
 	const { query: events, dates } = useUpcomingEvents();
 	const [adding, setAdding] = useState(false);
@@ -99,6 +100,12 @@ export default function Chores() {
 				onPress: () =>
 					router.navigate({ pathname: '/new-event', params: forDay ? { day: forDay } : {} }),
 			},
+			{
+				icon: 'away',
+				label: t('chores.absence.add'),
+				onPress: () =>
+					router.navigate({ pathname: '/new-absence', params: forDay ? { day: forDay } : {} }),
+			},
 		],
 	};
 
@@ -106,14 +113,17 @@ export default function Chores() {
 		<Screen
 			title={t('shell.nav.plan')}
 			main={{ label: t('shell.create.label'), onPress: () => setAdding(true) }}
-			queries={[chores, members, events]}
+			queries={[chores, members, events, absences]}
 			loadError={{ key: 'chores.load.plan' }}
 			skeleton={<ChoresSkeleton />}
 		>
 			{() => (
 				<>
 					{all.length + byDay.size === 0 ? (
-						<EmptyPlan />
+						<>
+							<EmptyPlan />
+							{absences.data?.absences.length ? <AwayRow /> : null}
+						</>
 					) : (
 						<>
 							<WeekStrip
@@ -153,7 +163,10 @@ export default function Chores() {
 									/>
 								)}
 							</LayoutAnimationConfig>
-							<MonthDone counts={chores.data?.monthCompletions ?? {}} />
+							<View>
+								<AwayRow />
+								<MonthDone counts={chores.data?.monthCompletions ?? {}} />
+							</View>
 						</>
 					)}
 					<ChatMenu
@@ -453,15 +466,12 @@ function PickedWeek({
 	onShowAll: () => void;
 }) {
 	const t = useT();
-	const [from = '', to = ''] = [week[0]?.key, week.at(-1)?.key].map(
-		(key) => key && shortDay(`${key}T12:00:00Z`, 'UTC'),
-	);
+	const noonOf = (day: PlanDay<Chore> | undefined) => `${day?.key}T12:00:00Z`;
 	const filled = week.filter((day) => !isFree(day, events));
 	return (
 		<Moving>
 			<Section
-				// Hermes has no `formatRange`.
-				title={`${from} ${STANDALONE[locale].time.rangeTo} ${to}`}
+				title={shortRange(noonOf(week[0]), noonOf(week.at(-1)), 'UTC')}
 				action={t('chores.page.showAll')}
 				onAction={onShowAll}
 			>

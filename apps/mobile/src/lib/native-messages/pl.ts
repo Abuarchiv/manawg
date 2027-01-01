@@ -45,6 +45,7 @@ const pl: NativeMessages = {
 	choreWeeks: 'Tygodnie',
 	choreLess: 'Skróć odstęp',
 	choreMore: 'Wydłuż odstęp',
+	away: '{self, select, yes {Nie ma cię w domu} other {{name} jest poza domem}}',
 	choreTitleMissing: 'Nadaj zadaniu nazwę.',
 	choreEditsLost: 'Niezapisane zmiany w tym zadaniu przepadną.',
 	choreAdded: '„{title}” jest już w grafiku sprzątania.',

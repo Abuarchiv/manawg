@@ -110,13 +110,15 @@ function TodayRow({
 						? () => router.navigate(`/post/${item.entityId}`)
 						: item.kind === 'recurring' && item.entityId
 							? () => router.navigate(`/recurring/${item.entityId}`)
-							: date
-								? () =>
-										router.navigate({
-											pathname: '/event/[id]',
-											params: { id: date.eventId, start: date.startsAt },
-										})
-								: undefined;
+							: item.kind === 'absence'
+								? () => router.navigate('/absences')
+								: date
+									? () =>
+											router.navigate({
+												pathname: '/event/[id]',
+												params: { id: date.eventId, start: date.startsAt },
+											})
+									: undefined;
 	const thing = thingOf(item, title);
 	const words = (
 		<>
