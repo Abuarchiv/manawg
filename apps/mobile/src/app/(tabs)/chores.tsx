@@ -34,7 +34,7 @@ import { opening, shortRange } from '~/lib/day-label';
 import { datesByDay, datesOn, type EventDate } from '~/lib/event-dates';
 import { locale, useT } from '~/lib/i18n';
 import { usePeople } from '~/lib/people';
-import { useChores, useMembers } from '~/lib/queries';
+import { useAbsences, useChores, useMembers } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
 import { FACE, useColors } from '~/lib/theme';
 import { useCompleteChore } from '~/lib/use-complete-chore';
@@ -55,6 +55,7 @@ export default function Chores() {
 	const router = useRouter();
 	const chores = useChores();
 	const members = useMembers();
+	const absences = useAbsences();
 	const completion = useCompleteChore();
 	const { query: events, dates } = useUpcomingEvents();
 	const [adding, setAdding] = useState(false);
@@ -104,14 +105,17 @@ export default function Chores() {
 		<Screen
 			title={t('shell.nav.plan')}
 			main={{ label: t('shell.create.label'), onPress: () => setAdding(true) }}
-			queries={[chores, members, events]}
+			queries={[chores, members, events, absences]}
 			loadError={{ key: 'chores.load.plan' }}
 			skeleton={<ChoresSkeleton />}
 		>
 			{() => (
 				<>
 					{all.length + byDay.size === 0 ? (
-						<EmptyPlan />
+						<>
+							<EmptyPlan />
+							{absences.data?.absences.length ? <AwayRow /> : null}
+						</>
 					) : (
 						<>
 							<WeekStrip

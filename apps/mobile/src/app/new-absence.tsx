@@ -1,5 +1,5 @@
-import { useLocalSearchParams } from 'expo-router';
-import { useState } from 'react';
+import { useLocalSearchParams, usePreventRemove } from 'expo-router';
+import { useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { berlinDayKey, endOfBerlinDay, instantAtBerlinWallTime } from '@/core/utils/berlin-day';
 import type { AbsenceInput } from '@/features/chores/absence';
@@ -14,7 +14,7 @@ import { PersonThing } from '~/components/person-thing';
 import { Fold } from '~/components/section-head';
 import { SHEET_BODY, Sheet } from '~/components/sheet';
 import { useSnackbar } from '~/components/snackbar';
-import { Button, ErrorText, Field, Labelled, Row, RowWords, Typography } from '~/components/ui';
+import { Button, ErrorText, Field, Labelled, Row, RowWords, Spoken } from '~/components/ui';
 import { useKeepEntries } from '~/lib/confirm';
 import { dayLabel, laterDay, opening, shortDay } from '~/lib/day-label';
 import { errorFeedback } from '~/lib/haptics';
@@ -55,6 +55,11 @@ function AbsenceForm({ onOffer }: { onOffer: (offer: Offer) => void }) {
 	const [memberId, setMemberId] = useState(flat.memberId);
 	const [reason, setReason] = useState('');
 	const [error, setError] = useState<string | null>(null);
+	// Closed while it saves, the sheet could not ask who takes the chores, and nothing else does.
+	const leaving = useRef(false);
+	usePreventRemove(busy && memberId === flat.memberId, ({ repeat }) => {
+		if (leaving.current) repeat();
+	});
 	useKeepEntries(!busy && (days !== null || memberId !== flat.memberId || reason.trim() !== ''));
 
 	function change<T>(set: (value: T) => void) {
@@ -74,12 +79,15 @@ function AbsenceForm({ onOffer }: { onOffer: (offer: Offer) => void }) {
 			return setError(t('chores.absence.endInPast'));
 		}
 		setError(null);
-		const answer = await add({
+		const body = {
 			memberId,
 			startDate: from.toISOString(),
 			endDate: endOfBerlinDay(to).toISOString(),
 			reason: reason.trim() || null,
-		});
+		};
+		// Untouched days move on at midnight, and the repeat of a lost save must stay the same one.
+		const fingerprint = JSON.stringify([memberId, days, body.reason]);
+		const answer = await add({ fingerprint, body });
 		if ('refusal' in answer) {
 			const text = t(answer.refusal);
 			return isOpen() ? setError(text) : show({ text });
@@ -87,6 +95,7 @@ function AbsenceForm({ onOffer }: { onOffer: (offer: Offer) => void }) {
 		const { absence } = answer.data;
 		const plan = memberId === flat.memberId && isOpen() ? handoverOf(absence) : [];
 		if (plan.length > 0) return onOffer({ absenceId: absence.id, plan });
+		leaving.current = true;
 		close();
 		show({ text: t('chores.absence.saved') });
 	}
@@ -216,9 +225,7 @@ function HandoverStep({ offer: { absenceId, plan } }: { offer: Offer }) {
 			}
 		>
 			<ScrollView contentContainerStyle={SHEET_BODY}>
-				<Typography color="mutedForeground">
-					{t('chores.handover.body', { count: plan.length })}
-				</Typography>
+				<Spoken color="mutedForeground">{t('chores.handover.body', { count: plan.length })}</Spoken>
 				<View>
 					{plan.map(({ chore, toMemberId }) => {
 						const name = find(toMemberId)?.name ?? t('common.unknownPerson');

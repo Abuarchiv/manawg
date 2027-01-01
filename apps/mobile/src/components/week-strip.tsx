@@ -106,13 +106,13 @@ export function WeekStrip({
 	const t = useT();
 	const colors = useColors();
 	const todayKey = berlinDayKey(new Date(useToday()));
-	// The month most days of the week belong to.
-	const middle = days[3];
+	// The month of today, or the one most days of another week belong to.
+	const named = days.find(({ key }) => key === todayKey) ?? days[3];
 	return (
 		<View>
-			{onTurn && middle ? (
+			{onTurn && named ? (
 				<View style={styles.head}>
-					<Typography style={{ flexGrow: 1 }}>{opening(month.format(noon(middle.key)))}</Typography>
+					<Typography style={{ flexGrow: 1 }}>{opening(month.format(noon(named.key)))}</Typography>
 					<View style={styles.ways}>
 						{onMonth ? (
 							<Button

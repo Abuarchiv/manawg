@@ -13,11 +13,15 @@ export function AwayRow() {
 	const t = useT();
 	const router = useRouter();
 	const [first, ...rest] = useAbsences().data?.absences ?? [];
-	const more = rest.length > 0 ? t('chores.absence.more', { count: rest.length }) : '';
+	// With more than one the dates do not fit beside the title.
+	const when =
+		rest.length > 0
+			? t('chores.absence.more', { count: rest.length })
+			: first && `, ${shortRange(first.startDate, first.endDate)}`;
 	return (
 		<OpenRow
 			title={t('chores.absence.title')}
-			aside={first && `${first.memberName}, ${shortRange(first.startDate, first.endDate)}${more}`}
+			aside={first && `${first.memberName}${when}`}
 			onPress={() => router.navigate('/absences')}
 		/>
 	);

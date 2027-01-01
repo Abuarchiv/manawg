@@ -7,7 +7,7 @@ import type { Message } from '@/shared/i18n/message';
 import { ApiError, api } from '~/lib/api';
 import { writeError } from '~/lib/api-errors';
 import { errorFeedback, successFeedback } from '~/lib/haptics';
-import { sameBody } from '~/lib/idempotent';
+import type { IdempotentRequest } from '~/lib/idempotent';
 import { flatKey, flatPath } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
 import { useIdempotent } from '~/lib/use-idempotent';
@@ -58,10 +58,12 @@ export function useAbsenceActions() {
 		}
 	}
 
-	const add = (body: Pick<AbsenceInput, 'memberId' | 'startDate' | 'endDate' | 'reason'>) =>
+	const add = (
+		request: IdempotentRequest<Pick<AbsenceInput, 'memberId' | 'startDate' | 'endDate' | 'reason'>>,
+	) =>
 		run(
 			() =>
-				idempotent('add', sameBody(body), (idempotencyKey) =>
+				idempotent('add', request, (idempotencyKey, body) =>
 					api<{ absence: Omit<AbsenceInput, 'memberName'> }>(flatPath(flat, 'absences'), {
 						method: 'POST',
 						body,

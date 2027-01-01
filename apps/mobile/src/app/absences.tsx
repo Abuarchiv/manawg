@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router';
 import { useState } from 'react';
-import { View } from 'react-native';
+import { useWindowDimensions, View } from 'react-native';
 import { type AbsenceInput, canRemoveAbsence } from '@/features/chores/absence';
 import { ExpenseSheet, SheetFallback } from '~/components/expense-sheet';
 import { QuietCard } from '~/components/lead';
@@ -13,6 +13,7 @@ import { useAbsences, useMembers } from '~/lib/queries';
 import { useFlat } from '~/lib/session';
 import { FACE } from '~/lib/theme';
 import { useAbsenceActions } from '~/lib/use-absence-actions';
+import { useIsOpen } from '~/lib/use-is-open';
 
 /** Who is away now or later, and the way to enter it. */
 export default function Absences() {
@@ -55,6 +56,8 @@ function List({ absences }: { absences: AbsenceInput[] }) {
 	const show = useSnackbar();
 	const isAdmin = useMembers().data?.viewerIsAdmin === true;
 	const { remove, busy } = useAbsenceActions();
+	const isOpen = useIsOpen();
+	const { fontScale } = useWindowDimensions();
 	const [removing, setRemoving] = useState<string | null>(null);
 	const [error, setError] = useState<string | null>(null);
 
@@ -62,8 +65,10 @@ function List({ absences }: { absences: AbsenceInput[] }) {
 		setRemoving(id);
 		setError(null);
 		const answer = await remove(id);
-		if ('refusal' in answer) setError(t(answer.refusal));
-		else show({ text: t('chores.absence.removedNamed', { name }) });
+		if (!('refusal' in answer)) return show({ text: t('chores.absence.removedNamed', { name }) });
+		const text = t(answer.refusal);
+		if (isOpen()) setError(text);
+		else show({ text });
 	}
 
 	return (
@@ -80,9 +85,8 @@ function List({ absences }: { absences: AbsenceInput[] }) {
 							accessible
 							accessibilityLabel={`${name}, ${detail}`}
 							style={{
-								flexGrow: 1,
-								flexShrink: 1,
-								flexBasis: 180,
+								flex: 1,
+								flexBasis: 180 * fontScale,
 								flexDirection: 'row',
 								alignItems: 'center',
 								gap: 12,
