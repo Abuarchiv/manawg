@@ -57,7 +57,7 @@ export function ExpenseRow({ expense }: { expense: Expense }) {
 	return (
 		<Row
 			label={[description, total, paidBy, note].join(', ')}
-			onPress={() => router.push({ pathname: '/expense/[id]', params: { id: expense.id } })}
+			onPress={() => router.navigate({ pathname: '/expense/[id]', params: { id: expense.id } })}
 		>
 			<PersonThing
 				things={[expensePicture(description, expense.category, locale)]}
@@ -102,6 +102,7 @@ const styles = StyleSheet.create({
 		justifyContent: 'space-between',
 		columnGap: 12,
 	},
-	stacked: { flexDirection: 'column' },
+	// A column that may wrap lets a long line run out of the screen.
+	stacked: { flexDirection: 'column', flexWrap: 'nowrap' },
 	note: { flexDirection: 'row', alignItems: 'center', gap: 4 },
 });
