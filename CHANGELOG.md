@@ -218,6 +218,11 @@ settled.
 - Native app: every debt somebody owes you can be reminded of, not only those from a shared expense
   between the two of you.
 
+### Fixed
+
+- A push subscription made with an earlier server key is removed once another device of the same
+  person got the message, instead of failing on every notification from then on.
+
 ## [0.7.0] - 2026-12-28
 
 ### Added
