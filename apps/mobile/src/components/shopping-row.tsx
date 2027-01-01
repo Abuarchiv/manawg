@@ -71,7 +71,7 @@ export function ShoppingTile({ item, busy, onToggle }: ItemProps) {
 				label: [t('shopping.row.actionsAria', { name: item.name }), item.quantity]
 					.filter(Boolean)
 					.join(', '),
-				onPress: () => router.push({ pathname: '/item/[id]', params: { id: item.id } }),
+				onPress: () => router.navigate({ pathname: '/item/[id]', params: { id: item.id } }),
 			}}
 		/>
 	);

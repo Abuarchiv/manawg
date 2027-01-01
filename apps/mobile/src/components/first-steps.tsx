@@ -31,9 +31,7 @@ export function FirstSteps({ steps }: { steps: FirstStep[] }) {
 						<Row
 							key={step}
 							label={`${title}. ${detail}`}
-							onPress={() =>
-								step === 'shopping' ? router.navigate(STEPS[step].go) : router.push(STEPS[step].go)
-							}
+							onPress={() => router.navigate(STEPS[step].go)}
 						>
 							<ThingTile thing={STEPS[step].thing} size={FACE.row} />
 							<RowWords title={title} detail={detail} />

@@ -4,5 +4,5 @@ import { router } from 'expo-router';
 export type ReportKind = 'member' | 'expense' | 'chore' | 'shopping' | 'announcement';
 
 export function openReport(kind: ReportKind, id: string): void {
-	router.push({ pathname: '/report', params: { kind, id } });
+	router.navigate({ pathname: '/report', params: { kind, id } });
 }

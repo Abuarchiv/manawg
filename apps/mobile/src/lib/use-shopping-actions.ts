@@ -224,7 +224,7 @@ export function useShoppingActions() {
 	async function sendChange(
 		item: ShoppingItem,
 		fields: Pick<ShoppingItem, 'name' | 'quantity'>,
-	): Promise<{ text: string; latest?: ShoppingItem | undefined } | null> {
+	): Promise<{ field: 'name' | 'form'; text: string; latest?: ShoppingItem | undefined } | null> {
 		const body = {
 			...fields,
 			expectedUpdatedAt: item.updatedAt,
@@ -246,6 +246,7 @@ export function useShoppingActions() {
 			const changed = code === 'shopping_item_changed';
 			if (changed) await client.invalidateQueries({ queryKey: key });
 			return {
+				field: code === 'shopping_item_duplicate' ? 'name' : 'form',
 				text: t(
 					writeError(
 						code,
