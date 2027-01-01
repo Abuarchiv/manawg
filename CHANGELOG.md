@@ -226,6 +226,11 @@ settled.
 - A push subscription made with an earlier server key is removed once another device of the same
   person got the message, instead of failing on every notification from then on.
 
+### Fixed
+
+- A push subscription made with an earlier server key is removed once another device of the same
+  person got the message, instead of failing on every notification from then on.
+
 ## [0.7.0] - 2026-12-28
 
 ### Added
