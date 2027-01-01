@@ -143,7 +143,16 @@ export function useSendShopping(): void {
 					if (outcome === 'refused') {
 						refuse(entry, errorCode(error));
 						sent.add(flat);
-					} else if (!entry.tried) settle(entry, [{ ...entry, tried: true }]);
+						continue;
+					}
+					// Without a connection nothing behind it gets through either, in no flat.
+					const held = (other: Waiting) =>
+						!other.tried && (outcome === 'offline' || other.key === entry.key);
+					if (readOutbox().waiting.some(held)) {
+						setWaiting((all) =>
+							all.map((other) => (held(other) ? { ...other, tried: true } : other)),
+						);
+					}
 					if (outcome === 'offline') break;
 				}
 			}
