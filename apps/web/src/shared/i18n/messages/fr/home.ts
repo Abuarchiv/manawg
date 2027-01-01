@@ -99,23 +99,16 @@ export default {
 		descriptionRoommateIn: '{name} est là. Commencez par la première dépense ou le premier achat.',
 		addExpense: 'Ajouter une dépense',
 	},
-	inviteCard: {
-		later: 'Plus tard',
-		share: 'Partager le lien',
-		shareLabel: 'Partager le lien\u00a0: invitation à rejoindre {wgName}',
-		validUntil: 'Le lien est valable jusqu’au {date}',
-		sharedOn: 'Partagé le {date}. Personne n’a encore rejoint la coloc.',
+	soloInvite: {
+		text: 'Il n’y a encore que toi dans la coloc.',
+		shopping: 'Invite tes colocs pour que chacun puisse aussi ajouter des articles à la liste.',
+		dismiss: 'Masquer le rappel d’invitation',
 		shared: 'Invitation partagée',
 		copied: 'Lien d’invitation copié',
 		failed: 'Échec du partage',
 		checked: 'Lien vérifié. Touche à nouveau pour copier.',
 		fresh: 'Nouveau lien prêt. Touche à nouveau pour partager.',
 		retry: 'Réessayer',
-	},
-	soloInvite: {
-		text: 'Il n’y a encore que toi dans la coloc.',
-		shopping: 'Invite tes colocs pour que chacun puisse aussi ajouter des articles à la liste.',
-		dismiss: 'Masquer le rappel d’invitation',
 	},
 	invite: {
 		shareFailed: 'Impossible de partager l’invitation.',

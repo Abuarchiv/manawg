@@ -96,6 +96,9 @@ export default {
 		deleteBody: '“{description}” van {amount} en de bijbehorende delen worden verwijderd.',
 		markPaidTitle: 'Als betaald markeren?',
 		markOpenTitle: 'Weer als open markeren?',
+		// Below the question whether a share is paid; a recorded payment leaves the share open.
+		paidSince:
+			'{debtor, select, you {Sinds deze uitgave heb je {payerName} al {amount} betaald.} other {Sinds deze uitgave heeft {debtorName} je al {amount} betaald.}}',
 		markPaidBody:
 			'{amount} voor “{description}”, van {debtor, select, you {jou} other {{debtorName}}} aan {payer, select, you {jou} other {{payerName}}}. ManaWG maakt geen geld over.',
 		markOpenBody:
@@ -140,7 +143,7 @@ export default {
 		deleteForbidden: 'Alleen wie heeft betaald of betrokken is, kan deze uitgave verwijderen.',
 		expenseGone: 'Deze uitgave bestaat niet meer en is uit de lijst gehaald.',
 		deleted: 'Uitgave verwijderd.',
-		paymentGone: 'Deze betaling bestaat niet meer. De uitgavenlijst wordt vernieuwd.',
+		shareChanged: 'De uitgave is intussen gewijzigd. Controleer het bedrag en probeer het opnieuw.',
 		settled: 'Als betaald gemarkeerd.',
 		reopened: 'Weer als open gemarkeerd.',
 		templateDeleted: 'Vaste last verwijderd.',

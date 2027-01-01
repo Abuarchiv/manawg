@@ -38,6 +38,7 @@ export function EventDetails({
 	occurrence,
 	picture,
 	canEdit,
+	gone,
 	error,
 	onEdit,
 	onExport,
@@ -49,6 +50,8 @@ export function EventDetails({
 	picture: HTMLElement | null;
 	/** The API lets only its creator and WG admins change an event. */
 	canEdit: boolean;
+	/** Somebody deleted it just now: to read, with nothing left to do. */
+	gone: boolean;
 	error: string | null;
 	onEdit: () => void;
 	onExport: (() => void) | null;
@@ -109,12 +112,12 @@ export function EventDetails({
 							</span>
 						</p>
 					)}
-					{!canEdit && (
+					{!canEdit && !gone && (
 						<DrawerDescription className="pt-1 text-meta">{t('edit.readOnly')}</DrawerDescription>
 					)}
 				</div>
 			</div>
-			{(canEdit || onExport) && (
+			{!gone && (canEdit || onExport) && (
 				<DrawerFooter className={SHEET_FOOTER}>
 					{canEdit ? (
 						<Button size="lg" onClick={onEdit}>

@@ -98,23 +98,16 @@ export default {
 		descriptionRoommateIn: '{name} is in. Start with the first expense or shopping item.',
 		addExpense: 'Add expense',
 	},
-	inviteCard: {
-		later: 'Later',
-		share: 'Share link',
-		shareLabel: 'Share link: invitation to {wgName}',
-		validUntil: 'The link is valid until {date}',
-		sharedOn: 'Shared on {date}. Nobody has joined yet.',
+	soloInvite: {
+		text: 'You are still alone in this flat.',
+		shopping: 'Invite your flatmates so they can add items to the list too.',
+		dismiss: 'Hide invitation hint',
 		shared: 'Invitation shared',
 		copied: 'Invitation link copied',
 		failed: 'Sharing failed',
 		checked: 'Link checked. Tap again to copy.',
 		fresh: 'New link ready. Tap again to share.',
 		retry: 'Try again',
-	},
-	soloInvite: {
-		text: 'You are still alone in this flat.',
-		shopping: 'Invite your flatmates so they can add items to the list too.',
-		dismiss: 'Hide invitation hint',
 	},
 	invite: {
 		shareFailed: 'The invitation could not be shared.',

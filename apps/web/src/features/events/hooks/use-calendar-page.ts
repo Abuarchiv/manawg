@@ -363,6 +363,7 @@ export function useCalendarPage(month: Date) {
 		createOpen,
 		setCreateOpen,
 		editing,
+		editingMissing: editing !== null && !events.some((event) => event.id === editing.id),
 		setEditing,
 		/** Opens an event on its own, with no occurrence left over from an earlier one. */
 		openEvent: (event: CalendarEvent) => {

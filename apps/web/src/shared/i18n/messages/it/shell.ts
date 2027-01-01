@@ -167,10 +167,10 @@ export default {
 		rateLimited: 'Troppi inviti insieme. Riprova tra un’ora.',
 		mailUnavailable: 'Impossibile inviare l’e-mail. Condividi il link.',
 		failed: 'Non ha funzionato. Riprova.',
-		duplicate: 'Questo indirizzo ha già ricevuto un invito oggi.',
+		duplicate: 'Questo indirizzo ha già ricevuto un invito oggi. Condividi il link.',
 		unconfirmed:
 			'L’invito è probabilmente in arrivo, ma la consegna non è stata confermata. Se non arriva, condividi il link di invito.',
-		sent: 'L’invito è in arrivo.',
+		sent: 'L’invito a {email} è in arrivo.',
 		label: 'Invita per e-mail',
 		placeholder: 'nome@esempio.com',
 		sending: 'Invio dell’invito…',

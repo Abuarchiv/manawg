@@ -364,6 +364,7 @@ export default function ExpensesPage() {
 						pendingIds={page.pending.pendingIds}
 						waitingEditIds={page.waitingEditIds}
 						offsetShares={page.offsetShares}
+						payments={payments}
 						draft={expenses.length > 0 && draft}
 						memberIds={memberIds}
 						memberName={page.stable.memberName}

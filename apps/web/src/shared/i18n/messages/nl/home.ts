@@ -100,23 +100,16 @@ export default {
 		descriptionRoommateIn: '{name} doet mee. Begin met de eerste uitgave of de eerste boodschap.',
 		addExpense: 'Uitgave toevoegen',
 	},
-	inviteCard: {
-		later: 'Later',
-		share: 'Link delen',
-		shareLabel: 'Link delen: uitnodiging voor {wgName}',
-		validUntil: 'De link is geldig tot {date}',
-		sharedOn: 'Gedeeld op {date}. Er doet nog niemand mee.',
+	soloInvite: {
+		text: 'Je zit nog alleen in dit huis.',
+		shopping: 'Nodig je huisgenoten uit, dan kunnen zij ook dingen op de lijst zetten.',
+		dismiss: 'Uitnodigingstip verbergen',
 		shared: 'Uitnodiging gedeeld',
 		copied: 'Uitnodigingslink gekopieerd',
 		failed: 'Delen mislukt',
 		checked: 'Link gecontroleerd. Tik nog eens om te kopiëren.',
 		fresh: 'Nieuwe link klaar. Tik nog eens om te delen.',
 		retry: 'Opnieuw proberen',
-	},
-	soloInvite: {
-		text: 'Je zit nog alleen in dit huis.',
-		shopping: 'Nodig je huisgenoten uit, dan kunnen zij ook dingen op de lijst zetten.',
-		dismiss: 'Uitnodigingstip verbergen',
 	},
 	invite: {
 		shareFailed: 'De uitnodiging kon niet worden gedeeld.',

@@ -6,13 +6,10 @@ import { expect, type Page, test } from '@playwright/test';
 import { E2E_INVITE_TOKEN } from '../src/fixtures/data';
 import {
 	dismissOnboarding,
-	EMPTY_DASHBOARD,
 	FIXTURE_WG,
-	mockDashboard,
 	mockUnreadCount,
 	navigateToFeature,
 	openFromCreateMenu,
-	SOLO_WG,
 	seedLocalAccount,
 	setupMember,
 	skipUnlessFixtures,
@@ -188,21 +185,6 @@ test.describe('English sweep', () => {
 			await setEnglishLocale(context, baseURL ?? 'http://localhost:3101');
 			await setupMember(page);
 			await mockUnreadCount(page, BASE);
-		});
-
-		test('new-WG invite card names the visible action', async ({ page }) => {
-			await page.addInitScript(() => {
-				Object.defineProperty(navigator, 'share', { value: async () => {}, configurable: true });
-			});
-			// Only a solo WG offers the invitation on the Start card.
-			const soloBase = `/api/wg/${SOLO_WG.shareCode}`;
-			await mockUnreadCount(page, soloBase);
-			await mockDashboard(page, soloBase, EMPTY_DASHBOARD);
-			await navigateToFeature(page, `/wg/${SOLO_WG.shareCode}`);
-			await dismissOnboarding(page);
-			const share = page.getByRole('button', { name: /^Share link: invitation to / });
-			await expect(share).toBeVisible();
-			await expect(share).toContainText('Share link');
 		});
 
 		test('subscription pause button leads with the visible action', async ({ page }) => {

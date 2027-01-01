@@ -96,6 +96,9 @@ export default {
 		deleteBody: 'Se eliminarán “{description}” por {amount} y sus partes.',
 		markPaidTitle: '¿Marcar como pagado?',
 		markOpenTitle: '¿Volver a marcar como pendiente?',
+		// Below the question whether a share is paid; a recorded payment leaves the share open.
+		paidSince:
+			'{debtor, select, you {Desde este gasto ya has pagado {amount} a {payerName}.} other {Desde este gasto, {debtorName} ya te ha pagado {amount}.}}',
 		markPaidBody:
 			'{amount} por “{description}”, de {debtor, select, you {ti} other {{debtorName}}} a {payer, select, you {ti} other {{payerName}}}. ManaWG no transfiere dinero.',
 		markOpenBody:
@@ -140,7 +143,7 @@ export default {
 		deleteForbidden: 'Solo quien pagó o una persona implicada puede eliminar este gasto.',
 		expenseGone: 'Este gasto ya no existe y se ha quitado de la lista.',
 		deleted: 'Gasto eliminado.',
-		paymentGone: 'Este pago ya no existe. Se está actualizando la lista de gastos.',
+		shareChanged: 'El gasto ha cambiado mientras tanto. Revisa el importe e inténtalo de nuevo.',
 		settled: 'Marcado como pagado.',
 		reopened: 'Vuelve a estar pendiente.',
 		templateDeleted: 'Gasto fijo eliminado.',

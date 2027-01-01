@@ -7,6 +7,7 @@ import {
 	dismissOnboarding,
 	FIXTURE_WG,
 	navigateToFeature,
+	reportDataChangedOnEveryPoll,
 	setupMember,
 	skipUnlessFixtures,
 } from './support/helpers';
@@ -60,5 +61,21 @@ test.describe('shopping toggle on a deleted item', () => {
 		await expect(page.getByText('Dieser Einkaufsartikel existiert nicht mehr')).toBeVisible();
 		await expect(page.getByRole('heading', { name: / gekauft$/ })).toHaveCount(0);
 		await expect(page.getByRole('link', { name: 'Ausgabe eintragen' })).toHaveCount(0);
+	});
+
+	test('the open sheet of an item says why it closes when somebody else removes the item', async ({
+		page,
+	}) => {
+		skipUnlessFixtures();
+		const server = [milk, { ...milk, id: 'shopping-bread', name: 'Brot' }];
+		await openShopping(page, server);
+		await page.getByRole('button', { name: /Milch/ }).first().click();
+		await expect(page.getByRole('dialog').getByLabel('Menge')).toBeVisible();
+
+		await reportDataChangedOnEveryPoll(page, `/api/wg/${FIXTURE_WG.shareCode}`);
+		server.shift();
+		await page.evaluate(() => globalThis.dispatchEvent(new Event('online')));
+		await expect(page.getByText('Dieser Einkaufsartikel existiert nicht mehr')).toBeVisible();
+		await expect(page.getByRole('dialog')).toBeHidden();
 	});
 });

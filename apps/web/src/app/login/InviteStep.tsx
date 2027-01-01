@@ -5,7 +5,6 @@ import { useEffect, useRef, useState } from 'react';
 import { ErrorBox } from '@/components/app/ErrorBox';
 import { Button, buttonVariants } from '@/components/ui/button';
 import { AlertIcon, ChatIcon, CheckIcon, CopyIcon, ShareIcon } from '@/components/ui/icons';
-import { Skeleton } from '@/components/ui/skeleton';
 import { Spinner } from '@/components/ui/spinner';
 import { InviteQrButton } from '@/components/wg/InviteQrButton';
 import {
@@ -13,7 +12,6 @@ import {
 	canShareNatively,
 	createInvite,
 	inviteShareMessage,
-	rememberInviteShared,
 	shareInvite,
 	whatsappShareUrl,
 } from '@/components/wg/invite-share';
@@ -34,28 +32,6 @@ interface InviteStepProps {
 	wgName: string;
 	memberId: string;
 	onSkip: () => void;
-}
-
-/** The link as a messenger draws it: the preview card of /opengraph-image, then title and host. */
-function LinkCard({ title, url }: { title: string; url: string }) {
-	return (
-		<span className="flex min-w-0 flex-col overflow-hidden rounded-2xl bg-black/15">
-			{/* biome-ignore lint/performance/noImgElement: the card as the route draws it, at its own size. */}
-			<img
-				src="/opengraph-image"
-				alt=""
-				width={1200}
-				height={630}
-				className="aspect-[1200/630] w-full @max-[14rem]:hidden"
-			/>
-			<span className="flex min-w-0 flex-col p-2.5">
-				<b className="line-clamp-2 text-body leading-tight font-bold [overflow-wrap:anywhere]">
-					{title}
-				</b>
-				<span className="truncate text-meta">{new URL(url).host}</span>
-			</span>
-		</span>
-	);
 }
 
 export function InviteStep({ code, wgName, memberId, onSkip }: InviteStepProps) {
@@ -129,7 +105,6 @@ export function InviteStep({ code, wgName, memberId, onSkip }: InviteStepProps) 
 	function markShared(): void {
 		sharedRef.current = true;
 		setShared(true);
-		rememberInviteShared(memberId);
 	}
 
 	/** Only a link that left the step counts: a cancelled share sheet or a failed copy sends nothing. */
@@ -209,90 +184,72 @@ export function InviteStep({ code, wgName, memberId, onSkip }: InviteStepProps) 
 					</Button>
 				</div>
 			) : (
-				<>
-					{/* On a short screen the buttons come first, so both are in sight. */}
-					<figure className="flex flex-col gap-2 [@media(max-height:43rem)]:order-last">
-						<figcaption className="text-meta text-muted-foreground">{t('previewLabel')}</figcaption>
-						{message && invite ? (
-							<blockquote className="@container ml-auto flex w-full max-w-[19rem] flex-col gap-2 rounded-3xl rounded-br-md bg-brand p-2 pb-3 text-on-brand motion-safe:animate-in motion-safe:fade-in motion-safe:slide-in-from-bottom-3 motion-safe:duration-300">
-								<LinkCard title={wgName} url={invite.url} />
-								<p className="line-clamp-6 px-2 text-meta whitespace-pre-line">
-									{message.replace(`: ${invite.url}`, '')}
-								</p>
-							</blockquote>
-						) : (
-							<Skeleton className="ml-auto h-40 w-full max-w-[19rem] rounded-3xl rounded-br-md" />
-						)}
-					</figure>
-					<div className="flex flex-col gap-2.5">
-						{nativeShare ? (
-							<Button
-								type="button"
-								variant={sendVariant}
-								size="lg"
-								onClick={() => void onShare()}
-								disabled={!ready}
-								aria-label={shareLabel}
-								aria-describedby={liveId}
-							>
-								{shareIcon}
-								<span aria-hidden="true">{shareLabel}</span>
-							</Button>
-						) : (
-							<a
-								href={whatsappHref}
-								target="_blank"
-								rel="noopener noreferrer"
-								aria-label={tCommon('opensInNewTab', { label: t('whatsapp') })}
-								aria-disabled={!ready}
-								tabIndex={ready ? undefined : -1}
-								onClick={(event) => {
-									if (ready) reportShared('whatsapp');
-									else event.preventDefault();
-								}}
-								className={cn(
-									buttonVariants({ variant: sendVariant, size: 'lg' }),
-									!ready && 'pointer-events-none opacity-60',
-								)}
-							>
-								<ChatIcon data-icon="inline-start" aria-hidden />
-								{t('whatsapp')}
-							</a>
-						)}
-						<div className="flex flex-wrap gap-2.5">
-							<Button
-								type="button"
-								variant="secondary"
-								size="lg"
-								className="grow"
-								onClick={() => void onCopyLink()}
-								disabled={!ready}
-								aria-label={t('copyLink')}
-							>
-								{!invite ? (
-									<Spinner data-icon="inline-start" aria-hidden />
-								) : state === 'linkCopied' ? (
-									<CheckIcon data-icon="inline-start" aria-hidden />
-								) : (
-									<CopyIcon data-icon="inline-start" aria-hidden />
-								)}
-								{invite
-									? t(state === 'linkCopied' ? 'linkCopied' : 'copyLinkShort')
-									: t('creatingLink')}
-							</Button>
-							<InviteQrButton
-								url={invite?.url}
-								variant="secondary"
-								size="lg"
-								className="grow"
-								onShown={markShared}
-							/>
-						</div>
-						{state === 'failed' && (
-							<p className="text-center text-meta text-destructive-text">{t('failedBadge')}</p>
-						)}
+				<div className="flex flex-col gap-2.5">
+					{nativeShare ? (
+						<Button
+							type="button"
+							variant={sendVariant}
+							size="lg"
+							onClick={() => void onShare()}
+							disabled={!ready}
+							aria-label={shareLabel}
+							aria-describedby={liveId}
+						>
+							{shareIcon}
+							<span aria-hidden="true">{shareLabel}</span>
+						</Button>
+					) : (
+						<a
+							href={whatsappHref}
+							target="_blank"
+							rel="noopener noreferrer"
+							aria-label={tCommon('opensInNewTab', { label: t('whatsapp') })}
+							aria-disabled={!ready}
+							tabIndex={ready ? undefined : -1}
+							onClick={(event) => {
+								if (ready) reportShared('whatsapp');
+								else event.preventDefault();
+							}}
+							className={cn(
+								buttonVariants({ variant: sendVariant, size: 'lg' }),
+								!ready && 'pointer-events-none opacity-60',
+							)}
+						>
+							<ChatIcon data-icon="inline-start" aria-hidden />
+							{t('whatsapp')}
+						</a>
+					)}
+					<div className="flex flex-wrap gap-2.5">
+						<Button
+							type="button"
+							variant="secondary"
+							className="grow"
+							onClick={() => void onCopyLink()}
+							disabled={!ready}
+							aria-label={t('copyLink')}
+						>
+							{!invite ? (
+								<Spinner data-icon="inline-start" aria-hidden />
+							) : state === 'linkCopied' ? (
+								<CheckIcon data-icon="inline-start" aria-hidden />
+							) : (
+								<CopyIcon data-icon="inline-start" aria-hidden />
+							)}
+							{invite
+								? t(state === 'linkCopied' ? 'linkCopied' : 'copyLinkShort')
+								: t('creatingLink')}
+						</Button>
+						<InviteQrButton
+							url={invite?.url}
+							variant="secondary"
+							className="grow"
+							onShown={markShared}
+						/>
 					</div>
-				</>
+					{state === 'failed' && (
+						<p className="text-center text-meta text-destructive-text">{t('failedBadge')}</p>
+					)}
+				</div>
 			)}
 
 			<Button
@@ -301,7 +258,7 @@ export function InviteStep({ code, wgName, memberId, onSkip }: InviteStepProps) 
 				size={shared ? 'lg' : 'default'}
 				onClick={onToFlat}
 				disabled={sharing}
-				className="mt-auto"
+				className={cn(!shared && 'self-center font-normal text-muted-foreground')}
 			>
 				{shared ? t('toFlat') : t('inviteLater')}
 			</Button>

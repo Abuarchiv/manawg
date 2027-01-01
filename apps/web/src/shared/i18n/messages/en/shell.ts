@@ -167,10 +167,10 @@ export default {
 		rateLimited: 'Too many invitations at once. Try again in an hour.',
 		mailUnavailable: 'The email could not be sent. Share the link instead.',
 		failed: 'That did not work. Try again.',
-		duplicate: 'This address has already received an invitation today.',
+		duplicate: 'This address has already received an invitation today. Share the link instead.',
 		unconfirmed:
 			'The invitation is probably on its way, but delivery was not confirmed. If it does not arrive, share the invite link.',
-		sent: 'Invitation is on its way.',
+		sent: 'Invitation to {email} is on its way.',
 		label: 'Invite by email',
 		placeholder: 'name@example.com',
 		sending: 'Sending invitation…',
