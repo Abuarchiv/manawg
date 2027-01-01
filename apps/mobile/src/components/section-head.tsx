@@ -19,9 +19,12 @@ export function SectionHead({
 		<View
 			style={{
 				flexDirection: 'row',
+				// The word moves below before a long title would break inside a word.
+				flexWrap: 'wrap',
 				alignItems: 'baseline',
 				justifyContent: 'space-between',
-				gap: 12,
+				columnGap: 12,
+				rowGap: 4,
 			}}
 		>
 			<Typography variant="heading" accessibilityRole="header" style={{ flexShrink: 1 }}>
