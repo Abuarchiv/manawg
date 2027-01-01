@@ -96,6 +96,9 @@ export default {
 		deleteBody: '“{description}” for {amount} and its shares will be deleted.',
 		markPaidTitle: 'Mark as paid?',
 		markOpenTitle: 'Mark as open again?',
+		// Below the question whether a share is paid; a recorded payment leaves the share open.
+		paidSince:
+			'{debtor, select, you {Since this expense you have already paid {payerName} {amount}.} other {Since this expense {debtorName} has already paid you {amount}.}}',
 		markPaidBody:
 			'{amount} for “{description}”, from {debtor, select, you {you} other {{debtorName}}} to {payer, select, you {you} other {{payerName}}}. ManaWG does not transfer money.',
 		markOpenBody:
@@ -140,7 +143,7 @@ export default {
 		deleteForbidden: 'Only the payer or someone involved can delete this expense.',
 		expenseGone: 'This expense no longer exists and was removed from the list.',
 		deleted: 'Expense deleted.',
-		paymentGone: 'This payment no longer exists. The expense list is being refreshed.',
+		shareChanged: 'The expense has changed in the meantime. Check the amount and try again.',
 		settled: 'Marked as paid.',
 		reopened: 'Marked as open again.',
 		templateDeleted: 'Fixed cost deleted.',

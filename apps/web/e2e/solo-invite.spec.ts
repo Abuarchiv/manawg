@@ -1,5 +1,5 @@
 // The invitation stays one tap away while nobody else lives in the WG.
-// Why: with the invite only on a dismissible Start card, a solo WG would never be asked again.
+// Why: a creator who skipped the invite step has no other reminder that flatmates are missing.
 
 import { expect, type Page, test } from '@playwright/test';
 import { E2E_CREATED_WG, E2E_EXISTING_WG } from '../src/fixtures/data';
@@ -20,7 +20,9 @@ const SOLO_BASE = `/api/wg/${SOLO_WG.shareCode}`;
 const DUO_BASE = `/api/wg/${FIXTURE_WG.shareCode}`;
 const SOLO_TEXT = 'Du bist noch allein in der WG.';
 const DAY_MS = 86_400_000;
-const SOLO_KEY = `manawg:start-welcome-dismissed:${E2E_CREATED_WG.id}:${SOLO_WG.memberId}`;
+
+const inviteButton = (page: Page) =>
+	page.getByRole('button', { name: 'Mitbewohner einladen', exact: true });
 
 async function mockEmptyLists(page: Page, base: string): Promise<void> {
 	await page.route(`**${base}/expenses*`, (route) =>
@@ -168,38 +170,25 @@ test.describe('solo invite row', () => {
 	});
 });
 
-test.describe('Start card', () => {
+test.describe('Start page', () => {
 	skipUnlessFixtures();
 
 	test.beforeEach(async ({ page }) => {
 		await setupMember(page);
 	});
 
-	test('dismissing while solo snoozes the card for three days', async ({ page }) => {
+	test('a solo WG gets the invite row on its start page, in sight on a small phone', async ({
+		page,
+	}) => {
+		await page.setViewportSize({ width: 320, height: 568 });
 		await mockEmptyLists(page, SOLO_BASE);
 		await open(page, SOLO_WG.shareCode);
-		const card = page.getByText('Hol deine WG dazu');
-		await expect(card).toBeVisible();
-		await page.getByRole('button', { name: 'Später' }).click();
-		await expect(card).toHaveCount(0);
-
-		const stored = await page.evaluate((key) => localStorage.getItem(key), SOLO_KEY);
-		expect(Number(stored)).toBeGreaterThan(Date.now() - 60_000);
-
-		await page.reload();
-		await dismissOnboarding(page);
+		await expect(page.getByText(SOLO_TEXT)).toBeVisible();
+		await expect(inviteButton(page)).toBeEnabled();
+		await expect(inviteButton(page)).toBeInViewport({ ratio: 1 });
+		// One way to invite, and the first steps of the flat next to it.
 		await expect(page.getByText('Hol deine WG dazu')).toHaveCount(0);
-
-		// After three days it returns, as does the legacy permanent value.
-		for (const value of [String(Date.now() - 4 * DAY_MS), '1']) {
-			await page.evaluate(({ key, next }) => localStorage.setItem(key, next), {
-				key: SOLO_KEY,
-				next: value,
-			});
-			await page.reload();
-			await dismissOnboarding(page);
-			await expect(page.getByText('Hol deine WG dazu')).toBeVisible();
-		}
+		await expect(page.getByRole('heading', { name: 'So fangt ihr an' })).toBeVisible();
 	});
 
 	test('a solo WG whose invite expired gets a working link above the fold', async ({ page }) => {
@@ -207,7 +196,7 @@ test.describe('Start card', () => {
 		await page.addInitScript(() => {
 			const written: string[] = [];
 			(window as unknown as { __copied: string[] }).__copied = written;
-			// No Web Share API: WhatsApp leads, copying the link stays one tap away.
+			// No Web Share API: the row copies the invitation.
 			Object.defineProperty(navigator, 'share', { value: undefined, configurable: true });
 			Object.defineProperty(navigator, 'clipboard', {
 				value: { writeText: async (text: string) => void written.push(text) },
@@ -221,18 +210,15 @@ test.describe('Start card', () => {
 		await open(page, SOLO_WG.shareCode);
 		await opened;
 
-		const link = page.locator('[data-invite-card-link]');
-		await expect(link).toHaveText(/\/invite\/fixture-invite-token01$/);
-		const copy = page.getByRole('button', { name: 'Einladungslink kopieren' });
-		await expect(copy).toBeInViewport({ ratio: 1 });
-		await copy.click();
-		await expect(page.getByText('Einladungslink kopiert')).toBeAttached();
+		await expect(inviteButton(page)).toBeInViewport({ ratio: 1 });
+		await inviteButton(page).click();
+		await expect(page.getByText('Einladungslink kopiert')).toBeVisible();
 		const copied = await page.evaluate(
 			() => (window as unknown as { __copied: string[] }).__copied,
 		);
-		const url = (await link.textContent()) ?? '';
 		expect(copied).toHaveLength(1);
-		expect(copied[0]).toContain(url);
+		const url = /https?:\S+\/invite\/fixture-invite-token01/.exec(copied[0] ?? '')?.[0] ?? '';
+		expect(url).not.toBe('');
 
 		// The link opens the join page instead of the expired notice.
 		await page.goto(new URL(url).pathname);
@@ -244,7 +230,7 @@ test.describe('Start card', () => {
 		['expires', 1500],
 		['is revoked', 14 * DAY_MS],
 	] as const) {
-		test(`a link that ${label} while the card is open is replaced before sharing`, async ({
+		test(`a link that ${label} while the row is open is replaced before sharing`, async ({
 			page,
 		}) => {
 			await page.addInitScript(() => {
@@ -273,16 +259,19 @@ test.describe('Start card', () => {
 					},
 				});
 			});
+			let replaced = false;
+			page.on('requestfinished', (request) => {
+				if (calls > 1 && request.url().endsWith(`${SOLO_BASE}/invites/current`)) replaced = true;
+			});
 			await open(page, SOLO_WG.shareCode);
-			const link = page.locator('[data-invite-card-link]');
-			await expect(link).toHaveText(/old-invite-token-00001$/);
+			await expect(inviteButton(page)).toBeEnabled();
 			if (expiresInMs >= DAY_MS) {
-				// Revoked elsewhere: the card asks again once the tab is back in front.
+				// Revoked elsewhere: the row asks again once the tab is back in front.
 				await page.evaluate(() => document.dispatchEvent(new Event('visibilitychange')));
 			}
-			// At its expiry the card fetches the replacement on its own.
-			await expect(link).toHaveText(/fixture-invite-token01$/, { timeout: 5000 });
-			await page.getByRole('button', { name: 'Einladungslink kopieren' }).click();
+			// At its expiry the row fetches the replacement on its own.
+			await expect.poll(() => replaced).toBe(true);
+			await inviteButton(page).click();
 			const readCopied = () =>
 				page.evaluate(() => (window as unknown as { __copied: string[] }).__copied);
 			await expect.poll(async () => (await readCopied()).length).toBe(1);
@@ -291,36 +280,6 @@ test.describe('Start card', () => {
 			expect(copied[0]).not.toContain('old-invite-token');
 		});
 	}
-
-	test('a share sheet that lost the tap copies a freshly checked link on the next tap', async ({
-		page,
-	}) => {
-		const readCalls = await strictBrowser(page);
-		await mockEmptyLists(page, SOLO_BASE);
-		let checks = 0;
-		await page.route(`**${SOLO_BASE}/invites/current`, (route) => {
-			checks++;
-			return route.fallback();
-		});
-		await open(page, SOLO_WG.shareCode);
-		await expect(page.locator('[data-invite-card-link]')).toHaveText(/fixture-invite-token01$/);
-		const share = page.getByRole('button', { name: /^Link teilen: Einladung in / });
-		const loaded = checks;
-		await share.click();
-		await expect(page.getByText('Link geprüft. Tippe nochmal zum Kopieren.')).toBeVisible();
-		expect(await readCalls()).toEqual([]);
-		await share.click();
-		await expect(page.getByText('Einladungslink kopiert')).toBeAttached();
-		// Each tap asked the server; no confirmation was reused.
-		expect(checks - loaded).toBe(2);
-		const calls = await readCalls();
-		expect(calls).toHaveLength(1);
-		expect(calls[0]).toMatchObject({ via: 'copy', inClick: true });
-		expect(calls[0]?.text).toContain('/invite/fixture-invite-token01');
-		// The copy is not for good: the tap after tries the share sheet again.
-		await share.click();
-		await expect(page.getByText('Link geprüft. Tippe nochmal zum Kopieren.')).toBeVisible();
-	});
 
 	test('a link revoked between the taps is not shared while the live update hangs', async ({
 		page,
@@ -340,7 +299,7 @@ test.describe('Start card', () => {
 				},
 			});
 		});
-		// The live channel is up, then its long poll hangs: the revoke reaches the card only
+		// The live channel is up, then its long poll hangs: the revoke reaches the row only
 		// through the tap's own check.
 		let answered = false;
 		await page.route(`**${SOLO_BASE}/changes*`, (route) => {
@@ -349,15 +308,13 @@ test.describe('Start card', () => {
 			return route.fulfill({ json: { data: '0', members: '0', chat: '0' } });
 		});
 		await open(page, SOLO_WG.shareCode);
-		const link = page.locator('[data-invite-card-link]');
-		await expect(link).toHaveText(/old-invite-token-00001$/);
+		await expect(inviteButton(page)).toBeEnabled();
 		await expect.poll(() => answered).toBe(true);
-		const share = page.getByRole('button', { name: /^Link teilen: Einladung in / });
+		const share = inviteButton(page);
 		await share.click();
 		await expect(page.getByText('Link geprüft. Tippe nochmal zum Kopieren.')).toBeVisible();
 		revoked = true;
 		await share.click();
-		await expect(link).toHaveText(/fixture-invite-token01$/);
 		await expect(page.getByText('Neuer Link bereit. Tippe nochmal zum Teilen.')).toBeVisible();
 		await page.waitForTimeout(500);
 		const calls = await readCalls();
@@ -386,14 +343,19 @@ test.describe('Start card', () => {
 			route.fulfill({ json: { data: revoked ? '1' : '0', members: '0', chat: '0' } }),
 		);
 		await open(page, SOLO_WG.shareCode);
-		const link = page.locator('[data-invite-card-link]');
-		await expect(link).toHaveText(/old-invite-token-00001$/);
-		await page.getByRole('button', { name: /^Link teilen: Einladung in / }).click();
+		await expect(inviteButton(page)).toBeEnabled();
+		await inviteButton(page).click();
 		await expect(page.getByText('Link geprüft. Tippe nochmal zum Kopieren.')).toBeVisible();
+		const replaced = page.waitForResponse((r) => r.url().endsWith(`${SOLO_BASE}/invites/current`), {
+			timeout: 2500,
+		});
 		revoked = true;
 		// No reload, focus or visibility change: the live channel alone replaces the link.
-		await expect(link).toHaveText(/fixture-invite-token01$/, { timeout: 2500 });
+		await replaced;
 		expect(await readCalls()).toEqual([]);
+		await inviteButton(page).click();
+		await expect.poll(async () => (await readCalls()).length).toBe(1);
+		expect((await readCalls())[0]?.text).toContain('/invite/fixture-invite-token01');
 	});
 
 	test('a confirmed link that expires before the second tap is not shared', async ({ page }) => {
@@ -420,16 +382,14 @@ test.describe('Start card', () => {
 			});
 		});
 		await open(page, SOLO_WG.shareCode);
-		const link = page.locator('[data-invite-card-link]');
-		await expect(link).toHaveText(/old-invite-token-00001$/);
-		const share = page.getByRole('button', { name: /^Link teilen: Einladung in / });
+		await expect(inviteButton(page)).toBeEnabled();
+		const share = inviteButton(page);
 		await share.click();
 		await expect(page.getByText('Link geprüft. Tippe nochmal zum Kopieren.')).toBeVisible();
 		await page.waitForFunction((at) => Date.now() > at, expiresAt);
 		await share.click({ force: true });
 		await page.waitForTimeout(500);
 		expect(await readCalls()).toEqual([]);
-		await expect(link).toHaveText(/fixture-invite-token01$/, { timeout: 10_000 });
 	});
 
 	test('a link revoked after the last refresh is never shared', async ({ page }) => {
@@ -443,7 +403,7 @@ test.describe('Start card', () => {
 			});
 		});
 		await mockEmptyLists(page, SOLO_BASE);
-		// The card loads the old link; it is revoked on the server, and no refresh runs before the tap.
+		// The row loads the old link; it is revoked on the server, and no refresh runs before the tap.
 		let calls = 0;
 		await page.route(`**${SOLO_BASE}/invites/current`, (route) => {
 			calls++;
@@ -459,12 +419,10 @@ test.describe('Start card', () => {
 			});
 		});
 		await open(page, SOLO_WG.shareCode);
-		const link = page.locator('[data-invite-card-link]');
-		await expect(link).toHaveText(/old-invite-token-00001$/);
-		const copy = page.getByRole('button', { name: 'Einladungslink kopieren' });
+		await expect(inviteButton(page)).toBeEnabled();
+		const copy = inviteButton(page);
 		await copy.click();
 		await expect(page.getByText('Neuer Link bereit. Tippe nochmal zum Teilen.')).toBeVisible();
-		await expect(link).toHaveText(/fixture-invite-token01$/);
 		const readCopied = () =>
 			page.evaluate(() => (window as unknown as { __copied: string[] }).__copied);
 		expect(await readCopied()).toEqual([]);
@@ -484,16 +442,15 @@ test.describe('Start card', () => {
 		});
 		await mockEmptyLists(page, SOLO_BASE);
 		await open(page, SOLO_WG.shareCode);
-		await expect(page.locator('[data-invite-card-link]')).toBeVisible();
-		await page.getByRole('button', { name: 'Einladungslink kopieren' }).click();
+		await inviteButton(page).click();
 		const notice = page.getByText('Teilen fehlgeschlagen');
 		await expect(notice).toBeVisible();
-		// Not just the screen-reader announcement: a real line of text on the card.
+		// Not just the screen-reader announcement: a real line of text in the row.
 		expect((await notice.boundingBox())?.width ?? 0).toBeGreaterThan(20);
 	});
 
 	for (const event of ['visibilitychange', 'focus'] as const) {
-		test(`a join noticed on ${event} swaps the card for the welcome`, async ({ page }) => {
+		test(`a join noticed on ${event} swaps the row for the welcome`, async ({ page }) => {
 			await mockEmptyLists(page, SOLO_BASE);
 			let joined = false;
 			await page.route(`**${SOLO_BASE}/invites/current`, (route) =>
@@ -520,7 +477,7 @@ test.describe('Start card', () => {
 				}),
 			);
 			await open(page, SOLO_WG.shareCode);
-			await expect(page.locator('[data-invite-card-link]')).toBeVisible();
+			await expect(inviteButton(page)).toBeVisible();
 			joined = true;
 			await page.evaluate(
 				(name) => (name === 'focus' ? window : document).dispatchEvent(new Event(name)),
@@ -529,11 +486,11 @@ test.describe('Start card', () => {
 			await expect(
 				page.getByText('Mina ist dabei. Startet mit der ersten Ausgabe oder dem Einkauf.'),
 			).toBeVisible();
-			await expect(page.locator('[data-invite-card-link]')).toHaveCount(0);
+			await expect(inviteButton(page)).toHaveCount(0);
 		});
 	}
 
-	test('a join without a push removes the open card within seconds', async ({ page }) => {
+	test('a join without a push removes the open row within seconds', async ({ page }) => {
 		await mockEmptyLists(page, SOLO_BASE);
 		let joined = false;
 		await page.route(`**${SOLO_BASE}/invites/current`, (route) =>
@@ -544,16 +501,16 @@ test.describe('Start card', () => {
 			route.fulfill({ json: { data: '0', members: joined ? '1' : '0', chat: '0' } }),
 		);
 		await open(page, SOLO_WG.shareCode);
-		await expect(page.locator('[data-invite-card-link]')).toBeVisible();
+		await expect(inviteButton(page)).toBeVisible();
 		// Mina joins on her phone; this tab neither reloads nor changes visibility or focus.
 		joined = true;
-		await expect(page.locator('[data-invite-card-link]')).toHaveCount(0, { timeout: 2500 });
+		await expect(inviteButton(page)).toHaveCount(0, { timeout: 2500 });
 		await expect(
 			page.getByText('Mina ist dabei. Startet mit der ersten Ausgabe oder dem Einkauf.'),
 		).toBeVisible();
 	});
 
-	test('a join without a push removes the card in an idle tab', async ({ page }) => {
+	test('a join without a push removes the row in an idle tab', async ({ page }) => {
 		await page.clock.install();
 		await mockEmptyLists(page, SOLO_BASE);
 		let joined = false;
@@ -585,7 +542,7 @@ test.describe('Start card', () => {
 			route.fulfill({ json: { data: '0', members: joined ? '1' : '0', chat: '0' } }),
 		);
 		await open(page, SOLO_WG.shareCode);
-		await expect(page.locator('[data-invite-card-link]')).toBeVisible();
+		await expect(inviteButton(page)).toBeVisible();
 		// Nobody touches the tab: the list polls have gone idle by the time Mina joins.
 		await page.clock.fastForward('06:00');
 		joined = true;
@@ -593,22 +550,10 @@ test.describe('Start card', () => {
 		await expect(
 			page.getByText('Mina ist dabei. Startet mit der ersten Ausgabe oder dem Einkauf.'),
 		).toBeVisible();
-		await expect(page.locator('[data-invite-card-link]')).toHaveCount(0);
+		await expect(inviteButton(page)).toHaveCount(0);
 	});
 
-	test('a snoozed card leaves a small invite button in its place', async ({ page }) => {
-		await mockEmptyLists(page, SOLO_BASE);
-		await page.addInitScript(({ key, value }) => localStorage.setItem(key, value), {
-			key: SOLO_KEY,
-			value: String(Date.now()),
-		});
-		await open(page, SOLO_WG.shareCode);
-		await expect(page.getByRole('heading', { name: 'So fangt ihr an' })).toBeVisible();
-		await expect(page.locator('[data-invite-card-link]')).toHaveCount(0);
-		await expect(page.getByRole('button', { name: 'Mitbewohner einladen' })).toBeEnabled();
-	});
-
-	test('the card gives way once a second member has joined', async ({ page }) => {
+	test('the row gives way once a second member has joined', async ({ page }) => {
 		await mockEmptyLists(page, SOLO_BASE);
 		await page.route(`**${SOLO_BASE}/invites/current`, (route) =>
 			route.fulfill({ json: { invite: null } }),
@@ -628,10 +573,10 @@ test.describe('Start card', () => {
 		await expect(
 			page.getByText('Mina ist dabei. Startet mit der ersten Ausgabe oder dem Einkauf.'),
 		).toBeVisible();
-		await expect(page.getByRole('button', { name: /^Link teilen: Einladung in / })).toHaveCount(0);
+		await expect(inviteButton(page)).toHaveCount(0);
 	});
 
-	test('a join pushed to the solo member removes the card without a reload', async ({
+	test('a join pushed to the solo member removes the row without a reload', async ({
 		page,
 		browserName,
 	}) => {
@@ -674,7 +619,7 @@ test.describe('Start card', () => {
 		});
 		await cdp.send('ServiceWorker.enable');
 		await open(page, SOLO_WG.shareCode);
-		await expect(page.locator('[data-invite-card-link]')).toBeVisible();
+		await expect(inviteButton(page)).toBeVisible();
 		await expect
 			.poll(() => page.evaluate(() => Boolean(navigator.serviceWorker?.controller)), {
 				timeout: 20_000,
@@ -689,13 +634,17 @@ test.describe('Start card', () => {
 			data: JSON.stringify({ title: 'Mina ist dabei', body: 'Smoke Test WG', url: '/' }),
 		});
 		// Well before the 30-second members poll.
-		await expect(page.locator('[data-invite-card-link]')).toHaveCount(0, { timeout: 5000 });
+		await expect(inviteButton(page)).toHaveCount(0, { timeout: 5000 });
 		await expect(
 			page.getByText('Mina ist dabei. Startet mit der ersten Ausgabe oder dem Einkauf.'),
 		).toBeVisible();
 	});
 
-	test('with a flatmate the card names them and leads to the first entry', async ({ page }) => {
+	test('with a flatmate the welcome names them and leads to the first entry', async ({ page }) => {
+		// The timestamp earlier versions stored for a flat with one member does not hide it.
+		await page.addInitScript((key) => {
+			if (localStorage.getItem(key) === null) localStorage.setItem(key, String(Date.now()));
+		}, `manawg:start-welcome-dismissed:${E2E_EXISTING_WG.id}:${FIXTURE_WG.memberId}`);
 		await mockEmptyLists(page, DUO_BASE);
 		await open(page, FIXTURE_WG.shareCode);
 		await expect(

@@ -466,7 +466,7 @@ test('two active members cannot share a name, even in another case', { skip }, a
 	});
 });
 
-test('the invite card keeps a live link, replaces a dead one and ends with a flatmate', {
+test('the invite row keeps a live link, replaces a dead one and ends with a flatmate', {
 	skip,
 }, async () => {
 	await withFixture(async (f) => {
@@ -494,7 +494,7 @@ test('the invite card keeps a live link, replaces a dead one and ends with a fla
 	});
 });
 
-test('the invite card answers the limit instead of a 21st link', { skip }, async () => {
+test('the invite row answers the limit instead of a 21st link', { skip }, async () => {
 	await withFixture(async (f) => {
 		const live = await f.database.select().from(wgInvites).where(eq(wgInvites.wgId, f.a.id));
 		for (let i = live.length; i < MAX_ACTIVE_INVITES; i++) await f.joinTokenOf('a');
@@ -513,7 +513,7 @@ test('the invite card answers the limit instead of a 21st link', { skip }, async
 	});
 });
 
-test('two invite cards opened at once share one fresh link', { skip }, async () => {
+test('two invite rows opened at once share one fresh link', { skip }, async () => {
 	await withFixture(async (f) => {
 		// A second connection holds SHARE on wg_invites: reads pass, inserts wait. Both requests
 		// park on a lock before they can commit a link, then race once it is released.

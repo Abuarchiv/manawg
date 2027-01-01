@@ -103,23 +103,16 @@ export default {
 			'{name} już tu jest. Zacznijcie od pierwszego wydatku albo rzeczy na liście zakupów.',
 		addExpense: 'Dodaj wydatek',
 	},
-	inviteCard: {
-		later: 'Później',
-		share: 'Udostępnij link',
-		shareLabel: 'Udostępnij link: zaproszenie do mieszkania {wgName}',
-		validUntil: 'Link jest ważny do {date}',
-		sharedOn: 'Udostępniono {date}. Nikt jeszcze nie dołączył.',
+	soloInvite: {
+		text: 'Na razie poza tobą nie ma nikogo w mieszkaniu.',
+		shopping: 'Zaproś współlokatorów, aby też mogli dopisywać rzeczy do listy.',
+		dismiss: 'Ukryj wskazówkę o zaproszeniu',
 		shared: 'Udostępniono zaproszenie',
 		copied: 'Skopiowano link z zaproszeniem',
 		failed: 'Nie udało się udostępnić',
 		checked: 'Link sprawdzony. Stuknij ponownie, aby skopiować.',
 		fresh: 'Nowy link gotowy. Stuknij ponownie, aby udostępnić.',
 		retry: 'Spróbuj ponownie',
-	},
-	soloInvite: {
-		text: 'Na razie poza tobą nie ma nikogo w mieszkaniu.',
-		shopping: 'Zaproś współlokatorów, aby też mogli dopisywać rzeczy do listy.',
-		dismiss: 'Ukryj wskazówkę o zaproszeniu',
 	},
 	invite: {
 		shareFailed: 'Nie udało się udostępnić zaproszenia.',

@@ -96,13 +96,13 @@ Rules:
   entered at registration is `user_metadata.full_name` and prefills the member name.
 - **Invitations**: `wg_invites` (token, 14 days, max 10 uses, revocable). Joining needs a valid
   token (`POST /api/wg/<code>/members` with `inviteToken`); the share code is only an address.
-  While a WG has one active member, the Start card shows its newest link
+  While a WG has one active member, an invite row on the start page and on its lists shares its newest link
   (`POST /api/wg/<code>/invites/current`); once that link has expired, been used up or revoked,
-  opening the card creates a fresh one with the same defaults. Every share asks that endpoint
-  first, so a revoked or used-up link never goes out. While the card is shown in a tab in front,
+  showing the row creates a fresh one with the same defaults. Every share asks that endpoint
+  first, so a revoked or used-up link never goes out. While the row is shown in a tab in front,
   it holds a long poll on the WG's versions (`GET /api/wg/<code>/changes?members=…&data=…`, read
   every second for up to 10 s), so a join or a revoke elsewhere (its audit event moves `data`)
-  updates the card within about a second. No server answer is reused for a later tap. A browser
+  updates the row within about a second. No server answer is reused for a later tap. A browser
   that only opens the share sheet inside the tap itself spends the tap on the check; the next tap
   checks again and copies the link through a `ClipboardItem` started inside that tap, which only
   receives text once its check confirms the link.
@@ -332,16 +332,16 @@ Mutation error copy goes through `mutationError` (`core/http/error-codes.ts`); f
   `https://eu.i.posthog.com`; cookieless, memory persistence, no person profiles, no autocapture
   or session recording. `before_send` allows only `$pageview` and the activation and funnel steps
   (`signup_started`, `signup_submitted`, `signup_confirmed`, `login_completed`, `invite_opened`, `invite_join_clicked`, `invite_join_failed`,
-  `wg_created`, `wg_joined`, `first_expense_created`, `first_shopping_item_added`, `first_chore_completed`, `invite_card_shown`, `invite_card_shared`, `solo_invite_shared`,
-  `invite_card_dismissed`, `invite_step_shown`, `invite_step_shared`, `invite_step_skipped`) and
+  `wg_created`, `wg_joined`, `first_expense_created`, `first_shopping_item_added`, `first_chore_completed`, `solo_invite_shared`,
+  `invite_step_shown`, `invite_step_shared`, `invite_step_skipped`) and
   rebuilds the event without URL or caller
   properties; only the page path goes along, with WG codes and invite tokens replaced by `[code]` /
   `[token]`. The extra properties are the API error code of `invite_join_failed` (lowercase snake
-  case, otherwise `other`), the `method` of `invite_card_shared` and `invite_step_shared`
+  case, otherwise `other`), the `method` of `invite_step_shared`
   (`share`, `copy` or `whatsapp`) and the `method` of `solo_invite_shared` (`share` or `copy`); any
-  other method is sent as `copy`. The invite card on the WG
-  home (`InviteCard.tsx`) counts the same way as the step: a completed share sheet, a copy or a
-  WhatsApp tap, never a cancelled sheet or a failed copy. The invite step after creating a WG (`app/login/InviteStep.tsx`) sends `invite_step_shown`
+  other method is sent as `copy`. The invite row
+  (`SoloInviteRow.tsx`) counts a completed share sheet or a copy, never a cancelled sheet or a
+  failed copy. The invite step after creating a WG (`app/login/InviteStep.tsx`) sends `invite_step_shown`
   once its link is ready, `invite_step_shared` for each completed share sheet, copy (also the share
   sheet's clipboard fallback) or WhatsApp tap, and `invite_step_skipped` when the creator goes to
   the flat without one; a cancelled share sheet or failed copy sends nothing. Showing the QR code

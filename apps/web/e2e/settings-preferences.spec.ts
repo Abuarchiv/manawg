@@ -775,7 +775,9 @@ test.describe('invitations', () => {
 		await page.getByLabel('Per E-Mail einladen').fill('mitbewohner@example.com');
 		await page.getByRole('button', { name: 'Einladung senden' }).click();
 
-		await expect(page.getByText('Einladung ist unterwegs.')).toBeVisible();
+		await expect(
+			page.getByText('Einladung an mitbewohner@example.com ist unterwegs.'),
+		).toBeVisible();
 		await page
 			.getByRole('dialog', { name: 'Einladung' })
 			.getByRole('button', { name: 'Schließen', exact: true })

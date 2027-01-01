@@ -39,6 +39,10 @@ settled.
 ### Changed
 
 - The example amounts shown before signing in are in the visitor's currency where it is a common one.
+- After creating a flat, inviting the others is the first thing on the page, with what it brings:
+  the cleaning rota alternates and expenses are split. Inviting later stays possible.
+- The large invitation on the start page of a flat with one member is gone. The row "Invite
+  flatmates" there shares the link with one tap, as on the lists and in the settings.
 - In a browser tab the mark is larger and plain white, so it stays clear at 16 pixels.
 - Native app 1.2.0: the Android app from manawg.com records in the currency of the flat. It
   is chosen when the flat is created; the admin changes it in the settings of the web app.
@@ -164,6 +168,13 @@ settled.
   zone was renamed, such as India, Vietnam, Ukraine and Argentina. Before, it followed the language.
 - After a reload in the shop, what you ticked off still waits at the input to become an expense. An
   expense entered on the Money page puts it away as well, so nobody pays twice.
+- While an expense is being marked as paid, the question follows a change of its amount instead of
+  ending without a word. An open event or shopping item says so once somebody else has removed it.
+- Marking an expense as paid names what has been paid to the same person since, because a recorded
+  payment leaves the single expense open and the money could be counted twice.
+- The link of a request to swap a chore opens the chore with its button to take it over.
+- After an invitation by email the address is named. If it already had one today, the sheet says to
+  share the link instead.
 - Moving somebody out says which fixed costs pause because of it. A due fixed cost with somebody who
   moved out opens its own page, which says what to do, instead of an expense that cannot be saved.
 - The first visit to the chat starts at the first message since you moved in, with the line above

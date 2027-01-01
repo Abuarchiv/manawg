@@ -65,8 +65,8 @@ export function ExpenseDetailSheet({
 	waiting: boolean;
 	/** Open shares that other expenses and payments already balance out. */
 	offsetShares: ReadonlySet<string>;
-	/** Why a share could not be changed just now. */
-	shareError: { splitId: string; message: string } | null;
+	/** Why the share of a person could not be changed just now; an edit gives the shares new ids. */
+	shareError: { debtorMemberId: string; message: string } | null;
 	/** The order people appear in. */
 	memberIds: readonly string[];
 	memberName: (id: string) => string;
@@ -203,7 +203,11 @@ export function ExpenseDetailSheet({
 											(isPayer ||
 												(split.debtorMemberId === currentMemberId && split.settledAt !== null))
 										}
-										error={shareError?.splitId === split.id ? shareError.message : undefined}
+										error={
+											shareError?.debtorMemberId === split.debtorMemberId
+												? shareError.message
+												: undefined
+										}
 										saving={pendingIds.has(split.id)}
 										disabled={pendingIds.has(split.id) || locked}
 										onAsk={() => onAskSettle(expense, split)}

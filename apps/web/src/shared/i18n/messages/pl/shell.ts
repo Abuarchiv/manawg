@@ -167,10 +167,10 @@ export default {
 		rateLimited: 'Zbyt wiele zaproszeń naraz. Spróbuj ponownie za godzinę.',
 		mailUnavailable: 'Nie udało się wysłać e-maila. Zamiast tego udostępnij link.',
 		failed: 'Nie udało się. Spróbuj ponownie.',
-		duplicate: 'Na ten adres wysłano już dziś zaproszenie.',
+		duplicate: 'Na ten adres wysłano już dziś zaproszenie. Zamiast tego udostępnij link.',
 		unconfirmed:
 			'Zaproszenie prawdopodobnie jest w drodze, ale nie ma potwierdzenia wysłania. Jeśli nie dotrze, udostępnij link z zaproszeniem.',
-		sent: 'Zaproszenie jest w drodze.',
+		sent: 'Zaproszenie na adres {email} jest w drodze.',
 		label: 'Zaproś e-mailem',
 		placeholder: 'imie@example.com',
 		sending: 'Wysyłanie zaproszenia…',

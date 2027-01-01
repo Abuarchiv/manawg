@@ -167,10 +167,10 @@ export default {
 		rateLimited: 'Trop d’invitations à la fois. Réessaie dans une heure.',
 		mailUnavailable: 'Impossible d’envoyer l’e-mail. Partage plutôt le lien.',
 		failed: 'Cela n’a pas fonctionné. Réessaie.',
-		duplicate: 'Cette adresse a déjà reçu une invitation aujourd’hui.',
+		duplicate: 'Cette adresse a déjà reçu une invitation aujourd’hui. Partage plutôt le lien.',
 		unconfirmed:
 			'L’invitation est probablement en route, mais sa remise n’a pas été confirmée. Si elle n’arrive pas, partage le lien d’invitation.',
-		sent: 'L’invitation est en route.',
+		sent: 'L’invitation à {email} est en route.',
 		label: 'Inviter par e-mail',
 		placeholder: 'nom@exemple.fr',
 		sending: 'Envoi de l’invitation…',

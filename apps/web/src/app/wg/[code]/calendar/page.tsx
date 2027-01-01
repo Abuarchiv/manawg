@@ -249,6 +249,7 @@ export default function CalendarPage() {
 				occurrence={editingOccurrence}
 				picture={picture}
 				canEdit={canEditEvent}
+				missing={calendar.editingMissing}
 				actionError={actionError}
 				// A deleted or moved event leaves no row to return to.
 				finalFocus={() => rowRef.current?.isConnected || (headingRef.current ?? true)}

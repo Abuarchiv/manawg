@@ -6,12 +6,10 @@ import { sampleBoundaryContrast } from './support/contrast';
 import {
 	dismissOnboarding,
 	FIXTURE_WG,
-	mockDashboard,
 	mockNoWgs,
 	mockUnreadCount,
 	navigateToFeature,
 	openFromCreateMenu,
-	SOLO_WG,
 	setupMember,
 	skipUnlessFixtures,
 	unfoldDangerZone,
@@ -387,25 +385,6 @@ test.describe('label in name audit', () => {
 		// Without RouteFocusOnNavigate, the just-activated <a> keeps focus because
 		// the shared <main> never remounts across sibling `/wg/[code]/*` routes.
 		await expect(page.locator('#main')).toBeFocused();
-	});
-
-	test('new-WG invite card names the visible action first', async ({ page }) => {
-		await page.addInitScript(() => {
-			Object.defineProperty(navigator, 'share', { value: async () => {}, configurable: true });
-		});
-		// Only a solo WG offers the invitation on the Start card.
-		const soloBase = `/api/wg/${SOLO_WG.shareCode}`;
-		await setupMember(page);
-		await mockDashboard(page, soloBase, emptyDashboard);
-		await mockUnreadCount(page, soloBase);
-
-		await navigateToFeature(page, `/wg/${SOLO_WG.shareCode}`);
-		await dismissOnboarding(page);
-
-		// WCAG 2.5.3 — the accessible name starts with the visible "Link teilen" text.
-		const share = page.getByRole('button', { name: /^Link teilen: Einladung in / });
-		await expect(share).toBeVisible();
-		await expect(share).toContainText('Link teilen');
 	});
 
 	test('subscription pause button names the visible action first, then the subscription', async ({

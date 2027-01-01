@@ -37,6 +37,8 @@ export interface ShoppingRowProps {
 	highlighted: boolean;
 	shareCode: string;
 	canRemove: boolean;
+	/** The sheet of the item opened or closed. */
+	onSheet: (id: string, open: boolean) => void;
 }
 
 /** Second line of a row: what the row waits for, otherwise the amount. */

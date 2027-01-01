@@ -1,5 +1,5 @@
 import { useTranslations } from 'next-intl';
-import type { ReactElement, ReactNode } from 'react';
+import { type ReactElement, type ReactNode, useEffect } from 'react';
 import { Drawer, DrawerContent, DrawerTrigger } from '@/components/ui/drawer';
 import { ShoppingItemForm } from './ShoppingItemForm';
 import type { ShoppingRowProps } from './ShoppingItemTile';
@@ -19,7 +19,8 @@ export function ShoppingItemSheet({
 	children: ReactNode;
 }) {
 	const t = useTranslations('shopping.row');
-	const { item } = row;
+	const { item, onSheet } = row;
+	useEffect(() => onSheet(item.id, open), [onSheet, item.id, open]);
 	return (
 		<Drawer
 			open={open}

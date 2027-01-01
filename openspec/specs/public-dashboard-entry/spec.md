@@ -27,7 +27,7 @@ The app SHALL show its dashboard without login and SHALL provide working navigat
 - **THEN** the selected module's clearly read-only empty state is visible, with an action to create a WG before saving anything
 
 ### Requirement: Contextual welcome block
-The public entry SHALL offer one contextual main action: "Konto erstellen" for signed-out visitors and "WG erstellen" for signed-in accounts without a WG. An invitation SHALL replace it with "Einladung annehmen". A member's WG start SHALL show the welcome block only while the WG is new or has one member, and the member can dismiss it.
+The public entry SHALL offer one contextual main action: "Konto erstellen" for signed-out visitors and "WG erstellen" for signed-in accounts without a WG. An invitation SHALL replace it with "Einladung annehmen". A member's WG start SHALL show the welcome block only while the WG is new and has at least two members, and the member can dismiss it. With one member it SHALL offer the invitation instead.
 
 #### Scenario: Authenticated account without a WG
 - **WHEN** server membership lookup confirms an authenticated account has no active WG
@@ -36,7 +36,7 @@ The public entry SHALL offer one contextual main action: "Konto erstellen" for s
 #### Scenario: Existing member returns
 - **WHEN** a verified account has an active WG membership
 - **THEN** the app opens that WG or offers the account's server-loaded WGs to choose from
-- **AND** the member's WG start shows the welcome block only while the WG is new or has one member
+- **AND** the member's WG start shows the welcome block only while the WG is new and has at least two members
 
 #### Scenario: Membership lookup fails
 - **WHEN** the account's memberships cannot be loaded

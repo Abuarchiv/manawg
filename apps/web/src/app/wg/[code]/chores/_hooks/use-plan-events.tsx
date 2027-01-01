@@ -139,6 +139,7 @@ export function usePlanEvents(dayKeys: readonly string[]) {
 					picture={picture}
 					// Mirrors the API rule: the creator or an admin of the flat.
 					canEdit={editing === null || isAdmin || editing.createdByMemberId === identity.memberId}
+					missing={calendar.editingMissing}
 					actionError={calendar.actionError}
 					// A deleted event has no row to go back to.
 					finalFocus={() =>

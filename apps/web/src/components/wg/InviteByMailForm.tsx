@@ -79,7 +79,7 @@ export function InviteByMailForm({ shareCode, memberId, onSent }: Props) {
 					? t('duplicate')
 					: res.data.status === 'unconfirmed'
 						? t('unconfirmed')
-						: t('sent'),
+						: t('sent', { email: email.trim() }),
 		});
 	}
 
@@ -130,7 +130,7 @@ export function InviteByMailForm({ shareCode, memberId, onSent }: Props) {
 				aria-live="polite"
 				className={cn(
 					// Two lines at once: a message then takes the place of the hint without moving the sheet.
-					'min-h-[2lh] px-5 text-meta text-balance text-muted-foreground',
+					'min-h-[2lh] px-5 text-meta text-balance [overflow-wrap:anywhere] text-muted-foreground',
 					message?.tone === 'error' && 'text-destructive-text',
 					message?.tone === 'ok' && 'text-foreground',
 				)}

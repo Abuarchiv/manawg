@@ -20,7 +20,7 @@ test('expiry, revocation and a used-up counter each end the invitation', () => {
 	assert.equal(inviteStatus({ ...base, useCount: 10 }, NOW), 'exhausted');
 });
 
-test('the invite card needs a fresh link once the newest one is dead', () => {
+test('the invite row needs a fresh link once the newest one is dead', () => {
 	assert.equal(needsFreshInvite(null, NOW), true, 'no invitation yet');
 	assert.equal(needsFreshInvite({ ...base, expiresAt: NOW }, NOW), true, 'expired');
 	assert.equal(needsFreshInvite({ ...base, useCount: 10 }, NOW), true, 'used up');
