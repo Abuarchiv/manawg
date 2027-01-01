@@ -47,7 +47,7 @@ export function fixtureInvitePreview(token: string): InvitePreview | null | unde
 
 /**
  * `POST /api/wg/[code]/invites/current`: a single-member WG's newest fixture invitation is the
- * expired one, so its invite card gets the fresh, joinable link; a WG with flatmates gets none.
+ * expired one, so its invite row gets the fresh, joinable link; a WG with flatmates gets none.
  */
 export function currentInvite(req: NextRequest, fixture: E2EWgFixture): NextResponse {
 	if (fixture.members.length !== 1) return NextResponse.json({ invite: null });

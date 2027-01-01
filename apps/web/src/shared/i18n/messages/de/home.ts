@@ -97,23 +97,16 @@ export default {
 		descriptionRoommateIn: '{name} ist dabei. Startet mit der ersten Ausgabe oder dem Einkauf.',
 		addExpense: 'Ausgabe eintragen',
 	},
-	inviteCard: {
-		later: 'Später',
-		share: 'Link teilen',
-		shareLabel: 'Link teilen: Einladung in {wgName}',
-		validUntil: 'Gilt bis {date}',
-		sharedOn: 'Am {date} geteilt. Noch ist niemand dabei.',
+	soloInvite: {
+		text: 'Du bist noch allein in der WG.',
+		shopping: 'Lade deine Mitbewohner ein, dann können sie auch Sachen auf die Liste setzen.',
+		dismiss: 'Einladungshinweis ausblenden',
 		shared: 'Einladung geteilt',
 		copied: 'Einladungslink kopiert',
 		failed: 'Teilen fehlgeschlagen',
 		checked: 'Link geprüft. Tippe nochmal zum Kopieren.',
 		fresh: 'Neuer Link bereit. Tippe nochmal zum Teilen.',
 		retry: 'Erneut versuchen',
-	},
-	soloInvite: {
-		text: 'Du bist noch allein in der WG.',
-		shopping: 'Lade deine Mitbewohner ein, dann können sie auch Sachen auf die Liste setzen.',
-		dismiss: 'Einladungshinweis ausblenden',
 	},
 	invite: {
 		shareFailed: 'Einladung konnte nicht geteilt werden.',

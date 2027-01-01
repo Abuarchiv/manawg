@@ -9,7 +9,7 @@ import { checkRateLimit, wgWriteLimiter } from '@/core/rate-limit';
 import { invitePath } from '@/core/utils/invite-token';
 
 /**
- * The link on the WG home's invite card, called when the card opens. Only a WG with exactly one
+ * The link behind the invite row of a WG, called when the row is shown. Only a WG with exactly one
  * active member gets one (`invite: null` otherwise): its newest invitation while that still works,
  * else a fresh 14-day one. The sole member may create links anyway, so handing back the token of
  * a link that member's WG holds reveals nothing new.

@@ -60,15 +60,13 @@ export function WgHome() {
 			calendarDayDistance(story.timestamp, Date.now()) === 0,
 	)?.subjects[0];
 
-	// Entries do not make the WG complete: until a second person lives in it, the invitation
-	// stays at the top (until dismissed) instead of vanishing with the first expense.
 	const stillAlone = Boolean(data) && members.filter((member) => member.active).length < 2;
 	const welcome = useStartWelcome();
-	const showsWelcome = (view.isNewWg || stillAlone) && welcome.visible;
+	const showsWelcome = view.isNewWg && welcome.visible;
 
-	// The stage above already asks for one of them: the welcome for the invitation or the first
-	// expense, without it for the cleaning rota.
-	const onStage = showsWelcome ? (stillAlone ? 'invite' : 'expense') : 'chore';
+	// The stage above already asks for one of them: the welcome for the first expense, without it
+	// for the cleaning rota.
+	const onStage = showsWelcome ? 'expense' : 'chore';
 	const started = {
 		chore: view.hasPlan,
 		shopping: data?.setup.hasShoppingItem,
@@ -108,7 +106,7 @@ export function WgHome() {
 					<StoryTray
 						activity={data.activity}
 						replies={replies}
-						// Alone, the welcome or the row below already asks for the first flatmate.
+						// Alone, the row below already asks for the first flatmate.
 						invites={view.isNewWg && !stillAlone}
 					/>
 				}
@@ -132,7 +130,7 @@ export function WgHome() {
 						retryLabel={t('reload')}
 					/>
 				)}
-				{stillAlone && !showsWelcome && <SoloInviteRow />}
+				{stillAlone && <SoloInviteRow />}
 				{(!view.isNewWg || data.setup.hasAnnouncement) && (
 					<WgFeed wgBaseHref={wgBaseHref} told={told} lastSeen={lastSeen} replies={replies} />
 				)}
