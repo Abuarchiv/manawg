@@ -9,8 +9,13 @@ import {
 	routeTemplate,
 	stackFrames,
 	startTelemetry,
+	trackInviteOpened,
+	trackScreen,
 	trackWrite,
 } from '~/lib/telemetry';
+
+/** What every event says about the app and the device; the others belong to one event. */
+const isContext = (name: string) => !['$pathname', 'feature', 'action'].includes(name);
 
 test('a screen is named by its route, never by a value', () => {
 	assert.equal(routeTemplate(['(tabs)']), '/');
@@ -80,6 +85,13 @@ test('what leaves the phone carries no address, message or repeated write', asyn
 	assert.match(sent[1]?.body ?? '', /"feature":"shopping","action":"complete"/);
 	trackWrite('POST', '/api/wg/ABC123/chat/read', {});
 	assert.equal(sent.length, 2);
+
+	trackScreen(['invite', '[token]']);
+	trackInviteOpened();
+	const opened = JSON.parse(sent.splice(2)[1]?.body ?? '');
+	const { $pathname, ...rest } = opened.properties;
+	assert.deepEqual([opened.event, $pathname], ['invite_opened', '/invite/[token]']);
+	assert.deepEqual(Object.keys(rest), Object.keys(properties).filter(isContext));
 
 	const error = new Error('Mina owes 5');
 	const first = reportError(error, true);

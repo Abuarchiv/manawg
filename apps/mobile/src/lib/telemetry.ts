@@ -222,6 +222,11 @@ export function trackFailure(path: string, code: string): void {
 	if (step) capture('auth_failed', { step, code: safeCode(code) });
 }
 
+/** For an invitation somebody sees, a dead link included; the link itself stays on the phone. */
+export function trackInviteOpened(): void {
+	capture('invite_opened');
+}
+
 /** For an invitation that did not lead into the flat. */
 export function trackJoinFailed(code: string): void {
 	capture('invite_join_failed', { code: safeCode(code) });

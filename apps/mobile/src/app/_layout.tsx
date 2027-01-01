@@ -137,7 +137,11 @@ function Navigation() {
 	// A guest of an invitation signed up and comes back to it, also after the app was closed.
 	useEffect(() => {
 		if (!signedIn) return;
-		void takePendingInvite().then((token) => token && router.navigate(`/invite/${token}`));
+		void takePendingInvite().then(
+			(token) =>
+				token &&
+				router.navigate({ pathname: '/invite/[token]', params: { token, returning: '1' } }),
+		);
 	}, [signedIn, router]);
 
 	if (outdated) return <UpdateRequired />;
