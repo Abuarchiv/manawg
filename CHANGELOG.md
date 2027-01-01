@@ -48,25 +48,6 @@ settled.
   is chosen when the flat is created; the admin changes it in the settings of the web app.
   Earlier versions record in euros only, so they now ask for the update before they go on.
 - Dark mode is chosen in one row of the settings, like the language, instead of from three pictures.
-- Native app, with the version after next:
-  - The chat is the fifth tab: write, answer, mention, react, edit, delete and report, with the
-    number of unread messages on the tab. What you write without a connection waits and goes out by
-    itself, also after a restart. Photos are shown but still sent from the web app.
-  - Chat notifications reach the phone, for every message, only for mentions or not at all, chosen
-    under "Flat and account". Earlier versions of the app are not notified about the chat.
-  - The noticeboard is on the start page: write a post, also from a template, pin, edit and remove
-    it, take on what somebody asks for, answer, and tick off what you have read. A request to
-    swap a chore hands the chore over right there. Its notifications reach the phone as well and
-    open the post.
-  - The calendar is part of the plan: events stand between the chores of their day, and "Calendar"
-    opens the month. Add, change and remove an event, a series as a whole or only one of its dates;
-    a day or time in the title is taken over. The next events are on the start page, and their
-    notifications and reminders reach the phone.
-  - Whoever goes away enters it below the plan, with the days and a reason. The app then asks who
-    takes the own chores that fall due meanwhile. A tap on an absence changes it. The plan and the
-    calendar say who is away, and a chore of somebody who is away can be taken over.
-  - A tap on the tab that is already open goes back to the top of the page, in the chat to the newest
-    message.
 - The web app says less at once:
   - Supplies that run low say "All on the list" once instead of in every row, and a plain number
     counts pieces.
@@ -123,6 +104,24 @@ settled.
   - About 45 wordings in the nine languages are corrected, and the field to answer a story has a
     shorter hint that fits.
 - Native app, with its next version:
+  - The chat is the fifth tab: write, answer, mention, react, edit, delete and report, with the
+    number of unread messages on the tab. What you write without a connection waits and goes out by
+    itself, also after a restart. Photos are shown but still sent from the web app.
+  - Chat notifications reach the phone, for every message, only for mentions or not at all, chosen
+    under "Flat and account". Earlier versions of the app are not notified about the chat.
+  - The noticeboard is on the start page: write a post, also from a template, pin, edit and remove
+    it, take on what somebody asks for, answer, and tick off what you have read. A request to
+    swap a chore hands the chore over right there. Its notifications reach the phone as well and
+    open the post.
+  - The calendar is part of the plan: events stand between the chores of their day, and "Calendar"
+    opens the month. Add, change and remove an event, a series as a whole or only one of its dates;
+    a day or time in the title is taken over. The next events are on the start page, and their
+    notifications and reminders reach the phone.
+  - Whoever goes away enters it below the plan, with the days and a reason. The app then asks who
+    takes the own chores that fall due meanwhile. A tap on an absence changes it. The plan and the
+    calendar say who is away, and a chore of somebody who is away can be taken over.
+  - A tap on the tab that is already open goes back to the top of the page, in the chat to the newest
+    message.
   - Days follow the time zone of the flat.
   - The plan shows one week at a time and moves to the next or last one. What is done stays in its
     week, later rounds of a chore are shown as well, and a free day offers to add a chore for it.
@@ -176,7 +175,7 @@ settled.
   - With large text, who paid an expense wraps instead of running out of the screen.
   - A quick double tap opens a sheet once. The shopping item with a name that is on the list already
     marks the name, not the amount.
-- Native app, with the version after that: fixed costs such as rent and electricity. The money page
+- Native app, with its next version: fixed costs such as rent and electricity. The money page
   leads to them; they can be added, changed, paused and deleted, and split evenly, by weight or by
   amount. One that is due on the start page opens from there.
   Whoever moves in later is taken into them from one sheet, and an expense you enter every month is
