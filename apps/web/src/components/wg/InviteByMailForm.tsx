@@ -4,7 +4,6 @@ import { useTranslations } from 'next-intl';
 import { type FormEvent, useEffect, useId, useRef, useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Spinner } from '@/components/ui/spinner';
-import { rememberInviteShared } from '@/components/wg/invite-share';
 import { NETWORK_ERROR_CODE } from '@/core/http/error-codes';
 import { apiFetch } from '@/core/infra/api-client';
 import { cn } from '@/shared/lib/cn';
@@ -72,7 +71,6 @@ export function InviteByMailForm({ shareCode, memberId, onSent }: Props) {
 			return;
 		}
 		setEmail('');
-		if (res.data.status !== 'duplicate') rememberInviteShared(memberId);
 		onSent?.();
 		setMessage({
 			tone: 'ok',

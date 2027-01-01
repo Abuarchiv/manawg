@@ -767,12 +767,6 @@ test.describe('invitations', () => {
 		await expect(
 			page.getByText('Einladung an mitbewohner@example.com ist unterwegs.'),
 		).toBeVisible();
-		// The card on the start page names the day from this.
-		const sharedAt = await page.evaluate(
-			(id) => localStorage.getItem(`manawg:invite-shared:${id}`),
-			FIXTURE_WG.memberId,
-		);
-		expect(sharedAt).toBeTruthy();
 		await page
 			.getByRole('dialog', { name: 'Einladung' })
 			.getByRole('button', { name: 'Schließen', exact: true })

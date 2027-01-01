@@ -102,23 +102,16 @@ export default {
 			'{name} ya está dentro. Empezad con el primer gasto o la primera compra.',
 		addExpense: 'Añadir gasto',
 	},
-	inviteCard: {
-		later: 'Más tarde',
-		share: 'Compartir enlace',
-		shareLabel: 'Compartir enlace: invitación a {wgName}',
-		validUntil: 'El enlace vale hasta el {date}',
-		sharedOn: 'Compartido el {date}. Todavía no se ha unido nadie.',
+	soloInvite: {
+		text: 'Todavía no vive nadie más en el piso.',
+		shopping: 'Invita a tus compañeros de piso para que también puedan añadir cosas a la lista.',
+		dismiss: 'Ocultar el aviso de invitación',
 		shared: 'Invitación compartida',
 		copied: 'Enlace de invitación copiado',
 		failed: 'No se pudo compartir',
 		checked: 'Enlace comprobado. Toca otra vez para copiarlo.',
 		fresh: 'Nuevo enlace listo. Toca otra vez para compartir.',
 		retry: 'Reintentar',
-	},
-	soloInvite: {
-		text: 'Todavía no vive nadie más en el piso.',
-		shopping: 'Invita a tus compañeros de piso para que también puedan añadir cosas a la lista.',
-		dismiss: 'Ocultar el aviso de invitación',
 	},
 	invite: {
 		shareFailed: 'No se pudo compartir la invitación.',

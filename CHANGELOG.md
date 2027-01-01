@@ -24,6 +24,10 @@ settled.
 
 ### Changed
 
+- After creating a flat, inviting the others is the first thing on the page, with what it brings:
+  the cleaning rota alternates and expenses are split. Inviting later stays possible.
+- The large invitation on the start page of a flat with one member is gone. The row "Invite
+  flatmates" there shares the link with one tap, as on the lists and in the settings.
 - In a browser tab the mark is larger and plain white, so it stays clear at 16 pixels.
 - Native app 1.2.0: the Android app from manawg.com records in the currency of the flat. It
   is chosen when the flat is created; the admin changes it in the settings of the web app.
@@ -143,7 +147,7 @@ settled.
   payment leaves the single expense open and the money could be counted twice.
 - The link of a request to swap a chore opens the chore with its button to take it over.
 - After an invitation by email the address is named. If it already had one today, the sheet says to
-  share the link instead. The card on the start page then names the day, as it did for its own link.
+  share the link instead.
 - Moving somebody out says which fixed costs pause because of it. A due fixed cost with somebody who
   moved out opens its own page, which says what to do, instead of an expense that cannot be saved.
 - The first visit to the chat starts at the first message since you moved in, with the line above

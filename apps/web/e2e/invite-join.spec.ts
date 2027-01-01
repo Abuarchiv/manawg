@@ -24,7 +24,6 @@ test.describe('invitation link', () => {
 		await page.getByRole('button', { name: 'WG erstellen', exact: true }).click();
 		const { url: link } = (await (await inviteResponse).json()) as { url: string };
 		expect(link).toMatch(/\/invite\/[A-Za-z0-9_-]{22}$/);
-		await expect(page.getByText('(Der Link gilt 14 Tage.)')).toBeVisible({ timeout: 30_000 });
 		await expect(page.getByRole('button', { name: 'Einladungslink kopieren' })).toBeEnabled();
 
 		await page.goto(link);
@@ -100,6 +99,18 @@ test.describe('invitation link', () => {
 			1,
 		);
 		await expect(page.getByRole('button', { name: 'Einladungslink kopieren' })).toBeEnabled();
+		// Sending leads, and inviting later stays in sight on a small phone.
+		await page.setViewportSize({ width: 320, height: 568 });
+		const send = page
+			.getByRole('button', { name: 'Mitbewohner einladen', exact: true })
+			.or(page.getByRole('link', { name: /^Per WhatsApp teilen/ }));
+		const later = page.getByRole('button', { name: 'Später einladen', exact: true });
+		await expect(send).toBeInViewport({ ratio: 1 });
+		await expect(later).toBeInViewport({ ratio: 1 });
+		const [sendBox, laterBox] = [await send.boundingBox(), await later.boundingBox()];
+		if (!sendBox || !laterBox) throw new Error('both actions are laid out');
+		expect(sendBox.y + sendBox.height).toBeLessThan(laterBox.y);
+		expect(sendBox.width).toBeGreaterThan(laterBox.width);
 
 		// After the reload the account lists the new WG; the invite step must come back.
 		await page.route('**/api/wg/mine', (route) =>
