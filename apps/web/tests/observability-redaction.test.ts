@@ -114,6 +114,15 @@ test('Sentry strips personal data and WG codes from error events', async () => {
 	assert.equal(navigationBreadcrumb?.data?.body, undefined);
 	assert.equal(navigationBreadcrumb?.message, undefined);
 
+	for (const endpoint of [
+		'https://fcm.googleapis.com/fcm/send/dA1:APA91bDevice',
+		'https://web.push.apple.com/QOyl-Device',
+		'https://updates.push.services.mozilla.com/wpush/v2/Device',
+	]) {
+		const request = sanitizeSentryBreadcrumb({ category: 'http', data: { url: endpoint } });
+		assert.equal(request?.data?.url, new URL(endpoint).origin);
+	}
+
 	const calendarUrl =
 		'https://manawg.com/api/calendar/calendar-id/calendar-token?download=private#fragment';
 	assert.equal(
@@ -427,6 +436,7 @@ test('a route path that is not a plain template is not logged', () => {
 	try {
 		captureException(new Error('x'), { routePath: '/wg/abc 123?token=secret' });
 		captureException(new Error('x'), { routePath: 'wg/[code]' });
+		captureException(new Error('x'), { routePath: '/wg/ABC123/expenses' });
 		captureException(new Error('x'), { routePath: `/${'a'.repeat(200)}` });
 
 		assert.equal(JSON.stringify(calls).includes('routePath'), false);
@@ -595,4 +605,190 @@ test('notification events, offline pages and dashboard query labels survive tag 
 		});
 	assert.ok(pages.length > 0);
 	for (const page of pages) assert.ok(SAFE_TAG_VALUES.page?.has(page), page);
+});
+
+test('an error is described by fixed words and codes, through causes and aggregates', async () => {
+	const { diagnose } = await import('../src/core/infra/error-reason.ts');
+	const failed = (cause: unknown) =>
+		new Error('Failed query: select * from wg_members where id = $1', { cause });
+	const coded = (message: string, code: string) => Object.assign(new Error(message), { code });
+
+	assert.deepEqual(diagnose(failed(coded('duplicate key value', '23505'))), {
+		reason: 'db-constraint',
+		dbCode: '23505',
+	});
+	assert.deepEqual(diagnose(failed(coded('password authentication failed', '28P01'))), {
+		reason: 'db-auth',
+		dbCode: '28P01',
+	});
+	assert.deepEqual(diagnose(coded('current transaction is aborted', '25P02')), {
+		reason: 'db-other',
+		dbCode: '25P02',
+	});
+	assert.deepEqual(diagnose(coded('Tenant or user not found', 'XX000')), {
+		reason: 'db-auth',
+		dbCode: 'XX000',
+	});
+	assert.deepEqual(diagnose(failed(coded('connect ECONNREFUSED 10.0.0.1', 'ECONNREFUSED'))), {
+		reason: 'db-connection',
+		sysCode: 'ECONNREFUSED',
+	});
+	assert.deepEqual(diagnose(new AggregateError([coded('write EPIPE', 'EPIPE')], '')), {
+		sysCode: 'EPIPE',
+	});
+	for (const [message, reason] of [
+		['Failed query: select 1', 'db-other'],
+		['Failed to fetch dynamically imported module: https://x/y.js', 'chunk-load'],
+		['Failed to register a ServiceWorker for scope', 'sw-register'],
+		['Minified React error #418; visit https://react.dev/errors/418', 'react-418'],
+		["Hydration failed because the server rendered HTML didn't match", 'hydration'],
+		["Failed to execute 'insertBefore' on 'Node': not a child of this node.", 'dom-mutation'],
+		['The operation timed out.', 'timeout'],
+		['Load failed', 'network'],
+		['Alice owes Bob 12 euros', undefined],
+	]) {
+		assert.equal(diagnose(new Error(message)).reason, reason, message);
+	}
+	assert.equal(diagnose(undefined).reason, undefined);
+});
+
+test('the reason replaces the redacted message and becomes a tag', async () => {
+	const { beforeSendError, sanitizeSentryEvent } = await import(
+		'../src/core/infra/sentry-privacy.ts'
+	);
+	const cause = Object.assign(new Error('duplicate key value for alice@example.com'), {
+		code: '23505',
+	});
+	const event = sanitizeSentryEvent<Record<string, unknown>>(
+		{
+			exception: {
+				values: [
+					{ type: 'Error', value: cause.message },
+					{ type: 'Error', value: 'Failed query: insert into alice' },
+				],
+			},
+			tags: { dbCode: 'alice', reason: 'alice', sysCode: 'alice' },
+		},
+		{ originalException: new Error('Failed query: insert into alice', { cause }) },
+	);
+	assert.deepEqual(event.tags, { reason: 'db-constraint', dbCode: '23505' });
+	assert.deepEqual(event.fingerprint, ['{{ default }}', 'db-constraint']);
+	assert.doesNotMatch(JSON.stringify(event), /alice/);
+
+	// With frames Sentry groups by itself; an unknown message stays redacted.
+	const framed = sanitizeSentryEvent<Record<string, unknown>>({
+		exception: {
+			values: [{ type: 'Error', value: 'private words', stacktrace: { frames: [{}] } }],
+		},
+	});
+	assert.deepEqual(framed.exception, {
+		values: [{ type: 'Error', value: '[redacted]', stacktrace: { frames: [{}] } }],
+	});
+	assert.equal(framed.fingerprint, undefined);
+
+	const blocked = new Error('Service Worker registration blocked by Playwright');
+	assert.equal(beforeSendError({}, { originalException: blocked }), null);
+});
+
+test('transactions keep route, method, status and parametrised SQL, nothing else', async () => {
+	const { sanitizeTransaction, tracesSampler } = await import(
+		'../src/core/infra/sentry-tracing.ts'
+	);
+	const transaction = {
+		type: 'transaction',
+		transaction: 'GET /wg/private-code/expenses?invite=private',
+		request: { url: 'https://app.example/wg/private-code', headers: { cookie: 'private' } },
+		user: { ip_address: '10.0.0.1' },
+		tags: { code: 'private' },
+		sdkProcessingMetadata: { dynamicSamplingContext: { transaction: 'private' } },
+		contexts: {
+			trace: {
+				trace_id: 't',
+				span_id: 'root',
+				data: {
+					'http.request.method': 'GET',
+					'http.response.status_code': 200,
+					'next.route': '/wg/[code]/expenses',
+					'http.target': '/wg/private-code/expenses?invite=private',
+					'user_agent.original': 'private agent',
+					'client.address': '10.0.0.1',
+				},
+			},
+		},
+		spans: [
+			{
+				span_id: 'db',
+				op: 'db',
+				description: "select * from wg where code = 'private' and id = $1 limit 1",
+				data: { 'db.system.name': 'postgresql', 'db.query.parameter.0': 'private' },
+			},
+			{
+				span_id: 'out',
+				op: 'http.client',
+				description: 'GET https://project.example/rest/private?code=private',
+				data: {
+					'http.request.method': 'GET',
+					'url.full': 'https://project.example/rest/private?code=private',
+				},
+			},
+		],
+	};
+	const clean = sanitizeTransaction<Record<string, unknown>>(transaction);
+	const text = JSON.stringify(clean);
+	assert.doesNotMatch(text, /private|10\.0\.0\.1/);
+	assert.equal(clean?.transaction, 'GET /wg/[code]/expenses');
+	assert.match(text, /select \* from wg where code = \? and id = \$1 limit \?/);
+	assert.match(text, /GET https:\/\/project\.example"/);
+	assert.match(text, /"http\.response\.status_code":200/);
+
+	// The proxy and static responses have no route template; their paths are concrete.
+	assert.equal(
+		sanitizeTransaction({
+			transaction: 'middleware GET',
+			contexts: { trace: { data: { 'http.target': '/wg/private-code' } } },
+		}),
+		null,
+	);
+
+	assert.equal(tracesSampler({ name: 'GET /api/health' }), 0);
+	assert.equal(tracesSampler({ name: 'GET', attributes: { 'http.target': '/api/health' } }), 0);
+	assert.equal(tracesSampler({ name: 'GET /api/wg/[code]' }), 0.2);
+});
+
+test('stack frames lose page addresses but keep the script paths source maps need', async () => {
+	const { sanitizeSentryEvent } = await import('../src/core/infra/sentry-privacy.ts');
+	const chunk = 'https://app.example.org/_next/static/chunks/app/wg/%5Bcode%5D/page.js';
+	const frames = [
+		{ filename: '/wg/ABC123?token=secret', abs_path: 'https://app.example.org/invite/s3cr3t#x' },
+		{ filename: `${chunk}?dpl=1`, abs_path: chunk },
+	];
+	sanitizeSentryEvent({ exception: { values: [{ type: 'Error', stacktrace: { frames } }] } });
+	assert.deepEqual(frames, [
+		{ filename: '/wg/[redacted]', abs_path: 'https://app.example.org/invite/[redacted]' },
+		{ filename: chunk, abs_path: chunk },
+	]);
+});
+
+test('every route of the app passes as a tag, an address with a code or token does not', async () => {
+	const { isSafeTag } = await import('../src/core/infra/sentry-privacy.ts');
+	const app = fileURLToPath(new URL('../src/app', import.meta.url));
+	for (const file of readdirSync(app, { recursive: true, encoding: 'utf8' })) {
+		if (!/(^|\/)(page|route)\.tsx?$/.test(file)) continue;
+		const route = `/${file.replace(/\.tsx?$/, '')}`;
+		assert.ok(isSafeTag('routePath', route), route);
+	}
+	for (const path of ['/wg/ABC123/expenses', '/invite/x9Kd', '/api/wg/7f7b7e14-ae2a']) {
+		assert.equal(isSafeTag('routePath', path), false, path);
+	}
+});
+
+test('a label with an address, even a masked one, does not reach Sentry', async (t) => {
+	const Sentry = await import('@sentry/nextjs');
+	const { logApiError } = await import('../src/core/infra/observability.ts');
+	t.mock.method(console, 'error', () => {});
+	const sent = t.mock.method(Sentry.logger, 'error', () => {});
+	logApiError('[mail] welcome to l***@example.org failed', new Error('x'));
+	logApiError('[mail] welcome failed', new Error('x'));
+	const labels = sent.mock.calls.map((call) => (call.arguments[1] as { label: string }).label);
+	assert.deepEqual(labels, ['[redacted]', '[mail] welcome failed']);
 });

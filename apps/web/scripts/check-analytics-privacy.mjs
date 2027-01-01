@@ -2,12 +2,10 @@ import assert from 'node:assert/strict';
 import { readdir, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import vm from 'node:vm';
-import { transformSync } from 'esbuild';
+import { run, secret, userAgent, uuid } from './analytics-fake-browser.mjs';
 
 const root = new URL('../src/', import.meta.url);
-const [instrumentation, createFlow, joinFlow, invitePage, pwa] = await Promise.all([
-	readFile(new URL('instrumentation-client.ts', root), 'utf8'),
+const [createFlow, joinFlow, invitePage, pwa] = await Promise.all([
 	readFile(new URL('app/login/use-create-wg.ts', root), 'utf8'),
 	readFile(new URL('app/invite/[token]/use-invite-join.ts', root), 'utf8'),
 	readFile(new URL('app/invite/[token]/InviteClient.tsx', root), 'utf8'),
@@ -15,63 +13,15 @@ const [instrumentation, createFlow, joinFlow, invitePage, pwa] = await Promise.a
 ]);
 const onboarding = createFlow + joinFlow;
 
-// CommonJS with import() turned into require(), so the vm context below can stub each module.
-const compiled = transformSync(instrumentation, {
-	loader: 'ts',
-	format: 'cjs',
-	target: 'es2022',
-	supported: { 'dynamic-import': false },
-}).code;
-
-async function initialize(
-	env,
-	failImport = false,
-	failInit = false,
-	location = {},
-	webdriver = false,
-) {
-	const calls = [];
-	let imports = 0;
-	vm.runInNewContext(
-		compiled,
-		{
-			Date,
-			window: {
-				location: { hostname: 'app.manawg.com', pathname: `/wg/${secret}/expenses`, ...location },
-			},
-			navigator: { userAgent: 'ManaWG-privacy-check', webdriver },
-			exports: {},
-			process: { env },
-			console: { warn() {}, error() {} },
-			require(name) {
-				if (name === '@/core/infra/sentry') return { __esModule: true, initializeSentry() {} };
-				assert.equal(name, 'posthog-js');
-				imports++;
-				if (failImport) throw new Error('provider blocked');
-				return {
-					__esModule: true,
-					default: {
-						init(key, config) {
-							if (failInit) throw new Error('initialization failed');
-							calls.push({ key, config });
-						},
-					},
-				};
-			},
-		},
-		{ timeout: 1000 },
-	);
-	await new Promise(setImmediate);
-	return { calls, imports };
-}
-
-const secret = 'private-household-content';
 // Activation and funnel steps beyond $pageview. Only invite_join_failed (a code),
-// invite_card_shared and invite_step_shared (a share method) carry a property.
+// auth_failed (a step and a code), invite_card_shared and invite_step_shared (a share method) carry a property.
 const PRODUCT_EVENTS = [
 	'wg_created',
 	'wg_joined',
 	'signup_started',
+	'signup_form_used',
+	'google_started',
+	'auth_failed',
 	'signup_submitted',
 	'signup_confirmed',
 	'login_completed',
@@ -88,88 +38,96 @@ const PRODUCT_EVENTS = [
 	'invite_step_shown',
 	'invite_step_shared',
 	'invite_step_skipped',
+	'invite_sheet_shared',
+	'invite_share_cancelled',
 ];
 // The share methods each share event may report.
 const SHARE_METHODS = {
-	invite_card_shared: ['share', 'copy', 'whatsapp'],
+	invite_card_shared: ['share', 'copy', 'whatsapp', 'qr'],
 	solo_invite_shared: ['share', 'copy'],
-	invite_step_shared: ['share', 'copy', 'whatsapp'],
+	invite_sheet_shared: ['share', 'copy'],
+	invite_step_shared: ['share', 'copy', 'whatsapp', 'qr'],
 };
 const env = {
 	NODE_ENV: 'production',
 	NEXT_PUBLIC_POSTHOG_KEY: 'phc_privacy_test',
 	NEXT_PUBLIC_POSTHOG_HOST: 'https://eu.i.posthog.com',
+	NEXT_PUBLIC_APP_VERSION: '1.2.3',
 };
-const { calls, imports } = await initialize(env);
-assert.equal(imports, 1);
-assert.equal(calls.length, 1);
-assert.equal(calls[0].key, env.NEXT_PUBLIC_POSTHOG_KEY);
-const { config } = calls[0];
-for (const [name, expected] of Object.entries({
-	api_host: env.NEXT_PUBLIC_POSTHOG_HOST,
-	cookieless_mode: 'always',
-	persistence: 'memory',
-	person_profiles: 'never',
-	autocapture: false,
-	disable_session_recording: true,
-	disable_surveys: true,
-	advanced_disable_flags: true,
-	capture_exceptions: false,
-	capture_pageleave: false,
-	capture_pageview: 'history_change',
-}))
-	assert.equal(config[name], expected, `unsafe privacy setting: ${name}`);
+const common = {
+	$cookieless_mode: true,
+	$process_person_profile: false,
+	$host: 'app.manawg.com',
+	$pathname: '/wg/[code]/expenses',
+	$raw_user_agent: userAgent,
+	$browser: 'Safari',
+	$os: 'iOS',
+	$device_type: 'Mobile',
+	surface: 'browser',
+	locale: 'en',
+	app_version: '1.2.3',
+};
+const hostile = {
+	email: secret,
+	$set: { email: secret },
+	$current_url: `https://app.manawg.com/wg/${secret}?code=${secret}`,
+	$pathname: `/wg/${secret}`,
+	$raw_user_agent: secret,
+	distinct_id: secret,
+	title: secret,
+	url: secret,
+};
+const source = {
+	referrer: `https://www.google.com/search?q=${secret}`,
+	location: { search: `?utm_source=hn&ref=${secret}@example.com&code=${secret}` },
+};
+const campaign = { $referring_domain: 'www.google.com', utm_source: 'hn' };
 
-assert.equal(typeof config.before_send, 'function');
-assert.equal(config.before_send(null), null);
-const uuid = '12345678-1234-4234-8234-123456789abc';
-const timestamp = new Date('2026-09-03T00:00:00.000Z');
-for (const event of ['$pageview', ...PRODUCT_EVENTS]) {
-	const cleaned = config.before_send({
-		uuid,
+// The first load is one page view, sent at once, with the referring domain and campaign tags.
+const app = run(env, source);
+assert.equal(app.sent.length, 1);
+assert.deepEqual(app.sent[0], {
+	url: 'https://eu.i.posthog.com/i/v0/e/',
+	api_key: env.NEXT_PUBLIC_POSTHOG_KEY,
+	event: '$pageview',
+	uuid,
+	timestamp: app.sent[0].timestamp,
+	distinct_id: '$posthog_cookieless',
+	properties: { ...common, ...campaign },
+});
+assert.ok(Number.isFinite(Date.parse(app.sent[0].timestamp)));
+
+// The way back from the Google sign-in is not where a visitor came from.
+const signedIn = run(env, { referrer: 'https://accounts.google.com/' });
+assert.equal(signedIn.sent[0].properties.$referring_domain, undefined);
+
+// Every funnel event carries only the fixed properties and where the visit came from.
+for (const event of PRODUCT_EVENTS) {
+	app.sent.length = 0;
+	app.capture(event, hostile);
+	assert.deepEqual(
+		app.sent.map((body) => [body.event, body.properties]),
+		[
+			[
+				event,
+				{
+					...common,
+					...campaign,
+					...(['invite_join_failed', 'auth_failed'].includes(event) ? { code: 'other' } : {}),
+					...(event in SHARE_METHODS ? { method: 'copy' } : {}),
+				},
+			],
+		],
 		event,
-		timestamp,
-		$set: { email: secret },
-		$set_once: { name: secret },
-		$unset: [secret],
-		extra: secret,
-		properties: {
-			$host: secret,
-			$raw_user_agent: secret,
-			$cookieless_mode: false,
-			$process_person_profile: true,
-			token: secret,
-			distinct_id: secret,
-			$session_id: secret,
-			$device_id: secret,
-			$current_url: `https://app.manawg.com/wg/${secret}?code=${secret}`,
-			$pathname: `/wg/${secret}`,
-			$referrer: secret,
-			title: secret,
-			$initial_current_url: secret,
-			$prev_pageview_pathname: secret,
-			$set: { email: secret },
-			$set_once: { name: secret },
-			nested: { content: secret },
-		},
-	});
-	assert.ok(cleaned.timestamp instanceof Date);
-	assert.deepEqual(JSON.parse(JSON.stringify(cleaned)), {
-		uuid,
-		event,
-		timestamp: timestamp.toISOString(),
-		properties: {
-			token: env.NEXT_PUBLIC_POSTHOG_KEY,
-			distinct_id: '$posthog_cookieless',
-			$cookieless_mode: true,
-			$process_person_profile: false,
-			$host: 'app.manawg.com',
-			$pathname: '/wg/[code]/expenses',
-			$raw_user_agent: 'ManaWG-privacy-check',
-			...(event === 'invite_join_failed' ? { code: 'other' } : {}),
-			...(event in SHARE_METHODS ? { method: 'copy' } : {}),
-		},
-	});
+	);
+}
+/** The properties one capture sends beyond the common ones. */
+function own(event, properties) {
+	app.sent.length = 0;
+	app.capture(event, properties);
+	const extra = { ...app.sent[0].properties };
+	for (const key of [...Object.keys(common), ...Object.keys(campaign)]) delete extra[key];
+	return JSON.parse(JSON.stringify(extra));
 }
 // A failure code is forwarded when it is a plain API code; anything else (an address, free text) becomes 'other'.
 for (const [code, expected] of [
@@ -183,53 +141,93 @@ for (const [code, expected] of [
 	[42, 'other'],
 	[undefined, 'other'],
 ]) {
-	const cleaned = config.before_send({
-		uuid,
-		event: 'invite_join_failed',
-		timestamp,
-		properties: { code, email: secret, name: secret },
-	});
-	assert.equal(cleaned.properties.code, expected, String(code));
-	assert.deepEqual(Object.keys(cleaned.properties).sort(), [
-		'$cookieless_mode',
-		'$host',
-		'$pathname',
-		'$process_person_profile',
-		'$raw_user_agent',
-		'code',
-		'distinct_id',
-		'token',
-	]);
+	assert.deepEqual(
+		own('invite_join_failed', { code, ...hostile }),
+		{ code: expected },
+		String(code),
+	);
 }
 // The share method is one of the event's own words; anything else counts as a copy.
 for (const [event, methods] of Object.entries(SHARE_METHODS)) {
-	for (const method of ['share', 'copy', 'whatsapp', 'email', secret, undefined]) {
-		const cleaned = config.before_send({
-			uuid,
-			event,
-			timestamp,
-			properties: { method, url: secret },
-		});
+	for (const method of ['share', 'copy', 'whatsapp', 'qr', 'email', secret, undefined]) {
 		const expected = methods.includes(method) ? method : 'copy';
-		assert.equal(cleaned.properties.method, expected, `${event} ${method}`);
-		assert.equal('url' in cleaned.properties, false);
+		assert.deepEqual(own(event, { method, url: secret }), { method: expected });
 	}
 }
-for (const event of PRODUCT_EVENTS.filter((name) => !(name in SHARE_METHODS))) {
-	assert.equal(
-		'method' in
-			config.before_send({ uuid, event, timestamp, properties: { method: 'share' } }).properties,
-		false,
-		event,
-	);
-}
-// No other event takes the code along.
-assert.equal(
-	'code' in
-		config.before_send({ uuid, event: 'signup_submitted', timestamp, properties: { code: 'x' } })
-			.properties,
-	false,
+assert.deepEqual(own('signup_submitted', { code: 'x', method: 'share' }), {});
+assert.deepEqual(own('feature_used', { feature: 'chores', action: 'complete', name: secret }), {
+	feature: 'chores',
+	action: 'complete',
+});
+assert.deepEqual(own('feature_used', { feature: secret, action: secret }), {});
+assert.deepEqual(own('error_shown', { boundary: 'wg-chat', message: secret }), {
+	boundary: 'wg-chat',
+});
+assert.deepEqual(own('error_shown', { boundary: secret }), {});
+assert.deepEqual(own('auth_failed', { step: 'code_verify', code: 'otp_expired', email: secret }), {
+	step: 'code_verify',
+	code: 'otp_expired',
+});
+assert.deepEqual(own('auth_failed', { step: secret, code: secret }), { code: 'other' });
+assert.deepEqual(own('prompt_step', { prompt: 'push', step: 'blocked', ...hostile }), {
+	prompt: 'push',
+	step: 'blocked',
+});
+assert.deepEqual(own('prompt_step', { prompt: secret, step: secret }), {});
+assert.deepEqual(own('pwa_installed', hostile), {});
+assert.deepEqual(own('push_enabled', hostile), {});
+
+// Page views after the first name no source; feature use does not either.
+app.sent.length = 0;
+app.window.history.pushState(null, '', `/wg/${secret}/chores`);
+app.window.history.pushState(null, '', `/wg/${secret}/chores`);
+app.window.history.replaceState(null, '', `/wg/${secret}/chores?sheet=1`);
+app.window.history.replaceState(null, '', `/wg/${secret}/chat`);
+app.window.location.pathname = `/invite/${secret}`;
+app.emit('popstate');
+app.capture('feature_used', { feature: 'chat', action: 'create' });
+assert.deepEqual(
+	app.sent.map((body) => [body.event, body.properties.$pathname, body.properties.utm_source]),
+	[
+		['$pageview', '/wg/[code]/chores', undefined],
+		['$pageview', '/wg/[code]/chat', undefined],
+		['$pageview', '/invite/[token]', undefined],
+		['feature_used', '/invite/[token]', undefined],
+	],
 );
+app.sent.length = 0;
+app.emit('appinstalled');
+assert.equal(app.sent[0].event, 'pwa_installed');
+
+// Web vitals: one event when the page is first hidden, rounded, for the path that was loaded.
+app.sent.length = 0;
+app.recordWebVital({ name: 'LCP', value: 1234.56 });
+app.recordWebVital({ name: 'CLS', value: 0.123456 });
+app.recordWebVital({ name: 'INP', value: 80.4 });
+app.recordWebVital({ name: 'FCP', value: 900.5 });
+app.recordWebVital({ name: 'TTFB', value: 10 });
+app.recordWebVital({ name: 'LCP', value: 5, navigationType: 'soft-navigation' });
+app.emit('visibilitychange');
+assert.equal(app.sent.length, 0, 'a visible page sends nothing');
+app.document.visibilityState = 'hidden';
+app.emit('visibilitychange');
+app.emit('visibilitychange');
+assert.deepEqual(
+	app.sent.map((body) => [body.event, body.properties]),
+	[
+		[
+			'$web_vitals',
+			{
+				...common,
+				$web_vitals_LCP_value: 1235,
+				$web_vitals_CLS_value: 0.123,
+				$web_vitals_INP_value: 80,
+				$web_vitals_FCP_value: 901,
+			},
+		],
+	],
+);
+
 // Page paths keep only the route: household codes, invite tokens and unknown paths are replaced.
 for (const [pathname, expected] of [
 	['/', '/'],
@@ -240,15 +238,9 @@ for (const [pathname, expected] of [
 	['/Max.Mustermann@example.com', '/[other]'],
 	['/a/b/c/d/e', '/[other]'],
 ]) {
-	const run = await initialize(env, false, false, { pathname });
-	const cleaned = run.calls[0].config.before_send({
-		uuid,
-		event: '$pageview',
-		timestamp,
-		properties: {},
-	});
-	assert.equal(cleaned.properties.$pathname, expected, pathname);
+	assert.equal(run(env, { location: { pathname } }).sent[0].properties.$pathname, expected);
 }
+app.sent.length = 0;
 for (const event of [
 	'$identify',
 	'$set',
@@ -260,20 +252,18 @@ for (const event of [
 	'expense_saved',
 	secret,
 ]) {
-	assert.equal(config.before_send({ uuid, event, timestamp, properties: {} }), null);
+	app.capture(event);
 }
-assert.equal(
-	config.before_send({ uuid: secret, event: 'wg_created', timestamp, properties: {} }),
-	null,
-);
-assert.equal(
-	config.before_send({ uuid, event: 'wg_created', timestamp: secret, properties: {} }),
-	null,
-);
-assert.equal(
-	config.before_send({ uuid, event: 'wg_created', timestamp: new Date('invalid'), properties: {} }),
-	null,
-);
+assert.equal(app.sent.length, 0);
+
+/** A deployment or client that must send nothing, whatever the product does. */
+function silent(runEnv, options) {
+	const quiet = run(runEnv, options);
+	quiet.capture('wg_created');
+	quiet.window.history.pushState(null, '', '/login');
+	quiet.emit('appinstalled');
+	assert.deepEqual(quiet.sent, [], JSON.stringify([runEnv, options]));
+}
 for (const invalidEnv of [
 	{},
 	{ ...env, NEXT_PUBLIC_POSTHOG_KEY: '' },
@@ -285,20 +275,19 @@ for (const invalidEnv of [
 		'https://eu.i.posthog.com/path',
 	].map((host) => ({ ...env, NEXT_PUBLIC_POSTHOG_HOST: host })),
 ]) {
-	assert.deepEqual(await initialize(invalidEnv), { calls: [], imports: 0 });
+	silent(invalidEnv);
 }
 // Preview deployments and local builds stay out of the production numbers.
-assert.deepEqual(await initialize({ ...env, NEXT_PUBLIC_SENTRY_ENVIRONMENT: 'preview' }), {
-	calls: [],
-	imports: 0,
-});
-// Automated browsers (smoke runs, QA, Lighthouse) are not visitors.
-assert.deepEqual(await initialize(env, false, false, {}, true), { calls: [], imports: 0 });
+silent({ ...env, NEXT_PUBLIC_SENTRY_ENVIRONMENT: 'preview' });
+// Automated browsers (smoke runs, QA, Lighthouse) and crawlers are not visitors.
+silent(env, { navigator: { webdriver: true } });
+silent(env, { navigator: { userAgent: 'Mozilla/5.0 (compatible; Googlebot/2.1)' } });
+silent(env, { navigator: { userAgent: 'Mozilla/5.0 HeadlessChrome/141.0' } });
 for (const hostname of ['localhost', '127.0.0.1', '[::1]']) {
-	assert.deepEqual(await initialize(env, false, false, { hostname }), { calls: [], imports: 0 });
+	silent(env, { location: { hostname } });
 }
-assert.equal((await initialize(env, true)).calls.length, 0);
-assert.equal((await initialize(env, false, true)).calls.length, 0);
+// A blocked provider never reaches the product.
+assert.doesNotThrow(() => run(env, { blocked: true }).capture('wg_created'));
 assert.doesNotMatch(pwa, /posthog|onAuthStateChange|createSupabaseBrowserClient/);
 
 const captureCalls = [...onboarding.matchAll(/posthog\.capture\(([^)]*)\)/g)].map(
@@ -316,17 +305,25 @@ assert.deepEqual(captureCalls, [
 assert.match(invitePage, /onClick=\{joinAsGuest\}/);
 assert.match(joinFlow, /function joinAsGuest\(\): void \{\s*reportJoinClick\(\);/);
 
-// Minimal analytics contract: only $pageview (autocaptured via
-// capture_pageview, never an explicit capture call) plus the permitted
-// activation and funnel captures may exist in product source.
+// Minimal analytics contract: $pageview, $web_vitals and pwa_installed come from
+// shared/lib/analytics itself; otherwise only the permitted captures may exist in product source.
 // Scan every product-source capture call so dead events fail closed here
-// even though runtime before_send already drops them. The number is how many
+// even though the sender already drops them. The number is how many
 // call sites an event may have: the sign-in steps are sent from the client
 // calls (core/auth/client.ts) and, for the server-side /auth/callback, once
 // from FunnelBeacon; every other event has exactly one site.
 const ALLOWED_CAPTURE_EVENTS = new Map(PRODUCT_EVENTS.map((event) => [event, 1]));
 ALLOWED_CAPTURE_EVENTS.set('signup_confirmed', 2);
 ALLOWED_CAPTURE_EVENTS.set('login_completed', 2);
+// Successful writes have one hook (apiFetch); each of the three error boundaries reports itself.
+ALLOWED_CAPTURE_EVENTS.set('feature_used', 1);
+// Settings and the prompt on the home page; the silent renewal of a subscription does not count.
+ALLOWED_CAPTURE_EVENTS.set('push_enabled', 2);
+ALLOWED_CAPTURE_EVENTS.set('error_shown', 3);
+// Every failed request in core/auth/client.ts, and the page an external sign-in fails back to.
+ALLOWED_CAPTURE_EVENTS.set('auth_failed', 2);
+// Three steps of the push offer, three of the install card and the opened manual steps.
+ALLOWED_CAPTURE_EVENTS.set('prompt_step', 7);
 const srcDir = fileURLToPath(root);
 async function collectSourceFiles(dir) {
 	const entries = await readdir(dir, { withFileTypes: true });

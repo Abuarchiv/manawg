@@ -6,6 +6,7 @@ import { type NativeKey, useT } from '~/lib/i18n';
 import { readPush, readPushServer, turnPushOff, turnPushOn } from '~/lib/push';
 import { flatKey } from '~/lib/queries';
 import { useFlat, useSession } from '~/lib/session';
+import { trackPushEnabled } from '~/lib/telemetry';
 import { useColors } from '~/lib/theme';
 
 /** The switch for notifications on this phone, in all flats of the account. */
@@ -39,6 +40,7 @@ export function PushRow() {
 				await turnPushOff();
 			} else {
 				const result = await turnPushOn(flats);
+				if (result === 'on') trackPushEnabled();
 				setSwitchedOn(result === 'on');
 				if (result === 'noToken') setError('native.pushNoToken');
 			}

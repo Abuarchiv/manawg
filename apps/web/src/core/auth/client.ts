@@ -39,14 +39,24 @@ class AuthRequestError extends Error {
 	}
 }
 
+/** The ways into an account whose failures are counted, by the step a visitor sees. */
+const COUNTED_STEPS: Record<string, string> = {
+	'/api/auth/oauth-start': 'google',
+	'/api/auth/code-request': 'code_request',
+	'/api/auth/code-verify': 'code_verify',
+	'/api/auth/sign-in': 'password',
+};
+
 async function authRequest<T>(path: string, body?: object, signal?: AbortSignal): Promise<T> {
 	const res = await apiFetch<T>(path, {
 		...(body === undefined ? {} : { method: 'POST', body: JSON.stringify(body) }),
 		...(signal ? { signal } : {}),
 	});
-	if (!res.ok)
-		throw new AuthRequestError(res.status === 0 ? 'network_error' : res.error, res.status);
-	return res.data;
+	if (res.ok) return res.data;
+	const code = res.status === 0 ? 'network_error' : res.error;
+	const step = COUNTED_STEPS[path];
+	if (step) posthog.capture('auth_failed', { step, code });
+	throw new AuthRequestError(code, res.status);
 }
 
 async function followProviderUrl(
@@ -59,6 +69,7 @@ async function followProviderUrl(
 }
 
 export function startSocialLogin(provider: SocialProvider, next: string): Promise<void> {
+	posthog.capture('google_started');
 	return followProviderUrl('/api/auth/oauth-start', provider, next);
 }
 

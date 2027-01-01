@@ -8,6 +8,7 @@ import { Button, buttonVariants } from '@/components/ui/button';
 import { Stage, StageSheet } from '@/components/wg/Stage';
 import { captureException } from '@/core/infra/capture-client';
 import { isChunkLoadError, reloadOnStaleChunk } from '@/core/infra/stale-chunk';
+import posthog from '@/shared/lib/analytics';
 import { cn } from '@/shared/lib/cn';
 import { SUPPORT_MAILTO } from '@/shared/lib/support-mailto';
 
@@ -33,6 +34,7 @@ export function WgRouteErrorBoundary({ error, retry, boundary, title }: WgRouteE
 
 	useEffect(() => {
 		if (reloadOnStaleChunk(error)) return;
+		posthog.capture('error_shown', { boundary });
 		captureException(error, { boundary });
 	}, [error, boundary]);
 

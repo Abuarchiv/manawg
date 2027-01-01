@@ -317,35 +317,48 @@ Mutation error copy goes through `mutationError` (`core/http/error-codes.ts`); f
 ## Privacy and observability
 
 - **Sentry** (`core/infra/sentry.ts`, only with `NEXT_PUBLIC_SENTRY_DSN`):
-  `sanitizeSentryEvent` (`core/infra/sentry-privacy.ts`) drops user, message, extra and most
-  contexts, replaces exception values with `[redacted]`, normalizes error names, strips query
-  strings, redacts share codes in `/wg/<code>`, calendar tokens and storage object paths, and
-  only keeps allowlisted tags. Console and UI breadcrumbs are dropped. Session tracking is off
+  `beforeSendError` (`core/infra/sentry-privacy.ts`) drops user, message, extra and most
+  contexts, normalizes error names, strips query strings, redacts share codes in `/wg/<code>`,
+  calendar tokens and storage object paths, sends an empty place so that Sentry derives no city from
+  the address of the sender, and only keeps allowlisted or pattern-checked tags.
+  The exception message is replaced by a fixed reason (`core/infra/error-reason.ts`: `network`,
+  `db-auth`, `chunk-load`, `react-418`, ...), read through causes and `AggregateError`, else by
+  `[redacted]`; Postgres and system error codes become the tags `dbCode` and `sysCode`, and
+  browser errors add `browser`, `os`, `device`, `surface` and `translated`. Automated browsers
+  report nothing. Console and UI breadcrumbs are dropped. Session tracking is off
   on client and server (no release health). `monitorCron` reports the money-moving
   `recurring-advance` cron to Sentry Crons, so a run that never starts or hits the function
   timeout alerts too (the free plan has one monitor seat).
+- **Tracing** (`core/infra/sentry-tracing.ts`, server only): one request in five, never
+  `/api/health`. `beforeSendTransaction` rebuilds each transaction from the route template,
+  method, status, durations and parametrised SQL; outgoing requests carry no trace headers.
 - **Server logs**: `logApiError` (`core/infra/observability.ts`) logs the static label and the
-  error name only, never message or stack.
-- **PostHog** (`instrumentation-client.ts`): initialized only when `NEXT_PUBLIC_POSTHOG_HOST` is
-  `https://eu.i.posthog.com`; cookieless, memory persistence, no person profiles, no autocapture
-  or session recording. `before_send` allows only `$pageview` and the activation and funnel steps
-  (`signup_started`, `signup_submitted`, `signup_confirmed`, `login_completed`, `invite_opened`, `invite_join_clicked`, `invite_join_failed`,
+  error name only, never message or stack; its Sentry log entry adds the reason and codes.
+- **PostHog** (`shared/lib/analytics.ts`): a small sender of its own, no SDK. It posts to the
+  capture endpoint with `sendBeacon` only when `NEXT_PUBLIC_POSTHOG_HOST` is
+  `https://eu.i.posthog.com`; cookieless, nothing stored in the browser, no person profiles. Each
+  event is built from fixed values: page path, user agent, browser, system and device class,
+  `surface`, language and app version. The first page view and the funnel steps also name the
+  referring domain and the campaign tags of the entry link. Besides `$pageview`, `$web_vitals`
+  (once per page load), `feature_used` (feature and action of a successful write, derived in
+  `apiFetch` by `shared/lib/feature-used.ts`), `error_shown`, `pwa_installed`, `push_enabled` and
+  `prompt_step` (what became of the push offer and the install card),
+  the sender allows only the activation and funnel steps
+  (`signup_started`, `signup_form_used`, `google_started`, `auth_failed`, `signup_submitted`, `signup_confirmed`, `login_completed`, `invite_opened`, `invite_join_clicked`, `invite_join_failed`,
   `wg_created`, `wg_joined`, `first_expense_created`, `first_shopping_item_added`, `first_chore_completed`, `invite_card_shown`, `invite_card_shared`, `solo_invite_shared`,
-  `invite_card_dismissed`, `invite_step_shown`, `invite_step_shared`, `invite_step_skipped`) and
-  rebuilds the event without URL or caller
-  properties; only the page path goes along, with WG codes and invite tokens replaced by `[code]` /
-  `[token]`. The extra properties are the API error code of `invite_join_failed` (lowercase snake
-  case, otherwise `other`), the `method` of `invite_card_shared` and `invite_step_shared`
-  (`share`, `copy` or `whatsapp`) and the `method` of `solo_invite_shared` (`share` or `copy`); any
+  `invite_card_dismissed`, `invite_step_shown`, `invite_step_shared`, `invite_step_skipped`, `invite_sheet_shared`, `invite_share_cancelled`). No
+  URL or caller property goes along; in the page path, WG codes and invite tokens are replaced by
+  `[code]` / `[token]`. The extra properties of the funnel steps are the API error code of `invite_join_failed` and `auth_failed` (lowercase snake
+  case, otherwise `other`), the `step` of `auth_failed`, the `method` of `invite_card_shared` and `invite_step_shared`
+  (`share`, `copy`, `whatsapp` or `qr`) and the `method` of `solo_invite_shared` and `invite_sheet_shared` (`share` or `copy`); any
   other method is sent as `copy`. The invite card on the WG
-  home (`InviteCard.tsx`) counts the same way as the step: a completed share sheet, a copy or a
-  WhatsApp tap, never a cancelled sheet or a failed copy. The invite step after creating a WG (`app/login/InviteStep.tsx`) sends `invite_step_shown`
+  home (`InviteCard.tsx`) counts the same way as the step: a completed share sheet, a copy, a
+  WhatsApp tap or the QR code, never a cancelled sheet or a failed copy. The invite step after creating a WG (`app/login/InviteStep.tsx`) sends `invite_step_shown`
   once its link is ready, `invite_step_shared` for each completed share sheet, copy (also the share
-  sheet's clipboard fallback) or WhatsApp tap, and `invite_step_skipped` when the creator goes to
-  the flat without one; a cancelled share sheet or failed copy sends nothing. Showing the QR code
-  sends nothing either, but the step then no longer counts as skipped. The server-side `/auth/callback` leaves a two-minute `manawg_funnel`
+  sheet's clipboard fallback), WhatsApp tap or QR code shown, and `invite_step_skipped` when the creator goes to
+  the flat without one; a cancelled share sheet or failed copy sends nothing. The server-side `/auth/callback` leaves a two-minute `manawg_funnel`
   cookie that holds only the step name; `FunnelBeacon` reads it once, deletes it and sends the
-  event. Events wait for the SDK's idle-time init instead of being dropped, so the path of an event sent early can be the page the visitor has moved on to (fine for step counts, not for per-path breakdowns). `first_expense_created` means the first expense this device sees (empty list), `first_shopping_item_added` the first item on a loaded, empty shopping list and `first_chore_completed` the first completion on a plan where no chore shows a last completion yet; all three can repeat per device and miss entries queued offline. `signup_started` fires once per page session when the sign-up form is first shown. Preview deployments,
+  event. Events are sent at once. `first_expense_created` means the first expense this device sees (empty list), `first_shopping_item_added` the first item on a loaded, empty shopping list and `first_chore_completed` the first completion on a plan where no chore shows a last completion yet; all three can repeat per device and miss entries queued offline. `signup_started` fires once per page session when the sign-up form is first shown. Preview deployments,
   loopback hosts and automated browsers (`navigator.webdriver`) send nothing.
   `scripts/check-analytics-privacy.mjs` enforces this in CI.
 - **Boot report**: `instrumentation.ts` runs `checkEnv` and logs `[env] MISSING REQUIRED` /

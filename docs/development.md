@@ -207,6 +207,8 @@ A build for another server sets these variables:
 | `EXPO_PUBLIC_LEGAL_URL` | Site with your `/datenschutz`, `/agb` and `/impressum`; without it the app shows no legal links |
 | `EXPO_PUBLIC_SUPPORT_EMAIL` | Address behind "Contact"; without it the row is left out |
 | `EXPO_PUBLIC_UPDATE_URL` | Where "Update" and the row about a new version lead (default manawg.com, on Android its download page) |
+| `EXPO_PUBLIC_POSTHOG_KEY` | PostHog project key (EU cloud) for screen views, counts of successful writes and the steps to an account and a flat, without cookies, ids or text. Without it nothing is sent |
+| `EXPO_PUBLIC_SENTRY_DSN` | Sentry DSN for errors: type, a fixed reason and the stack, never the message. The stack names positions in the bundle; upload the source map of the build under `manawg-mobile@<version>` with the build number as distribution to read it. Without it nothing is sent |
 | `GOOGLE_SERVICES_JSON` | Path to the `google-services.json` of your Firebase project. Without it the Android app builds, but gets no push |
 | `APPLE_FREE_TEAM` | `1` for a build signed with a free Apple ID, which may not use push or open links: both are left out |
 

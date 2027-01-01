@@ -4,7 +4,7 @@ import { db, mailLog } from '@/core/db';
 import { logApiError } from '@/core/infra/observability';
 import { isRecipientAllowed } from './availability';
 import type { RenderedMail } from './brand-mail';
-import { createMailTransport, type MailTransport, maskEmail } from './transport';
+import { createMailTransport, type MailTransport } from './transport';
 
 type MailKind =
 	| 'welcome'
@@ -122,7 +122,7 @@ export async function sendMailSafely(input: SendMailInput): Promise<SendMailResu
 	try {
 		return await sendMail(input);
 	} catch (err) {
-		logApiError(`[mail] ${input.kind} to ${maskEmail(input.to)} failed`, err);
+		logApiError(`[mail] ${input.kind} failed`, err);
 		return 'error';
 	}
 }

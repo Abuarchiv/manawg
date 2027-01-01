@@ -9,9 +9,9 @@
  * never change control flow at the call site.
  */
 
+import { diagnose, SYS_CODE } from './error-reason';
 import { captureSentryException, logSentryApiError } from './sentry';
-
-import { SAFE_TAG_VALUES, safeErrorName } from './sentry-privacy';
+import { isSafeTag, SAFE_TAG_VALUES, safeErrorName } from './sentry-privacy';
 
 /**
  * Report an unexpected error with only fixed diagnostic labels and, when given,
@@ -33,14 +33,16 @@ export function captureException(err: unknown, context?: Record<string, unknown>
  *
  * Passing the raw error object to `console.error` would copy stacks, request
  * details, and Postgres payloads into platform logs that outlive the
- * request. Keep the static route label and error type; discard message and
- * stack contents.
+ * request. Keep the static route label, error type and the fixed words of
+ * `diagnose`; discard message and stack contents.
  */
 export function logApiError(label: string, ...errors: unknown[]): void {
-	logSentryApiError(
-		errors.map(describeThrown),
-		Object.assign({}, ...errors.map(pushFailureTags)) as Record<string, string>,
-	);
+	logSentryApiError(errors.map(describeThrown), {
+		// An address, even a masked one, stays in the platform log.
+		label: /[@*]/.test(label) ? '[redacted]' : sanitizeLabel(label),
+		...diagnose({ errors }),
+		...Object.assign({}, ...errors.map(pushFailureTags)),
+	});
 	try {
 		console.error(sanitizeLabel(label), errors.map(describeThrown).join(' | '));
 	} catch {
@@ -103,11 +105,8 @@ function describeThrown(err: unknown): string {
 
 function systemErrorCode(err: unknown): string | null {
 	const code = err && typeof err === 'object' ? (err as { code?: unknown }).code : undefined;
-	return typeof code === 'string' && /^E[A-Z_]{2,30}$/.test(code) ? code : null;
+	return typeof code === 'string' && SYS_CODE.test(code) ? code : null;
 }
-
-// A Next.js route template such as `/wg/[code]/expenses`, at most 160 characters; concrete URLs fail the charset.
-const ROUTE_TEMPLATE = /^\/[A-Za-z0-9_\-./[\]()@]{0,159}$/;
 
 function safeContext(context?: Record<string, unknown>): Record<string, string> {
 	const safe: Record<string, string> = {};
@@ -119,7 +118,7 @@ function safeContext(context?: Record<string, unknown>): Record<string, string> 
 		}
 	}
 	const routePath = context.routePath;
-	if (typeof routePath === 'string' && ROUTE_TEMPLATE.test(routePath)) {
+	if (typeof routePath === 'string' && isSafeTag('routePath', routePath)) {
 		safe.routePath = routePath;
 	}
 	return safe;

@@ -16,8 +16,9 @@ import { authPageHref } from '@/core/auth/auth-intent';
 import { extractInviteToken } from '@/core/utils/invite-token';
 import posthog from '@/shared/lib/analytics';
 
-/** Set once the form was counted; a module flag lasts for the page session without storing anything. */
+/** Set once the step was counted; a module flag lasts for the page session without storing anything. */
 let signupStartedSent = false;
+let signupFormUsedSent = false;
 
 /** Registration page: Google or e-mail/password, then back into the `/login` start flow. */
 export function SignupClient({ intentQuery }: { intentQuery: string }) {
@@ -48,6 +49,20 @@ export function SignupClient({ intentQuery }: { intentQuery: string }) {
 		if (signupStartedSent) return;
 		signupStartedSent = true;
 		posthog.capture('signup_started');
+	}, []);
+
+	// The first letter typed or filled in tells a visitor who tries from one who only looks.
+	useEffect(() => {
+		if (signupFormUsedSent) return;
+		const used = ({ target }: Event) => {
+			// The language menu below the form is an input as well.
+			if (!(target instanceof HTMLInputElement)) return;
+			document.removeEventListener('input', used);
+			signupFormUsedSent = true;
+			posthog.capture('signup_form_used');
+		};
+		document.addEventListener('input', used);
+		return () => document.removeEventListener('input', used);
 	}, []);
 
 	return (

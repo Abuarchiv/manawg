@@ -23,9 +23,6 @@ export function contentSecurityPolicy(nonce: string, upgradeInsecureRequests = t
 	const posthogOrigin = httpsOrigin(process.env.NEXT_PUBLIC_POSTHOG_HOST);
 	if (posthogOrigin) {
 		connectSrc.push(posthogOrigin.origin);
-		const assetsOrigin = new URL(posthogOrigin.origin);
-		assetsOrigin.hostname = posthogOrigin.hostname.replace('.i.', '-assets.i.');
-		scriptSrc.push(assetsOrigin.origin);
 	}
 	const supabaseOrigin = httpsOrigin(process.env.NEXT_PUBLIC_SUPABASE_URL);
 	if (supabaseOrigin) connectSrc.push(supabaseOrigin.origin);

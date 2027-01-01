@@ -135,6 +135,14 @@ export async function dispatchStatementBatch(
 	return { updates, deferred };
 }
 
+/**
+ * Resend refuses reserved domains such as `example.com`. Only test accounts have them, so nobody
+ * misses a mail and the run must not report a failure every month.
+ */
+export function refusedTestAddress({ status, error }: RowUpdate): boolean {
+	return status === 'failed' && /^http_422 .*domains like `example\.com`/.test(error ?? '');
+}
+
 type RecipientMap = Map<string, { wg: WgStatementPlan['wg']; recipient: StatementRecipient }>;
 
 function logUnfinished(summary: StatementRunSummary, interrupted: number): void {
@@ -244,7 +252,8 @@ export async function runStatementPlans(
 		await recordOutcomes(result.updates, rows);
 		for (const update of result.updates) {
 			if (update.status === 'sent') summary.sent += 1;
-			if (update.status === 'failed') summary.failed += 1;
+			if (refusedTestAddress(update)) summary.skipped += 1;
+			else if (update.status === 'failed') summary.failed += 1;
 			if (update.unconfirmed) summary.unconfirmed += 1;
 		}
 		if (result.deferred > 0) {

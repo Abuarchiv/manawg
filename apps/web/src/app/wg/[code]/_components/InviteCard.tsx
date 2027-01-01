@@ -28,8 +28,18 @@ export function InviteCard({ onLater }: { onLater: () => void }) {
 	const locale = useLocale() as Locale;
 	const render = useMessage();
 	const { wg } = useWg();
-	const { state, shared, sharedAt, sharing, copying, share, copyLink, openWhatsApp, retry } =
-		useCurrentInviteShare('card');
+	const {
+		state,
+		shared,
+		sharedAt,
+		sharing,
+		copying,
+		share,
+		copyLink,
+		openWhatsApp,
+		qrShown,
+		retry,
+	} = useCurrentInviteShare('card');
 
 	if (state.status === 'failed') {
 		return (
@@ -106,7 +116,7 @@ export function InviteCard({ onLater }: { onLater: () => void }) {
 					)}
 					{tShare(invite ? 'copyLinkShort' : 'creatingLink')}
 				</Button>
-				<InviteQrButton url={invite?.url} variant="ghost" className="px-2" />
+				<InviteQrButton url={invite?.url} variant="ghost" className="px-2" onShown={qrShown} />
 				<Button variant="ghost" className="px-2" onClick={onLater}>
 					{t('later')}
 				</Button>

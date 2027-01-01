@@ -1,5 +1,7 @@
 import { getLocalAccount } from '@/core/auth/local-account';
 import { INVALID_RESPONSE_CODE, NETWORK_ERROR_CODE } from '@/core/http/error-codes';
+import posthog from '@/shared/lib/analytics';
+import { featureUsed } from '@/shared/lib/feature-used';
 import { EXPECTED_MEMBER_ID_HEADER } from '@/shared/lib/member-header';
 
 /** A request the server has not answered by then counts as a network failure. */
@@ -131,6 +133,14 @@ export async function apiFetch<T>(
 	}
 
 	const isMutation = method !== 'GET' && method !== 'HEAD';
+	// The one place that sees every successful write, offline replays included.
+	const succeeded = (data: T): ApiFetchResult<T> => {
+		const used = featureUsed(method, path, rest.body);
+		// A repeated request with a known idempotency key was counted the first time.
+		const repeated = (data as { duplicate?: unknown } | undefined | null)?.duplicate === true;
+		if (used && !repeated) posthog.capture('feature_used', { ...used });
+		return { ok: true, data };
+	};
 	const generationAtStart = expiryGeneration;
 	try {
 		const timeoutSignal = AbortSignal.timeout(REQUEST_TIMEOUT_MS);
@@ -145,7 +155,7 @@ export async function apiFetch<T>(
 
 		if (res.ok) noteSessionRestored(path, generationAtStart, requestAccount);
 
-		if (res.status === 204) return { ok: true, data: undefined as T };
+		if (res.status === 204) return succeeded(undefined as T);
 
 		if (!res.ok) {
 			const error = (await readApiErrorCode(res)) || codeFromStatus(res.status, res.statusText);
@@ -183,7 +193,7 @@ export async function apiFetch<T>(
 		}
 		try {
 			const data = (await res.json()) as T;
-			return { ok: true, data };
+			return succeeded(data);
 		} catch {
 			return {
 				ok: false,

@@ -27,7 +27,7 @@ const SHARE_RESET_MS = 1500;
 type ShareState = 'idle' | 'copied' | 'linkCopied' | 'shared' | 'failed';
 
 /** How the creator handed the link on: share sheet, clipboard (also the sheet's fallback), WhatsApp. */
-type ShareMethod = 'share' | 'copy' | 'whatsapp';
+type ShareMethod = 'share' | 'copy' | 'whatsapp' | 'qr';
 
 interface InviteStepProps {
 	code: string;
@@ -126,15 +126,11 @@ export function InviteStep({ code, wgName, memberId, onSkip }: InviteStepProps) 
 		}
 	}
 
-	function markShared(): void {
+	/** Only a link that left the step counts: a cancelled share sheet or a failed copy sends nothing. */
+	function reportShared(method: ShareMethod): void {
 		sharedRef.current = true;
 		setShared(true);
 		rememberInviteShared(memberId);
-	}
-
-	/** Only a link that left the step counts: a cancelled share sheet or a failed copy sends nothing. */
-	function reportShared(method: ShareMethod): void {
-		markShared();
 		posthog.capture('invite_step_shared', { method });
 	}
 
@@ -285,7 +281,7 @@ export function InviteStep({ code, wgName, memberId, onSkip }: InviteStepProps) 
 								variant="secondary"
 								size="lg"
 								className="grow"
-								onShown={markShared}
+								onShown={() => reportShared('qr')}
 							/>
 						</div>
 						{state === 'failed' && (

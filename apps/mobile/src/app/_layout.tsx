@@ -3,26 +3,80 @@ import { MonaSans_400Regular } from '@expo-google-fonts/mona-sans/400Regular';
 import { MonaSans_600SemiBold } from '@expo-google-fonts/mona-sans/600SemiBold';
 import { Newsreader_400Regular } from '@expo-google-fonts/newsreader/400Regular';
 import { QueryClientProvider } from '@tanstack/react-query';
+import { reloadAppAsync } from 'expo';
+import Constants from 'expo-constants';
+import { randomUUID } from 'expo-crypto';
 import { useFonts } from 'expo-font';
-import { DarkTheme, DefaultTheme, Stack, ThemeProvider, useRouter } from 'expo-router';
+import {
+	DarkTheme,
+	DefaultTheme,
+	type ErrorBoundaryProps,
+	Stack,
+	ThemeProvider,
+	useRouter,
+	useSegments,
+} from 'expo-router';
 import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
-import { useEffect, useState } from 'react';
-import { View } from 'react-native';
+import { type ReactNode, useEffect, useState } from 'react';
+import { Dimensions, Platform, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { LoadError } from '~/components/screen';
 import { SnackbarProvider } from '~/components/snackbar';
 import { UpdateRequired } from '~/components/update-required';
-import { I18nProvider } from '~/lib/i18n';
+import { API_URL } from '~/lib/config';
+import { I18nProvider, locale } from '~/lib/i18n';
 import { takePendingInvite } from '~/lib/pending-invite';
 import { queryClient } from '~/lib/queries';
 import { SessionProvider, useSession } from '~/lib/session';
+import { reportErrorScreen, startTelemetry, trackScreen } from '~/lib/telemetry';
 import { useColors, useScheme } from '~/lib/theme';
 import { useAccountSync } from '~/lib/use-account-sync';
 import { useAppVersion } from '~/lib/use-app-version';
 import { usePushTap } from '~/lib/use-push-tap';
 
 SplashScreen.preventAutoHideAsync();
+
+if (Platform.OS === 'android' || Platform.OS === 'ios') {
+	startTelemetry({
+		platform: Platform.OS,
+		// 600 dp on the short side is where Android itself starts to call a screen a tablet.
+		tablet:
+			Platform.OS === 'ios'
+				? Platform.isPad
+				: Math.min(Dimensions.get('screen').width, Dimensions.get('screen').height) >= 600,
+		locale,
+		appVersion: Constants.expoConfig?.version ?? '',
+		build: String(
+			(Platform.OS === 'ios'
+				? Constants.expoConfig?.ios?.buildNumber
+				: Constants.expoConfig?.android?.versionCode) ?? '',
+		),
+		apiUrl: API_URL,
+		randomUUID,
+	});
+}
+
+/** Stands in for the whole app, so nothing of the layout below is around it. */
+export function ErrorBoundary({ error }: ErrorBoundaryProps) {
+	useEffect(() => {
+		SplashScreen.hide();
+		reportErrorScreen(error);
+	}, [error]);
+	return (
+		<I18nProvider>
+			<StatusBar style="auto" />
+			<Centered>
+				<LoadError
+					lead={{ key: 'shell.errorPage.somethingWrong' }}
+					error={error}
+					// A fresh start, because what broke the screen may still be in memory.
+					onRetry={() => void reloadAppAsync()}
+				/>
+			</Centered>
+		</I18nProvider>
+	);
+}
 
 export default function RootLayout() {
 	const [fontsLoaded, fontError] = useFonts({
@@ -73,6 +127,8 @@ function Navigation() {
 	const router = useRouter();
 	const loading = state.status === 'loading' && !outdated;
 	const signedIn = state.status === 'signedIn';
+	const flatOpen = signedIn && state.flat !== null;
+	useScreenViews(!outdated && (signedIn || state.status === 'signedOut'), flatOpen);
 
 	useEffect(() => {
 		if (!loading) SplashScreen.hide();
@@ -96,7 +152,6 @@ function Navigation() {
 		sheetCornerRadius: 28,
 		contentStyle: { backgroundColor: colors.background },
 	} as const;
-	const flatOpen = signedIn && state.flat !== null;
 	return (
 		<Stack screenOptions={{ headerShown: false }}>
 			<Stack.Protected guard={flatOpen}>
@@ -126,11 +181,39 @@ function Navigation() {
 	);
 }
 
+/**
+ * Counts each screen once it is on; before the router is ready it has no segments. The app starts on
+ * the tabs and leaves them at once without an open flat, so nobody has seen them then.
+ */
+function useScreenViews(ready: boolean, flatOpen: boolean) {
+	const segments: string[] = useSegments();
+	const seen = ready && (flatOpen || segments[0] !== '(tabs)');
+	const route = seen ? segments.join('/') : '';
+	useEffect(() => {
+		if (route) trackScreen(route.split('/'));
+	}, [route]);
+}
+
 /** The first check of the session got no answer: offer a retry instead of a sign-in form. */
 function SessionUnknown() {
 	const { refresh } = useSession();
-	const colors = useColors();
 	const [busy, setBusy] = useState(false);
+	return (
+		<Centered>
+			<LoadError
+				lead={{ key: 'entry.public.loadFailed' }}
+				busy={busy}
+				onRetry={() => {
+					setBusy(true);
+					void refresh().finally(() => setBusy(false));
+				}}
+			/>
+		</Centered>
+	);
+}
+
+function Centered({ children }: { children: ReactNode }) {
+	const colors = useColors();
 	return (
 		<View
 			style={{
@@ -140,14 +223,7 @@ function SessionUnknown() {
 				backgroundColor: colors.background,
 			}}
 		>
-			<LoadError
-				lead={{ key: 'entry.public.loadFailed' }}
-				busy={busy}
-				onRetry={() => {
-					setBusy(true);
-					void refresh().finally(() => setBusy(false));
-				}}
-			/>
+			{children}
 		</View>
 	);
 }

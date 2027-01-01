@@ -9,6 +9,7 @@ import { InstallPrompt } from '@/components/app/InstallPrompt';
 import { DeviceLocaleSync } from '@/components/app/LanguageSwitch';
 import { PwaRegister } from '@/components/app/PwaRegister';
 import { ThemeProvider } from '@/components/app/ThemeProvider';
+import { WebVitals } from '@/components/app/WebVitals';
 import { GoogleSignInProvider } from '@/components/auth/google-sign-in';
 import { SplashScreen } from '@/components/brand/SplashScreen';
 import { htmlLang, supportedHtmlLangs } from '@/shared/i18n/locale';
@@ -209,6 +210,7 @@ export default async function RootLayout({ children }: { children: React.ReactNo
 						{t('skipToContent')}
 					</a>
 					<SplashScreen />
+					<WebVitals />
 					<InputModality />
 					<DeviceLocaleSync />
 					<ThemeProvider>

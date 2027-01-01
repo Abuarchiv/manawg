@@ -4,6 +4,7 @@ import { copyText, type NavigatorWithShare } from '@/core/utils/clipboard';
 import { INVITE_VALID_DAYS } from '@/core/utils/invite-token';
 import { MS_PER_DAY } from '@/core/utils/time';
 import type { Message } from '@/shared/i18n/message';
+import posthog from '@/shared/lib/analytics';
 import { MAX_ACTIVE_INVITES } from '@/shared/lib/limits';
 
 export interface CreatedInvite {
@@ -117,7 +118,10 @@ export async function shareInvite(text: string): Promise<ShareOutcome> {
 			return 'shared';
 		}
 	} catch (err) {
-		if (err instanceof Error && err.name === 'AbortError') return 'cancelled';
+		if (err instanceof Error && err.name === 'AbortError') {
+			posthog.capture('invite_share_cancelled');
+			return 'cancelled';
+		}
 	}
 	return (await copyText(text)) ? 'copied' : 'failed';
 }

@@ -47,6 +47,21 @@ settled.
   - Android: the app follows when the language of the phone changes. A day picked in the calendar and
     a ticked shopping item are round again instead of square.
   - Screen readers say errors and results out loud.
+  - When a screen breaks, the app says so in the language of the phone and offers a fresh start.
+- With analytics or error reporting turned on, both now tell more and send less code: the
+  analytics SDK is gone, and the events add browser, system, device class, language, used features,
+  loading times, error screens and where people give up on signing in, inviting, notifications and
+  installing. Error reports name a fixed reason instead of a blank message,
+  and the server measures how long requests and queries take. Still no cookies, no identifiers and
+  no content.
+
+### Fixed
+
+- With error reporting turned on, a server report no longer carries the push address of a device, and
+  Sentry no longer notes the city an error came from.
+- With error reporting turned on, monthly statements that could not be mailed are reported.
+- A page translated by the browser no longer turns into the error screen when you sign in or sign
+  up.
 
 ## [0.7.0] - 2026-12-28
 

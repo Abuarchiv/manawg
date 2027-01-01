@@ -23,8 +23,12 @@ import {
 import { formatPushActivationError } from '@/core/notifications/web-push-errors';
 import { isEditingTarget, safeLocalStorage } from '@/core/utils/browser';
 import { useMessage } from '@/shared/i18n/message';
+import posthog from '@/shared/lib/analytics';
 import { cn } from '@/shared/lib/cn';
 import { PUSH_ENDPOINT_HEADER } from '@/shared/lib/member-header';
+
+/** The offer moves on the start page and mounts again; it counts once per page session. */
+let shownSent = false;
 
 function rememberDismissed(): void {
 	try {
@@ -154,6 +158,7 @@ export function PushPrimingPrompt({ code, memberId }: { code: string; memberId: 
 		setActivationError(null);
 		try {
 			await subscribeWebPush(code, memberId);
+			posthog.capture('push_enabled');
 			hideCard();
 			toast.success(t('enabled'));
 		} catch (err) {
@@ -161,11 +166,18 @@ export function PushPrimingPrompt({ code, memberId }: { code: string; memberId: 
 				// The pressed button goes away; focus moves on to the one that stays.
 				cardRef.current?.querySelector<HTMLElement>('button:last-child')?.focus();
 				setBlocked(true);
+				posthog.capture('prompt_step', { prompt: 'push', step: 'blocked' });
 			} else setActivationError(message(formatPushActivationError(err)));
 		} finally {
 			setBusy(false);
 		}
 	}
+
+	useEffect(() => {
+		if (!visible || shownSent) return;
+		shownSent = true;
+		posthog.capture('prompt_step', { prompt: 'push', step: 'shown' });
+	}, [visible]);
 
 	if (!visible) return null;
 
@@ -210,7 +222,10 @@ export function PushPrimingPrompt({ code, memberId }: { code: string; memberId: 
 					variant="ghost"
 					size="lg"
 					type="button"
-					onClick={hideCard}
+					onClick={() => {
+						if (!blocked) posthog.capture('prompt_step', { prompt: 'push', step: 'dismissed' });
+						hideCard();
+					}}
 					className="flex-auto px-[16px] text-[min(1rem,7vw)] whitespace-nowrap"
 				>
 					{t('dismiss')}
