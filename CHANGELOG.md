@@ -59,8 +59,8 @@ settled.
     a day or time in the title is taken over. The next events are on the start page, and their
     notifications and reminders reach the phone.
   - Whoever goes away enters it below the plan, with the days and a reason. The app then asks who
-    takes the own chores that fall due meanwhile. The plan and the calendar say who is away, and a
-    chore of somebody who is away can be taken over.
+    takes the own chores that fall due meanwhile. A tap on an absence changes it. The plan and the
+    calendar say who is away, and a chore of somebody who is away can be taken over.
   - A tap on the tab that is already open goes back to the top of the page, in the chat to the newest
     message.
 - The web app says less at once:

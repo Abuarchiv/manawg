@@ -1,7 +1,7 @@
-import { useLocalSearchParams, usePreventRemove } from 'expo-router';
+import { Redirect, useLocalSearchParams, usePreventRemove } from 'expo-router';
 import { useRef, useState } from 'react';
 import { ScrollView, View } from 'react-native';
-import { dayKeyOf, endOfDay, instantOfDay, startOfDay } from '@/core/utils/flat-day';
+import { dayKeyOf, endOfDay, instantOfDay, startOfDay, toDayKey } from '@/core/utils/flat-day';
 import type { AbsenceInput } from '@/features/chores/absence';
 import { ABSENCE_REASON_MAX } from '@/features/chores/chore-limits';
 import type { Chore } from '@/features/chores/components/chore-types';
@@ -28,13 +28,28 @@ import { useToday } from '~/lib/use-today';
 
 type Offer = { absenceId: string; plan: Handover<Chore>[] };
 
-/** Enters that somebody is away, then asks who takes the own chores that fall into it. */
+/**
+ * Enters that somebody is away, or with an id changes when, then asks who takes the own chores
+ * that fall into it.
+ */
 export default function NewAbsence() {
+	const { id } = useLocalSearchParams<{ id?: string }>();
+	const absences = useAbsences().data?.absences;
+	// As it was when the sheet opened: somebody else may remove it meanwhile.
+	const [absence] = useState(() => absences?.find((each) => each.id === id));
 	const [offer, setOffer] = useState<Offer | null>(null);
-	return offer ? <HandoverStep offer={offer} /> : <AbsenceForm onOffer={setOffer} />;
+	if (offer) return <HandoverStep offer={offer} />;
+	if (id && !absence) return <Redirect href="/absences" />;
+	return <AbsenceForm absence={absence} onOffer={setOffer} />;
 }
 
-function AbsenceForm({ onOffer }: { onOffer: (offer: Offer) => void }) {
+function AbsenceForm({
+	absence: old,
+	onOffer,
+}: {
+	absence: AbsenceInput | undefined;
+	onOffer: (offer: Offer) => void;
+}) {
 	const t = useT();
 	const flat = useFlat();
 	const { day } = useLocalSearchParams<{ day?: string }>();
@@ -47,19 +62,31 @@ function AbsenceForm({ onOffer }: { onOffer: (offer: Offer) => void }) {
 	const isAdmin = useMembers().data?.viewerIsAdmin === true;
 	const chores = useChores().data?.chores ?? [];
 	const absences = useAbsences().data?.absences ?? [];
-	const { add, busy } = useAbsenceActions();
+	const { add, change: changeTo, busy } = useAbsenceActions();
 	// Until one is picked the day is today, also when the form stays open over midnight.
 	const [days, setDays] = useState<{ start: string; end: string } | null>(null);
-	const { start, end } = days ?? { start: day ?? today, end: day ?? today };
-	const [memberId, setMemberId] = useState(flat.memberId);
-	const [reason, setReason] = useState('');
+	const first = old ? toDayKey(old.startDate, flat.timeZone) : (day ?? today);
+	const { start, end } = days ?? {
+		start: first,
+		end: old ? toDayKey(old.endDate, flat.timeZone) : first,
+	};
+	const [memberId, setMemberId] = useState(old?.memberId ?? flat.memberId);
+	const [reason, setReason] = useState(old?.reason ?? '');
 	const [error, setError] = useState<string | null>(null);
 	// Closed while it saves, the sheet could not ask who takes the chores, and nothing else does.
 	const leaving = useRef(false);
 	usePreventRemove(busy && memberId === flat.memberId, ({ repeat }) => {
 		if (leaving.current) repeat();
 	});
-	useKeepEntries(!busy && (days !== null || memberId !== flat.memberId || reason.trim() !== ''));
+	useKeepEntries(
+		!busy &&
+			(days !== null ||
+				memberId !== (old?.memberId ?? flat.memberId) ||
+				reason.trim() !== (old?.reason ?? '')),
+	);
+	// Coming home early may end an absence in the past. Otherwise it would seem saved and not be
+	// there, as the list knows no past ones.
+	const mayBeOver = old !== undefined && start === first;
 
 	function change<T>(set: (value: T) => void) {
 		return (value: T) => {
@@ -72,21 +99,21 @@ function AbsenceForm({ onOffer }: { onOffer: (offer: Offer) => void }) {
 		show(null);
 		const from = instantOfDay(start, flat.timeZone);
 		const to = instantOfDay(end, flat.timeZone);
-		// The list knows no past absences: one would seem saved and not be there.
-		if (!from || !to || end < today) {
+		if (!from || !to || (end < today && !mayBeOver)) {
 			errorFeedback();
 			return setError(t('chores.absence.endInPast'));
 		}
 		setError(null);
-		const body = {
-			memberId,
+		const period = {
 			startDate: startOfDay(from, flat.timeZone).toISOString(),
 			endDate: endOfDay(to, flat.timeZone).toISOString(),
 			reason: reason.trim() || null,
 		};
 		// Untouched days move on at midnight, and the repeat of a lost save must stay the same one.
-		const fingerprint = JSON.stringify([memberId, days, body.reason]);
-		const answer = await add({ fingerprint, body });
+		const fingerprint = JSON.stringify([memberId, days, period.reason]);
+		const answer = old
+			? await changeTo(old.id, period)
+			: await add({ fingerprint, body: { memberId, ...period } });
 		if ('refusal' in answer) {
 			const text = t(answer.refusal);
 			return isOpen() ? setError(text) : show({ text });
@@ -96,7 +123,7 @@ function AbsenceForm({ onOffer }: { onOffer: (offer: Offer) => void }) {
 		if (plan.length > 0) return onOffer({ absenceId: absence.id, plan });
 		leaving.current = true;
 		close();
-		show({ text: t('chores.absence.saved') });
+		show({ text: t(old ? 'chores.absence.changed' : 'chores.absence.saved') });
 	}
 
 	const handoverOf = (absence: Omit<AbsenceInput, 'memberName'>) =>
@@ -105,13 +132,13 @@ function AbsenceForm({ onOffer }: { onOffer: (offer: Offer) => void }) {
 			memberId,
 			period: absence,
 			members: people,
-			absences: [...absences, absence],
+			absences: [...absences.filter(({ id }) => id !== absence.id), absence],
 			zone: flat.timeZone,
 		});
 
 	return (
 		<Sheet
-			title={t('chores.absence.add')}
+			title={t(old ? 'chores.absence.change' : 'chores.absence.add')}
 			close={t('native.cancel')}
 			footer={
 				<View style={{ gap: 12 }}>
@@ -130,7 +157,7 @@ function AbsenceForm({ onOffer }: { onOffer: (offer: Offer) => void }) {
 				keyboardDismissMode="on-drag"
 				contentContainerStyle={SHEET_BODY}
 			>
-				{isAdmin && people.length > 1 ? (
+				{!old && isAdmin && people.length > 1 ? (
 					<Labelled label={t('chores.absence.member')}>
 						<StarterPicker
 							people={people}
@@ -154,7 +181,7 @@ function AbsenceForm({ onOffer }: { onOffer: (offer: Offer) => void }) {
 					<Fold field title={t('chores.absence.until')} aside={opening(dayLabel(end, t, today))}>
 						<MonthPicker
 							value={end}
-							min={laterDay(start, today)}
+							min={mayBeOver ? start : laterDay(start, today)}
 							onChange={change((next: string) => setDays({ start, end: next }))}
 						/>
 					</Fold>

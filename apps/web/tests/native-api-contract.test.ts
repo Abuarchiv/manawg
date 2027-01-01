@@ -41,6 +41,7 @@ const NATIVE_ROUTES: [method: string, path: string][] = [
 	['POST', '/api/wg/:id/chores/:id/remind'],
 	['GET', '/api/wg/:id/absences'],
 	['POST', '/api/wg/:id/absences'],
+	['PATCH', '/api/wg/:id/absences/:id'],
 	['DELETE', '/api/wg/:id/absences/:id'],
 	['POST', '/api/wg/:id/absences/:id/handover'],
 	['GET', '/api/wg/:id/expenses'],

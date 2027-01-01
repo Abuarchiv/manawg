@@ -74,6 +74,21 @@ export function useAbsenceActions() {
 			({ code }) => absenceSaveErrorMessage(code),
 		);
 
+	/** Writes other days and another reason; sent twice it writes the same again. */
+	const change = (id: string, body: Pick<AbsenceInput, 'startDate' | 'endDate' | 'reason'>) =>
+		run(
+			() =>
+				api<{ absence: Omit<AbsenceInput, 'memberName'> }>(flatPath(flat, `absences/${id}`), {
+					method: 'PATCH',
+					body,
+					memberId: flat.memberId,
+				}),
+			({ code }) =>
+				code === 'absence_not_found'
+					? { key: 'chores.absence.gone' }
+					: absenceSaveErrorMessage(code),
+		);
+
 	const remove = (id: string) =>
 		run(async () => {
 			try {
@@ -99,5 +114,5 @@ export function useAbsenceActions() {
 				choreActionErrorMessage({ key: 'chores.errors.handoverSubject' }, { error: code, status }),
 		);
 
-	return { add, remove, handOver, busy };
+	return { add, change, remove, handOver, busy };
 }
