@@ -82,6 +82,9 @@ function Details({
 		id === flat.memberId ? -1 : people.findIndex((person) => person.id === id);
 	const splits = [...item.splits].sort((a, b) => place(a.debtorMemberId) - place(b.debtorMemberId));
 	const canManage = canManageRecurringTemplate(item, flat.memberId, isAdmin);
+	const managers = members.filter(
+		(member) => member.active && canManageRecurringTemplate(item, member.id, member.isAdmin),
+	);
 	/** Who can take in the signed-in person, who moved in after this was set up. */
 	const canAdd = members.filter(
 		(member) =>
@@ -207,17 +210,20 @@ function Details({
 						/>
 					</View>
 				</View>
-			) : (
+			) : managers.length > 0 ? (
 				<Typography variant="meta" color="mutedForeground">
-					{canAdd.length > 0
-						? t('expenses-recurring.missing.you', {
-								names: listFormat(locale, 'disjunction').format(
-									canAdd.map((member) => member.name),
-								),
-							})
-						: t('expenses-recurring.row.notAllowed')}
+					{t(
+						canAdd.length > 0
+							? 'expenses-recurring.missing.you'
+							: 'expenses-recurring.row.notAllowed',
+						{
+							names: listFormat(locale, 'disjunction').format(
+								(canAdd.length > 0 ? canAdd : managers).map((member) => member.name),
+							),
+						},
+					)}
 				</Typography>
-			)}
+			) : null}
 		</>
 	);
 }

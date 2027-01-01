@@ -42,7 +42,7 @@ export function ChatSystemMessage({
 			const joined = message.systemKind === 'member.joined';
 			return (
 				<Line picture={<MemberAvatar name={member} size={FACE.picture} />}>
-					{t(joined ? 'chat.system.joined' : 'chat.system.left', { name: member })}
+					{t(joined ? 'chat.system.joined' : 'chat.system.left', { name: member, count: 1 })}
 				</Line>
 			);
 		}
