@@ -60,9 +60,9 @@ export default {
 		ok: 'Pasuje mi',
 	},
 	/** Short enough for the ground beside a row being swiped. */
-	swipe: { reply: 'Odpisz', seen: 'Widzę', take: 'Biorę', join: 'Pomogę', ok: 'OK' },
+	swipe: { reply: 'Odpowiedz', seen: 'Widziane', take: 'Biorę', join: 'Pomogę', ok: 'OK' },
 	reuse: {
-		title: 'Użyj gdzie indziej',
+		title: 'Dodaj gdzie indziej',
 		calendar: 'Dodaj do kalendarza',
 		shopping: 'Dodaj do listy zakupów',
 		chore: 'Dodaj do grafiku sprzątania',
@@ -88,8 +88,8 @@ export default {
 		editAria: 'Edytuj wpis: {subject}',
 		copy: 'Kopiuj tekst',
 		copyAria: 'Kopiuj tekst: {subject}',
-		reuse: 'Użyj gdzie indziej',
-		reuseAria: 'Użyj wpisu gdzie indziej: {subject}',
+		reuse: 'Dodaj gdzie indziej',
+		reuseAria: 'Dodaj wpis gdzie indziej: {subject}',
 		copied: 'Skopiowano tekst.',
 		copyFailed: 'Nie udało się skopiować. Zaznacz tekst ręcznie w odpowiedziach.',
 		pin: 'Przypnij',

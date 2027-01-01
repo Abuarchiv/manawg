@@ -52,6 +52,7 @@ export function useShoppingPage({
 	const togglingRef = useRef(new Set<string>());
 	// Added twice: briefly highlight the existing row so the user does not have to search for it.
 	const [duplicateName, setDuplicateName] = useState<string | null>(null);
+	const [duplicate, setDuplicate] = useState<Pick<ShoppingItem, 'id' | 'quantity'> | null>(null);
 	const [flashId, setFlashId] = useState<string | null>(null);
 
 	const shopping = useSyncedCollection<ShoppingResponse, ShoppingItem>({
@@ -158,11 +159,20 @@ export function useShoppingPage({
 		);
 		if (!match) return;
 		setDuplicateName(null);
+		setDuplicate({ id: match.id, quantity: match.quantity });
 		setFlashId(match.id);
 		requestAnimationFrame(() =>
 			document.getElementById(`shopping-${match.id}`)?.scrollIntoView({ block: 'center' }),
 		);
 	}, [duplicateName, items]);
+	const { clearDuplicate } = add;
+	useEffect(() => {
+		if (!duplicate) return;
+		const item = items.find(({ id }) => id === duplicate.id);
+		if (item?.boughtAt === null && item.quantity === duplicate.quantity) return;
+		setDuplicate(null);
+		clearDuplicate(item?.boughtAt === null);
+	}, [duplicate, items, clearDuplicate]);
 	useEffect(() => {
 		if (!flashId) return;
 		const timer = window.setTimeout(() => setFlashId(null), FLASH_MS);

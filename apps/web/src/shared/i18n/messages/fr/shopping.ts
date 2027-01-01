@@ -24,7 +24,9 @@ export default {
 		offline: 'Il te faut une connexion pour ça.',
 		failed: 'Envoi impossible. Réessaie dans un instant.',
 		behind:
-			'{self, select, yes {C’est ton tour de payer.} other {C’est au tour de {name} de payer.}}',
+			'{self, select, yes {C’est toi qui dois le plus : à ton tour de payer.} other {{name} doit le plus : à son tour de payer.}}',
+		ask: 'Demander dans le chat',
+		askDraft: 'Je vais faire les courses. Il vous faut quelque chose ?',
 	},
 	suggestions: {
 		lowStock: 'Bientôt à court',
@@ -124,6 +126,8 @@ export default {
 		duplicate: '«\u00a0{name}\u00a0» est déjà sur la liste.',
 		duplicateWithQuantity:
 			'«\u00a0{name}\u00a0» est déjà sur la liste. Touche l’article pour modifier la quantité.',
+		onList:
+			'Déjà sur la liste\u00a0: {names}.{amounts, select, yes { Les nouvelles quantités n’ont pas été reprises. Touche un article pour les modifier.} other {}}',
 		clearNotAdmin: 'Seuls les admins peuvent retirer les articles achetés pour toute la coloc.',
 		clearSubject: 'Impossible de retirer les articles achetés',
 	},

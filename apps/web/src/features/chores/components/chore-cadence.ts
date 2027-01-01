@@ -5,7 +5,6 @@ const NAMED_CADENCE: Record<RecurrenceType, Partial<Record<number, Message['key'
 	days: { 1: 'chores.cadence.daily', 7: 'chores.cadence.weekly' },
 	months: {
 		1: 'chores.cadence.monthly',
-		3: 'chores.cadence.quarterly',
 		6: 'chores.cadence.halfYearly',
 		12: 'chores.cadence.yearly',
 	},
@@ -14,11 +13,15 @@ const NAMED_CADENCE: Record<RecurrenceType, Partial<Record<number, Message['key'
 /** Rhythms the form offers. Full weeks keep their weekday; the months follow the calendar. */
 export const CADENCE_PRESETS: ReadonlyArray<readonly [interval: number, type: RecurrenceType]> = [
 	[1, 'days'],
+	[2, 'days'],
 	[3, 'days'],
 	[7, 'days'],
+	[10, 'days'],
 	[14, 'days'],
+	[21, 'days'],
 	[28, 'days'],
 	[1, 'months'],
+	[2, 'months'],
 	[3, 'months'],
 	[6, 'months'],
 	[12, 'months'],

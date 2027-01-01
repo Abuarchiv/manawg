@@ -194,6 +194,7 @@ export function predictNextDueAt(
 		scheduleMode?: ScheduleMode;
 	},
 	zone: string,
+	doneAt = new Date(),
 ): Date | null {
 	const dueAt = chore.nextDueAt ? parseValidDate(chore.nextDueAt) : null;
 	if (!dueAt) return null;
@@ -201,7 +202,7 @@ export function predictNextDueAt(
 	return computeNextDueAt(
 		dueAt,
 		chore.intervalDays,
-		new Date(),
+		doneAt,
 		zone,
 		chore.recurrenceType,
 		anchor ?? undefined,

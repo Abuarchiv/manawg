@@ -148,7 +148,7 @@ export default {
 		createdBy: '{creator, select, former {From a former member} other {From {name}}}',
 		usage: 'Valid until {date}, {used} of {max} used',
 		renew: 'Create a new link',
-		renewed: 'New link created.',
+		renewed: 'New link created. The old one still works.',
 	},
 	members: {
 		admin: 'Admin',
@@ -279,6 +279,7 @@ export default {
 			reminders: 'About open amounts',
 			inventory: 'When something is running low',
 			statementEmail: 'Once a month, on the 1st',
+			events: 'Usually the day before',
 		},
 		quiet: {
 			title: 'Quiet hours',

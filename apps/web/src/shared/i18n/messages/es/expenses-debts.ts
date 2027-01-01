@@ -20,7 +20,7 @@ export default {
 	},
 	debtLine:
 		'{debtorSelf, select, yes {Debes a {creditor}} other {{creditorSelf, select, yes {{debtor} te debe} other {{debtor} debe a {creditor}}}}}',
-	age: { since: 'desde el {day}', today: 'desde hoy' },
+	age: { since: 'desde el {day}', today: 'desde hoy', yesterday: 'desde ayer' },
 	reason: {
 		title: '“{title}”',
 		direct: 'Por {names}',
@@ -105,7 +105,10 @@ export default {
 		recorded: 'Registrado',
 		howMuch: '{fromSelf, select, yes {¿Cuánto has pagado?} other {¿Cuánto ha pagado {from}?}}',
 		part: 'Solo gastos concretos',
+		partRest: 'Los {amount} restantes vienen de la compensación dentro del piso.',
 		all: 'Todo',
+		other: 'Otro importe',
+		tooMuch: 'Solo quedan {amount} pendientes.',
 		shares: '{count, plural, one {# gasto} other {# gastos}}',
 		sharesToggle:
 			'{open, select, yes {Ocultar} other {Ver}} {count, plural, one {# gasto} other {# gastos}}',

@@ -103,7 +103,7 @@ export default {
 		later: 'Sonra',
 		share: 'Bağlantıyı paylaş',
 		shareLabel: 'Bağlantıyı paylaş: {wgName} daveti',
-		validUntil: 'Son geçerlilik: {date}',
+		validUntil: 'Bağlantı şu tarihe kadar geçerli: {date}',
 		sharedOn: '{date} tarihinde paylaşıldı. Henüz katılan yok.',
 		shared: 'Davet paylaşıldı',
 		copied: 'Davet bağlantısı kopyalandı',

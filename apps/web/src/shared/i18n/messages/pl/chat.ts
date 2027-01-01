@@ -35,7 +35,7 @@ export default {
 		replyToYou: 'Odpowiedź do ciebie',
 		cancelReply: 'Anuluj odpowiedź',
 		draftFailed:
-			'Nie można zapisać szkicu na tym urządzeniu. Nie zamykaj czatu, dopóki go nie wyślesz.',
+			'Nie można zapisać szkicu na tym urządzeniu. Nie zamykaj czatu przed wysłaniem wiadomości.',
 		placeholder: 'Napisz wiadomość',
 		inputAria: 'Wiadomość na czacie',
 		send: 'Wyślij',
@@ -67,7 +67,7 @@ export default {
 		copy: 'Kopiuj',
 		copied: 'Skopiowano wiadomość.',
 		copyFailed: 'Nie udało się skopiować. Spróbuj ponownie.',
-		reuse: 'Użyj gdzie indziej…',
+		reuse: 'Dodaj gdzie indziej…',
 		editDraft: 'Wróć do edycji szkicu',
 		edit: 'Edytuj',
 		delete: 'Usuń',
@@ -109,7 +109,8 @@ export default {
 		deleteConfirm: 'Usuń teraz',
 	},
 	system: {
-		joined: '{name} dołącza do mieszkania.',
+		joined:
+			'{count, plural, one {{name} dołącza do mieszkania.} few {{name} dołączają do mieszkania.} many {{name} dołączają do mieszkania.} other {{name} dołączają do mieszkania.}}',
 		left: '{name} opuszcza mieszkanie.',
 		expenseCreated: '{actor} dodaje: {description} za {amount}.',
 		expenseCreatedNoAmount: '{actor} dodaje: {description}.',

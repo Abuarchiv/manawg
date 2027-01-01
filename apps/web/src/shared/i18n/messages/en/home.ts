@@ -102,7 +102,7 @@ export default {
 		later: 'Later',
 		share: 'Share link',
 		shareLabel: 'Share link: invitation to {wgName}',
-		validUntil: 'Valid until {date}',
+		validUntil: 'The link is valid until {date}',
 		sharedOn: 'Shared on {date}. Nobody has joined yet.',
 		shared: 'Invitation shared',
 		copied: 'Invitation link copied',

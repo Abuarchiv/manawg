@@ -64,7 +64,7 @@ export function StartWelcome({ newest, justJoined, dismiss }: ReturnType<typeof 
 	const { wg } = useWg();
 	const baseHref = `/wg/${encodeURIComponent(wg.shareCode)}`;
 	return (
-		<div className="relative flex min-w-0 flex-col gap-5 pt-1">
+		<div data-install-waits className="relative flex min-w-0 flex-col gap-5 pt-1">
 			<div className="relative z-1 flex w-[max(62%,11rem)] max-w-full flex-col gap-1.5">
 				<p className="text-3xl font-cut text-balance">{newest ? t('title') : t('titleAlone')}</p>
 				<p className="text-body font-medium text-pretty">

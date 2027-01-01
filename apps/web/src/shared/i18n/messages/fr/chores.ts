@@ -27,7 +27,6 @@ export default {
 		daily: 'tous les jours',
 		weekly: 'chaque semaine',
 		monthly: 'chaque mois',
-		quarterly: 'tous les trois mois',
 		halfYearly: 'tous les six mois',
 		yearly: 'chaque année',
 		everyDays: 'tous les {count} jours',
@@ -176,6 +175,9 @@ export default {
 		swapRequested: 'Échange demandé',
 		complete: 'Marquer comme faite',
 		completeForOther: 'C’est moi qui l’ai fait',
+		doneEarlier: 'Déjà faite un autre jour',
+		undoDone: 'Annuler « faite »',
+		doneOn: 'Faite le',
 		actionsAria: 'Plus d’actions\u00a0: {title}',
 		edit: 'Modifier',
 		remove: 'Supprimer la tâche',
@@ -191,6 +193,7 @@ export default {
 		due: 'À faire le',
 		noDate: 'Choisir un jour',
 		assigned: 'Attribuée à',
+		firstAssigned: 'Commence',
 		nobody: 'Personne',
 		saveAria: 'Enregistrer la tâche',
 		saveChanges: 'Enregistrer',
@@ -276,7 +279,7 @@ export default {
 	divide: {
 		all: '{who, select, self {Les {count, number} tâches sont toutes pour toi} other {Les {count, number} tâches sont toutes pour {name}}}',
 		action: 'Distribuer',
-		done: 'Tâches distribuées.',
+		done: 'Tâches distribuées. {changes}',
 	},
 	remind: {
 		idle: 'Relancer',
@@ -339,7 +342,7 @@ export default {
 		stillQueued:
 			'Cette tâche est encore en attente hors ligne et ne pourra être modifiée qu’après la synchronisation.',
 		swapPost:
-			'{name} aimerait échanger\u00a0: «\u00a0{title}\u00a0». Quelqu’un peut s’en charger, ou on en parle rapidement\u00a0?',
+			'{name} aimerait échanger\u00a0: «\u00a0{title}\u00a0» ({date}). Quelqu’un peut s’en charger, ou on en parle rapidement\u00a0?',
 		swapDuplicate: 'Une demande d’échange est déjà ouverte pour cette tâche dans les annonces.',
 		swapPosted: 'La demande d’échange a été publiée dans les annonces.',
 		takenOver: '«\u00a0{title}\u00a0» est maintenant ta tâche.',

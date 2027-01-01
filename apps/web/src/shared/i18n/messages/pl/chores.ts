@@ -27,7 +27,6 @@ export default {
 		daily: 'codziennie',
 		weekly: 'co tydzień',
 		monthly: 'co miesiąc',
-		quarterly: 'co trzy miesiące',
 		halfYearly: 'co pół roku',
 		yearly: 'co rok',
 		everyDays: 'co {count, plural, one {# dzień} few {# dni} many {# dni} other {# dnia}}',
@@ -173,6 +172,9 @@ export default {
 		swapRequested: 'Wysłano prośbę o zamianę',
 		complete: 'Oznacz jako zrobione',
 		completeForOther: 'Zrobione przeze mnie',
+		doneEarlier: 'Zrobione wcześniej',
+		undoDone: 'Cofnij wykonanie',
+		doneOn: 'Zrobione dnia',
 		actionsAria: 'Więcej działań: {title}',
 		edit: 'Edytuj',
 		remove: 'Usuń zadanie',
@@ -188,6 +190,7 @@ export default {
 		due: 'Termin',
 		noDate: 'Wybierz dzień',
 		assigned: 'Przypisane do',
+		firstAssigned: 'Zaczyna',
 		nobody: 'Nikt',
 		saveAria: 'Zapisz zadanie',
 		saveChanges: 'Zapisz zmiany',
@@ -272,7 +275,7 @@ export default {
 	divide: {
 		all: '{who, select, self {Wszystkie zadania ({count, number}) są u ciebie} other {Wszystkie zadania ({count, number}) są u: {name}}}',
 		action: 'Podziel',
-		done: 'Zadania podzielone.',
+		done: 'Zadania podzielone. {changes}',
 	},
 	remind: {
 		idle: 'Przypomnij',
@@ -335,7 +338,8 @@ export default {
 	actions: {
 		stillQueued:
 			'To zadanie nadal czeka w kolejce offline i można je edytować dopiero po synchronizacji.',
-		swapPost: '{name} prosi o zamianę: „{title}”. Czy ktoś może to przejąć, czy ustalimy to razem?',
+		swapPost:
+			'{name} prosi o zamianę: „{title}” ({date}). Czy ktoś może to przejąć, czy ustalimy to razem?',
 		swapDuplicate: 'Na tablicy jest już otwarta prośba o zamianę tego zadania.',
 		swapPosted: 'Prośba o zamianę została opublikowana na tablicy.',
 		takenOver: '„{title}” to teraz twoje zadanie.',

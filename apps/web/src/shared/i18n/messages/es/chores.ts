@@ -27,7 +27,6 @@ export default {
 		daily: 'a diario',
 		weekly: 'cada semana',
 		monthly: 'cada mes',
-		quarterly: 'cada tres meses',
 		halfYearly: 'cada seis meses',
 		yearly: 'cada año',
 		everyDays: 'cada {count} días',
@@ -175,6 +174,9 @@ export default {
 		swapRequested: 'Cambio solicitado',
 		complete: 'Marcar como completada',
 		completeForOther: 'Lo he hecho yo',
+		doneEarlier: 'Hecha otro día',
+		undoDone: 'Deshacer «hecha»',
+		doneOn: 'Hecha el',
 		actionsAria: 'Más acciones: {title}',
 		edit: 'Editar',
 		remove: 'Eliminar tarea',
@@ -190,6 +192,7 @@ export default {
 		due: 'Vence el',
 		noDate: 'Elige un día',
 		assigned: 'Asignada a',
+		firstAssigned: 'Empieza',
 		nobody: 'Nadie',
 		saveAria: 'Guardar tarea',
 		saveChanges: 'Guardar cambios',
@@ -274,7 +277,7 @@ export default {
 	divide: {
 		all: '{who, select, self {Las {count, number} tareas son tuyas} other {Las {count, number} tareas las tiene {name}}}',
 		action: 'Repartir',
-		done: 'Tareas repartidas.',
+		done: 'Tareas repartidas. {changes}',
 	},
 	remind: {
 		idle: 'Recordar',
@@ -308,7 +311,7 @@ export default {
 	header: {
 		title: 'Plan de limpieza',
 		tasks: '{count, plural, one {# tarea} other {# tareas}}',
-		overdue: '{count} atrasadas',
+		overdue: 'Atrasadas: {count}',
 		dueToday: '{count} hoy',
 	},
 	errorPage: {
@@ -337,7 +340,7 @@ export default {
 		stillQueued:
 			'Esta tarea sigue en cola sin conexión y solo se podrá editar después de sincronizar.',
 		swapPost:
-			'{name} quiere hacer un cambio: “{title}”. ¿Alguien puede encargarse o lo hablamos un momento?',
+			'{name} quiere hacer un cambio: “{title}” ({date}). ¿Alguien puede encargarse o lo hablamos un momento?',
 		swapDuplicate: 'Ya hay una solicitud de cambio abierta para esta tarea en el tablón.',
 		swapPosted: 'La solicitud de cambio se ha publicado en el tablón.',
 		takenOver: '“{title}” es ahora tu tarea.',

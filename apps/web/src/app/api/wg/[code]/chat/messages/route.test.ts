@@ -82,6 +82,8 @@ function reset(): void {
 	state.pageLimit = 0;
 }
 
+const MOVED_IN = new Date('2026-09-01T10:00:00.000Z');
+
 let prior = Promise.resolve();
 const db = {
 	select: () => ({
@@ -99,6 +101,7 @@ const db = {
 					}
 				: {
 						where: () => ({
+							limit: async () => [{ createdAt: MOVED_IN }],
 							orderBy: () => ({
 								limit: async (n: number) => {
 									state.pageLimit = n;
@@ -423,7 +426,11 @@ test('GET returns the read marker only when the bootstrap asks for it', async ()
 		createdAt: marker.createdAt.toISOString(),
 	});
 	state.readMarkerRows = [];
-	assert.equal((await get('includeReadMarker=1')).readMarker, null);
+	// Never opened the chat: read up to the day of moving in, as the unread count has it.
+	assert.deepEqual((await get('includeReadMarker=1')).readMarker, {
+		messageId: '',
+		createdAt: MOVED_IN.toISOString(),
+	});
 });
 
 test('a page max below the client page size still serves a full client page', async () => {

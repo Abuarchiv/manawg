@@ -43,7 +43,12 @@ const shiftDay = (dayKey: string, days: number) =>
 export const weekdayIndex = (dayKey: string) => (new Date(noon(dayKey)).getUTCDay() + 6) % 7;
 
 /** Days of the rounds after the next due date, up to `lastKey`. A late chore counts from today. */
-function expectedDays(chore: WeekChore, lastKey: string, now: number, zone: string): Set<string> {
+export function expectedDays(
+	chore: Omit<WeekChore, 'lastCompletedByName' | 'lastCompletedAt'>,
+	lastKey: string,
+	zone: string,
+	now = Date.now(),
+): Set<string> {
 	const days = new Set<string>();
 	let due = parseValidDate(chore.nextDueAt);
 	if (!due || !(chore.intervalDays > 0)) return days;
@@ -89,7 +94,7 @@ export function planWeeks<T extends WeekChore>(
 		markDone(choreId, completedAt, completedByName);
 	for (const { id, lastCompletedAt, lastCompletedByName } of chores)
 		if (lastCompletedAt) markDone(id, lastCompletedAt, lastCompletedByName);
-	const rhythm = chores.map((chore) => ({ chore, days: expectedDays(chore, lastKey, now, zone) }));
+	const rhythm = chores.map((chore) => ({ chore, days: expectedDays(chore, lastKey, zone, now) }));
 	return WEEKS.map((week) =>
 		WEEKDAYS.map((weekday) => {
 			const key = shiftDay(monday, week * 7 + weekday);
@@ -100,7 +105,7 @@ export function planWeeks<T extends WeekChore>(
 					const done = doneOn.get(`${key} ${chore.id}`);
 					if (!done) return [];
 					const latest = done.lastCompletedAt === chore.lastCompletedAt;
-					return [{ ...chore, ...done, unsent: latest && Boolean(chore.unsent) }];
+					return [{ ...chore, ...done, unsent: latest && Boolean(chore.unsent), earlier: !latest }];
 				}),
 				expected: rhythm.filter(({ days }) => days.has(key)).map(({ chore }) => chore),
 			};

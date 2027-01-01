@@ -421,7 +421,7 @@ test.describe('debt settle error notice', () => {
 			dialog.getByRole('button', { name: /^15,00\s€ als bezahlt eintragen$/ }),
 		).toBeVisible();
 		await expect(dialog.getByRole('radio', { name: /Ganzer Betrag.*15,00\s€/ })).toBeChecked();
-		await expect(dialog.getByText('Danach ist bei Mina nichts mehr offen')).toBeVisible();
+		await expect(dialog.getByText('Danach ist zwischen euch nichts mehr offen')).toBeVisible();
 		// Hovering waits until the sheet has come to rest.
 		await dialog.getByRole('button', { name: /^15,00\s€ als bezahlt eintragen$/ }).hover();
 		await dialog
@@ -430,7 +430,7 @@ test.describe('debt settle error notice', () => {
 		await expect(
 			dialog.getByRole('button', { name: '10,00 € als bezahlt eintragen' }),
 		).toBeVisible();
-		await expect(dialog.getByText(/^Danach sind bei Mina noch 5,00\s€ offen$/)).toBeVisible();
+		await expect(dialog.getByText(/^Danach sind zwischen euch noch 5,00\s€ offen$/)).toBeVisible();
 		await expect(dialog.getByRole('button', { name: '1 Ausgabe anzeigen' })).toBeVisible();
 	});
 

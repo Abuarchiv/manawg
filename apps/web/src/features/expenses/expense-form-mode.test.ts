@@ -38,9 +38,11 @@ test('the draft key changes with the template or expense being edited', () => {
 			editingRecurringExpense: null,
 			isEditingExpense: false,
 			editingExpenseId: null,
+			prefills: 0,
 			...over,
 		});
 	assert.equal(key({}), 'new');
+	assert.equal(key({ prefills: 2 }), 'prefill:2');
 	assert.equal(key({ isEditingExpense: true, editingExpenseId: 'e1' }), 'expense:e1');
 	assert.equal(key({ isEditingExpense: true }), 'expense:invalid');
 	assert.equal(

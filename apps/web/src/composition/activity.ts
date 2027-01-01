@@ -143,17 +143,18 @@ export function buildActivityTimeline(
 		});
 	}
 
-	// An edit or an answer only carries the id of its post; the words come from the post itself.
-	const posts = new Map<string, string>();
+	// An edit or an answer only carries the id of its post; words and author come from the post itself.
+	const posts = new Map<string, Pick<ActivityItem, 'subject' | 'postAuthor'>>();
 	for (const item of input.announcements) {
 		const href = `/pinboard#announcement-${encodeURIComponent(item.id)}`;
-		posts.set(href, item.content);
+		const name = memberName(members, item.authorMemberId);
+		posts.set(href, { subject: item.content, postAuthor: { id: item.authorMemberId, name } });
 		items.push({
 			id: item.id,
 			kind: 'announcement',
 			timestamp: item.createdAt,
 			memberId: item.authorMemberId,
-			memberName: memberName(members, item.authorMemberId),
+			memberName: name,
 			text: item.content,
 			subject: item.content,
 			change: 'posted',
@@ -240,7 +241,7 @@ export function buildActivityTimeline(
 			sentence: true,
 			...(detail ? { detail } : {}),
 			...auditEntry(item),
-			...(post ? { subject: post } : {}),
+			...(post || {}),
 			...(href ? { href } : {}),
 		});
 	}

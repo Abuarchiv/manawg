@@ -211,7 +211,8 @@ Keeping the key on 429 is safe because no route stores a 429 as a replayable res
 - Manual settlement sets `expense_splits.settled_at`
   (`/api/wg/<code>/expenses/[id]/splits/[splitId]/settle`, `/expenses/settle-batch`).
 - Recorded payments, shown as "Payments" (`/api/wg/<code>/payments/manual`, `features/expenses/server/manual-payment.ts`)
-  record the whole net debt of a pair as one `expense_payments` row with status `completed`;
+  record the net debt of a pair, or with `amountCents` a part of it, as one `expense_payments` row
+  with status `completed`;
   voiding sets it to `voided`. Payment work takes a per-WG advisory lock (`lockExpensePayments`).
 - Recurring expenses (UI label "Fixkosten") are templates in `recurring_expenses`, materialized by the
   `recurring-advance` cron. `anchor_at` keeps the day-of-month (31.01 → 28.02 → 31.03); edits are
@@ -255,8 +256,8 @@ reads the dashboard and `CachedFetchSeed` (`core/hooks/cached-fetch-seed.tsx`) p
 cache. Tab changes render from the cache and skip the read. What the server renders there must not
 depend on the device's time zone; events, which do, still load in the browser.
 
-Other client hooks that several features share live in `core/hooks/` (`use-confirm-delete.ts`,
-`use-pending-set.ts`, `use-stable-callback.ts`); the offline queue sync hook is
+Other client hooks that several features share live in `core/hooks/`
+(`use-pending-set.ts`, `use-stable-callback.ts`); the offline queue sync hook is
 `core/offline/use-offline-queue-sync.ts`. Hook files are kebab-case (`use-*.ts`), enforced by
 `scripts/check-architecture.mjs`.
 

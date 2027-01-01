@@ -105,7 +105,7 @@ export default {
 		later: 'Później',
 		share: 'Udostępnij link',
 		shareLabel: 'Udostępnij link: zaproszenie do mieszkania {wgName}',
-		validUntil: 'Ważne do {date}',
+		validUntil: 'Link jest ważny do {date}',
 		sharedOn: 'Udostępniono {date}. Nikt jeszcze nie dołączył.',
 		shared: 'Udostępniono zaproszenie',
 		copied: 'Skopiowano link z zaproszeniem',

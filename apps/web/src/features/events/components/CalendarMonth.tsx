@@ -38,7 +38,7 @@ const runsOn = (occurrence: EventOccurrence, date: Date, days: number) =>
 
 /**
  * What the day holds: photos side by side, a dot for an event without one, then a number. An event
- * over several days is a band through them and shows its photo once a week.
+ * over several days is a band below them and shows its photo once a week.
  */
 function DayMarks({ day }: { day: DayCell }) {
 	const locale = useLocale() as Locale;
@@ -61,7 +61,7 @@ function DayMarks({ day }: { day: DayCell }) {
 			{(before || after) && (
 				<span
 					className={cn(
-						'absolute h-1.5 bg-[#7cc2ff]',
+						'absolute -bottom-0.5 h-1 bg-[#7cc2ff]',
 						// The border of the day's button is part of the way to the next one.
 						before ? '-left-[2px]' : 'left-1/2',
 						after ? '-right-[2px]' : 'right-1/2',
@@ -181,11 +181,17 @@ export function CalendarMonth({
 
 	const move = useCallback(
 		(next: number): void => {
-			if (next < 0 || next >= days.length) return;
 			shouldFocusRef.current = true;
-			setFocusedIndex(next);
+			const from = days[focusedIndex]?.date;
+			if (days[next] || !from) setFocusedIndex(next);
+			// Past the first or last week the arrows turn the page, as a tap on such a day does.
+			else {
+				onSelectDay(
+					new Date(from.getFullYear(), from.getMonth(), from.getDate() + next - focusedIndex),
+				);
+			}
 		},
-		[days.length],
+		[days, focusedIndex, onSelectDay],
 	);
 
 	const handleKeyDown = useCallback(

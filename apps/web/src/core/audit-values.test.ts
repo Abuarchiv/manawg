@@ -40,7 +40,7 @@ const GERMAN_SUMMARIES: Case[] = [
 	['chore.updated', { title: 'Bad' }, 'Anna hat Bad geändert.'],
 	['chore.deleted', { title: 'Bad' }, 'Anna hat Bad aus dem Putzplan entfernt.'],
 	['chore.completed', { title: 'Bad' }, 'Anna hat Bad erledigt.'],
-	['chore.completion_undone', { title: 'Bad' }, 'Anna hat Bad als erledigt zurückgenommen.'],
+	['chore.completion_undone', { title: 'Bad' }, 'Anna hat Bad wieder als offen markiert.'],
 	['chore.skipped', { title: 'Bad' }, 'Anna hat Bad diese Runde übersprungen.'],
 	['event.created', { title: 'Grillen' }, 'Anna hat den Termin „Grillen“ angelegt.'],
 	['event.updated', { title: 'Grillen' }, 'Anna hat den Termin „Grillen“ geändert.'],

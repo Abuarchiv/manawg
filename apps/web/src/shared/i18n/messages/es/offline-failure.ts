@@ -48,7 +48,7 @@ export default {
 	},
 	movedOut: {
 		title: 'Te has ido',
-		detail: 'En este piso figuras como que te has ido.',
+		detail: 'Tu salida de este piso está registrada.',
 	},
 	memberInAction: {
 		title: 'Alguien se ha ido',

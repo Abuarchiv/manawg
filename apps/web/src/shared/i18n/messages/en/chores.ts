@@ -27,7 +27,6 @@ export default {
 		daily: 'daily',
 		weekly: 'weekly',
 		monthly: 'monthly',
-		quarterly: 'every three months',
 		halfYearly: 'every six months',
 		yearly: 'yearly',
 		everyDays: 'every {count} days',
@@ -155,7 +154,7 @@ export default {
 		undoAria: 'Undo: {title}',
 	},
 	sheet: {
-		title: 'Chore',
+		title: 'Cleaning task',
 		assigned: 'Assigned to',
 		due: 'Due',
 		today: 'Today, {date}',
@@ -170,6 +169,9 @@ export default {
 		swapRequested: 'Swap requested',
 		complete: 'Mark as done',
 		completeForOther: 'I did it',
+		doneEarlier: 'Done on an earlier day',
+		undoDone: 'Not done after all',
+		doneOn: 'Done on',
 		actionsAria: 'More actions: {title}',
 		edit: 'Edit',
 		remove: 'Remove task',
@@ -185,6 +187,7 @@ export default {
 		due: 'Due on',
 		noDate: 'Pick a day',
 		assigned: 'Assigned to',
+		firstAssigned: 'First turn',
 		nobody: 'Nobody',
 		saveAria: 'Save task',
 		saveChanges: 'Save changes',
@@ -268,7 +271,7 @@ export default {
 	divide: {
 		all: '{who, select, self {All {count, number} chores are yours} other {All {count, number} chores are with {name}}}',
 		action: 'Divide up',
-		done: 'Chores divided up.',
+		done: 'Chores divided up. {changes}',
 	},
 	remind: {
 		idle: 'Remind',
@@ -329,7 +332,7 @@ export default {
 	actions: {
 		stillQueued: 'This task is still queued offline and can only be edited after syncing.',
 		swapPost:
-			'{name} would like to swap: “{title}”. Can someone take it over, or shall we have a quick word?',
+			'{name} would like to swap: “{title}” ({date}). Can someone take it over, or shall we have a quick word?',
 		swapDuplicate: 'There is already an open swap request for this task on the noticeboard.',
 		swapPosted: 'The swap request was posted on the noticeboard.',
 		takenOver: '“{title}” is now your task.',

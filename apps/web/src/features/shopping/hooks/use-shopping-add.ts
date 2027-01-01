@@ -21,7 +21,12 @@ import type { PendingOverlay } from '@/core/sync/use-synced-collection';
 import { NAME_MAX } from '@/features/shopping/components/constants';
 import type { ShoppingItem } from '@/features/shopping/components/shopping-types';
 import { parseShoppingInput } from '@/features/shopping/parse-shopping-input';
-import { shoppingAddError, shoppingDuplicateError } from '@/features/shopping/shopping-errors';
+import {
+	shoppingAddError,
+	shoppingDuplicateError,
+	shoppingOnListNote,
+} from '@/features/shopping/shopping-errors';
+import { typedItems } from '@/features/shopping/shopping-paste';
 import { TEMP_ITEM_ID_PREFIX } from '@/features/shopping/shopping-view';
 import type { Locale } from '@/shared/i18n/locale';
 import { type Message, useMessage } from '@/shared/i18n/message';
@@ -75,7 +80,7 @@ export function useShoppingAdd({
 	const [addError, setAddError] = useState<Message | null>(null);
 	const [adding, setAdding] = useState(false);
 	/** Name of the suggestion that was saved last, for screen readers: the row itself says it all. */
-	const [addedSuggestion, setAddedSuggestion] = useState<string | null>(null);
+	const [addedName, setAddedName] = useState<string | null>(null);
 	const [queueEditId, setQueueEditId] = useState<string | null>(null);
 	const [draftHydrated, setDraftHydrated] = useState(false);
 	const addingRef = useRef(false);
@@ -84,6 +89,8 @@ export function useShoppingAdd({
 	const inFlightTextRef = useRef<string | null>(null);
 	const addIdempotencyKeyRef = useRef<PendingIdempotentRequest | null>(null);
 	const nameValueRef = useRef('');
+	/** The text came as one piece, so its commas do not separate items. */
+	const asOneRef = useRef(false);
 	const appliedPrefillRef = useRef<string | null>(null);
 	const draftKey = buildDraftKey(wg.shareCode, identity.memberId, 'shopping');
 
@@ -100,6 +107,7 @@ export function useShoppingAdd({
 
 	/** Text handed over from elsewhere replaces the field and the queued edit it may hold. */
 	const prefill = useStableCallback((text: string): void => {
+		asOneRef.current = true;
 		setNewName(text.slice(0, NAME_MAX));
 		setQueueEditId(null);
 	});
@@ -261,6 +269,11 @@ export function useShoppingAdd({
 				);
 				// The message shows at once; the refresh behind it can be slow.
 				if (duplicate) {
+					// Nothing was lost: the item is on the list, and only an amount is left to enter there.
+					if (fromInput && !quantity) {
+						saved = true;
+						if (nameValueRef.current === '') removeDraft(draftKey);
+					}
 					await load(true);
 					onDuplicate(name);
 				}
@@ -279,7 +292,7 @@ export function useShoppingAdd({
 			}
 			saved = true;
 			if (res.data.item) onAdded(res.data.item.id);
-			if (!fromInput) setAddedSuggestion(name);
+			setAddedName(name);
 			if (fromInput && nameValueRef.current === '') removeDraft(draftKey);
 			const warning = res.data.warning;
 			if (warning) {
@@ -311,14 +324,56 @@ export function useShoppingAdd({
 
 	// Stable identities let the memoized field skip page renders: a render that lands between the
 	// browser writing typed text and React's input listener would reset the controlled value.
-	const changeName = useStableCallback((value: string): void => {
+	const changeName = useStableCallback((value: string, asOne?: boolean): void => {
 		const next = value.replace(/^\s+/, '');
+		// An empty field starts over: what is typed next did not come as one piece.
+		asOneRef.current = asOne === true || (nameValueRef.current !== '' && asOneRef.current);
 		nameValueRef.current = next;
 		setNewName(next);
 		// The message was about the text before.
 		setAddError(null);
 	});
-	const submit = useStableCallback((): void => void add());
+	/**
+	 * Several items typed in one go. Those already on the list are named together at the end. When
+	 * one fails, everything not on the list as typed returns to the field, in front of new text.
+	 */
+	async function addEach(items: string[]): Promise<void> {
+		changeName('');
+		const onList: string[] = [];
+		for (const [index, item] of items.entries()) {
+			const { name, quantity } = parseShoppingInput(item, locale);
+			const outcome = await add(name, quantity);
+			if (outcome === 'duplicate') onList.push(item);
+			if (outcome !== 'failed') continue;
+			nameValueRef.current = [...onList, ...items.slice(index), nameValueRef.current]
+				.filter(Boolean)
+				.join('; ');
+			setNewName(nameValueRef.current);
+			return;
+		}
+		if (onList.length > 0) setAddError(shoppingOnListNote(onList, locale));
+	}
+	const submit = useStableCallback((): void => {
+		// A queued entry that is being edited stays one entry.
+		const items = queueEditId || asOneRef.current ? [] : typedItems(newName, locale);
+		void (items.length > 1 ? addEach(items) : add());
+	});
+	/** The item the message pointed to is ticked off or gone, or has got the amount asked for. */
+	const clearDuplicate = useStableCallback((changed: boolean): void => {
+		if (!addError?.key.startsWith('shopping.errors.duplicate')) return;
+		if (changed) changeName('');
+		else setAddError(null);
+	});
 
-	return { newName, changeName, prefill, submit, adding, addError, add, addedSuggestion };
+	return {
+		newName,
+		changeName,
+		prefill,
+		submit,
+		adding,
+		addError,
+		clearDuplicate,
+		add,
+		addedName,
+	};
 }

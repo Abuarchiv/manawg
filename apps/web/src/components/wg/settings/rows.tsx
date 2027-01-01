@@ -51,7 +51,7 @@ const ROW = 'flex min-h-12 min-w-0 flex-wrap items-center gap-x-3 gap-y-1 py-1.5
 
 /** Ground and touch reaction of a row that is one big button; it reaches a little over the text edge. */
 const PRESSABLE =
-	'relative -mx-3 w-[calc(100%+1.5rem)] rounded-2xl px-3 outline-none transition-[background-color,transform] duration-150 active:bg-secondary focus-visible:ring-3 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-60 motion-safe:active:scale-[0.98]';
+	'relative -mx-3 w-[calc(100%+1.5rem)] scroll-mb-[calc(var(--app-nav-height,5rem)+0.5rem)] rounded-2xl px-3 outline-none transition-[background-color,transform] duration-150 active:bg-secondary focus-visible:ring-3 focus-visible:ring-ring disabled:pointer-events-none disabled:opacity-60 motion-safe:active:scale-[0.98]';
 
 interface RowProps {
 	lead?: ReactNode;

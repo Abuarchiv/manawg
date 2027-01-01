@@ -19,10 +19,12 @@ export function expenseFormModeKey(input: {
 	editingRecurringExpense: RecurringExpense | null;
 	isEditingExpense: boolean;
 	editingExpenseId: string | null;
+	/** How often the app filled in the form; 0 while the member does. */
+	prefills: number;
 }): string {
 	if (input.editingRecurringExpense) return `recurring:${input.editingRecurringExpense.id}`;
 	if (input.isEditingExpense) return `expense:${input.editingExpenseId ?? 'invalid'}`;
-	return 'new';
+	return input.prefills > 0 ? `prefill:${input.prefills}` : 'new';
 }
 
 /** Visible text of the submit button and its accessible name, which always contains that text. */

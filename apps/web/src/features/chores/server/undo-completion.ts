@@ -3,13 +3,14 @@ import { and, eq, gt, isNull, ne, sql } from 'drizzle-orm';
 import { auditValues } from '@/core/audit-values';
 import { announcements, auditEvents, choreCompletions, chores, withTransaction } from '@/core/db';
 import { lockActiveMember } from '@/core/db/member-departure';
+import { MS_PER_DAY } from '@/core/utils/time';
 import { choreSwapSourcePath } from '@/features/chores/server/resolve-swap-request';
 
 /**
  * A completion can be taken back for this long after the chore last changed on the server. The
  * clock is the chore's own `updatedAt`, not the client's tap time, which may be hours old or off.
  */
-const UNDO_WINDOW_MS = 2 * 60_000;
+const UNDO_WINDOW_MS = MS_PER_DAY;
 
 export interface UndoCompletionInput {
 	completionId: string;

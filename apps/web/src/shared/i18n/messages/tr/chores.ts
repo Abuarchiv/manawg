@@ -27,7 +27,6 @@ export default {
 		daily: 'her gün',
 		weekly: 'her hafta',
 		monthly: 'her ay',
-		quarterly: 'üç ayda bir',
 		halfYearly: 'altı ayda bir',
 		yearly: 'her yıl',
 		everyDays: '{count} günde bir',
@@ -172,6 +171,9 @@ export default {
 		swapRequested: 'Takas istendi',
 		complete: 'Tamamlandı olarak işaretle',
 		completeForOther: 'Ben yaptım',
+		doneEarlier: 'Daha önce tamamlandı',
+		undoDone: 'Tamamlandı işaretini geri al',
+		doneOn: 'Tamamlandığı gün',
 		actionsAria: 'Diğer işlemler: {title}',
 		edit: 'Düzenle',
 		remove: 'Görevi kaldır',
@@ -187,6 +189,7 @@ export default {
 		due: 'Son tarih',
 		noDate: 'Gün seç',
 		assigned: 'Sorumlu',
+		firstAssigned: 'İlk sıra',
 		nobody: 'Kimse',
 		saveAria: 'Görevi kaydet',
 		saveChanges: 'Değişiklikleri kaydet',
@@ -271,7 +274,7 @@ export default {
 	divide: {
 		all: '{who, select, self {{count, number} görevin tamamı sende} other {{count, number} görevin tamamı tek kişide: {name}}}',
 		action: 'Bölüştür',
-		done: 'Görevler bölüştürüldü.',
+		done: 'Görevler bölüştürüldü. {changes}',
 	},
 	remind: {
 		idle: 'Hatırlat',
@@ -332,7 +335,8 @@ export default {
 	},
 	actions: {
 		stillQueued: 'Bu görev hâlâ çevrimdışı kuyrukta, yalnızca eşitlendikten sonra düzenlenebilir.',
-		swapPost: '{name} takas istiyor: “{title}”. Biri devralabilir mi, yoksa kısaca konuşalım mı?',
+		swapPost:
+			'{name} takas istiyor: “{title}” ({date}). Biri devralabilir mi, yoksa kısaca konuşalım mı?',
 		swapDuplicate: 'Panoda bu görev için zaten açık bir takas isteği var.',
 		swapPosted: 'Takas isteği panoda paylaşıldı.',
 		takenOver: '“{title}” artık senin görevin.',

@@ -27,7 +27,6 @@ export default {
 		daily: 'ogni giorno',
 		weekly: 'ogni settimana',
 		monthly: 'ogni mese',
-		quarterly: 'ogni tre mesi',
 		halfYearly: 'ogni sei mesi',
 		yearly: 'ogni anno',
 		everyDays: 'ogni {count} giorni',
@@ -167,7 +166,7 @@ export default {
 		tomorrow: 'Domani, {date}',
 		rhythm: 'Si ripete',
 		fixedSchedule: '{cadence}, giorno fisso',
-		after: 'Poi tocca a',
+		after: 'Prossimo turno',
 		nobodyAvailable: 'Nessuno disponibile',
 		last: 'Ultima volta',
 		lastValue: '{name}, {date}',
@@ -175,6 +174,9 @@ export default {
 		swapRequested: 'Cambio richiesto',
 		complete: 'Segna come fatto',
 		completeForOther: 'L’ho fatto io',
+		doneEarlier: 'Fatto un altro giorno',
+		undoDone: 'Annulla «fatto»',
+		doneOn: 'Fatto il',
 		actionsAria: 'Altre azioni: {title}',
 		edit: 'Modifica',
 		remove: 'Rimuovi compito',
@@ -190,6 +192,7 @@ export default {
 		due: 'Scade il',
 		noDate: 'Scegli un giorno',
 		assigned: 'Assegnato a',
+		firstAssigned: 'Inizia',
 		nobody: 'Nessuno',
 		saveAria: 'Salva compito',
 		saveChanges: 'Salva modifiche',
@@ -274,7 +277,7 @@ export default {
 	divide: {
 		all: '{who, select, self {Hai tutti i compiti ({count, number})} other {{name} ha tutti i compiti ({count, number})}}',
 		action: 'Dividi',
-		done: 'Compiti divisi.',
+		done: 'Compiti divisi. {changes}',
 	},
 	remind: {
 		idle: 'Ricorda',
@@ -337,7 +340,7 @@ export default {
 		stillQueued:
 			'Questo compito è ancora in coda offline e si potrà modificare solo dopo la sincronizzazione.',
 		swapPost:
-			'{name} vorrebbe fare cambio: «{title}». Qualcuno può pensarci o ne parliamo un attimo?',
+			'{name} vorrebbe fare cambio: «{title}» ({date}). Qualcuno può pensarci o ne parliamo un attimo?',
 		swapDuplicate: 'In bacheca c’è già una richiesta di cambio aperta per questo compito.',
 		swapPosted: 'La richiesta di cambio è stata pubblicata in bacheca.',
 		takenOver: '«{title}» ora è un tuo compito.',

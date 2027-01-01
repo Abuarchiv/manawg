@@ -9,6 +9,7 @@ import {
 	undoChoreCompletion,
 	undoQueuedChoreCompletion,
 } from '@/features/chores/chore-completion';
+import { keepReceipt } from '@/features/chores/chore-undo-receipt';
 
 interface ChoreCompletionIdentity {
 	memberId: string;
@@ -24,11 +25,12 @@ export function useChoreCompletion(
 	wg: { id: string; shareCode: string },
 	identity: ChoreCompletionIdentity,
 ): {
-	complete: (chore: ChoreOccurrence) => Promise<ChoreCompletionOutcome>;
+	complete: (chore: ChoreOccurrence, doneAt?: number) => Promise<ChoreCompletionOutcome>;
 	undoAction: (
 		outcome: ChoreCompletionOutcome,
 		chore: ChoreOccurrence,
 		onUndone: () => void,
+		onAnswer?: () => void,
 	) => ToastAction | undefined;
 } {
 	const keysRef = useRef(new Map<string, string>());
@@ -38,8 +40,13 @@ export function useChoreCompletion(
 	const { id: wgId, shareCode } = wg;
 	const { memberId } = identity;
 	const complete = useCallback(
-		(chore: ChoreOccurrence) =>
-			submitChoreCompletion({ wgId, shareCode, memberId, keys: keysRef.current }, chore),
+		async (chore: ChoreOccurrence, doneAt?: number) => {
+			const ctx = { wgId, shareCode, memberId, keys: keysRef.current };
+			const outcome = await submitChoreCompletion(ctx, chore, doneAt);
+			if (outcome.kind === 'completed' && outcome.receipt)
+				keepReceipt(ctx, chore.id, outcome.receipt);
+			return outcome;
+		},
 		[wgId, shareCode, memberId],
 	);
 	const undoAction = useCallback(
@@ -47,6 +54,7 @@ export function useChoreCompletion(
 			outcome: ChoreCompletionOutcome,
 			chore: ChoreOccurrence,
 			onUndone: () => void,
+			onAnswer?: () => void,
 		): ToastAction | undefined => {
 			let revert: (() => Promise<ChoreUndoResult>) | null = null;
 			if (outcome.kind === 'completed' && outcome.receipt) {
@@ -65,6 +73,7 @@ export function useChoreCompletion(
 					if (attempted) return;
 					attempted = true;
 					void run().then((result) => {
+						onAnswer?.();
 						if (result === 'undone') {
 							onUndone();
 							toast.info(t('undone', { title: chore.title }));

@@ -62,7 +62,7 @@ export default {
 	/** Short enough for the ground beside a row being swiped. */
 	swipe: { reply: 'Responder', seen: 'Visto', take: 'Trato eu', join: 'Ajudo', ok: 'OK' },
 	reuse: {
-		title: 'Usar noutro sítio',
+		title: 'Adicionar noutro sítio',
 		calendar: 'Adicionar ao calendário',
 		shopping: 'Adicionar à lista de compras',
 		chore: 'Adicionar à escala de limpezas',
@@ -88,8 +88,8 @@ export default {
 		editAria: 'Editar publicação: {subject}',
 		copy: 'Copiar texto',
 		copyAria: 'Copiar texto: {subject}',
-		reuse: 'Usar noutro sítio',
-		reuseAria: 'Usar a publicação noutro sítio: {subject}',
+		reuse: 'Adicionar noutro sítio',
+		reuseAria: 'Adicionar a publicação noutro sítio: {subject}',
 		copied: 'Texto copiado.',
 		copyFailed: 'Não foi possível copiar. Seleciona o texto manualmente nas respostas.',
 		pin: 'Afixar',

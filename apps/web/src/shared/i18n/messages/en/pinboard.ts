@@ -3,7 +3,7 @@ import type de from '../de/pinboard';
 
 export default {
 	errorPage: {
-		title: 'The pinboard is not loading right now',
+		title: 'The noticeboard is not loading right now',
 	},
 	page: {
 		feedTitle: 'New in your flat',
@@ -61,7 +61,7 @@ export default {
 	/** Short enough for the ground beside a row being swiped. */
 	swipe: { reply: 'Reply', seen: 'Seen', take: 'Take it', join: 'Help', ok: 'OK' },
 	reuse: {
-		title: 'Use elsewhere',
+		title: 'Add elsewhere',
 		calendar: 'Add to calendar',
 		shopping: 'Add to shopping list',
 		chore: 'Add to cleaning rota',
@@ -87,8 +87,8 @@ export default {
 		editAria: 'Edit post: {subject}',
 		copy: 'Copy text',
 		copyAria: 'Copy text: {subject}',
-		reuse: 'Use elsewhere',
-		reuseAria: 'Use post elsewhere: {subject}',
+		reuse: 'Add elsewhere',
+		reuseAria: 'Add post elsewhere: {subject}',
 		copied: 'Text copied.',
 		copyFailed: 'Could not copy. Select the text by hand in the replies.',
 		pin: 'Pin',

@@ -64,7 +64,7 @@ export default {
 		replyClose: 'Antwort schließen',
 		replySend: 'Senden',
 		replySent: 'Im WG-Chat gesendet',
-		replyPosted: 'An der Pinnwand gesendet',
+		replyPosted: 'An die Pinnwand gesendet',
 		replyFailed: 'Die Antwort wurde nicht gesendet. Versuch es noch einmal.',
 	},
 	stage: {
@@ -101,7 +101,7 @@ export default {
 		later: 'Später',
 		share: 'Link teilen',
 		shareLabel: 'Link teilen: Einladung in {wgName}',
-		validUntil: 'Gilt bis {date}',
+		validUntil: 'Der Link gilt bis {date}',
 		sharedOn: 'Am {date} geteilt. Noch ist niemand dabei.',
 		shared: 'Einladung geteilt',
 		copied: 'Einladungslink kopiert',

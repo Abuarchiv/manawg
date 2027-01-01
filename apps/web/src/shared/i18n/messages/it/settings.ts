@@ -148,7 +148,7 @@ export default {
 		createdBy: '{creator, select, former {Da un ex membro} other {Da {name}}}',
 		usage: 'Valido fino a {date}, utilizzi: {used} su {max}',
 		renew: 'Crea un nuovo link',
-		renewed: 'Nuovo link creato.',
+		renewed: 'Nuovo link creato. Quello precedente resta valido.',
 	},
 	members: {
 		admin: 'Admin',
@@ -282,6 +282,7 @@ export default {
 			reminders: 'Sugli importi da saldare',
 			inventory: 'Quando qualcosa sta per finire',
 			statementEmail: 'Una volta al mese, il giorno 1',
+			events: 'Di solito il giorno prima',
 		},
 		quiet: {
 			title: 'Ore di silenzio',
@@ -384,7 +385,7 @@ export default {
 			'{mode, select, leave {Passa prima il ruolo di admin, poi potrai lasciare la casa. Per uscire solo da questo dispositivo, usa «Esci» qui sopra.} other {Può farlo solo un admin, e un admin deve passare il ruolo prima di lasciare la casa.}}',
 		saveFailed:
 			'{mode, select, leave {L’uscita non è riuscita, fai ancora parte della casa. Riprova.} other {Impossibile registrare l’uscita. Riprova.}}',
-		cancelLeaveLabel: 'Annulla: lascia la casa',
+		cancelLeaveLabel: 'Annulla l’uscita dalla casa',
 		confirmLeaveLabel: 'Lascia la casa',
 		confirm: '{mode, select, leave {Lascia} other {Sì, segna l’uscita}}',
 	},

@@ -121,16 +121,22 @@ export function sortBoardAnnouncements<T extends { pinnedAt: string | null; crea
 	});
 }
 
-export function reconcilePendingAnnouncements<T extends { id: string }>(
+/** New posts of others, which wait until the reader asks for them; the own ones never do. */
+export function reconcilePendingAnnouncements<T extends { id: string; authorMemberId: string }>(
 	currentItems: readonly { id: string }[],
 	remoteItems: readonly T[],
 	serverRevision: number,
 	lastProcessedServerRevision: number,
+	ownMemberId: string,
 ): { items: T[]; count: number; serverRevision: number } | null {
 	if (serverRevision <= lastProcessedServerRevision) return null;
 	const currentIds = new Set(currentItems.map((item) => item.id));
 	const items =
-		currentItems.length > 0 ? remoteItems.filter((item) => !currentIds.has(item.id)) : [];
+		currentItems.length > 0
+			? remoteItems.filter(
+					(item) => item.authorMemberId !== ownMemberId && !currentIds.has(item.id),
+				)
+			: [];
 	return {
 		items,
 		count: items.length,
@@ -141,15 +147,18 @@ export function reconcilePendingAnnouncements<T extends { id: string }>(
 /**
  * Refresh already-visible announcements in place from a background poll, without inserting or
  * reordering rows (new posts stay gated behind the "new posts" button via
- * `reconcilePendingAnnouncements`). Posts missing from the server response are removed.
+ * `reconcilePendingAnnouncements`), except for a post of one's own, which its author expects to see.
+ * Posts missing from the server response are removed.
  */
-export function mergeBackgroundAnnouncements<T extends { id: string }>(
+export function mergeBackgroundAnnouncements<T extends { id: string; authorMemberId: string }>(
 	currentItems: readonly T[],
 	remoteItems: readonly T[],
+	ownMemberId: string,
 ): T[] {
 	const remoteById = new Map(remoteItems.map((item) => [item.id, item]));
-	return currentItems.flatMap((item) => {
-		const remoteItem = remoteById.get(item.id);
-		return remoteItem ? [remoteItem] : [];
-	});
+	const shownIds = new Set(currentItems.map(({ id }) => id));
+	return [
+		...remoteItems.filter((item) => item.authorMemberId === ownMemberId && !shownIds.has(item.id)),
+		...currentItems.flatMap((item) => remoteById.get(item.id) ?? []),
+	];
 }

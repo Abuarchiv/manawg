@@ -43,6 +43,8 @@ interface QueuedChoreCompletionInput extends QueuedIdentityInput {
 	choreId: string;
 	expectedNextDueAt: string;
 	expectedAssignedMemberId: string | null;
+	/** When the chore was done, if that was before it was entered. */
+	completedAt?: number;
 	now?: number;
 }
 
@@ -214,7 +216,7 @@ export function createQueuedChoreCompletion(input: QueuedChoreCompletionInput): 
 			choreId: input.choreId,
 			expectedNextDueAt: input.expectedNextDueAt,
 			expectedAssignedMemberId: input.expectedAssignedMemberId,
-			completedAt: new Date(now).toISOString(),
+			completedAt: new Date(input.completedAt ?? now).toISOString(),
 		},
 		now,
 		input.idempotencyKey,

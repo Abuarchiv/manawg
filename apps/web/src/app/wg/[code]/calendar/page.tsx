@@ -9,11 +9,15 @@ import { PlusIcon } from '@/components/ui/icons';
 import { LoadErrorBanner } from '@/components/wg/LoadErrorBanner';
 import { ThumbAction } from '@/components/wg/ThumbAction';
 import { useWg } from '@/components/wg/WgContextProvider';
+import { useCachedFetch } from '@/core/hooks/use-cached-fetch';
 import { useTodayInputValue } from '@/core/hooks/use-today-input-value';
 import { apiFetch } from '@/core/infra/api-client';
+import { todayInputValue } from '@/core/utils/local-date';
+import { expectedDays } from '@/features/chores/chore-week';
 import { ChoreCompleteDialog } from '@/features/chores/components/ChoreCompleteDialog';
+import type { Chore } from '@/features/chores/components/chore-types';
 import type { ChoreOccurrence } from '@/features/events/calendar-grid';
-import type { CreateEventPayload } from '@/features/events/calendar-page-model';
+import type { CreateEventPayload, UpdateEventPayload } from '@/features/events/calendar-page-model';
 import { CalendarDay } from '@/features/events/components/CalendarDay';
 import { CalendarRowsSkeleton } from '@/features/events/components/CalendarEntryRow';
 import { CalendarHeader } from '@/features/events/components/CalendarHeader';
@@ -23,6 +27,7 @@ import { calendarEntries, entriesOfDay } from '@/features/events/components/cale
 import { EventCreateModal } from '@/features/events/components/EventCreateModal';
 import { EventSheet } from '@/features/events/components/EventSheet';
 import { TimeZoneNotice } from '@/features/events/components/TimeZoneNotice';
+import { isSameDay } from '@/features/events/event-display';
 import { type EventOccurrence, eventDateForDisplay } from '@/features/events/events';
 import { useCalendarPage } from '@/features/events/hooks/use-calendar-page';
 import { haptic } from '@/shared/lib/haptics';
@@ -56,7 +61,8 @@ export default function CalendarPage() {
 	function showDay(day: Date): void {
 		// The same month keeps its object: the grid slides only when the month really changes.
 		if (firstOfMonth(day).getTime() !== month.getTime()) setMonth(firstOfMonth(day));
-		setPickedDay(day);
+		// Without its time: events from earlier that day would seem to have begun on a day before.
+		setPickedDay(new Date(day.getFullYear(), day.getMonth(), day.getDate()));
 	}
 
 	// A push link leads to the day of its event. An event beyond the loaded window has no day to
@@ -109,8 +115,26 @@ export default function CalendarPage() {
 		});
 	}
 
+	/** An event moved to another day takes the calendar along; any other change leaves it alone. */
+	function followMove(from: Date, { startsAt, allDay }: UpdateEventPayload): void {
+		const start = eventDateForDisplay(startsAt, allDay);
+		if (!isSameDay(from, start)) showDay(start);
+	}
+
 	const isThisMonth = month.getTime() === firstOfMonth(today).getTime();
 	const shownDay = pickedDay ?? (isThisMonth ? today : null);
+	// The list the calendar has already loaded, with the rhythm of each chore.
+	const { data: plan } = useCachedFetch<{ chores: Chore[] }>(`/api/wg/${encodedShareCode}/chores`, {
+		memberId: identity.memberId,
+	});
+	const shownKey = shownDay && todayInputValue(shownDay);
+	const expected = useMemo(
+		() =>
+			(shownKey ? (plan?.chores ?? []) : [])
+				.filter((chore) => shownKey && expectedDays(chore, shownKey).has(shownKey))
+				.map((chore) => chore.title),
+		[plan, shownKey],
+	);
 	const isMine = (chore: ChoreOccurrence) => chore.assignedMemberId === identity.memberId;
 	/** The own chores first. */
 	const open = (occurrences: readonly ChoreOccurrence[]) =>
@@ -194,6 +218,7 @@ export default function CalendarPage() {
 					<CalendarDay
 						day={shownDay}
 						entries={entriesOfDay(monthEntries, shownDay)}
+						expected={expected}
 						failed={Boolean(loadError)}
 						highlightEventId={highlightEventId}
 						action={backToToday}
@@ -221,9 +246,17 @@ export default function CalendarPage() {
 				// A deleted or moved event leaves no row to return to.
 				finalFocus={() => rowRef.current?.isConnected || (headingRef.current ?? true)}
 				onClose={() => calendar.setEditing(null)}
-				onUpdate={calendar.updateEvent}
+				onUpdate={async (id, payload) => {
+					await calendar.updateEvent(id, payload);
+					// A series carries its first date, which may be years back.
+					if (!editing || editing.recurrence) return;
+					followMove(eventDateForDisplay(editing.startsAt, editing.allDay), payload);
+				}}
 				onDelete={calendar.deleteEvent}
-				onUpdateOccurrence={calendar.updateOccurrence}
+				onUpdateOccurrence={async (id, startsAt, payload) => {
+					await calendar.updateOccurrence(id, startsAt, payload);
+					followMove(eventDateForDisplay(startsAt, Boolean(editing?.allDay)), payload);
+				}}
 				onDeleteOccurrence={calendar.deleteOccurrence}
 			/>
 			<ChoreCompleteDialog

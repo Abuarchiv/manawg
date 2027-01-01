@@ -16,16 +16,11 @@ import { meFirst } from '@/features/expenses/components/ledger/people-order';
 import { isUnreadableShare, isUnreadableWeight } from '@/features/expenses/expense-split-input';
 import type { RecurringFormState } from '@/features/expenses/hooks/use-recurring-form';
 import { useMessage } from '@/shared/i18n/message';
+import { bringIntoView } from '@/shared/lib/bring-into-view';
 import { cn } from '@/shared/lib/cn';
 
 const AVATARS_SHOWN = 5;
 const ERROR_ID = 'recurring-splits-error';
-
-/** The people appear below the fold: a tap on the row or on a mode shows them. */
-function bringIntoView(people: HTMLElement | null): void {
-	const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-	people?.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
-}
 
 interface RecurringSplitFieldsProps {
 	split: RecurringFormState['split'];
@@ -232,7 +227,7 @@ export function RecurringSplitFields({
 												style={
 													mode === 'shares'
 														? undefined
-														: shareFieldStyle(currencySign(currency, locale).sign, 8.5)
+														: shareFieldStyle(currencySign(currency, locale).sign, 8)
 												}
 											/>
 											{mode === 'manual' && (

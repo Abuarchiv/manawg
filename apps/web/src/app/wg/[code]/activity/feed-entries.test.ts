@@ -79,6 +79,25 @@ test('only the same person and the same entry belong together', () => {
 	);
 });
 
+test('the same words without an entry count up, other words stay apart', () => {
+	const row = (id: string, text: string, fields: Partial<ActivityItem> = {}) =>
+		item(id, 10, { kind: 'audit', text, ...fields });
+	const entries = feed([
+		row('d', 'hat eine Einladung erstellt.'),
+		row('c', 'hat eine Einladung erstellt.'),
+		row('b', 'hat einen Beitrag entfernt.', { detail: 'Suche Leiter' }),
+		row('a', 'hat einen Beitrag entfernt.', { detail: 'Suche Bohrer' }),
+	]);
+	assert.deepEqual(
+		entries.map(({ text, steps }) => [text, steps?.map(({ count }) => count)]),
+		[
+			['hat eine Einladung erstellt.', [2]],
+			['hat einen Beitrag entfernt.', undefined],
+			['hat einen Beitrag entfernt.', undefined],
+		],
+	);
+});
+
 test('every new price stays a step of its own, and the entry costs the newest one', () => {
 	const price = (id: string, amountCents: number, fields: Partial<ActivityItem> = {}) =>
 		edit(id, { change: 'repriced', amountCents, href: '/expenses?highlight=pizza', ...fields });
@@ -153,6 +172,7 @@ test('answers go below the post of their day and count only while they exist', (
 			kind: 'audit',
 			change: 'answered',
 			subject: 'Wer hat Zeit?',
+			postAuthor: { id: 'jonas', name: 'Jonas' },
 			href: heating,
 			...mina,
 			...fields,
@@ -172,8 +192,11 @@ test('answers go below the post of their day and count only while they exist', (
 	assert.deepEqual(entries.at(-1)?.answers, { count: 2, people: [{ id: 'mina', name: 'Mina' }] });
 	assert.equal(entries[0]?.text, 'hat auf deinen Beitrag geantwortet.');
 	assert.equal(entries[0]?.detail, 'Wer hat Zeit?');
-	// A post older than the loaded rows still has its words, but not its author.
-	assert.equal(feed([answer('later', 11)])[0]?.text, 'hat auf einen Beitrag geantwortet.');
+	// The words of a post are never without their author, also when its own row is not loaded.
+	assert.equal(
+		feed([answer('later', 11, { postAuthor: { id: 'leo', name: 'Leo' } })])[0]?.text,
+		'hat auf den Beitrag von Leo geantwortet.',
+	);
 });
 
 test('fixed costs in a row are collected with their own amounts and links', () => {
